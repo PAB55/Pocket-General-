@@ -786,12 +786,24 @@ async function importBDB(files){
 }
 
 function activeScripts(){let year=Number($('vseason').value),bdb=bdbPools.get(year)||[];if(bdb.some(a=>!usedScripts.has(a.id)))return bdb;let primary=deviceSeasons.get(year)||hostedSeasons.get(year)||scriptLibrary.filter(a=>a.season===year);let chart=chartPools.get(year)||[],available=primary.concat(chart),charted=available.filter(a=>a.coverage&&!usedScripts.has(a.id));return charted.length?charted:available.some(a=>!usedScripts.has(a.id))?available:(apiPool.get(year)||[])}
+
+function teamTendencies(rows,team,year,state){
+ if(!team||!state)return null;
+ const unique=new Map(rows.filter(a=>a.season===year&&a.defense===team&&defenseNames.includes(a.coverage)).map(a=>[a.id,a]));
+ let all=[...unique.values()];if(all.length<30)return null;
+ let bucket=a=>a.need<=4?'short':a.need>=9?'long':'medium',situational=all.filter(a=>a.down===state.down&&bucket(a)===bucket(state)&&(a.spot>=80)===(state.spot>=80)),sample=situational.length>=20?situational:all,counts=Object.fromEntries(defenseNames.map(c=>[c,1])),rushes={};
+ for(let a of sample){counts[a.coverage]++;if(Number.isInteger(a.rush)&&a.rush>=2&&a.rush<=7)(rushes[a.coverage]??=[]).push(a.rush)}
+ return {team,year,n:sample.length,total:all.length,situational:sample===situational,weights:Object.entries(counts),rushes};
+}
+function selectTeamDefense(t,r){if(!t)return {};let coverage=weighted(r,t.weights),list=t.rushes[coverage]||[],rush=list.length>=5?choice(r,list):null;return {coverage,rush,tendency:{team:t.team,year:t.year,n:t.n,total:t.total,situational:t.situational}}}
+function availableChartRows(year){return [...(deviceSeasons.get(year)||[]),...(hostedSeasons.get(year)||[]),...scriptLibrary.filter(a=>a.season===year),...(chartPools.get(year)||[]),...(bdbPools.get(year)||[])]}
+
 function pickScenario(key,state){
  if(scenarioCache.has(key)){let cached=scenarioCache.get(key);pendingHistoricalKey=cached.info.season?cached.info.id:null;return JSON.parse(JSON.stringify(cached));}
  let seed=hash32(key),r=rng(seed),year=Number($('vseason').value),eligible=activeScripts().filter(a=>!usedScripts.has(a.id)),source=null;
  if(!state&&eligible.length)source=choice(r,eligible);
- if(state&&eligible.length){let matches=eligible.filter(a=>a.down===state.down&&(a.tracking?a.need===state.need&&a.spot===state.spot:Math.abs(a.need-state.need)<=1&&Math.abs(a.spot-state.spot)<=3));if(matches.length){let real=choice(r,matches);source={...real,spot:state.spot,down:state.down,need:state.need,matched:true}}}
- let item=generateScenario(seed,source||state||{},lastScenario);if(source?.matched)item.info.source=source.coverage?'CHARTED COVERAGE · SIMULATED DRIVE':'HISTORICAL MATCH · SIMULATED DRIVE';
+ if(state&&eligible.length){let matches=eligible.filter(a=>(!isCampaign()||!camp||a.defense===opponent(camp))&&a.down===state.down&&(a.tracking?a.need===state.need&&a.spot===state.spot:Math.abs(a.need-state.need)<=1&&Math.abs(a.spot-state.spot)<=3));if(matches.length){let real=choice(r,matches);source={...real,spot:state.spot,down:state.down,need:state.need,matched:true}}}
+ let modeled=state||{},tendency=null;if(state&&isCampaign()&&camp){let team=opponent(camp),t=teamTendencies(availableChartRows(year),team,year,state);if(t){tendency=selectTeamDefense(t,r);modeled={...state,...tendency,defense:team}}if(source&&source.defense!==team)source=null;}let item=generateScenario(seed,source||modeled,lastScenario);if(source?.matched)item.info.source=source.tracking?'BIG DATA BOWL · MATCHED DRIVE':source.coverage?'CHARTED COVERAGE · SIMULATED DRIVE':'HISTORICAL MATCH · SIMULATED DRIVE';else if(tendency?.tendency){item.info.tendency=tendency.tendency;item.info.source='MODELED SNAP · TEAM CHARTED TENDENCIES';}
  pendingHistoricalKey=source?.id||null;
  scenarioCache.set(key,item);if(scenarioCache.size>80)scenarioCache.delete(scenarioCache.keys().next().value);lastScenario=item.info;return JSON.parse(JSON.stringify(item));
 }
@@ -1651,7 +1663,7 @@ function coverageTeaching(){
 }
 function coachBreakdown(e){
  let notes=[['COVERAGE / CONCEPT',coverageTeaching()+' Call: '+s[0]+'. '+(scenarioInfo?.tracking?'':'Defensive variation: '+defenseVariant(scenarioInfo).name+'. ')+(scenarioInfo?.season?(scenarioInfo.tracking?'Tracked alignment and routes through original release; adjustments and continuation are simulated.':scenarioInfo.chartedCoverage?'Coverage is imported charting; routes and alignment are generated.':'Historical game situation; coverage and routes are generated unless charted.'):'Generated scenario.')]];
- notes.push(['PLAYBOOK PROGRESSION',progressionText()+'. '+(scenarioInfo?.tracking&&!aud?'Inferred from tracked route combination: '+trackingConceptText(scenarioInfo.tracking)+'. Original QB progression is not charted.':'Designed teaching progression for this call.')+' The best available throw depends on coverage and timing.']);
+ if(scenarioInfo?.tendency){let q=scenarioInfo.tendency;notes.push(['OPPONENT TENDENCY',q.team+' '+q.year+' · '+q.n+' charted snaps'+(q.situational?' in a similar situation':' across available situations')+'; smoothed empirical coverage selection, not an exact historical call.'])}notes.push(['PLAYBOOK PROGRESSION',progressionText()+'. '+(scenarioInfo?.tracking&&!aud?'Inferred from tracked route combination: '+trackingConceptText(scenarioInfo.tracking)+'. Original QB progression is not charted.':'Designed teaching progression for this call.')+' The best available throw depends on coverage and timing.']);
  if(e.i<0){
  let why=e.result==='PLAY DEAD'?'The simulation reached its eight-second safety limit without a sack. No pass was attempted.':e.result==='SACK'?'You took a negative play. Find your quick-game answer before the rush gets home. If nothing is available, escape or get rid of it when legal.':e.result==='HANDOFF'?'You chose the run at the mesh point. Grade the decision against the box count, blocking and available lanes.':e.result==='SCRAMBLE'?(e.gain>=s[2]?'Good situational football. You used your legs and got the necessary yardage.':'You got out, but did not reach the line to gain. Keep your eyes downfield while you have a passing option.'):'Do not force a ball into coverage. A throwaway can protect the next down, but on fourth down you need a conversion.';
  notes.push(['QB DECISION',why]);return notes;
