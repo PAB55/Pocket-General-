@@ -844,12 +844,21 @@ function motionPlan(base,i,dest,zone){
  return frames;
 }
 function planFormationMotion(base,points,i){
- let wanted=points.map(p=>P(p[0]*mir,p[1])),current=copyFrame(base),frames=[current],remaining=wanted.map((p,j)=>({p,j})).filter(({p,j})=>dist(p,current.rx[j])>.05),moved=[];
+ let wanted=points.map(p=>P(p[0]*mir,p[1])),current=copyFrame(base),frames=[current],remaining=wanted.map((p,j)=>({p,j})).filter(({p,j})=>dist(p,current.rx[j])>.05),moved=[],staged=new Set();
  // Move the companion end first where possible, then the requested player. All players finish stationary.
  while(remaining.length){
   let candidates=remaining.slice().sort((a,b)=>Number(a.j===i)-Number(b.j===i)),chosen=null,part=null;
   for(let a of candidates){if(current.rx.some((p,j)=>j!==a.j&&dist(p,a.p)<1.8))continue;let f=motionPlan(current,a.j,a.p,!man());if(f){chosen=a;part=f;break}}
-  if(!chosen)return null;
+  if(!chosen){
+   // Break occupied-destination cycles with a temporary, vacant backfield staging point.
+   let stage=null;
+   for(let a of candidates.filter(a=>!staged.has(a.j))){
+    let candidates=[-21,-15,-9,-4,4,9,15,21].flatMap(x=>[-7.8,-6.5,-3.4].map(z=>P(x,z)));
+    for(let p of candidates){if(current.rx.some((q,j)=>j!==a.j&&dist(p,q)<2.6)||wanted.some(q=>dist(q,p)<2.6)||dist(p,P(0,-5))<2.6)continue;let f=motionPlan(current,a.j,p,!man());if(f){stage={j:a.j,frames:f};break}}
+    if(stage)break
+   }
+   if(!stage)return null;staged.add(stage.j);frames.push(...stage.frames.slice(1));current=copyFrame(stage.frames.at(-1));continue
+  }
   frames.push(...part.slice(1));current=copyFrame(part.at(-1));moved.push(chosen.j);remaining=remaining.filter(a=>a.j!==chosen.j);
  }
  return {frames,moved};
@@ -858,23 +867,28 @@ function showMotionDestinations(i){
  if(phase!=='pre')return;
  let points=s[6].map(a=>a[0]),choices=motionDestinationOptions(points,i,motionHome[i]).map(o=>({...o,points:settleFormation(points,i,o.dest,o.label)})).filter(o=>o.points);
  targets(false);
- adjustButtons(choices.map(o=>[o.label,()=>startMotion(i,o)]).concat([['CANCEL',preControls]]));
+ adjustButtons(choices.map(o=>[o.label,()=>startMotion(i,o)]).concat(motionLog.length?[['RESET ALIGNMENT',()=>resetMotionAlignment(i)]]:[],[['CANCEL',preControls]]));
  $('vadjustlabel').textContent=motionLabel(i)+' · CHOOSE ALIGNMENT';
  msg('<b>'+motionLabel(i)+'</b> · Pick a slot, wide or backfield position. Another receiver will shift onto the line when needed.');queueControlsVisible();
 }
+function resetMotionAlignment(i){
+ if(phase!=='pre')return;
+ let points=motionHome.map(p=>p.slice());if(!settledLegal(points)){msg('Original alignment is not available. Choose another position.');return}
+ startMotion(i,{label:'RESET ALIGNMENT',dest:points[i],points,reset:true});
+}
 function startMotion(i,option){
  if(phase!=='pre'||i<0||i>=5)return;if(!option){showMotionDestinations(i);return}
- let base=copyFrame(frameAt(0)),points=settleFormation(s[6].map(a=>a[0]),i,option.dest,option.label);
+ let base=copyFrame(frameAt(0)),points=option.reset?option.points:settleFormation(s[6].map(a=>a[0]),i,option.dest,option.label);
  if(!points){msg('That shift would leave an illegal or crowded formation. Choose another position.');return}
  let plan=planFormationMotion(base,points,i);if(!plan||plan.frames.length<2){msg('No clear motion path for that shift. Choose another alignment.');return}
- motionPending={points,moved:plan.moved,i,label:option.label};motionFrames=plan.frames;motionDuration=(motionFrames.length-1)*DT;motionClock=0;motionBegin=performance.now();motion=i;phase='motion';targets(false);adjustButtons([]);actions([['SHIFT IN PROGRESS',()=>{}]]);$('vactions').firstChild.disabled=true;
- document.querySelectorAll('#pg5 .setup select,#pg5 #vscriptfile').forEach(x=>x.disabled=true);msg('<b>'+motionLabel(i)+' → '+option.label+'.</b> '+(plan.moved.length>1?'Companion alignment shifts preserve eligibility. ':'')+'Watch the defense adjust.');cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+ motionPending={points,moved:plan.moved,i,label:option.label,reset:!!option.reset};motionFrames=plan.frames;motionDuration=(motionFrames.length-1)*DT;motionClock=0;motionBegin=performance.now();motion=i;phase='motion';targets(false);adjustButtons([]);actions([['SHIFT IN PROGRESS',()=>{}]]);$('vactions').firstChild.disabled=true;
+ document.querySelectorAll('#pg5 .setup select,#pg5 #vscriptfile').forEach(x=>x.disabled=true);msg('<b>'+(option.reset?'Resetting formation':motionLabel(i)+' → '+option.label)+'.</b> '+(plan.moved.length>1?'Companion alignment shifts preserve eligibility. ':'')+'Watch the defense adjust.');cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
 function finishMotion(){
  let pending=motionPending;if(!pending)return;
  let f=copyFrame(motionFrames.at(-1));for(let j of pending.moved)s[6][j]=motionRoute(motionTemplates[j]||s[6][j],pending.points[j]);
  preState=f;phase='pre';motionFrames=[];motionPending=null;t=0;motionLog.push({player:pending.i,label:pending.label,moved:pending.moved.slice()});buildSim();
- document.querySelectorAll('#pg5 .setup select,#pg5 #vscriptfile').forEach(x=>x.disabled=false);preControls();msg('<b>'+motionLabel(pending.i)+' · '+pending.label+'.</b> Formation set. '+(pending.moved.length>1?'Eligible ends adjusted. ':'')+'Read the defense, then snap.');draw();
+ document.querySelectorAll('#pg5 .setup select,#pg5 #vscriptfile').forEach(x=>x.disabled=false);preControls();msg('<b>'+(pending.reset?'Original formation restored':motionLabel(pending.i)+' · '+pending.label)+'.</b> Formation set. '+(pending.moved.length>1?'Eligible ends adjusted. ':'')+'Read the defense, then snap.');draw();
 }
 
 function routeStep(p,i,time,q){let a=plan(i),j=Math.min(p.wp,a.length-1),w=a[j],target=P(w[0]*mir,Math.min(w[1],goal()+3)),max=RECEIVERS[i][5],acc=14+RECEIVERS[i][1];if(extended&&time>ex+.45){target=P(cl(q.x+(i%2?10:-12)+(i-2)*3,-25,25),Math.min(goal()+3,p.z+(i===4?2:6)));move(p,target,max,acc);return}
