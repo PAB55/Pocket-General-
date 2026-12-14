@@ -1,14 +1,7 @@
 name: Refresh NFLverse calibration
+# Paused while hosted runners are unavailable. Local publication does not depend on this job.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '25 12 * * *'
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/calibrate_nflverse.py'
-      - 'scripts/refresh_2026_franchise_data.py'
-      - '.github/workflows/refresh-franchise-data.yml'
 permissions:
   contents: write
 concurrency:
