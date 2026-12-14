@@ -174,7 +174,7 @@ function routeStep(p,i,time,q){let a=plan(i),j=Math.min(p.wp,a.length-1),w=a[j],
 if(j<a.length-1){let next=a[j+1],prev=a[j-1],ux=w[0]-prev[0],uz=w[1]-prev[1],vx=next[0]-w[0],vz=next[1]-w[1],angle=Math.acos(cl((ux*vx+uz*vz)/(Math.hypot(ux,uz)*Math.hypot(vx,vz)||1),-1,1)),d=dist(p,target),corner=cl(max*(1-angle/Math.PI*.84),1.8,max);if(d<.55||(d<1.5&&angle<.35)){p.wp++;w=a[p.wp];target=P(w[0]*mir,Math.min(w[1],goal()+3));}else{max=Math.min(max,Math.sqrt(corner*corner+2*acc*d));}}
 move(p,target,max,acc,j<a.length-1?1.8:0);}
 
-function move(p,target,maxV,acc,through=0){let dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);let speed=Math.min(maxV,Math.sqrt(through*through+2*acc*d));let vx=d?dx/d*speed:0,vz=d?dz/d*speed:0,ax=vx-p.vx,az=vz-p.vz,a=Math.hypot(ax,az),k=a?Math.min(1,acc*DT/a):0;p.vx+=ax*k;p.vz+=az*k;p.x=cl(p.x+p.vx*DT,-26,26);p.z=cl(p.z+p.vz*DT,-15,goal()+8);}
+function move(p,target,maxV,acc,through=0,maxX=26){let dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);let speed=Math.min(maxV,Math.sqrt(through*through+2*acc*d));let vx=d?dx/d*speed:0,vz=d?dz/d*speed:0,ax=vx-p.vx,az=vz-p.vz,a=Math.hypot(ax,az),k=a?Math.min(1,acc*DT/a):0;p.vx+=ax*k;p.vz+=az*k;p.x=cl(p.x+p.vx*DT,-maxX,maxX);p.z=cl(p.z+p.vz*DT,-15,goal()+8);}
 function qpos(time){let drop=v=>-5-2.1*(1-Math.exp(-Math.max(0,v)*3));let u=extended?Math.max(0,time-ex):0;return P(side*Math.min(10,.5*13*u*u,PROFILES[selectedQB][6]*u),extended&&time>ex?drop(ex)+3*(1-Math.exp(-u*1.4)):drop(time));}
 function buildSim(){let rx=s[6].map(a=>({x:a[0][0]*mir,z:a[0][1],vx:0,vz:0,wp:1}));let cv=s[7].map((a,i)=>({x:man()&&i<5?rx[i].x:a[0]*mir,z:man()&&i<5?rx[i].z+1.8:Math.min(a[1],a[1]>24?20:6),vx:0,vz:0}));let nr=s[4]<2.5?6:4,ru=Array.from({length:nr},(_,i)=>({x:(i-(nr-1)/2)*3.5,z:2,vx:0,vz:0})),ol=Array.from({length:5},(_,i)=>({x:(i-2)*2.65,z:0,vx:0,vz:0}));if(preState){for(let [key,arr] of [['rx',rx],['cv',cv],['ru',ru],['ol',ol]])arr.forEach((p,i)=>{p.x=preState[key][i].x;p.z=preState[key][i].z;});}sim=[];
 for(let j=0;j<=Math.ceil(9/DT);j++){let time=j*DT,q=qpos(time);sim.push({rx:rx.map(p=>P(p.x,p.z)),cv:cv.map(p=>P(p.x,p.z)),ru:ru.map(p=>P(p.x,p.z)),ol:ol.map(p=>P(p.x,p.z))});
@@ -262,7 +262,7 @@ let pressure=Math.min(...frameAt(at).ru.map(d=>dist(d,from))),risk=cl((2.7-sep)*
 
 function runAfterCatch(e){
  let base=copyFrame(frameAt(e.end)),p={...base.rx[e.i],vx:0,vz:0},prev=route(e.i,Math.max(0,e.end-.1)),speed=RECEIVERS[e.i][5],acc=13,ds=base.cv.concat(base.ru).map(d=>({...d,vx:0,vz:0})),frames=[],reason='TACKLED',catchZ=p.z,catchAt=e.end;
- p.vx=cl((p.x-prev.x)/.1,-speed,speed);p.vz=cl((p.z-prev.z)/.1,-speed,speed);
+ p.vx=cl((p.x-prev.x)/.1,-speed,speed);p.vz=cl((p.z-prev.z)/.1,-speed,speed);let old=frameAt(Math.max(0,e.end-.1)),oldD=old.cv.concat(old.ru);ds.forEach((d,i)=>{let max=(i<base.cv.length?9.2:7.6)*difficulty;d.vx=cl((d.x-oldD[i].x)/.1,-max,max);d.vz=cl((d.z-oldD[i].z)/.1,-max,max)});
  for(let k=0;k<=Math.ceil(12/DT);k++){
   let frame=copyFrame(base);frame.rx[e.i]=P(p.x,p.z);frame.cv=ds.slice(0,base.cv.length).map(d=>P(d.x,d.z));frame.ru=ds.slice(base.cv.length).map(d=>P(d.x,d.z));
   frame.rx.forEach((r,i)=>{if(i!==e.i)r.z=Math.min(goal()+3,r.z+Math.min(3,k*DT*1.5))});frames.push(frame);
@@ -273,8 +273,7 @@ function runAfterCatch(e){
   // Scan nearby lanes for space; reward forward progress and avoid defenders.
   let choices=[-1,-.6,-.25,0,.25,.6,1].map(dx=>{let x=p.x+dx*7,z=p.z+6,clear=Math.min(...ds.map(d=>Math.hypot(x-(d.x+d.vx*.4),z-(d.z+d.vz*.4))));return {x,z,v:Math.min(clear,8)-Math.abs(dx)*.7-(Math.abs(x)>26.5?1.5:0)}});
   let target=choices.sort((a,b)=>b.v-a.v)[0];if(Math.abs(p.x)>24.7&&dist(near,p)<2.8)target=P(Math.sign(p.x)*29,p.z+5);
-  move(p,target,speed,acc,3); // permit boundary crossing for ball carriers only
-  if(Math.abs(p.x)>=25.99&&Math.abs(target.x)>26.55&&Math.sign(target.x)===Math.sign(p.x))p.x=Math.sign(p.x)*26.6;
+  move(p,target,speed,acc,3,27);
   ds.forEach((d,i)=>{let lead=cl(dist(d,p)/Math.max(8,speed)*.45,.05,.55);move(d,P(p.x+p.vx*lead,p.z+p.vz*lead),(i<base.cv.length?9.2:7.6)*difficulty,15*difficulty,2)});
   if(k===Math.ceil(12/DT)-1)reason='FORWARD PROGRESS';
  }
