@@ -995,9 +995,9 @@ function resolvePassFlight(e){
  const players=capturePlayers(e.release),frames=[],speed=RECEIVERS[e.i][5],reactionMap=new Map(e.reactions.map(x=>[x.i,x]));
  let result='INCOMPLETE',reason='INCOMPLETE · DEAD BALL',catchAt=null,pickDef=null,catchPoint=null,deflection=null;
  const pickRoll=noise(4110+e.i*97+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*39),catchRoll=noise(7120+e.i*67+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*47);
- let steps=Math.ceil(e.ground/DT),blocked=false;
+ let steps=Math.ceil((e.ground+.8)/DT),blocked=false;
  for(let k=0;k<=steps;k++){
-  let elapsed=k*DT,at=e.release+elapsed,ball=ballAt(e,elapsed),z=e.height(elapsed),receiver=players.rx[e.i],defenders=players.cv.concat(players.ru);
+  let elapsed=k*DT,at=e.release+elapsed,visual=visibleBall({...e,deflection},elapsed),ball=visual.p,z=visual.height,receiver=players.rx[e.i],defenders=players.cv.concat(players.ru);
   frames.push(copyFrame(players));
   if(elapsed>.12&&(Math.abs(ball.x)>26.67||ball.z>goal()+10||ball.z<-s[3]-10)){reason='PASS OUT OF BOUNDS';catchAt=at;break}
   if(!blocked&&elapsed>.14&&z<=3.05&&z>=.35){
@@ -1015,17 +1015,17 @@ function resolvePassFlight(e){
    }
   }
   if(z<=0&&elapsed>0){catchAt=at;break}
-  if(blocked&&elapsed>=deflection.at+.30){catchAt=at;break}
+  if(blocked&&z<=0){catchAt=at;break}
   let baseline=frameAt(at+.16);
   for(const key of ['rx','cv','ru','ol'])players[key].forEach((p,i)=>{
-   let target=baseline[key][i],v=key==='rx'?RECEIVERS[i][5]:key==='cv'?10.2*difficulty:key==='ru'?7.6*difficulty:4.4,acc=key==='rx'?18:key==='cv'?19:14;
+   let target=baseline[key][i],v=key==='rx'?RECEIVERS[i][5]:key==='cv'?10.2*difficulty:key==='ru'?7.6*difficulty:4.4,acc=key==='rx'?18:key==='cv'?19:14,through=2.5;
    if(key==='rx'&&i===e.i&&elapsed>=.09){let remaining=e.travel-elapsed;
-    if(remaining<Math.max(.42,e.travel*.7)){target=e.target;v=speed;acc=20;}
+    if(remaining<Math.max(.42,e.travel*.7)){target=e.target;v=speed;acc=20;let future=frameAt(e.release+e.travel+.10).rx[i],past=frameAt(e.release+e.travel-.10).rx[i];through=cl(dist(future,past)/.20,2.5,speed*.85);}
     else target=frameAt(at+Math.min(.24,Math.max(DT,remaining))).rx[i];
    }else if(key==='cv'&&reactionMap.has(i)&&elapsed>=reactionMap.get(i).delay){
     let remaining=Math.max(0,e.travel-elapsed);target=remaining>.32?e.target:ballAt(e,elapsed+Math.min(.20,remaining));v=reactionMap.get(i).speed;acc=18*difficulty;
    }
-   move(p,target,v,acc,2.5,key==='rx'?26.65:26.4);
+   move(p,target,v,acc,through,key==='rx'?26.65:26.4);
   });
  }
  e.airFrames=frames;e.end=catchAt??e.release+(frames.length-1)*DT;e.result=result;e.deadReason=reason;e.pickDef=pickDef;e.pickPoint=catchPoint;e.catchPoint=catchPoint;e.deflection=deflection;e.gain=0;
@@ -1034,24 +1034,40 @@ function resolvePassFlight(e){
 }
 function visibleBall(e,elapsed){if(e.deflection&&elapsed>=e.deflection.at){let d=e.deflection,u=elapsed-d.at;return {p:P(d.point.x+(e.target.x-e.from.x)/e.travel*u*.22,d.point.z+(e.target.z-e.from.z)/e.travel*u*.22),height:Math.max(0,d.height-2*u-12*u*u)}}return {p:ballAt(e,elapsed),height:e.height(elapsed)}}
 
+
 function runAfterCatch(e){
- let isQB=e.i<0,base=copyFrame(isQB?frameAt(e.end):flightSample(e,e.end)),origin=isQB?qb(e.end):base.rx[e.i],p={...origin,vx:0,vz:0},prev=isQB?qb(Math.max(0,e.end-.1)):flightSample(e,Math.max(e.release,e.end-.1)).rx[e.i],speed=isQB?PROFILES[selectedQB][6]:RECEIVERS[e.i][5],acc=13,ds=base.cv.concat(base.ru).map(d=>({...d,vx:0,vz:0})),frames=[],reason='TACKLED',catchZ=p.z,catchAt=e.end;
- p.vx=cl((p.x-prev.x)/.1,-speed,speed);p.vz=cl((p.z-prev.z)/.1,-speed,speed);let old=isQB?frameAt(Math.max(0,e.end-.1)):flightSample(e,Math.max(e.release,e.end-.1)),oldD=old.cv.concat(old.ru);ds.forEach((d,i)=>{let max=(i<base.cv.length?9.2:7.6)*difficulty;d.vx=cl((d.x-oldD[i].x)/.1,-max,max);d.vz=cl((d.z-oldD[i].z)/.1,-max,max)});
+ let isQB=e.i<0,base=copyFrame(isQB?frameAt(e.end):flightSample(e,e.end)),origin=isQB?qb(e.end):base.rx[e.i],p={...origin,vx:0,vz:0},oldAt=Math.max(isQB?0:e.release,e.end-.1),old=isQB?frameAt(oldAt):flightSample(e,oldAt),prev=isQB?qb(oldAt):old.rx[e.i],dt=Math.max(DT,e.end-oldAt),speed=isQB?PROFILES[selectedQB][6]:RECEIVERS[e.i][5],acc=13,catchZ=p.z,catchAt=e.end;
+ let ds=base.cv.concat(base.ru).map((d,i)=>{let oldD=old.cv.concat(old.ru)[i],max=i<base.cv.length?10:8;return {...d,vx:cl((d.x-oldD.x)/dt,-max,max),vz:cl((d.z-oldD.z)/dt,-max,max)}});
+ let support=base.rx.concat(base.ol).map((d,i)=>{let before=old.rx.concat(old.ol)[i];return {...d,vx:(d.x-before.x)/dt,vz:(d.z-before.z)/dt}});
+ let frames=[],reason='FORWARD PROGRESS';p.vx=cl((p.x-prev.x)/dt,-speed,speed);p.vz=cl((p.z-prev.z)/dt,-speed,speed);
  for(let k=0;k<=Math.ceil(12/DT);k++){
-  let frame=copyFrame(base);if(isQB)frame.runner=P(p.x,p.z);else frame.rx[e.i]=P(p.x,p.z);frame.cv=ds.slice(0,base.cv.length).map(d=>P(d.x,d.z));frame.ru=ds.slice(base.cv.length).map(d=>P(d.x,d.z));
-  frame.rx.forEach((r,i)=>{if(i!==e.i)r.z=Math.min(goal()+3,r.z+Math.min(3,k*DT*1.5))});frames.push(frame);
-  if(p.z>=goal()){reason='TOUCHDOWN';break}if(p.z<=-s[3]){reason='SAFETY';break}
+  let frame=copyFrame(base);
+  frame.rx=support.slice(0,5).map(d=>P(d.x,d.z));frame.ol=support.slice(5).map(d=>P(d.x,d.z));
+  if(isQB)frame.runner=P(p.x,p.z);else frame.rx[e.i]=P(p.x,p.z);
+  frame.cv=ds.slice(0,base.cv.length).map(d=>P(d.x,d.z));frame.ru=ds.slice(base.cv.length).map(d=>P(d.x,d.z));frames.push(frame);
+  if(p.z>=goal()){reason='TOUCHDOWN';break}
+  if(p.z<=-s[3]){reason='SAFETY';break}
   if(Math.abs(p.x)>=26.55){reason='OUT OF BOUNDS';break}
   let near=ds.slice().sort((a,b)=>dist(a,p)-dist(b,p))[0];
-  if(k*DT>=.10&&dist(near,p)<1.03){reason='TACKLED';break}
-  // Scan nearby lanes for space; reward forward progress and avoid defenders.
-  let choices=[-1,-.6,-.25,0,.25,.6,1].map(dx=>{let x=p.x+dx*7,z=p.z+6,clear=Math.min(...ds.map(d=>Math.hypot(x-(d.x+d.vx*.4),z-(d.z+d.vz*.4))));return {x,z,v:Math.min(clear,8)-Math.abs(dx)*.7-(Math.abs(x)>26.5?1.5:0)}});
-  let target=choices.sort((a,b)=>b.v-a.v)[0];if(Math.abs(p.x)>24.7&&dist(near,p)<2.8)target=P(Math.sign(p.x)*29,p.z+5);
-  move(p,target,speed,acc,3,27);
-  ds.forEach((d,i)=>{let lead=cl(dist(d,p)/Math.max(8,speed)*.63,.07,.75);move(d,P(p.x+p.vx*lead,p.z+p.vz*lead),(i<base.cv.length?10.0:8.0)*difficulty,19*difficulty,2)});
-  if(k===Math.ceil(12/DT)-1)reason='FORWARD PROGRESS';
+  if(k*DT>=.10&&dist(near,p)<.98){reason='TACKLED';break}
+  // Only nearby teammates can engage an approaching defender. One assignment per blocker and defender.
+  let assignments=new Map(),covered=new Set(),pairs=[];
+  for(let i=0;i<support.length;i++)if(i!==e.i&&dist(support[i],p)<14)for(let j=0;j<ds.length;j++)if(dist(ds[j],p)<13){
+   let d=dist(support[i],ds[j]);if(d<7&&support[i].z>=p.z-4)pairs.push({i,j,d});
+  }
+  pairs.sort((a,b)=>a.d-b.d);for(let a of pairs)if(!assignments.has(a.i)&&!covered.has(a.j)){assignments.set(a.i,a.j);covered.add(a.j)}
+  let engaged=new Set();for(let [i,j] of assignments)if(dist(support[i],ds[j])<1.1&&dist(ds[j],p)>1.25)engaged.add(j);
+  let choices=[-1,-.6,-.25,0,.25,.6,1].map(dx=>{let x=p.x+dx*6,z=p.z+6,clear=Math.min(...ds.map((d,i)=>Math.hypot(x-(d.x+d.vx*.32),z-(d.z+d.vz*.32))+(engaged.has(i)?1.5:0)));return {x,z,v:Math.min(clear,8)-Math.abs(dx)*.9-(Math.abs(x)>26.5?2:0)-(p.vx*dx<0?.35:0)}});
+  let target=choices.sort((a,b)=>b.v-a.v)[0];if(Math.abs(p.x)>24.7&&dist(near,p)<2.4)target=P(Math.sign(p.x)*29,p.z+5);
+  move(p,target,speed,acc,Math.min(6,speed*.7),27,-s[3],goal()+8);
+  ds.forEach((d,i)=>{let lead=cl(dist(d,p)/Math.max(8,speed)*.48,.06,.6),max=(i<base.cv.length?9.8:7.8)*difficulty;
+   move(d,P(p.x+p.vx*lead,p.z+p.vz*lead),engaged.has(i)?max*.52:max,18*difficulty,2,26.65,-s[3],goal()+8)});
+  support.forEach((d,i)=>{if(i===e.i){Object.assign(d,p);return}let j=assignments.get(i),target=j==null?P(cl(p.x+(i%2?5:-5),-25,25),Math.min(goal(),p.z+4)):P(ds[j].x,ds[j].z-.45);move(d,target,i<5?RECEIVERS[i][5]*.86:5.5,13,1.5,26.65,-s[3],goal()+8)});
  }
- const last=isQB?frames.at(-1).runner:frames.at(-1).rx[e.i];e.catchAt=catchAt;e.catchGain=Math.round(catchZ);e.gain=cl(Math.round(last.z),-s[3],goal());if(reason==='TOUCHDOWN')e.gain=goal();else e.gain=Math.min(goal()-1,e.gain);if(!isQB)e.yac=Math.max(0,e.gain-e.catchGain);else e.score=e.gain>=goal()?160:e.gain>=s[2]?125:e.gain>0?70:20;e.deadReason=reason;e.runFrames=frames;e.end=catchAt+(frames.length-1)*DT;return e;
+ const last=isQB?frames.at(-1).runner:frames.at(-1).rx[e.i];e.catchAt=catchAt;e.catchGain=Math.round(catchZ);e.gain=cl(Math.round(last.z),-s[3],goal());
+ if(reason==='TOUCHDOWN')e.gain=goal();else e.gain=Math.min(goal()-1,e.gain);
+ if(!isQB)e.yac=Math.max(0,e.gain-e.catchGain);else e.score=e.gain>=goal()?160:e.gain>=s[2]?125:e.gain>0?70:20;
+ e.deadReason=reason;e.runFrames=frames;e.end=catchAt+(frames.length-1)*DT;return e;
 }
 
 function runInterception(e){
