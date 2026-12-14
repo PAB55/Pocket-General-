@@ -3,7 +3,7 @@
 (function(root){
  const num=v=>v==null||String(v).trim()===''||/^(NA|NULL|NAN)$/i.test(v)?null:Number.isFinite(Number(v))?Number(v):null;
  const flag=v=>/^(true|t)$/i.test(String(v))||num(v)===1;
- const coverage=v=>({COVER0:'Cover 0 blitz',COVER1:'Cover 1',COVER2:'Cover 2',COVER2MAN:'Cover 2 Man','2MAN':'Cover 2 Man',COVER3:'Cover 3',COVER4:'Cover 4',COVER6:'Cover 6',COVER9:'Cover 9'})[String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'')]||null;
+ const coverage=v=>({COVER0:'Cover 0 blitz',COVER1:'Cover 1',COVER2:'Cover 2',COVER2MAN:'Cover 2 Man','2MAN':'Cover 2 Man',COVER3:'Cover 3',COVER4:'Cover 4',QUARTERS:'Cover 4',COVER6:'Cover 6',COVER9:'Cover 9'})[String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'')]||null;
  const deep=c=>({'Cover 0 blitz':0,'Cover 1':1,'Cover 2':2,'Cover 2 Man':2,'Cover 3':3,'Cover 4':4,'Cover 6':3,'Cover 9':3})[c];
  const man=c=>['Cover 0 blitz','Cover 1','Cover 2 Man'].includes(c);
  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
