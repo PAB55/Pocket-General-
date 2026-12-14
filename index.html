@@ -72,8 +72,8 @@
 #pg5 .panel a{color:#e9c675}#pg5 input{width:100%;accent-color:#e9c675}
 #pg5 .foot{border-top:1px solid #33414b;display:flex;justify-content:space-between;align-items:center;padding:12px 0 14px;font-size:10px;color:#8999a8;letter-spacing:1px}
 #pg5 .foot strong{color:#d7b46d}
-@media(max-width:360px){#pg5{padding-left:8px;padding-right:8px}#pg5 .crest{width:33px;height:42px}#pg5 .brandlock{gap:5px}#pg5 .logo{font-size:19px}#pg5 #vscore{font-size:13px}#pg5 .hudcell{padding:9px 3px}#pg5 .hudcell small{font-size:8px}}
-@media(orientation:landscape) and (max-height:600px){#pg5{max-width:1100px;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px, .8fr);grid-template-rows:auto auto auto 1fr auto;gap:0 12px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}#pg5 .top{grid-column:1/-1;padding:5px 0}#pg5 .crest{height:30px;width:28px}#pg5 .logo{font-size:22px}#pg5 .subtitle{font-size:7px}#pg5 .setup{grid-column:2;grid-row:2;padding:5px 0}#pg5 .hud{grid-column:2;grid-row:3}#pg5 .arena{grid-column:1;grid-row:2/5;align-self:start;justify-self:center;width:auto;max-width:100%;height:calc(100svh - 72px);display:flex;justify-content:center}#pg5 canvas{height:100%;width:auto;max-width:100%;object-fit:contain}#pg5 .rush{grid-column:1;grid-row:5;padding:4px 0}#pg5 .controls{grid-column:2;grid-row:4/6;max-height:calc(100svh - 190px);overflow-y:auto;overscroll-behavior:contain}#pg5 .foot{display:none}}
+
+
 #pg5 .career-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:9px 0;border-top:1px solid #42515d}
 #pg5 .career-nav button{font-size:11px;letter-spacing:.5px;min-height:44px}
 #pg5 .career-nav button:first-child{color:#f2d28d;border-color:#af945c}
@@ -87,7 +87,7 @@
 #pg5 .dashsection{margin:15px 0 8px;font-weight:900;font-size:11px;letter-spacing:1px;color:#e8c677}
 #pg5 .gameline{display:grid;grid-template-columns:46px 1fr 84px;align-items:center;gap:6px;padding:9px 3px;border-bottom:1px solid #34434d;font-size:12px}
 #pg5 .gameline strong{text-align:right}#pg5 #dashactions{position:sticky;bottom:-14px;background:#101a24;padding:8px 0}
-@media(orientation:landscape) and (max-height:600px){#pg5 .career-nav{grid-column:1/-1}#pg5 .campaign-hud{grid-column:2;grid-row:3}#pg5:has(.campaign-hud:not([hidden])) .hud{grid-row:4}#pg5:has(.campaign-hud:not([hidden])) .controls{grid-row:5/7}#pg5:has(.campaign-hud:not([hidden])) .arena{grid-row:2/6}#pg5:has(.campaign-hud:not([hidden])) .rush{grid-row:6}}
+
 #pg5 #vpassrating{display:block;font:900 italic 29px/.95 "Avenir Next Condensed","Arial Narrow",Impact,sans-serif;color:#f2d28d;font-variant-numeric:tabular-nums;letter-spacing:-.5px;margin:3px 0 5px}
 #pg5 .pointline{display:flex;align-items:center;justify-content:flex-end;gap:3px;white-space:nowrap}
 #pg5 .pointline #vscore{font:800 11px/1.2 system-ui;color:#d8e0e5}
@@ -99,16 +99,145 @@
 #pg5 .passline small{font-size:9px;letter-spacing:0}
 #pg5 .ratingstrip{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #44535e;border-bottom:1px solid #44535e;margin:0 0 10px;padding:8px 2px}
 #pg5 .ratingstrip strong{font-size:23px;color:#f0d189;font-variant-numeric:tabular-nums}
-@media(max-width:360px){#pg5 #vpassrating{font-size:25px}#pg5 .scorehead small{font-size:8px}#pg5 .pointline #vscore{font-size:10px}}
-@media(orientation:landscape) and (max-height:600px){#pg5 #vpassrating{font-size:22px}#pg5 .passline{grid-column:1;grid-row:auto}#pg5 .passline>div{padding:4px 2px}}
-#pg5 .coach-notes{margin:12px 0}#pg5 .coach-notes section{padding:10px 0;border-top:1px solid #34434d}#pg5 .coach-notes section small{color:#e3bd68;letter-spacing:1px}#pg5 .coach-notes section p{margin:5px 0 0;line-height:1.5;color:#d9e1e5}#pg5 .coach-notes .coach-disclaimer{font-size:10px;color:#9daab4}#pg5 .benchmark-card{border:1px solid #a68a50;border-radius:8px;padding:10px;margin:10px 0;background:linear-gradient(145deg,#25313a,#111b24)}#pg5 .benchmark-card>small{color:#e5c277}#pg5 .benchhero{display:flex;justify-content:space-between;gap:8px;margin:10px 0}#pg5 .benchhero strong{display:block;font-size:17px;color:#f0d189}#pg5 .benchhero small{display:block;margin-top:4px;font-size:9px}#pg5 .benchmark-card p{font-size:12px;line-height:1.4}#pg5 .benchmark-card .coach-disclaimer{font-size:10px;color:#aeb9c4}</style>
+
+
+#pg5 .coach-notes{margin:12px 0}#pg5 .coach-notes section{padding:10px 0;border-top:1px solid #34434d}#pg5 .coach-notes section small{color:#e3bd68;letter-spacing:1px}#pg5 .coach-notes section p{margin:5px 0 0;line-height:1.5;color:#d9e1e5}#pg5 .coach-notes .coach-disclaimer{font-size:10px;color:#9daab4}#pg5 .benchmark-card{border:1px solid #a68a50;border-radius:8px;padding:10px;margin:10px 0;background:linear-gradient(145deg,#25313a,#111b24)}#pg5 .benchmark-card>small{color:#e5c277}#pg5 .benchhero{display:flex;justify-content:space-between;gap:8px;margin:10px 0}#pg5 .benchhero strong{display:block;font-size:17px;color:#f0d189}#pg5 .benchhero small{display:block;margin-top:4px;font-size:9px}#pg5 .benchmark-card p{font-size:12px;line-height:1.4}#pg5 .benchmark-card .coach-disclaimer{font-size:10px;color:#aeb9c4}
+
+/* Responsive layout: intrinsic field proportions, readable controls, no nested gameplay scroll. */
+html,body{width:100%;min-height:100%;margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#pg5{width:100%;max-width:1600px;min-width:0;margin-inline:auto;min-height:100svh;padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#pg5 .top{gap:12px;padding:12px 0;align-items:center}
+#pg5 .brandlock{flex:1;min-width:0;gap:10px}
+#pg5 .brandlock>div{min-width:0}
+#pg5 .logo{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:clamp(21px,5.6vw,34px);font-weight:900;font-style:italic;line-height:1;letter-spacing:-.8px;white-space:normal;overflow-wrap:normal}
+#pg5 .logo em{white-space:nowrap}
+#pg5 .crest{width:40px;height:49px}
+#pg5 .subtitle{font-size:10px;letter-spacing:1.2px;white-space:normal;line-height:1.3}
+#pg5 .scorehead{min-width:100px;text-align:right}
+#pg5 .scorehead>small{font-size:10px;letter-spacing:.5px}
+#pg5 #vpassrating{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:32px;line-height:1.05}
+#pg5 .pointline #vscore{font-size:12px}
+#pg5 .game-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"campaign" "hud" "field" "rush" "pass" "controls" "settings";align-items:start;gap:0;min-width:0;margin-top:12px}
+#pg5 .field-column,#pg5 .control-column{display:contents}
+#pg5 .campaign-hud{grid-area:campaign;min-width:0;flex-wrap:wrap;font-size:12px;line-height:1.4;gap:6px 10px;padding:9px 10px;margin-bottom:10px}
+#pg5 .hud{grid-area:hud;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 12px;overflow:visible}
+#pg5 .hudcell{padding:11px 4px;gap:6px;min-width:0}
+#pg5 .hudcell strong,#pg5 .clock{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:clamp(17px,4.5vw,24px);font-weight:850;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+#pg5 #vconcept{font-size:clamp(15px,3.7vw,20px)}
+#pg5 .hudcell small{font-size:10px;line-height:1.25;letter-spacing:0}
+#pg5 .clockcell{border-radius:0 8px 8px 0}
+#pg5 .arena{grid-area:field;width:100%;max-width:none;height:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-width:0;overflow:hidden}
+#pg5 .fieldtools{order:-1;position:static;inset:auto;pointer-events:auto;background:#111d26;padding:7px 8px;gap:6px;border-bottom:1px solid #687e57;flex-wrap:wrap}
+#pg5 .fieldleft{gap:6px;flex-wrap:wrap}
+#pg5 .fieldtools .mini{min-height:40px;font-size:11px;padding:7px 10px}
+#pg5 .overlay{font-size:10px;letter-spacing:.3px;padding:6px 7px;max-width:100%;overflow-wrap:anywhere}
+#pg5 canvas{display:block;width:100%;height:auto;max-width:100%;max-height:none;aspect-ratio:420/460;object-fit:contain;align-self:center}
+#pg5 .rush{grid-area:rush;padding:12px 2px 8px;gap:12px}
+#pg5 .rush span{font-size:11px;letter-spacing:.6px}
+#pg5 .bar{height:8px}
+#pg5 .passline{grid-area:pass;margin:0 0 12px}
+#pg5 .passline>div{flex-direction:column;align-items:center;gap:3px;padding:8px 4px;white-space:normal;text-align:center;min-width:0}
+#pg5 .passline b{font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+#pg5 .passline small{font-size:10px}
+#pg5 .controls{grid-area:controls;min-width:0;padding:0 0 10px;max-height:none;overflow:visible}
+#pg5 .row,#pg5 .adjust,#pg5 .targets{gap:8px;margin:8px 0 0;min-width:0}
+#pg5 button{min-height:48px;font:800 14px/1.2 system-ui;padding:9px 6px;white-space:normal;overflow-wrap:anywhere}
+#pg5 .adjust button{font-size:13px;letter-spacing:0}
+#pg5 .targets button{min-height:48px;border-radius:9px;font-size:17px}
+#pg5 .controltitle{font-size:12px;letter-spacing:.5px;margin:12px 0 0}
+#pg5 #vactions button:only-child{min-height:54px;font-size:19px}
+#pg5 .message{font-size:14px;line-height:1.45;padding:11px 12px;margin-top:12px}
+#pg5 .game-settings{grid-area:settings;border:1px solid #3b4c58;border-radius:9px;background:#0e1923;margin:8px 0 0;min-width:0}
+#pg5 .game-settings>summary{cursor:pointer;min-height:48px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#f3d38a;font-weight:850;font-size:13px;letter-spacing:.4px;list-style:none}
+#pg5 .game-settings>summary::-webkit-details-marker{display:none}
+#pg5 .game-settings>summary::after{content:"+";font-size:21px;line-height:1}
+#pg5 .game-settings[open]>summary::after{content:"−"}
+#pg5 .setup{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 10px 10px;gap:10px}
+#pg5 .selectbox{min-width:0;padding:8px 9px;gap:4px}
+#pg5 .selectbox label{font-size:11px;letter-spacing:.5px}
+#pg5 select{font-size:16px;min-height:36px}
+#pg5 .config summary{font-size:13px;padding:12px}
+#pg5 .configbody{grid-template-columns:minmax(0,1fr);gap:8px}
+#pg5 #vdata{font-size:12px}
+#pg5 .career-nav{gap:8px;margin:14px 0 0;padding:12px 0;border-top:1px solid #42515d}
+#pg5 .career-nav button{min-height:48px;font-size:13px;letter-spacing:0}
+#pg5 .review-column{min-width:0}
+#pg5 .panel{padding:16px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
+#pg5 .panel p,#pg5 .coach-notes section p,#pg5 .benchmark-card p,#pg5 #dashbody p{font-size:15px;line-height:1.55}
+#pg5 .panel small,#pg5 .dashsection{font-size:11px;letter-spacing:.5px}
+#pg5 .coach-notes section{padding:14px 0}
+#pg5 .coach-notes .coach-disclaimer,#pg5 .benchmark-card .coach-disclaimer{font-size:12px;line-height:1.45}
+#pg5 .scoreline{font-size:14px;gap:12px;align-items:start}
+#pg5 .scoreline>*{min-width:0;overflow-wrap:anywhere}
+#pg5 .scoreline b{flex:none;max-width:55%;text-align:right}
+#pg5 .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:10px;margin:14px 0}
+#pg5 .grid>div{padding:12px 7px;min-width:0;overflow-wrap:anywhere}
+#pg5 .grid strong{font-size:22px;line-height:1.2}
+#pg5 .grid small{display:block;margin-top:5px;font-size:10px;letter-spacing:.15px}
+#pg5 .reporthero,#pg5 .benchhero,#pg5 .ratingstrip{flex-wrap:wrap;gap:12px}
+#pg5 .resulttitle,#pg5 .resultscore{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:clamp(23px,5vw,32px);line-height:1.12}
+#pg5 .benchmark-card{padding:14px}
+#pg5 .benchhero>div{min-width:0;overflow-wrap:anywhere}
+#pg5 .panel details{font-size:14px}
+#pg5 .panel summary{line-height:1.4;padding:4px 0}
+#pg5 dialog{width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 28px);padding:16px;margin:auto;overscroll-behavior:contain}
+#pg5 .dashhead{position:sticky;top:-16px;background:#101a24;z-index:2;padding-top:10px;gap:8px}
+#pg5 #dashactions{bottom:-16px}
+#pg5 .gameline{font-size:14px;grid-template-columns:50px minmax(0,1fr) minmax(80px,auto);gap:8px;padding:10px 4px}
+#pg5 .foot{font-size:11px;padding:14px 0;flex-wrap:wrap;gap:8px}
+@media(max-width:360px){
+ #pg5{padding-left:8px;padding-right:8px}
+ #pg5 .crest{width:31px;height:40px}
+ #pg5 .brandlock{gap:6px}
+ #pg5 .scorehead{min-width:87px}
+ #pg5 .scorehead>small{font-size:9px}
+ #pg5 #vpassrating{font-size:28px}
+ #pg5 .logo{font-size:21px}
+ #pg5 .hudcell{padding:9px 3px}
+ #pg5 .hudcell small{font-size:9px}
+ #pg5 .row,#pg5 .adjust,#pg5 .targets{gap:5px}
+ #pg5 .adjust button,#pg5 .career-nav button{font-size:12px}
+}
+@media(min-width:760px){
+ #pg5{padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
+ #pg5 .game-layout{grid-template-columns:minmax(0,1fr) minmax(320px,1fr);grid-template-areas:"fieldcol controlcol";gap:20px;align-items:start}
+ #pg5 .field-column{display:flex;grid-area:fieldcol;flex-direction:column;min-width:0}
+ #pg5 .control-column{display:flex;grid-area:controlcol;flex-direction:column;min-width:0}
+ #pg5 .arena{width:100%}
+ #pg5 .hudcell strong,#pg5 .clock{font-size:23px}
+ #pg5 #vconcept{font-size:18px}
+ #pg5 .setup .configbody{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+ #pg5 .review-column .panel{padding:24px}
+ #pg5 .review-column .coach-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+ #pg5 .review-column .coach-disclaimer{grid-column:1/-1}
+}
+@media(orientation:landscape) and (min-width:760px) and (max-height:600px){
+ #pg5{padding-top:env(safe-area-inset-top,0px)}
+ #pg5 .top{padding:6px 0}
+ #pg5 .crest{width:32px;height:38px}
+ #pg5 .logo{font-size:26px}
+ #pg5 #vpassrating{font-size:27px}
+ #pg5 .game-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:16px;margin-top:8px}
+ #pg5 .field-column{position:sticky;top:max(0px,env(safe-area-inset-top,0px));align-items:center}
+ #pg5 .arena{width:min(100%,calc((100dvh - 78px)*420/460));min-width:0}
+ #pg5 .fieldtools{padding:5px 6px}
+ #pg5 .fieldtools .mini{min-height:36px;padding:5px 8px}
+ #pg5 .rush{width:100%;max-width:calc((100dvh - 78px)*420/460);padding:8px 0 5px}
+ #pg5 .controls{max-height:none;overflow:visible}
+ #pg5 .control-column .hud{margin-bottom:8px}
+ #pg5 .passline{margin-bottom:6px}
+ #pg5 .passline>div{padding:6px 4px}
+}
+@media(orientation:portrait) and (min-width:760px){
+ #pg5{max-width:1000px}
+ #pg5 .game-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"campaign" "hud" "field" "rush" "pass" "controls" "settings";gap:0}
+ #pg5 .field-column,#pg5 .control-column{display:contents}
+ #pg5 .arena{max-width:760px;justify-self:center}
+}
+</style>
 <div id="pg5">
 <header class="top"><div class="brandlock"><svg class="crest" viewBox="0 0 52 60" aria-label="PG"><path d="M4 5H48V34L26 55 4 34Z" fill="#131e27" stroke="#d9b562" stroke-width="2.5"/><path d="M10 10H43L40 16H17L13 35H7Z" fill="#edcc7b"/><path d="M19 16H36L33 29H22L20 40H14ZM23 21L22 25H29L30 21Z" fill="#edcc7b" fill-rule="evenodd"/><path d="M32 31H43L41 37H35L31 44H36L37 40H43L41 48H24Z" fill="#bd9650"/></svg><div><div class="logo">POCKET <em>GENERAL</em></div><div class="subtitle">QB FILM ROOM</div></div></div><div class="scorehead"><small>PASSER RATING</small><strong id="vpassrating" aria-label="Current passer rating">—</strong><div class="pointline"><strong id="vscore">0 / 1000</strong> <small>PTS</small></div><div class="dots" id="vdots"></div></div></header>
-<div class="setup"><div class="selectbox"><label for="vmode">GAME MODE</label><select id="vmode" aria-label="Game mode"><option value="daily">Daily Five</option><option value="unlimited">Unlimited</option><option value="drive">Full drive</option><option value="season">Season · 17 games</option><option value="career">Career · multi-season</option></select></div><div class="selectbox"><label for="vdef">DIFFICULTY</label><select id="vdef" aria-label="Defense difficulty"><option value="1">Pro defense</option><option value="0.87">Rookie defense</option><option value="1.13">Elite defense</option></select></div><details class="config"><summary>Personnel &amp; season</summary><div class="configbody"><div class="selectbox"><label for="vseason">SEASON</label><select id="vseason"><option value="2026">2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option value="demo">Demo · 2024</option></select></div><div class="selectbox"><label for="vqb">QUARTERBACK</label><select id="vqb" aria-label="Quarterback profile"><option>Josh Allen</option><option>Joe Burrow</option><option>Lamar Jackson</option><option>Patrick Mahomes</option><option>Jared Goff</option></select></div><small id="vdata"></small></div></details></div>
-<div class="campaign-hud" id="campaignhud" hidden></div><div class="hud"><div class="hudcell"><strong id="vdown">3rd &amp; 7</strong><small>SITUATION</small></div><div class="hudcell"><strong id="vspot">OWN 35</strong><small>BALL ON</small></div><div class="hudcell"><strong id="vconcept">FLOOD</strong><small>CONCEPT</small></div><div class="hudcell clockcell"><div class="clock" id="vclock">3.4</div><small>POCKET · S</small></div></div>
-<div class="arena"><canvas id="vfield" width="420" height="460" aria-label="Football field"></canvas><div class="fieldtools"><div class="fieldleft"><button class="mini" id="vcam">HELMET CAM</button><button class="mini" id="vquality" aria-pressed="false" title="Toggle 3840-pixel field rendering">HD</button></div><div class="overlay" id="vtag">ALL-22 / PRE-SNAP</div></div></div>
-<div class="rush"><span>PASS RUSH</span><div class="bar"><div id="vbar"></div></div></div><div class="passline" id="vpassline" aria-label="Current passing statistics"></div>
-<div class="controls"><div class="controltitle" id="vadjustlabel" hidden>PRE-SNAP ADJUSTMENTS</div><div class="adjust" id="vadjust" hidden></div><div class="controltitle" id="vtargetlabel" hidden>SELECT RECEIVER</div><div class="targets" id="vtargets" hidden></div><div class="row" id="vactions"></div><div class="message" id="vmsg" role="status">Loading Pocket General…</div><div class="panel" id="vcoach" hidden></div><div class="panel" id="vfilm" hidden><div style="display:flex;justify-content:space-between;align-items:center"><strong>FILM ROOM</strong><button class="mini" id="vplay">PLAY REPLAY</button></div><input id="vscrub" type="range" min="0" max="1000" value="0" aria-label="Replay timeline"><p id="vtime"></p><p id="vcompare"></p><div id="vfilmnotes"></div></div></div><nav class="career-nav" aria-label="Game navigation"><button id="navplay">PLAY</button><button id="navseason">SEASON</button><button id="navcareer">CAREER</button><button id="navstats">STATS</button></nav><dialog id="pgdash" aria-labelledby="dashname"><header class="dashhead"><div><small>POCKET GENERAL</small><h2 id="dashname">Career</h2></div><button id="dashclose" class="mini">CLOSE</button></header><div id="dashbody"></div><div class="row" id="dashactions"></div></dialog><footer class="foot"><strong>PG / FILM ROOM</strong><span>PERSONAL EDITION</span></footer></div>
+<main class="game-layout"><div class="field-column"><div class="arena"><canvas id="vfield" width="420" height="460" aria-label="Football field"></canvas><div class="fieldtools"><div class="fieldleft"><button class="mini" id="vcam">HELMET CAM</button><button class="mini" id="vquality" aria-pressed="false" title="Toggle 3840-pixel field rendering">HD</button></div><div class="overlay" id="vtag">ALL-22 / PRE-SNAP</div></div></div><div class="rush"><span>PASS RUSH</span><div class="bar"><div id="vbar"></div></div></div></div><div class="control-column"><div class="campaign-hud" id="campaignhud" hidden></div><div class="hud"><div class="hudcell"><strong id="vdown">3rd &amp; 7</strong><small>SITUATION</small></div><div class="hudcell"><strong id="vspot">OWN 35</strong><small>BALL ON</small></div><div class="hudcell"><strong id="vconcept">FLOOD</strong><small>CONCEPT</small></div><div class="hudcell clockcell"><div class="clock" id="vclock">3.4</div><small>POCKET · S</small></div></div><div class="passline" id="vpassline" aria-label="Current passing statistics"></div><div class="controls"><div class="controltitle" id="vadjustlabel" hidden>PRE-SNAP ADJUSTMENTS</div><div class="adjust" id="vadjust" hidden></div><div class="controltitle" id="vtargetlabel" hidden>SELECT RECEIVER</div><div class="targets" id="vtargets" hidden></div><div class="row" id="vactions"></div><div class="message" id="vmsg" role="status">Loading Pocket General…</div></div><details class="game-settings" id="vgamesettings"><summary>GAME SETTINGS <span id="vsettingmode"></span></summary><div class="setup"><div class="selectbox"><label for="vmode">GAME MODE</label><select id="vmode" aria-label="Game mode"><option value="daily">Daily Five</option><option value="unlimited">Unlimited</option><option value="drive">Full drive</option><option value="season">Season · 17 games</option><option value="career">Career · multi-season</option></select></div><div class="selectbox"><label for="vdef">DIFFICULTY</label><select id="vdef" aria-label="Defense difficulty"><option value="1">Pro defense</option><option value="0.87">Rookie defense</option><option value="1.13">Elite defense</option></select></div><details class="config"><summary>Personnel &amp; season</summary><div class="configbody"><div class="selectbox"><label for="vseason">SEASON</label><select id="vseason"><option value="2026">2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option value="demo">Demo · 2024</option></select></div><div class="selectbox"><label for="vqb">QUARTERBACK</label><select id="vqb" aria-label="Quarterback profile"><option>Josh Allen</option><option>Joe Burrow</option><option>Lamar Jackson</option><option>Patrick Mahomes</option><option>Jared Goff</option></select></div><small id="vdata"></small></div></details></div></details></div></main><nav class="career-nav" aria-label="Game navigation"><button id="navplay">PLAY</button><button id="navseason">SEASON</button><button id="navcareer">CAREER</button><button id="navstats">STATS</button></nav><div class="review-column"><div class="panel" id="vcoach" hidden></div><div class="panel" id="vfilm" hidden><div style="display:flex;justify-content:space-between;align-items:center"><strong>FILM ROOM</strong><button class="mini" id="vplay">PLAY REPLAY</button></div><input id="vscrub" type="range" min="0" max="1000" value="0" aria-label="Replay timeline"><p id="vtime"></p><p id="vcompare"></p><div id="vfilmnotes"></div></div></div><dialog id="pgdash" aria-labelledby="dashname"><header class="dashhead"><div><small>POCKET GENERAL</small><h2 id="dashname">Career</h2></div><button id="dashclose" class="mini">CLOSE</button></header><div id="dashbody"></div><div class="row" id="dashactions"></div></dialog><footer class="foot"><strong>PG / FILM ROOM</strong><span>PERSONAL EDITION</span></footer></div>
 <noscript><p style="color:white;padding:16px">Open in Safari with JavaScript enabled to play.</p></noscript>
 <script>window.PG_DATA = null; /* PG_DATA_SLOT */</script>
 <script>
@@ -262,7 +391,7 @@ function currentPassStats(){return {attempts:Math.max(0,att-(phase==='flight'||p
 function updatePassDisplay(){let a=currentPassStats();$('vpassrating').textContent=gameRating(a);$('vpassline').innerHTML=[['C/A',a.completions+'/'+a.attempts],['YDS',a.passYds],['TD',a.td],['INT',a.picks]].map(([k,v])=>'<div><b>'+v+'</b><small>'+k+'</small></div>').join('')}
 function ratingStrip(){let a=currentPassStats();return '<div class="ratingstrip"><div><small>'+ (isCampaign()?'GAME':'SESSION') +' PASSER RATING</small><div><strong>'+gameRating(a)+'</strong></div></div><div style="text-align:right"><small>'+a.completions+'/'+a.attempts+' C/A · '+a.passYds+' YDS</small><div><small>'+a.td+' TD · '+a.picks+' INT</small></div></div></div>'}
 
-function header(){campaignHeader();updatePassDisplay();$('vscore').textContent=isCampaign()?String(total):total+' / '+(mode==='daily'?1000:Math.max(n+1,grades.length)*200);$('vspot').textContent=s[3]<50?'OWN '+s[3]:'OPP '+goal();$('vdown').textContent=s[1]+' & '+s[2];$('vconcept').textContent=s[0];$('vcam').textContent=helmet?'ALL-22 CAM':'HELMET CAM';$('vdots').replaceChildren();for(let i=0;i<(isCampaign()?0:5);i++){let b=document.createElement('i');b.style.background=i<grades.length?(grades[i]>=100?'#e9c675':'#f18583'):i===n%5?'#f5f8fc':'#405265';$('vdots').append(b);}}
+function header(){campaignHeader();updatePassDisplay();$('vsettingmode').textContent=$('vmode').selectedOptions[0]?.textContent||'';$('vscore').textContent=isCampaign()?String(total):total+' / '+(mode==='daily'?1000:Math.max(n+1,grades.length)*200);$('vspot').textContent=s[3]<50?'OWN '+s[3]:'OPP '+goal();$('vdown').textContent=s[1]+' & '+s[2];$('vconcept').textContent=s[0];$('vcam').textContent=helmet?'ALL-22 CAM':'HELMET CAM';$('vdots').replaceChildren();for(let i=0;i<(isCampaign()?0:5);i++){let b=document.createElement('i');b.style.background=i<grades.length?(grades[i]>=100?'#e9c675':'#f18583'):i===n%5?'#f5f8fc':'#405265';$('vdots').append(b);}}
 function adjustButtons(items){let a=$('vadjust');a.hidden=!items.length;$('vadjustlabel').hidden=!items.length;$('vadjustlabel').textContent=phase==='pre'?'PRE-SNAP ADJUSTMENTS':'QUARTERBACK EYES';a.replaceChildren();items.forEach(([label,fn])=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;a.append(b);});}
 function targets(show,fn=choose){let a=$('vtargets');a.hidden=!show;$('vtargetlabel').hidden=!show;a.replaceChildren();if(show)ids.forEach((id,i)=>{let b=document.createElement('button');b.textContent=id;b.title=RECEIVERS[i][0];b.onclick=()=>fn(i);a.append(b);});}
 function preControls(){targets(false);adjustButtons([['MOTION',()=>{msg('Select H or Y to motion across the formation.');targets(true,i=>{startMotion(i);});}],['AUDIBLE',()=>{aud=(aud+1)%plays.length;let a=plays[(n+aud)%plays.length];s[0]=a[0];s[6]=JSON.parse(JSON.stringify(a[6]));s[6][1][0][1]=s[6][2][0][1]=-1.5;preState=null;motion=-1;hot={};buildSim();header();preControls();msg('Audible: '+s[0]+'. Defense retains its original call.');draw();}],['HOT ROUTE',()=>{msg('Select a receiver to change their route.');targets(true,i=>{targets(false);let x=s[6][i][0][0],z=s[6][i][0][1],dir=x<0?1:-1;adjustButtons([['SLANT',()=>setHot(i,'Slant',[[x,z],[x,3],[x+dir*12,12]])],['GO',()=>setHot(i,'Go',[[x,z],[x,10],[x,32]])],['OUT',()=>setHot(i,'Out',[[x,z],[x,8],[cl(x-dir*10,-25,25),8]])],['HITCH',()=>setHot(i,'Hitch',[[x,z],[x,6],[x,5]])]]);});}]]);actions([['SNAP BALL',snap,true]]);}
@@ -270,7 +399,7 @@ function setHot(i,name,a){s[6][i]=a;hot[i]=name;buildSim();preControls();msg(ids
 function prep(){cancelAnimationFrame(raf);s=JSON.parse(JSON.stringify(plays[(n+(isCampaign()?camp.week-1:0))%plays.length]));if(usesDrive()){s[3]=driveSpot;s[1]=['','1st','2nd','3rd','4th'][driveDown];s[2]=Math.min(driveNeed,100-driveSpot);}phase='pre';t=0;preState=null;motionFrames=[];filmAlt=null;lockedBenchmark=null;s[6][1][0][1]=s[6][2][0][1]=-1.5;selectedQB=$('vqb').value;loadReceivers();$('vseason').disabled=false;difficulty=Number($('vdef').value);limit=Math.min(4,s[4]-(difficulty-1)*.7);extended=false;ex=0;eyes=[];motion=-1;hot={};aud=0;pick=-1;flight=record=null;replay=false;pan=0;seedPlay=n+Math.floor(Date.now()/86400000)*3+(isCampaign()?camp.week*101+camp.year*1009:0);buildSim();$('vcoach').hidden=$('vfilm').hidden=true;document.querySelectorAll('#pg5 .setup select').forEach(x=>x.disabled=false);header();msg('<b>Pre-snap:</b> Read the shell, adjust the play, then snap.');preControls();draw();}
 function liveControls(){targets(true);adjustButtons([['LOOK LEFT',()=>look(-1)],['LOOK RIGHT',()=>look(1)]]);actions([['EXTEND PLAY',extend],['SCRAMBLE',run],['THROW AWAY',away]]);if(extended)$('vactions').firstChild.disabled=true;}
 function look(dir){if(phase!=='live')return;sync();if(t>=limit)return sack();eyes.push({at:t,side:dir});buildSim();msg('Looking '+(dir<0?'left':'right')+' — safeties react with a delay.');}
-function snap(){if(phase!=='pre')return;lockedBenchmark=lockSnapBenchmark();phase='live';$('vseason').disabled=true;document.querySelectorAll('#pg5 .setup select').forEach(x=>x.disabled=true);start=performance.now();msg('<b>Tap a receiver to lock your read.</b>');liveControls();raf=requestAnimationFrame(tick);}function sync(){t=(performance.now()-start)/1000;}
+function snap(){if(phase!=='pre')return;$('vgamesettings').open=false;lockedBenchmark=lockSnapBenchmark();phase='live';$('vseason').disabled=true;document.querySelectorAll('#pg5 .setup select').forEach(x=>x.disabled=true);start=performance.now();msg('<b>Tap a receiver to lock your read.</b>');liveControls();raf=requestAnimationFrame(tick);}function sync(){t=(performance.now()-start)/1000;}
 function extend(){if(phase!=='live'||extended)return;sync();if(t>=limit)return sack();extended=true;ex=t;let f=frameAt(t);side=f.ru.filter(p=>p.x>0).length>f.ru.filter(p=>p.x<0).length?-1:1;limit=6.4;buildSim();msg('<b>Outside the pocket.</b> Receivers enter scramble drill.');liveControls();}
 function choose(i){if(phase!=='live')return;sync();if(t>=limit)return sack();cancelAnimationFrame(raf);phase='choose';pick=i;release=t;targets(false);adjustButtons([]);msg('<b>'+ids[i]+' · '+RECEIVERS[i][0]+' · '+release.toFixed(2)+'s.</b> Read locked. Choose your throw.');actions([['BULLET',()=>throwBall('bullet'),true],['TOUCH',()=>throwBall('touch'),true],['LOB',()=>throwBall('lob'),true]]);draw();}
 function lane(p,a,b){let dx=b.x-a.x,dz=b.z-a.z,u=((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1);return u>.15&&u<.85?Math.hypot(p.x-a.x-dx*u,p.z-a.z-dz*u):99;}
@@ -398,12 +527,12 @@ msg('<b>Snap complete.</b> Review the play or continue.');actions([['FILM ROOM',
 function comparison(){let h=history.slice(-100);if(!h.length)return '';if(!seasonData&&$('vseason').value!=='demo')return '<p>'+referenceNotes()+' No real-player comparison until season data is imported.</p>';let u=[h.reduce((a,b)=>a+b.time,0)/h.length,100*h.filter(x=>x.tight).length/h.length,h.reduce((a,b)=>a+b.depth,0)/h.length];let ranks=Object.entries(PROFILES).map(([name,p])=>[name,Math.sqrt(((u[0]-p[0])/.5)**2+((u[1]-p[1])/10)**2+((u[2]-p[2])/5)**2),p]).sort((a,b)=>a[1]-b[1]);let [name,d,p]=ranks[0];return '<details><summary>QB STYLE MATCH · '+name+'</summary><p>'+h.length+' simulated passes · '+(h.length<20?'Preliminary; small sample.':'Rolling 100-pass comparison.')+'</p><div class="scoreline"><span>Release time</span><b>'+u[0].toFixed(2)+' / '+p[0].toFixed(2)+' s</b></div><div class="scoreline"><span>Tight-window proxy</span><b>'+u[1].toFixed(1)+' / '+p[1]+'%</b></div><div class="scoreline"><span>Target depth</span><b>'+u[2].toFixed(1)+' / '+p[2]+' yd</b></div><p>Nearest style by standardized distance, not skill or a probability. '+sourceLabel+'; simulated separation differs from tracking.</p>'+ranks.map(([a,b])=>'<div class="scoreline"><span>'+a+'</span><b>'+b.toFixed(2)+' distance</b></div>').join('')+'</details><details><summary>PLAYER DATA & MODEL NOTES</summary><p>'+referenceNotes()+'</p>'+RECEIVERS.map(r=>'<div class="scoreline"><span>'+r[0]+'</span><b>'+r[1]+' yd · '+r[2]+'%</b></div>').join('')+'<p><a href="https://nflreadr.nflverse.com/articles/dictionary_nextgen_stats.html">Passing data</a> · <a href="https://nflreadr.nflverse.com/reference/load_nextgen_stats.html">Receiving data</a></p></details>';}
 function isLast(){return mode==='daily'?n===4:usesDrive()?driveDone:false;}
 
-function renderFilmNotes(){let e=record,el=$('vfilmnotes');el.replaceChildren();let box=document.createElement('div');box.innerHTML='<div class="dashsection">QB ROOM · '+s[5]+'</div>'+coachHTML(e);el.append(box);if(e.benchmark){let b=e.benchmark.best,ref=document.createElement('div');ref.innerHTML=benchmarkHTML(e);el.append(ref);let view=document.createElement('button');view.className='primary';view.style.width='100%';view.textContent='VIEW PRE-SNAP OPTIMAL WINDOW';view.onclick=()=>{replay=false;cancelAnimationFrame(raf);filmAlt={...b,benchmarkPreview:true};helmet=false;header();t=b.release;$('vplay').textContent='PLAY REPLAY';$('vcompare').textContent='Predicted pre-snap reference: '+ids[b.i]+' · '+b.type+' at '+b.release.toFixed(2)+'s. This is not the recorded play.';filmDraw();$('vfield').scrollIntoView({block:'nearest',behavior:'smooth'});};el.append(view);}if(e.i<0)return;
+function renderFilmNotes(){let e=record,el=$('vfilmnotes');el.replaceChildren();let box=document.createElement('div');box.innerHTML='<div class="dashsection">QB ROOM · '+s[5]+'</div><div class="reporthero"><div class="resulttitle">'+e.result+'</div><div class="resultscore">'+e.score+'<span>/200</span></div></div>'+ratingStrip()+coachHTML(e);el.append(box);if(e.benchmark){let b=e.benchmark.best,ref=document.createElement('div');ref.innerHTML=benchmarkHTML(e);el.append(ref);let view=document.createElement('button');view.className='primary';view.style.width='100%';view.textContent='VIEW PRE-SNAP OPTIMAL WINDOW';view.onclick=()=>{replay=false;cancelAnimationFrame(raf);filmAlt={...b,benchmarkPreview:true};helmet=false;header();t=b.release;$('vplay').textContent='PLAY REPLAY';$('vcompare').textContent='Predicted pre-snap reference: '+ids[b.i]+' · '+b.type+' at '+b.release.toFixed(2)+'s. This is not the recorded play.';filmDraw();$('vfield').scrollIntoView({block:'nearest',behavior:'smooth'});};el.append(view);}if(e.i<0)return;
 let label=document.createElement('div');label.innerHTML='<div class="dashsection">PROGRESSION REVIEW</div><p>Compare all five eligible receivers at your locked release. The order is the modeled decision grade, not the assigned playbook progression. Tap a read to see its lane.</p>';el.append(label);
 for(let a of e.options){let b=document.createElement('button');b.style.cssText='display:block;width:100%;text-align:left;margin:6px 0;padding:8px';b.textContent=ids[a.i]+' · '+routeName(a.i).toUpperCase()+' · '+a.type.toUpperCase()+' · '+a.score+'/200'+(a.i===e.i&&a.type===e.type?' · YOUR THROW':'')+(a===e.best?' · BEST READ':'');b.onclick=()=>{replay=false;cancelAnimationFrame(raf);filmAlt=a;t=e.release;$('vplay').textContent='PLAY REPLAY';filmDraw();$('vcompare').textContent='Alternative '+ids[a.i]+' · '+a.type+' · '+a.score+'/200 · '+a.sep.toFixed(1)+' yd separation';$('vfield').scrollIntoView({block:'nearest',behavior:'smooth'});};el.append(b)}
 let jumps=document.createElement('div');jumps.className='row';for(let [name,time] of [['RELEASE',e.release],['CATCH',e.catchAt],['END',e.end]]){if(time===undefined)continue;let b=document.createElement('button');b.textContent=name;b.onclick=()=>{replay=false;cancelAnimationFrame(raf);filmAlt=null;t=time;$('vplay').textContent='PLAY REPLAY';filmDraw()};jumps.append(b)}el.append(jumps);}
 
-function film(){phase='film';replay=false;filmAlt=null;t=record.release??0;$('vfilm').hidden=false;$('vcoach').hidden=false;msg('<b>Film room.</b> Review the release, catch and end of play. Select an alternative to see its throwing lane.');actions([['RELEASE FRAME',()=>{filmAlt=null;replay=false;cancelAnimationFrame(raf);t=record.release??record.end;filmDraw();}],['BACK TO GRADE',()=>{filmAlt=null;replay=false;cancelAnimationFrame(raf);phase='post';t=record.end;$('vfilm').hidden=true;$('vcoach').hidden=false;msg('Review complete.');actions([['FILM ROOM',film],[isCampaign()&&driveDone?campaignNextLabel():isLast()?'RESULTS':'NEXT SNAP',next,true]]);draw();}]]);$('vcompare').textContent=record.best?'Your target: '+ids[record.i]+' · '+record.type+' | Best modeled: '+ids[record.best.i]+' · '+record.best.type:'Review how the pocket collapsed.';$('vplay').textContent='PLAY REPLAY';renderFilmNotes();filmDraw();}function filmDraw(){$('vscrub').value=cl(1000*t/Math.max(.001,record.end),0,1000);$('vtime').textContent=(filmAlt?.benchmarkPreview?'Predicted reference · ': 'Recorded play · ')+t.toFixed(2)+'s / '+record.end.toFixed(2)+'s'+(record.release!==undefined?' · Release '+record.release.toFixed(2)+'s':'');draw();}$('vscrub').oninput=e=>{filmAlt=null;replay=false;cancelAnimationFrame(raf);t=record.end*Number(e.target.value)/1000;$('vplay').textContent='PLAY REPLAY';filmDraw();};$('vplay').onclick=()=>{if(filmAlt?.benchmarkPreview)t=0;filmAlt=null;if(replay){replay=false;cancelAnimationFrame(raf);$('vplay').textContent='PLAY REPLAY';return;}if(t>=record.end||t===record.release)t=0;replay=true;start=performance.now()-t*1000;$('vplay').textContent='PAUSE';raf=requestAnimationFrame(tick);};
+function film(){phase='film';replay=false;filmAlt=null;t=record.release??0;$('vfilm').hidden=false;$('vcoach').hidden=true;msg('<b>Film room.</b> Review the release, catch and end of play. Select an alternative to see its throwing lane.');actions([['RELEASE FRAME',()=>{filmAlt=null;replay=false;cancelAnimationFrame(raf);t=record.release??record.end;filmDraw();}],['BACK TO GRADE',()=>{filmAlt=null;replay=false;cancelAnimationFrame(raf);phase='post';t=record.end;$('vfilm').hidden=true;$('vcoach').hidden=false;msg('Review complete.');actions([['FILM ROOM',film],[isCampaign()&&driveDone?campaignNextLabel():isLast()?'RESULTS':'NEXT SNAP',next,true]]);draw();}]]);$('vcompare').textContent=record.best?'Your target: '+ids[record.i]+' · '+record.type+' | Best modeled: '+ids[record.best.i]+' · '+record.best.type:'Review how the pocket collapsed.';$('vplay').textContent='PLAY REPLAY';renderFilmNotes();filmDraw();}function filmDraw(){$('vscrub').value=cl(1000*t/Math.max(.001,record.end),0,1000);$('vtime').textContent=(filmAlt?.benchmarkPreview?'Predicted reference · ': 'Recorded play · ')+t.toFixed(2)+'s / '+record.end.toFixed(2)+'s'+(record.release!==undefined?' · Release '+record.release.toFixed(2)+'s':'');draw();}$('vscrub').oninput=e=>{filmAlt=null;replay=false;cancelAnimationFrame(raf);t=record.end*Number(e.target.value)/1000;$('vplay').textContent='PLAY REPLAY';filmDraw();};$('vplay').onclick=()=>{if(filmAlt?.benchmarkPreview)t=0;filmAlt=null;if(replay){replay=false;cancelAnimationFrame(raf);$('vplay').textContent='PLAY REPLAY';return;}if(t>=record.end||t===record.release)t=0;replay=true;start=performance.now()-t*1000;$('vplay').textContent='PAUSE';raf=requestAnimationFrame(tick);};
 function next(){if(isCampaign()){if(camp.pending){phase='done';showCampaignResult();draw();return;}restoreCampaign();return;}if(!isLast()){n++;prep();return;}phase='done';let r=gameRating(currentPassStats());$('vcoach').innerHTML='<small>CHALLENGE COMPLETE</small><div style="font-size:35px;color:#e9c675;font-weight:900">'+r+'</div><small>PASSER RATING</small><p>'+cmp+'/'+att+' · '+yds+' YDS · '+td+' TD · '+int+' INT</p>';msg('<b>'+total+'/1000 decision points.</b>');actions([['PLAY AGAIN',()=>{reset();},true]]);draw();}
 function reset(){n=total=att=cmp=yds=td=int=0;grades=[];driveSpot=25;driveDown=1;driveNeed=10;driveDone=false;mode=$('vmode').value;if(isCampaign()){beginCampaign(mode);return;}camp=null;prep();} $('vseason').onchange=()=>{loadSeason();reset();};$('vmode').onchange=()=>{persist('pg-mode-v1',{mode:$('vmode').value});reset()};$('vqb').onchange=()=>{if(phase==='pre')prep();};$('vdef').onchange=()=>{if(phase==='pre')prep();}; $('vquality').onclick=()=>{ultra=!ultra;$('vquality').textContent=ultra?'4K':'HD';$('vquality').setAttribute('aria-pressed',String(ultra));draw();}; window.addEventListener('resize',()=>draw()); $('vcam').onclick=()=>{helmet=!helmet;header();draw();};let touch=null;cv.addEventListener('pointerdown',e=>{touch={x:e.clientX,y:e.clientY,pan};cv.setPointerCapture?.(e.pointerId);});cv.addEventListener('pointermove',e=>{if(helmet&&touch&&Math.abs(e.clientX-touch.x)>8){pan=cl(touch.pan-(e.clientX-touch.x)*.13,-23,23);draw();}});cv.addEventListener('pointerup',e=>{if(!touch)return;let moved=Math.hypot(e.clientX-touch.x,e.clientY-touch.y);touch=null;if(moved>13||phase!=='live')return;let r=cv.getBoundingClientRect(),scale=Math.min(r.width/W,r.height/H),x=(e.clientX-r.left-(r.width-W*scale)/2)/scale,y=(e.clientY-r.top-(r.height-H*scale)/2)/scale,b=hits.map(h=>({...h,d:Math.hypot(h.x-x,h.y-y)})).sort((a,b)=>a.d-b.d)[0];if(b&&b.d<31)choose(b.i);});cv.addEventListener('pointercancel',()=>touch=null);loadSeason();let lastMode=readStore('pg-mode-v1',{}).mode;if(['season','career'].includes(lastMode)&&campaigns[lastMode]){$('vmode').value=lastMode;reset()}else prep();})();
 </script></body></html>
