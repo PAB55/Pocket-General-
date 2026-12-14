@@ -1,7 +1,12 @@
 name: Refresh NFLverse calibration
-# Paused while hosted runners are unavailable. Local publication does not depend on this job.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-franchise-data.yml'
+  schedule:
+    - cron: '30 12 * * 2'
 permissions:
   contents: write
 concurrency:
@@ -10,30 +15,17 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Synthetic ingestion smoke test
-        run: python3 -u scripts/calibrate_nflverse.py --self-test
-      - name: Build and validate SQLite calibration
-        run: python3 -u scripts/calibrate_nflverse.py --missing-only
-      - name: Fetch current-season situations and NGS
-        if: always()
-        continue-on-error: true
-        run: python3 -u scripts/refresh_2026_franchise_data.py
-      - name: Publish successful snapshots
-        if: always()
+        with:
+          ref: main
+      - name: Build and publish complete 2026 package
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for path in data/calibration data/scenarios/2026.json data/profiles/2026.json; do
-            if test -e "$path"; then git add "$path"; fi
-          done
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Refresh validated NFLverse calibration and source snapshots"
-          git pull --rebase origin main
-          git push origin HEAD:main
-      - name: Record data manifest
-        if: always()
-        run: |
-          if test -f data/calibration/manifest.json; then cat data/calibration/manifest.json >> "$GITHUB_STEP_SUMMARY"; fi
+          python3 scripts/publish_2026.py --publish
+      - name: Record validated manifest
+        run: cat data/manifest-2026.json >> "$GITHUB_STEP_SUMMARY"
