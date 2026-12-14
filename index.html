@@ -966,7 +966,7 @@ function generateScenario(seed,state={},prior=null){
  let formation=choice(r,concept==='MESH'||extraConcepts[concept]?['DOUBLES','TIGHT']:['DOUBLES','TRIPS','BUNCH','TIGHT']),routes=conceptRoutes(concept,need,spot,r,formation);
  let rush=resolveRush(def,state.rush,r),protection=def==='Cover 0 blitz'?1.6+r()*.7:2.5+r()*1.9;if(rush>=5)protection-=.3;
  let defenders=coverageLayout(def,rush).map(([x,z])=>[cl(x+(r()-.5)*3,-25,25),cl(redZoneDepth(z,room,z>20)+(r()-.5)*(room<12?.6:z>20?4:2),.8,Math.min(32,room+6))]);
- let historical=Boolean(state.id),variant=state.tracking?0:def==='Cover 1 Robber'?3:def==='Cover 3 Sim Pressure'?0:def==='Tampa 2'?0:Math.floor(r()*6),info={variant,source:historical?(state.coverage===def?'CHARTED NFL SNAP':state.apiSource==='ESPN'?'ESPN GAME STATE · SIMULATED TACTICS':'HISTORICAL GAME STATE · SIMULATED COVERAGE'):'SIMULATED SITUATION',id:state.id||'SIM-'+seed.toString(36),formation,concept,coverage:def,chartedCoverage:historical&&state.coverage===def,season:state.season,week:state.week,offense:state.offense,defense:state.defense,quarter:state.quarter,seconds:state.seconds,scoreDiff:state.scoreDiff,offScore:state.offScore,defScore:state.defScore,original:state.original,rush,observedFormation:state.formation,observedPersonnel:state.personnel,observedRush:state.rush,observedCoverage:state.coverageRaw,observedTime:state.timeToThrow,observedPressure:state.wasPressure,observedRoute:state.route,observedTarget:state.targetName,observedTargetRole:state.targetRole,conceptSource:reconstruction.source,reconstructedSlot:reconstruction.targetSlot,reconstructedRoute:reconstruction.route,shotgun:state.shotgun,noHuddle:state.noHuddle};
+ let historical=Boolean(state.id),variant=state.tracking?0:def==='Cover 1 Robber'?3:def==='Cover 3 Sim Pressure'?0:def==='Tampa 2'?0:Math.floor(r()*6),info={variant,source:historical?(state.coverage===def&&!state.modeledCoverage?'CHARTED NFL SNAP':state.apiSource==='ESPN'?'ESPN GAME STATE · SIMULATED TACTICS':'HISTORICAL GAME STATE · SIMULATED COVERAGE'):'SIMULATED SITUATION',id:state.id||'SIM-'+seed.toString(36),formation,concept,coverage:def,chartedCoverage:historical&&state.coverage===def&&!state.modeledCoverage,season:state.season,week:state.week,offense:state.offense,defense:state.defense,quarter:state.quarter,seconds:state.seconds,scoreDiff:state.scoreDiff,offScore:state.offScore,defScore:state.defScore,original:state.original,rush,observedFormation:state.formation,observedPersonnel:state.personnel,observedRush:state.rush,observedCoverage:state.coverageRaw,observedTime:state.timeToThrow,observedPressure:state.wasPressure,observedRoute:state.route,observedTarget:state.targetName,observedTargetRole:state.targetRole,conceptSource:reconstruction.source,reconstructedSlot:reconstruction.targetSlot,reconstructedRoute:reconstruction.route,shotgun:state.shotgun,noHuddle:state.noHuddle};
  if(state.tracking){let track=state.tracking,base=bdbFrame(track,bdbDuration(track),state.rush);routes=bdbRoutes(track,spot);defenders=base.cv.map(p=>[p.x,p.z]);rush=state.rush;concept='TRACKED PASS';info={...info,concept,formation:state.formation||'TRACKED',coverage:state.coverage,rush,tracking:track,conceptSource:'five charted receiver routes; tracked movement through original release',source:'BIG DATA BOWL · TRACKED SNAP',chartedCoverage:true};}return {play:[concept,['','1st','2nd','3rd','4th'][down],need,spot,protection,def,routes,defenders,''],info};
 }
 
@@ -1201,7 +1201,7 @@ function pickScenario(key,state){
  let seed=hash32(key),r=rng(seed),year=Number($('vseason').value),eligible=activeScripts().filter(a=>!usedScripts.has(a.id)&&!(isCampaign()&&a.tracking)),source=null;
  if(!state&&eligible.length)source=choice(r,eligible);
  if(state&&eligible.length){let matches=eligible.filter(a=>(!isCampaign()||!camp||a.defense===opponent(camp))&&a.down===state.down&&(a.tracking?a.need===state.need&&a.spot===state.spot:Math.abs(a.need-state.need)<=1&&Math.abs(a.spot-state.spot)<=3));if(matches.length){let real=choice(r,matches);source={...real,spot:state.spot,down:state.down,need:state.need,matched:true}}}
- let modeled=state||{},tendency=null;if(state&&isCampaign()&&camp){let team=opponent(camp),t=teamTendencies(availableChartRows(year),team,year,state);if(t){tendency=selectTeamDefense(t,r);modeled={...state,...tendency,defense:team}}if(source&&source.defense!==team)source=null;}if(isCampaign()&&camp?.roster){if(!source&&!modeled.coverage){modeled={...modeled,coverage:weighted(r,adaptiveCoverageWeights(state,camp)),defense:opponent(camp)};}if(source){source={...source,route:null,targetName:null,targetRole:null};}}let item=generateScenario(seed,source||modeled,isCampaign()?{concept:camp?.recentConcepts?.at(-1)}:lastScenario);if(source?.matched)item.info.source=source.tracking?'BIG DATA BOWL · MATCHED DRIVE':source.coverage?'CHARTED COVERAGE · SIMULATED DRIVE':'HISTORICAL MATCH · SIMULATED DRIVE';else if(tendency?.tendency){item.info.tendency=tendency.tendency;item.info.source='MODELED SNAP · TEAM CHARTED TENDENCIES';}
+ let modeled=state||{},tendency=null;if(state&&isCampaign()&&camp){let team=opponent(camp),t=teamTendencies(availableChartRows(year),team,year,state);if(t){tendency=selectTeamDefense(t,r);modeled={...state,...tendency,defense:team}}if(source&&source.defense!==team)source=null;}if(isCampaign()&&camp?.roster){if(!source&&!modeled.coverage){modeled={...modeled,coverage:weighted(r,adaptiveCoverageWeights(state,camp)),defense:opponent(camp)};}if(source){source={...source,route:null,targetName:null,targetRole:null};}}if(isCampaign()&&camp&&source&&!source.coverage){source.coverage=weighted(r,adaptiveCoverageWeights(state,camp));source.rush=null;source.modeledCoverage=true;}let item=generateScenario(seed,source||modeled,isCampaign()?{concept:camp?.recentConcepts?.at(-1)}:lastScenario);if(source?.matched)item.info.source=source.tracking?'BIG DATA BOWL · MATCHED DRIVE':source.coverageRaw?'CHARTED COVERAGE · SIMULATED DRIVE':'HISTORICAL MATCH · SIMULATED DRIVE';else if(tendency?.tendency){item.info.tendency=tendency.tendency;item.info.source='MODELED SNAP · TEAM CHARTED TENDENCIES';}
  pendingHistoricalKey=source?.id||null;
  scenarioCache.set(key,item);if(scenarioCache.size>80)scenarioCache.delete(scenarioCache.keys().next().value);lastScenario=item.info;return JSON.parse(JSON.stringify(item));
 }
@@ -1227,7 +1227,7 @@ function scoutModeled(state){
  // The generator selects five rushers with probability .18, otherwise four,
  // subject to scheme limits; Cover 0 and the specialty calls have fixed counts.
  let blitz=coverage.reduce((sum,a)=>sum+a.p*(.18*Number(resolveRush(a.name,null,()=>0)>=5)+.82*Number(resolveRush(a.name,null,()=>.99)>=5)),0);
- return {source:'modeled',coverage,man,blitz,rushN:0};
+ let observed=isCampaign()&&camp?observedCoverageSample(state,camp):null;return observed?{source:'calibrated',coverage,man,blitz,rushN:observed.g.rush_n,team:observed.team,year:observed.year,n:observed.g.n,situational:observed.situational}:{source:'modeled',coverage,man,blitz,rushN:0};
 }
 function scoutRank(coverage){return coverage.slice().sort((a,b)=>b.p-a.p||a.name.localeCompare(b.name));}
 function scoutPercent(p){return Number.isFinite(p)?Math.round(p*100)+'%':'—';}
@@ -1243,8 +1243,8 @@ function createSnapScout(){
 function renderScouting(){
  const el=$('vscouting');el.hidden=phase!=='pre'||!snapScout;if(el.hidden)return;
  let a=snapScout,rank=scoutRank(a.coverage),top=rank.slice(0,3),rest=rank.slice(3);
- let historical=a.source==='historical',scope=historical?(a.situational?'Similar situations':'Season-wide')+' · '+a.n+' charted snaps':'Simulator prior · not NFL statistics';
- let source=historical?safeHistory(a.team+' '+a.year):'MODELED';
+ let historical=a.source==='historical',calibrated=a.source==='calibrated',scope=historical?(a.situational?'Similar situations':'Season-wide')+' · '+a.n+' charted snaps':calibrated?'NFLverse '+a.year+' · '+a.n+' charted snaps · adapted by simulator; rush odds modeled':'Simulator prior · not NFL statistics';
+ let source=historical||calibrated?safeHistory(a.team+' '+a.year+(calibrated?' · CAL':'') ):'MODELED';
  el.innerHTML='<details class="scout-details"><summary><span><b>INTEL</b><small>'+source+'</small></span><span>Man <b>'+scoutPercent(a.man)+'</b></span><span>5+ rush <b>'+scoutPercent(a.blitz)+'</b></span><span class="scout-chevron">›</span></summary><div class="scout-expanded">'+rank.map(scoutRow).join('')+'<p class="scouting-note">'+safeHistory(scope)+(historical?' · '+a.rushN+' known rush counts':'')+'. Tendencies only; read the actual shell.</p></div></details>';
 }
 
@@ -1266,7 +1266,7 @@ let PROFILES={},RECEIVERS=genericReceivers(['WR','WR','TE','WR','RB']),sourceLab
 let liveProfiles={},profileRequest=null,profileError=false,profileRetryAt=0;
 const calibrationPacks=new Map(),calibrationPending=new Map(),calibrationRetry=new Map();
 let snapCalibration=null,calibrationMessage='Loading NFLverse calibration…';
-function calibrationYear(){let y=Number($('vseason').value);return Number.isInteger(y)&&y>=2021&&y<=2026?y:2025;}
+function calibrationYear(){let y=Number($('vseason').value);return Number.isInteger(y)&&y>=2018&&y<=2026?y:2025;}
 function validCalibration(p,y){
  let l=p?.league,finite=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b;
  return p?.schema===1&&p.season===y&&Number.isFinite(Date.parse(p.generated_at))&&Number.isInteger(p.meta?.plays)&&p.meta.plays>=1000&&l?.attempts>=500&&finite(l.completion,.4,.85)&&finite(l.interception,.005,.09)&&finite(l.sack,.02,.18)&&finite(l.run_rate,.15,.75)&&p.teams&&Object.keys(p.teams).length>=24&&p.coverage&&p.pacing;
@@ -1286,12 +1286,13 @@ async function loadCalibration(force=false){
  let task=(async()=>{try{let p=await fetchPublishedData('data/calibration/'+y+'.json');if(!validCalibration(p,y))throw Error('invalid snapshot');calibrationPacks.set(y,p);calibrationMessage='Validated NFLverse '+y+' snapshot ready';}catch{calibrationMessage='NFLverse '+y+' snapshot unavailable';}finally{calibrationPending.delete(y);updateScenarioDisplay();}})();
  calibrationPending.set(y,task);return task;
 }
-function observedCoverageWeights(state,c){
- let p=snapCalibration,team=opponent(c),bucket=state.need<=4?'short':state.need>=9?'long':'medium',g=p?.coverage?.[team+':'+state.down+':'+bucket+':'+Number(state.spot>=80)],all=p?.coverage?.[team];
- if(!(g?.n>=20))g=all;if(!(g?.n>=30))return null;
+function observedCoverageSample(state,c){
+ let p=snapCalibration,team=opponent(c),bucket=state.need<=4?'short':state.need>=9?'long':'medium',g=p?.coverage?.[team+':'+state.down+':'+bucket+':'+Number(state.spot>=80)],all=p?.coverage?.[team],situational=g?.n>=20;
+ if(!situational)g=all;if(!(g?.n>=(situational?20:30)))return null;
  let rows=Object.entries(g.counts||{}).filter(([name,n])=>modeledDefenseNames.includes(name)&&Number.isFinite(n)&&n>0);
- return rows.length?rows:null;
+ return rows.length?{rows,g,team,year:p.season,situational}:null;
 }
+function observedCoverageWeights(state,c){return observedCoverageSample(state,c)?.rows||null;}
 function calibratedRosterQuality(c,pos,base){
  let p=availableCalibration(),team=p?.teams?.[c.team],l=p?.league;if(!team||!l)return base;
  let o=team.offense,d=team.defense,delta=0;
