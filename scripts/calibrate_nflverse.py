@@ -7,7 +7,7 @@ from collections import defaultdict, Counter
 from datetime import datetime, timezone
 from pathlib import Path
 ROOT="https://github.com/nflverse/nflverse-data/releases/download"
-YEARS=list(range(2021,2027))
+YEARS=list(range(2026,2017,-1))
 OUT=Path("data/calibration")
 COV={"COVER_0":"Cover 0 blitz","COVER_1":"Cover 1","COVER_2":"Cover 2","COVER_3":"Cover 3","COVER_4":"Cover 4","COVER_6":"Cover 6","COVER_9":"Cover 9","2_MAN":"Cover 2 Man"}
 def num(v):
@@ -117,4 +117,26 @@ def main():
         old=json.loads(p.read_text());manifest["published"][str(old["season"])]={"file":p.name,"generated_at":old["generated_at"],**old["meta"]}
     (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2))
     if not successes:raise SystemExit("No newly validated snapshots; previous files preserved.")
-if __name__=="__main__":main()
+def self_test():
+    import tempfile
+    from unittest.mock import patch
+    db=sqlite3.connect(":memory:")
+    db.executescript("""CREATE TABLE plays(year INTEGER,week INTEGER,game TEXT,play REAL,off TEXT,def TEXT,down INTEGER,need INTEGER,spot INTEGER,kind TEXT,complete INTEGER,pick INTEGER,sack INTEGER,gain REAL,cpoe REAL,attempt INTEGER,qtr INTEGER,seconds INTEGER,drive TEXT,passer TEXT,receiver TEXT,date TEXT,PRIMARY KEY(game,play)); CREATE INDEX season_idx ON plays(year,off,def); CREATE TABLE chart(game TEXT,play REAL,coverage TEXT,rush INTEGER,PRIMARY KEY(game,play));""")
+    fixture=[]
+    for i in range(2000):
+        k=i%100
+        fixture.append({"season_type":"REG","season":"2026","down":"1","ydstogo":"10","yardline_100":"75","week":"1","game_id":"fixture","play_id":str(i+1),"posteam":"BUF","defteam":"NYJ","qb_dropback":"1" if k<65 else "0","play_type":"pass" if k<65 else "run","pass_attempt":"1" if k<60 else "0","complete_pass":"1" if k<40 else "0","interception":"1" if k in (40,41) else "0","sack":"1" if 60<=k<65 else "0","yards_gained":"8" if k<40 else "4" if k>=65 else "0","qtr":"1","quarter_seconds_remaining":"500","drive":"1","passer_player_id":"fixture-qb"})
+    with patch(__name__+".download",return_value=iter(fixture)):
+        meta=ingest(db,2026)
+    assert meta["plays"]==2000
+    p=build(db,2026,meta)
+    assert p["league"]["attempts"]==1200 and abs(p["league"]["completion"]-2/3)<.0001
+    assert p["league"]["runs"]==700 and p["league"]["sack"]>0
+    assert p["teams"]["BUF"]["offense"]["n"]==2000
+    assert p["players"]["fixture-qb:BUF"]["n"]==1200
+    json.dumps(p,allow_nan=False)
+    print("Synthetic SQLite ingestion and export self-test passed (not NFL data).")
+if __name__=="__main__":
+    import sys
+    if "--self-test" in sys.argv:self_test()
+    else:main()
