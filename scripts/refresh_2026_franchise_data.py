@@ -74,7 +74,7 @@ def profiles():
     for kind, keys in fields.items():
         groups = defaultdict(list)
         try:
-            data = rows(f"{ROOT}/nextgen_stats/ngs_{kind}.csv")
+            data = rows(f"{ROOT}/nextgen_stats/ngs_{kind}.csv.gz")
             for a in data:
                 if integer(a.get("season")) != YEAR or a.get("season_type") != "REG":
                     continue
