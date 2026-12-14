@@ -13,7 +13,9 @@ fi
 git pull --ff-only origin main
 python3 scripts/calibrate_nflverse.py --self-test
 python3 scripts/calibrate_nflverse.py --years 2026
-python3 scripts/refresh_2026_franchise_data.py
+if ! python3 scripts/refresh_2026_franchise_data.py; then
+  echo "Optional scenario/NGS refresh failed; validated calibration can still be published." >&2
+fi
 # Confirm the exact snapshot is present, not just a successful shell command.
 python3 - <<'PY'
 import json
@@ -29,7 +31,8 @@ if [[ "${1:-}" != "--publish" ]]; then
   echo "Validated files saved locally. Review them before committing; no push performed."
   exit 0
 fi
-git add data/calibration/2026.json data/calibration/manifest.json data/scenarios/2026.json
+git add data/calibration/2026.json data/calibration/manifest.json
+if [[ -f data/scenarios/2026.json ]]; then git add data/scenarios/2026.json; fi
 if [[ -f data/profiles/2026.json ]]; then git add data/profiles/2026.json; fi
 if git diff --cached --quiet; then echo "No snapshot changes."; exit 0; fi
 git commit -m "Publish validated NFLverse 2026 data from local refresh"
