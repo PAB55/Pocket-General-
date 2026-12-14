@@ -42,11 +42,14 @@ def stats(rows):
         "cpoe":mean([r[5] for r in a if r[5] is not None])}
 def ingest(db,year):
     data=download(f"pbp/play_by_play_{year}.csv.gz")
+    required={'game_id','play_id','season','season_type','down','ydstogo','yardline_100','posteam','defteam','play_type','qb_dropback','pass_attempt','complete_pass','interception','sack','yards_gained','week'}
+    if getattr(data,'fieldnames',None) is not None and not required.issubset(data.fieldnames):
+        raise ValueError(f'Missing NFLverse columns: {sorted(required-set(data.fieldnames))}')
     count=0;last=0;seen=set()
     for a in data:
         if a.get("season_type")!="REG" or n(a,"season")!=year:continue
         down,need,yto=[n(a,k) for k in ("down","ydstogo","yardline_100")]
-        if not(1<=down<=4 and 1<=need<=yto<=99) or n(a,"no_play") or n(a,"qb_kneel") or n(a,"qb_spike"):continue
+        if not(1<=down<=4 and 1<=need<=yto<=99) or a.get('play_type') in ('no_play','qb_kneel','qb_spike') or n(a,'play_deleted') or n(a,"no_play") or n(a,"qb_kneel") or n(a,"qb_spike"):continue
         kind="pass" if n(a,"qb_dropback")==1 and not n(a,"qb_scramble") else "run" if a.get("play_type")=="run" or n(a,"qb_scramble") else ""
         if not kind:continue
         game,play,off,de=a.get("game_id"),n(a,"play_id"),a.get("posteam"),a.get("defteam")
@@ -95,15 +98,19 @@ def build(db,year,meta):
     for pid,team,attempts,comps,picks,cpoe in db.execute("""SELECT passer,off,count(*),sum(complete),sum(pick),avg(cpoe) FROM plays WHERE year=? AND attempt=1 AND passer IS NOT NULL AND passer!='' GROUP BY passer,off HAVING count(*)>=50""",(year,)):
         players[pid+":"+team]={"position":"QB","team":team,"n":attempts,"completion":round(comps/attempts,4),"interception":round(picks/attempts,4),"cpoe":round(cpoe,3) if cpoe is not None else None}
     return {"schema":1,"season":year,"meta":meta,"league":league,"teams":teams,"coverage":cov,"players":players,"pacing":{"n":len(gaps),"runoff_median":round(statistics.median(gaps)-5,2) if gaps else None,"method":"same drive/quarter consecutive scrimmage snap gaps 15–45s minus modeled 5s play; heuristic, not all clock states"}}
-def main():
+def main(years=YEARS, missing_only=False):
     OUT.mkdir(parents=True,exist_ok=True)
     db=sqlite3.connect(":memory:")
     db.executescript("""CREATE TABLE plays(year INTEGER,week INTEGER,game TEXT,play REAL,off TEXT,def TEXT,down INTEGER,need INTEGER,spot INTEGER,kind TEXT,complete INTEGER,pick INTEGER,sack INTEGER,gain REAL,cpoe REAL,attempt INTEGER,qtr INTEGER,seconds INTEGER,drive TEXT,passer TEXT,receiver TEXT,date TEXT,PRIMARY KEY(game,play)); CREATE INDEX season_idx ON plays(year,off,def); CREATE INDEX game_idx ON plays(game,play); CREATE TABLE chart(game TEXT,play REAL,coverage TEXT,rush INTEGER,PRIMARY KEY(game,play));""")
     successes={};failures={}
-    for year in YEARS:
+    for year in years:
+        if missing_only and year != 2026 and (OUT/f'{year}.json').exists():
+            continue
         try:
             meta=ingest(db,year);meta["chart_source_rows"]=chart(db,year) if year<2026 else 0
             pack=build(db,year,meta)
+            if len(pack['teams'])<24 or not .15<=pack['league']['run_rate']<=.75:
+                raise ValueError('Incomplete league snapshot or invalid run rate')
             stamp=datetime.now(timezone.utc).isoformat()
             pack["generated_at"]=stamp
             pack["sources"]=["NFLverse play-by-play: "+ROOT+f"/pbp/play_by_play_{year}.csv.gz"]
@@ -137,6 +144,11 @@ def self_test():
     json.dumps(p,allow_nan=False)
     print("Synthetic SQLite ingestion and export self-test passed (not NFL data).")
 if __name__=="__main__":
-    import sys
-    if "--self-test" in sys.argv:self_test()
-    else:main()
+    import argparse
+    parser=argparse.ArgumentParser(description='Build real NFLverse calibration snapshots')
+    parser.add_argument('--self-test',action='store_true')
+    parser.add_argument('--years',nargs='+',type=int,choices=YEARS,default=YEARS)
+    parser.add_argument('--missing-only',action='store_true',help='Reuse existing historical season exports; always refresh 2026')
+    args=parser.parse_args()
+    if args.self_test:self_test()
+    else:main(args.years,args.missing_only)
