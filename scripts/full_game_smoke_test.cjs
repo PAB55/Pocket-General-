@@ -1,14 +1,14 @@
 'use strict';
 // Synthetic policy drives actual engine and clock functions; no DOM, no empirical claim.
 const fs=require('node:fs'), path=require('node:path');
-function validateSource(source) {
+function validateSource(source, adaptive=false) {
  const lines=source.split('\n');
  const cut=(a,b)=>{const i=lines.findIndex(x=>x.startsWith(a)),j=lines.findIndex((x,k)=>k>i&&x.startsWith(b));if(i<0||j<0)throw Error('Missing section '+a+' '+b);return lines.slice(i,j).join('\n')};
  const get=n=>{const i=lines.findIndex(x=>x.startsWith('function '+n+'('));if(i<0)throw Error('Missing '+n);if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((x,k)=>k>i&&x.startsWith('}'));if(j<0)throw Error('Unterminated '+n);return lines.slice(i,j+1).join('\n')};
  for(const m of source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new Function(m[1]);
  const parts=[get('manScheme'),get('deepCount'),get('deepRole'),get('modeledRole'),get('initialCoverageDepth'),get('coverageLayout'),get('routeFor'),get('noise'),get('plan'),get('copyFrame'),cut('function routeStep','function frameAt'),get('frameAt'),get('samplePosition'),get('leadThrow'),get('ballAt'),get('passReactions'),get('capturePlayers'),get('passContactOdds'),get('releaseAccuracy'),get('receiverCatchChance'),get('resolvePassFlight'),get('visibleBall'),get('tackleContact'),get('runPlayGrade'),get('runAfterCatch'),get('flightSample'),get('interpolateFrame'),get('decisionState'),get('lane'),get('motionDefenseTarget'),get('hash32'),get('rng'),get('blankStats'),get('makeCamp'),get('balanceLeagueHome'),get('leagueCalendar'),get('ensureLeague'),get('leagueFixture'),get('opponent'),get('opponentIdentity'),get('rosterDefense'),get('gameRegulation'),get('consumeGameTime'),get('receivingSpot'),get('runningClockAfter'),get('betweenPlayBurn'),get('opponentPossession'),get('finishRegulation'),get('regulationRemaining'),get('transitionGame'),get('transitionOT'),get('transitionGameCore'),get('lastCampaignGame'),get('recordStats'),get('gameRating'),get('runInterception')];
  const pre="const clubs=['BUF','MIA','NE','NYJ','BAL','CIN','CLE','PIT','HOU','IND','JAX','TEN','DEN','KC','LV','LAC','DAL','NYG','PHI','WAS','CHI','DET','GB','MIN','ATL','CAR','NO','TB','ARI','LAR','SF','SEA'];const leagueDivision=team=>Math.floor(clubs.indexOf(team)/4);let aud=0;const meshTime=at=>{for(let j=Math.ceil(Math.max(.35,at)/DT);j*DT<=Math.min(.85,limit);j++){let v=j*DT;if(dist(frameAt(v).rx[4],qb(v))<=1.25)return v}return null};const footballReadValue=e=>e.decisionValue||0;const P=(x,z)=>({x,z}),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,u)=>a+(b-a)*u,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),ids=['X','H','Y','Z','RB'],goal=()=>100-s[3],man=()=>manScheme(s[5]),isCampaign=()=>false,bdbLiveAt=()=>false,bdbUnchanged=()=>false,calibrationTeam=()=>null;let s,scenarioInfo,sim=[],DT=1/60,seedPlay=1,hot={},eyes=[],extended=false,ex=0,side=0,mir=1,preState=null,motionLog=[],difficulty=1.13,selectedQB='Generic',PROFILES={Generic:[2.8,15,8,0,90,1,7.2]},RECEIVERS=Array.from({length:5},(_,i)=>[ids[i],3,65,8,0,i===4?9.2:i===2?8.7:9.5]),limit=8,t=0,snapCalibration=null,camp=null;";
- const main=function(){
+ const main=function(adaptive){
  const games=[],schemes=['Cover 1','Cover 2','Cover 3','Cover 4','Cover 0 blitz','Cover 2 Man'];
  for(let g=0;g<12;g++){
   let c=makeCamp('season',g+1,[],'BUF'),state={spot:25,down:1,need:10},n=0,r=rng(hash32('fullgame:'+g));
@@ -18,10 +18,10 @@ function validateSource(source) {
    let e={i:-1,gain:0,score:0,end:5},roll=r(),run=roll<.38&&state.down<4;
    if(state.down===4&&!(need<=2&&spot>=45&&spot<65&&r()<.3)){e.result=spot>=60?'FIELD GOAL':'PUNT';e.good=e.result==='FIELD GOAL'&&r()<cl(.55+(spot-60)*.014,.55,.96);}
    else{
-    passStyle=run?'rpo':'standard';buildSim();
+    passStyle=run?'rpo':'standard';protection={slide:0,extra:adaptive&&!run&&nr>=6?1:0};buildSim();
     if(run&&meshTime(0)!==null){e.result='HANDOFF';e.end=meshTime(0);runAfterCatch(e);}
-    else {let at=1.25+r()*1.7;if(at>=limit){e.result='SACK';e.gain=Math.round(qb(limit).z);e.end=limit;}else{
-     let f=frameAt(at),i=f.rx.map((p,j)=>({j,v:Math.min(...f.cv.map(d=>dist(p,d)))-Math.max(0,p.z-need-8)*.09+(r()-.5)*2.5})).sort((a,b)=>b.v-a.v)[0].j;
+    else {let draw=r(),at=adaptive?(nr>=6?.78+draw*.66:1.10+draw*1.35):1.25+draw*1.7;if(at>=limit){e.result='SACK';e.gain=Math.round(qb(limit).z);e.end=limit;}else{
+     let f=frameAt(at),i=f.rx.map((p,j)=>({j,v:Math.min(...f.cv.map(d=>dist(p,d)))-Math.max(0,p.z-need-8)*.09+(r()-.5)*2.5})).filter(p=>!isBlocker(p.j)).sort((a,b)=>b.v-a.v)[0].j;
      let type=f.rx[i].z>17?'lob':f.rx[i].z>8?'touch':'bullet',from=qb(at),aim=leadThrow(from,type,at,time=>route(i,time),1,room+8);
      e=resolvePassFlight({i,type,release:at,from,...aim,pressure:pocketSpace(at),reactions:passReactions(at,aim.travel,aim.target)});if(e.result==='COMPLETE')runAfterCatch(e);else if(e.result==='INTERCEPTION')runInterception(e);Object.assign(e,{score:0,sep:e.actualSeparation??2,read:0,timing:0,pass:0,eyeScore:0,chains:0});}}
    }
@@ -32,8 +32,8 @@ function validateSource(source) {
  }
  return games;
  };
- return new Function(pre+parts.join('\n')+'\nreturn ('+main.toString()+')()')();
+ return new Function('adaptive',pre+parts.join('\n')+'\nreturn ('+main.toString()+')(adaptive)')(adaptive);
 }
 
 
-console.log(JSON.stringify(validateSource(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8')),null,2));
+console.log(JSON.stringify(validateSource(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),process.argv.includes('--adaptive')),null,2));
