@@ -402,6 +402,17 @@ html,body{width:100%;min-height:100%;margin:0;-webkit-text-size-adjust:100%;text
  #pg5 .controls{padding:7px}
  #pg5 .controls button{min-height:44px}
 }
+
+/* Safari toolbar clearance: leave the field geometry alone. */
+#pg5{--control-clearance:max(16px,env(safe-area-inset-bottom,0px));padding-bottom:calc(var(--control-clearance) + 24px)}
+#pg5 .controls{scroll-margin-bottom:var(--control-clearance)}
+#pg5 #vactions,#pg5 #vadjust,#pg5 #vtargets{scroll-margin-bottom:var(--control-clearance)}
+@media(pointer:coarse){
+ #pg5{--control-clearance:max(64px,calc(env(safe-area-inset-bottom,0px) + 20px));padding-bottom:calc(var(--control-clearance) + 32px)}
+ #pg5 .controls button{touch-action:manipulation}
+ #pg5 #vactions button:only-child{min-height:48px}
+}
+
 </style>
 <div id="pg5">
 <header class="top"><div class="brandlock"><svg class="crest" viewBox="0 0 52 60" aria-label="PG"><path d="M4 5H48V34L26 55 4 34Z" fill="#131e27" stroke="#d9b562" stroke-width="2.5"/><path d="M10 10H43L40 16H17L13 35H7Z" fill="#edcc7b"/><path d="M19 16H36L33 29H22L20 40H14ZM23 21L22 25H29L30 21Z" fill="#edcc7b" fill-rule="evenodd"/><path d="M32 31H43L41 37H35L31 44H36L37 40H43L41 48H24Z" fill="#bd9650"/></svg><div><div class="logo">POCKET <em>GENERAL</em></div><div class="subtitle">QB FILM ROOM</div></div></div><div class="scorehead"><small>PASSER RATING</small><strong id="vpassrating" aria-label="Current passer rating">—</strong><div class="pointline"><strong id="vscore">0 / 1000</strong> <small>ARCADE PTS</small></div><div class="dots" id="vdots"></div></div></header><nav class="career-nav" aria-label="Game navigation"><button id="navplay">PLAY</button><button id="navseason">SEASON</button><button id="navcareer">CAREER</button><button id="navstats">STATS</button></nav>
@@ -801,7 +812,32 @@ function player(p,def,i=-1,l=false,isqb=false){
  if(helmet&&i>=0&&r<8){let ly=cl(y-14,140,H-18);g.fillStyle='#142c36ee';g.beginPath();g.roundRect(x-12,ly-7,24,14,4);g.fill();text(ids[i],x,ly,'#f0f8fc',9);hits.push({x,y:ly,i});}
 }
 function draw(){if(root.dataset.phase!==phase){root.dataset.phase=phase;$('vphaselabel').textContent=({pre:'PRE-SNAP',motion:'MOTION',live:'MAKE YOUR READ',choose:'SELECT THROW',flight:'BALL IN FLIGHT',yac:'RUN AFTER CATCH',scramble:'QB SCRAMBLE',post:'PLAY COMPLETE',film:'FILM REVIEW',done:'GAME COMPLETE'})[phase]||phase.toUpperCase();}renderGameBoard();setResolution();hits=[];updateCamera();$('vfieldrange').textContent=helmet?'QB VIEW':Math.round(s[3]+cameraLow)+'–'+Math.round(s[3]+cameraLow+VIEW_YARDS)+' YD';field();if((phase==='pre'||phase==='film')&&!helmet)s[6].forEach(a=>{for(let j=1;j<a.length;j++)line(P(a[j-1][0]*mir,Math.min(a[j-1][1],goal())),P(a[j][0]*mir,Math.min(a[j][1],goal())),'#d0f5f1b5',1.55,[5,4]);});let benchView=phase==='film'&&filmAlt?.benchmarkPreview, q=benchView?filmAlt.from:visualQB(t),f0=benchView?record.benchmark.frame:phase==='motion'?motionFrame(motionClock):visualFrame(t);let ps=f0.cv.map(p=>({p,d:true})).concat(f0.ru.map(p=>({p,d:true,l:true})),f0.ol.map(p=>({p,l:true})),f0.rx.map((p,i)=>({p,i})));ps.sort((a,b)=>b.p.z-a.p.z).forEach(a=>player(a.p,a.d,a.i??-1,a.l));if(!helmet){player(q,false,-1,false,true);}let f=benchView?null:phase==='film'||phase==='post'?record:flight;if(f&&f.runFrames&&t>=f.catchAt){let p=project(f.i<0?q:f0.rx[f.i]);circle(p.x+5,p.y+4,4,'#b87a43','#ffedbb');}else if(f&&f.i>=0&&t>=f.release){let u=cl((t-f.release)/f.travel,0,1),a=project(f.from),b=project(f.target);g.strokeStyle='#ffdc8090';g.lineWidth=2;g.setLineDash([4,4]);g.beginPath();g.moveTo(a.x,a.y);if(helmet)g.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2-(f.type==='lob'?55:f.type==='touch'?30:9),b.x,b.y);else g.lineTo(b.x,b.y);g.stroke();g.setLineDash([]);g.shadowColor='#ffdb85';g.shadowBlur=5*density;let ballP=project(P(mix(f.from.x,f.target.x,u),mix(f.from.z,f.target.z,u)));let lift=Math.max(0,f.height(u*f.travel)-2)*Math.sin(Math.PI*u);if(!helmet&&lift>0)circle(ballP.x,ballP.y,3,'#14231a88');circle(ballP.x,ballP.y-(helmet?f.height(u*f.travel)*Math.min(24,ballP.k*18):lift*4),5,'#f7c073','#fff2b0');g.shadowBlur=0;}if(helmet){g.strokeStyle='#091520';g.lineWidth=11;g.beginPath();g.moveTo(0,22);g.quadraticCurveTo(210,-20,420,22);g.moveTo(0,H-31);g.quadraticCurveTo(210,H+20,420,H-31);g.stroke();}if(phase==='film'&&filmAlt&&(benchView||Math.abs(t-(record.release??0))<.035)){line(filmAlt.from,filmAlt.target,'#ffd775',2.5,[5,3]);let a=project(filmAlt.target);circle(a.x,a.y,13,null,'#ffe18c',2);text(benchView?'PRE-SNAP BEST':'ALT',a.x,a.y-18,'#ffe18c',10);}let shown=phase==='pre'||phase==='motion'?0:phase==='choose'?release:phase==='scramble'?flight.catchAt:Math.min(t,(phase==='film'||phase==='post'?record:flight)?.release??limit),space=pocketSpace(shown),room=cl((space-CONTACT)/6,0,1);$('vclock').textContent=shown.toFixed(1);$('vclock').style.color=phase==='choose'?'#ffdb80':space<2?'#ff9e8d':'#e9c675';$('vbar').style.width=100*room+'%';$('vbar').style.background=space<2?'#e36d60':space<3.5?'#e6b95f':'#a8c17c';$('vtag').textContent=(helmet?'HELMET':'ALL-22')+' / '+(phase==='choose'?'READ LOCKED':phase==='film'?(benchView?'BENCHMARK':'REPLAY'):phase==='motion'?'PRE-SNAP MOTION':phase==='yac'?'RUN AFTER CATCH':phase==='scramble'?'QB SCRAMBLE':phase.toUpperCase());}
-function actions(a){root.dataset.phase=phase;$('vphaselabel').textContent=({pre:'PRE-SNAP',motion:'MOTION',live:'MAKE YOUR READ',choose:'SELECT THROW',flight:'BALL IN FLIGHT',yac:'RUN AFTER CATCH',scramble:'QB SCRAMBLE',post:'PLAY COMPLETE',film:'FILM REVIEW',done:'GAME COMPLETE'})[phase]||phase.toUpperCase();$('vactions').replaceChildren();a.forEach(([name,fn,primary])=>{let b=document.createElement('button');b.textContent=name;b.onclick=fn;if(primary)b.className='primary';$('vactions').append(b);});}function msg(h){$('vmsg').innerHTML=h;}
+
+let controlVisibilityRAF=0,viewportVisibilityRAF=0;
+function controlScrollDelta(bottom,visibleTop,visibleHeight,clearance){return Math.max(0,Math.ceil(bottom-(visibleTop+visibleHeight-clearance)))}
+function keepControlsVisible(force=false){
+ if(!['pre','live','choose'].includes(phase)||$('vgamesettings').open||document.activeElement?.matches?.('input,select,textarea'))return;
+ if(!matchMedia('(pointer:coarse)').matches)return;
+ const rows=['vadjust','vtargets','vactions'].map($).filter(el=>el&&!el.hidden&&el.children.length&&el.getClientRects().length);
+ if(!rows.length)return;
+ let bottom=Math.max(...rows.map(el=>el.getBoundingClientRect().bottom)),top=Math.min(...rows.map(el=>el.getBoundingClientRect().top));
+ const vv=window.visualViewport,visibleTop=vv?.offsetTop||0,visibleHeight=vv?.height||window.innerHeight,clearance=Math.max(64,parseFloat(getComputedStyle(root).paddingBottom)-32||64);
+ if(!force&&top>visibleTop+visibleHeight)return;
+ let delta=controlScrollDelta(bottom,visibleTop,visibleHeight,clearance);
+ if(delta>2)window.scrollTo(window.scrollX,window.scrollY+delta);
+}
+function queueControlsVisible(force=true){
+ cancelAnimationFrame(controlVisibilityRAF);
+ controlVisibilityRAF=requestAnimationFrame(()=>{controlVisibilityRAF=requestAnimationFrame(()=>keepControlsVisible(force))});
+}
+function onControlViewportResize(){
+ cancelAnimationFrame(viewportVisibilityRAF);
+ viewportVisibilityRAF=requestAnimationFrame(()=>keepControlsVisible(false));
+}
+window.visualViewport?.addEventListener('resize',onControlViewportResize);
+window.addEventListener('orientationchange',()=>queueControlsVisible(true));
+
+function actions(a){root.dataset.phase=phase;$('vphaselabel').textContent=({pre:'PRE-SNAP',motion:'MOTION',live:'MAKE YOUR READ',choose:'SELECT THROW',flight:'BALL IN FLIGHT',yac:'RUN AFTER CATCH',scramble:'QB SCRAMBLE',post:'PLAY COMPLETE',film:'FILM REVIEW',done:'GAME COMPLETE'})[phase]||phase.toUpperCase();$('vactions').replaceChildren();a.forEach(([name,fn,primary])=>{let b=document.createElement('button');b.textContent=name;b.onclick=fn;if(primary)b.className='primary';$('vactions').append(b);});queueControlsVisible();}function msg(h){$('vmsg').innerHTML=h;}
 function currentPassStats(){return {attempts:Math.max(0,att-(phase==='flight'||phase==='yac'?1:0)),completions:cmp,passYds:yds,td,picks:int}}
 function updatePassDisplay(){let a=currentPassStats();$('vpassrating').textContent=gameRating(a);$('vpassline').innerHTML=[['C/A',a.completions+'/'+a.attempts],['YDS',a.passYds],['TD',a.td],['INT',a.picks]].map(([k,v])=>'<div><b>'+v+'</b><small>'+k+'</small></div>').join('')}
 function ratingStrip(){let a=currentPassStats();return '<div class="ratingstrip"><div><small>'+ (isCampaign()?'GAME':'SESSION') +' PASSER RATING</small><div><strong>'+gameRating(a)+'</strong></div></div><div style="text-align:right"><small>'+a.completions+'/'+a.attempts+' C/A · '+a.passYds+' YDS</small><div><small>'+a.td+' TD · '+a.picks+' INT</small></div></div></div>'}
