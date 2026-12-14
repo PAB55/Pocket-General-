@@ -468,7 +468,7 @@ async function fetchGamePool(year,force=false){
    apiStatus=pool.length+' ESPN situations in memory';break;
   }
   if(!pool.length)throw Error('No valid completed game returned');
-  if(token===loadToken&&Number($('vseason').value)===year&&canReplace&&phase==='pre'&&oldKey===scenarioKey()&&!aud&&motion<0&&!Object.keys(hot).length&&!scenarioInfo?.season){scenarioCache.delete(oldKey);prep();}
+  if(Number($('vseason').value)===year&&canReplace&&phase==='pre'&&oldKey===scenarioKey()&&!aud&&motion<0&&!Object.keys(hot).length&&!scenarioInfo?.season){scenarioCache.delete(oldKey);prep();}
   updateScenarioDisplay();
  })().catch(()=>{apiStatus='ESPN unavailable or blocked; simulated fallback';updateScenarioDisplay()}).finally(()=>{apiPending.delete(year);updateScenarioDisplay()});
  apiPending.set(year,work);updateScenarioDisplay();return work;
@@ -482,7 +482,7 @@ function maybeFetchScenarios(){
  if(unused.length<10)fetchGamePool(year);
 }
 
-function activeScripts(){let year=Number($('vseason').value),primary=deviceSeasons.get(year)||hostedSeasons.get(year)||scriptLibrary.filter(a=>a.season===year);return primary.length?primary:(apiPool.get(year)||[])}
+function activeScripts(){let year=Number($('vseason').value),primary=deviceSeasons.get(year)||hostedSeasons.get(year)||scriptLibrary.filter(a=>a.season===year);return primary.some(a=>!usedScripts.has(a.id))?primary:(apiPool.get(year)||[])}
 function pickScenario(key,state){
  if(scenarioCache.has(key)){let cached=scenarioCache.get(key);pendingHistoricalKey=cached.info.season?cached.info.id:null;return JSON.parse(JSON.stringify(cached));}
  let seed=hash32(key),r=rng(seed),year=Number($('vseason').value),eligible=activeScripts().filter(a=>!usedScripts.has(a.id)),source=null;
