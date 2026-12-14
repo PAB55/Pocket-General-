@@ -34,7 +34,7 @@ def build(rows, coverage=None):
     coverage = coverage or {}
     out, seen = [], set()
     for r in rows:
-        if r.get("season_type") not in ("REG", "POST") or r.get("play_type") != "pass":
+        if r.get("season_type") not in ("REG", "POST") or (r.get("play_type") != "pass" and integer(r.get("qb_dropback")) != 1):
             continue
         year, down, need, distance = map(integer, (r.get("season"), r.get("down"),
                     r.get("ydstogo"), r.get("yardline_100")))
@@ -48,21 +48,27 @@ def build(rows, coverage=None):
         if key in seen:
             continue
         seen.add(key)
+        chart = coverage.get(key) or {}
         out.append({"id": f"{game}:{play_id}", "season": year,
             "week": integer(r.get("week")) or 0, "offense": str(r.get("posteam") or ""),
             "defense": str(r.get("defteam") or ""), "down": down, "spot": 100-distance,
             "need": need, "quarter": integer(r.get("qtr")) or 0,
             "seconds": integer(r.get("quarter_seconds_remaining")) or 0,
             "scoreDiff": integer(r.get("score_differential")) or 0,
-            "coverage": coverage.get(key)})
+            "coverage": chart.get("coverage"), "coverageRaw": chart.get("coverageRaw"),
+            "formation": chart.get("formation"), "personnel": chart.get("personnel"),
+            "rush": chart.get("rush"), "defenseBox": chart.get("defenseBox"),
+            "shotgun": integer(r.get("shotgun")), "noHuddle": integer(r.get("no_huddle"))})
     return out
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seasons", type=int, nargs="+", default=list(range(2018, 2027)))
-    parser.add_argument("--per-season", type=int, default=1200, help="Stratified sample cap; 0 = all plays")
+    parser.add_argument("--per-season", type=int, default=0, help="Stratified sample cap; 0 = all plays")
     parser.add_argument("--coverage", action="store_true", help="Attempt optional participation-charted coverage")
     parser.add_argument("--output", default="historical_scenarios.json")
+    parser.add_argument("--split", action="store_true", help="Write season-specific files and manifest for the web game")
+    parser.add_argument("--require-all", action="store_true", help="Fail without writing output if any requested season is unavailable")
     args = parser.parse_args()
     if any(y < 2018 or y > 2026 for y in args.seasons) or args.per_season < 0:
         parser.error("Use 2018–2026 and nonnegative cap")
@@ -72,7 +78,8 @@ def main():
         try:
             df = nfl.load_pbp(y)
             cols = ["game_id","play_id","season","season_type","play_type","week","posteam","defteam",
-                    "down","ydstogo","yardline_100","qtr","quarter_seconds_remaining","score_differential"]
+                    "down","ydstogo","yardline_100","qtr","quarter_seconds_remaining","score_differential",
+                    "qb_dropback","shotgun","no_huddle"]
             rows = df.select([c for c in cols if c in df.columns]).to_dicts()
         except Exception as e:
             print(f"{y}: unavailable ({e})")
@@ -82,10 +89,13 @@ def main():
         if args.coverage:
             try:
                 part = nfl.load_participation(y)
-                for a in part.select(["nflverse_game_id","play_id","defense_coverage_type"]).iter_rows(named=True):
-                    code = normalize_coverage(a["defense_coverage_type"])
-                    if code:
-                        cov[(str(a["nflverse_game_id"]),integer(a["play_id"]))] = code
+                cols = ["nflverse_game_id","play_id","defense_coverage_type","offense_formation","offense_personnel","number_of_pass_rushers","defenders_in_box"]
+                for a in part.select([c for c in cols if c in part.columns]).iter_rows(named=True):
+                    raw = a.get("defense_coverage_type")
+                    cov[(str(a["nflverse_game_id"]),integer(a["play_id"]))] = {
+                        "coverage": normalize_coverage(raw), "coverageRaw": raw,
+                        "formation": a.get("offense_formation"), "personnel": a.get("offense_personnel"),
+                        "rush": integer(a.get("number_of_pass_rushers")), "defenseBox": integer(a.get("defenders_in_box"))}
             except Exception as e:
                 print(f"{y}: participation coverage unavailable ({e}); leaving coverage uncharted")
         plays = build(rows, cov)
@@ -108,11 +118,26 @@ def main():
         available.append(y)
         all_plays.extend(plays)
         print(f"{y}: {len(plays)} situations, {sum(bool(p['coverage']) for p in plays)} charted coverages")
-    if not all_plays:
-        raise SystemExit("No real game situations retrieved; existing output untouched")
+    if not all_plays or (args.require_all and missing):
+        raise SystemExit(f"Required data unavailable: {missing}; existing output untouched")
     payload = {"schema":1,"source":"nflverse/nflfastR play-by-play; optional participation charting",
                "attribution":"https://nflreadr.nflverse.com/reference/load_pbp.html",
                "available_seasons":available,"unavailable_seasons":missing,"plays":all_plays}
+    if args.split:
+        directory = Path(args.output)
+        directory.mkdir(parents=True, exist_ok=True)
+        manifest = {k:v for k,v in payload.items() if k != "plays"}
+        manifest["attribution"] = "Play-by-play: nflverse/nflfastR (CC BY 4.0); participation: NFL Next Gen Stats via nflverse through 2022, FTN Data via nflverse 2023 onward (CC BY-SA 4.0). See DATA_SOURCES.md."
+        manifest["seasons"] = {}
+        for y in available:
+            rows = [p for p in all_plays if p["season"] == y]
+            filename = f"{y}.json"
+            path = directory / filename
+            path.write_text(json.dumps({"schema":1,"plays":rows},separators=(",",":"),ensure_ascii=True,allow_nan=False),encoding="utf-8")
+            manifest["seasons"][str(y)] = {"file":filename,"plays":len(rows),"charted_coverage":sum(bool(p["coverage"]) for p in rows),"latest_week":max(p["week"] for p in rows)}
+        (directory / "manifest.json").write_text(json.dumps(manifest,indent=2,allow_nan=False),encoding="utf-8")
+        print(f"Saved {len(all_plays)} situations across {len(available)} seasons")
+        return
     out = Path(args.output)
     tmp = out.with_suffix(".tmp")
     tmp.write_text(json.dumps(payload,separators=(",",":"),ensure_ascii=True,allow_nan=False),encoding="utf-8")
