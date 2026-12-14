@@ -422,7 +422,7 @@ html,body{width:100%;min-height:100%;margin:0;-webkit-text-size-adjust:100%;text
 #pg5 .history-compare p{margin:6px 0;overflow-wrap:anywhere;line-height:1.4;font-size:13px}
 #pg5 .history-final{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #465761}
 #pg5 .history-report>p{font-size:13px;line-height:1.5}
-#pg5 .epa-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;padding:10px;border:1px solid #435661;border-radius:8px;background:#101d27}#pg5 .epa-strip>div{display:grid;gap:4px;min-width:0}#pg5 .epa-strip strong{font-size:26px;color:#e9c675;font-variant-numeric:tabular-nums}#pg5 .epa-note{font-size:12px;line-height:1.45;color:#adbcc7}#pg5 .challenge-summary{padding:8px 0;scroll-margin-top:12px}#pg5 .passline{grid-template-columns:repeat(5,minmax(0,1fr))}#pg5 .passline>div{min-width:0;flex-direction:column;gap:2px}#pg5 .passline small{font-size:9px;white-space:nowrap}@media(max-width:759px) and (orientation:portrait){#pg5 .broadcast canvas{width:100%;height:auto;aspect-ratio:53.33/50;max-height:clamp(245px,calc(100svh - 365px),520px);object-fit:fill}#pg5 .passline>div{flex-direction:column}}#pg5 .grade-explain{margin:12px 0;padding:10px;border:1px solid #435663;border-radius:9px;background:#10202b}#pg5 .grade-item{padding:7px 0;border-bottom:1px solid #344755}#pg5 .grade-item:last-of-type{border:0}#pg5 .grade-item p,#pg5 .alt-read p{font-size:13px;line-height:1.45;margin:7px 0;color:#e1e7ea}#pg5 .grade-item small,#pg5 .alt-read small{font-size:11px;letter-spacing:0;line-height:1.5;color:#b6c5d0}#pg5 .alt-read{border-bottom:1px solid #40515f;padding:5px 0}#pg5 .grade-item .meter{margin:5px 0}</style>
+#pg5 .epa-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;padding:10px;border:1px solid #435661;border-radius:8px;background:#101d27}#pg5 .epa-strip>div{display:grid;gap:4px;min-width:0}#pg5 .epa-strip strong{font-size:26px;color:#e9c675;font-variant-numeric:tabular-nums}#pg5 .epa-note{font-size:12px;line-height:1.45;color:#adbcc7}#pg5 .challenge-summary{padding:8px 0;scroll-margin-top:12px}#pg5 .passline{grid-template-columns:repeat(5,minmax(0,1fr))}#pg5 .passline>div{min-width:0;flex-direction:column;gap:2px}#pg5 .passline small{font-size:9px;white-space:nowrap}@media(max-width:759px) and (orientation:portrait){#pg5 .broadcast canvas{width:100%;height:auto;aspect-ratio:53.33/50;max-height:clamp(245px,calc(100svh - 365px),520px);object-fit:fill}#pg5 .passline>div{flex-direction:column}}#pg5 .grade-explain{margin:12px 0;padding:10px;border:1px solid #435663;border-radius:9px;background:#10202b}#pg5 .grade-item{padding:7px 0;border-bottom:1px solid #344755}#pg5 .grade-item:last-of-type{border:0}#pg5 .grade-item p,#pg5 .alt-read p{font-size:13px;line-height:1.45;margin:7px 0;color:#e1e7ea}#pg5 .grade-item small,#pg5 .alt-read small{font-size:11px;letter-spacing:0;line-height:1.5;color:#b6c5d0}#pg5 .alt-read{border-bottom:1px solid #40515f;padding:5px 0}#pg5 .grade-item .meter{margin:5px 0}#pg5 .adjust{flex-wrap:wrap}#pg5 .adjust button{flex:1 1 28%;min-height:44px;white-space:nowrap}#pg5[data-phase="pre"] .adjust button{font-size:11px}#pg5 .targets button{min-width:0}</style>
 <div id="pg5">
 <header class="top"><div class="brandlock"><svg class="crest" viewBox="0 0 52 60" aria-label="PG"><path d="M4 5H48V34L26 55 4 34Z" fill="#131e27" stroke="#d9b562" stroke-width="2.5"/><path d="M10 10H43L40 16H17L13 35H7Z" fill="#edcc7b"/><path d="M19 16H36L33 29H22L20 40H14ZM23 21L22 25H29L30 21Z" fill="#edcc7b" fill-rule="evenodd"/><path d="M32 31H43L41 37H35L31 44H36L37 40H43L41 48H24Z" fill="#bd9650"/></svg><div><div class="logo">POCKET <em>GENERAL</em></div><div class="subtitle">QB FILM ROOM</div></div></div><div class="scorehead"><small>PASSER RATING</small><strong id="vpassrating" aria-label="Current passer rating">—</strong><div class="pointline"><strong id="vscore">0 / 1000</strong> <small>ARCADE PTS</small></div><div class="dots" id="vdots"></div></div></header><nav class="career-nav" aria-label="Game navigation"><button id="navplay">PLAY</button><button id="navseason">SEASON</button><button id="navcareer">CAREER</button><button id="navstats">STATS</button></nav>
 <main class="game-layout"><div class="field-column"><div class="broadcast"><div class="gamescore" id="vgamescore" aria-label="Football game scoreboard"><div class="score-team offense"><span class="team-ball">●</span><span id="vteamoff">OFF</span><strong id="vteamoffscore">0</strong></div><div class="score-center"><span id="vquarter">Q1</span><strong id="vgameclock">15:00</strong><small id="vscoremode">POSSESSION</small></div><div class="score-team defense"><span id="vteamdef">DEF</span><strong id="vteamdefscore">0</strong></div></div><div class="scenario-caption" id="vscenario"></div><div class="arena"><canvas id="vfield" width="420" height="460" aria-label="Football field"></canvas><div class="fieldtools"><div class="fieldleft"><button class="mini" id="vcam">HELMET CAM</button><button class="mini" id="vquality" aria-pressed="false" title="Toggle 3840-pixel field rendering">HD</button></div><div class="overlay" id="vtag">ALL-22 / PRE-SNAP</div><small id="vfieldrange" aria-label="Visible field range"></small></div></div><div class="hud"><div class="hudcell"><strong id="vdown">3rd &amp; 7</strong><small>SITUATION</small></div><div class="hudcell"><strong id="vspot">OWN 35</strong><small>BALL ON</small></div><div class="hudcell"><strong id="vconcept">FLOOD</strong><small>CONCEPT</small></div><div class="hudcell clockcell"><div class="clock" id="vclock">3.4</div><small>ELAPSED · S</small></div></div><div class="rush"><span>POCKET SPACE</span><div class="bar"><div id="vbar"></div></div></div></div></div><div class="control-column"><div class="campaign-hud" id="campaignhud" hidden></div><div class="passline" id="vpassline" aria-label="Current passing statistics"></div><div class="controls"><div class="commandhead"><span id="vphaselabel">PRE-SNAP</span><small>QB CONTROL</small></div><div class="controltitle" id="vadjustlabel" hidden>PRE-SNAP ADJUSTMENTS</div><div class="adjust" id="vadjust" hidden></div><div class="controltitle" id="vtargetlabel" hidden>SELECT RECEIVER</div><div class="targets" id="vtargets" hidden></div><div class="row" id="vactions"></div><div class="message" id="vmsg" role="status">Loading Pocket General…</div></div><details class="game-settings" id="vgamesettings"><summary>GAME SETTINGS <span id="vsettingmode"></span></summary><div class="setup"><div class="selectbox"><label for="vmode">GAME MODE</label><select id="vmode" aria-label="Game mode"><option value="daily">Daily Five</option><option value="unlimited">Unlimited</option><option value="drive">Full drive</option><option value="season">Season · 17 games</option><option value="career">Career · multi-season</option></select></div><div class="selectbox"><label for="vdef">DIFFICULTY</label><select id="vdef" aria-label="Defense difficulty"><option value="1">Pro defense</option><option value="0.87">Rookie defense</option><option value="1.13">Elite defense</option></select></div><details class="config"><summary>Personnel &amp; season</summary><div class="configbody"><div class="selectbox"><label for="vseason">SEASON</label><select id="vseason"><option value="2026">2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option value="demo">Demo · 2024</option></select></div><div class="selectbox"><label for="vqb">QUARTERBACK</label><select id="vqb" aria-label="Quarterback profile"><option>Josh Allen</option><option>Joe Burrow</option><option>Lamar Jackson</option><option>Patrick Mahomes</option><option>Jared Goff</option></select></div><small id="vdata"></small><div class="scriptimport"><small id="vscriptcount"></small><label for="vscriptfile">IMPORT HISTORICAL GAME SITUATIONS (JSON)</label><input type="file" id="vscriptfile" accept="application/json,.json" multiple><button type="button" id="vapi">FETCH NFL GAME</button><button type="button" id="vchart">LOAD CHARTED COVERAGES</button><label for="vchartfiles">OPTIONAL: MATCHING PARTICIPATION + PBP CSV FILES</label><input type="file" id="vchartfiles" accept=".csv,.gz" multiple><small>Charting: <a href="https://nflreadr.nflverse.com/reference/load_participation.html">NFL Next Gen Stats (through 2022) / FTN Data (2023 onward) via nflverse</a>, CC BY-SA 4.0. Routes and exact alignments are modeled.</small><small>ESPN historical game situations are held in memory only. Actual coverage and routes are not included in this feed.</small><small>Import one or more season JSON files, or the combined library. Imported seasons are saved on this device using IndexedDB. Actual game states also load automatically by selected season when published. Routes and uncharted coverage are simulated. Data: nflverse/nflfastR; participation: NFL Next Gen Stats via nflverse (2018–22), FTN Data via nflverse (2023 onward).</small></div></div></details></div></details></div></main><div class="review-column"><div class="panel" id="vcoach" hidden></div><div class="panel" id="vfilm" hidden><div style="display:flex;justify-content:space-between;align-items:center"><strong>FILM ROOM</strong><button class="mini" id="vplay">PLAY REPLAY</button></div><input id="vscrub" type="range" min="0" max="1000" value="0" aria-label="Replay timeline"><p id="vtime"></p><p id="vcompare"></p><div id="vfilmnotes"></div></div></div><dialog id="pgdash" aria-labelledby="dashname"><header class="dashhead"><div><small>POCKET GENERAL</small><h2 id="dashname">Career</h2></div><button id="dashclose" class="mini">CLOSE</button></header><div id="dashbody"></div><div class="row" id="dashactions"></div></dialog><footer class="foot"><strong>PG / FILM ROOM</strong><span>PERSONAL EDITION</span></footer></div>
@@ -754,17 +754,129 @@ let preState=null, motionFrames=[], motionClock=0, motionDuration=0, motionBegin
 function copyFrame(f){return Object.fromEntries(['rx','cv','ru','ol'].map(k=>[k,f[k].map(p=>P(p.x,p.z))]))}
 function interpolateFrame(a,b,u){return Object.fromEntries(['rx','cv','ru','ol'].map(k=>[k,a[k].map((p,i)=>P(mix(p.x,b[k][i].x,u),mix(p.z,b[k][i].z,u)))]))}
 function motionFrame(time){let x=cl(time/DT,0,motionFrames.length-1),j=Math.floor(x);return interpolateFrame(motionFrames[j],motionFrames[Math.min(j+1,motionFrames.length-1)],x-j)}
-function motionPlan(base,i,dest,zone){let rx=base.rx.map(p=>({...p,vx:0,vz:0})),cv=base.cv.map(p=>({...p,vx:0,vz:0})),frames=[],origin=base.rx[i],dir=Math.sign(dest.x-origin.x),gate=P(origin.x,-3.5),exit=P(dest.x,-3.5),way=[gate,exit,dest],step=0,elapsed=0,nearest=base.cv.map((p,j)=>({j,d:dist(p,origin)})).sort((a,b)=>a.d-b.d)[0].j;
-for(let k=0;k<Math.ceil(13/DT);k++){elapsed=k*DT;frames.push({rx:rx.map(p=>P(p.x,p.z)),cv:cv.map(p=>P(p.x,p.z)),ru:base.ru,ol:base.ol});let p=rx[i],target=way[step];if(dist(p,target)<.24&&Math.hypot(p.vx,p.vz)<1.7&&step<2){step++;target=way[step]}if(step===2&&dist(p,dest)<.12&&Math.hypot(p.vx,p.vz)<.35&&elapsed>1.0)break;move(p,target,7.6,12);
-let lagged=frames[Math.max(0,k-Math.round(.24/DT))].rx[i],delta=lagged.x-origin.x;
-cv.forEach((d,j)=>{let b=base.cv[j];let target=zone?P(cl(b.x+delta*(Math.abs(b.x-origin.x)<15?.18:.055),-25,25),b.z):j===i?P(cl(lagged.x+dir*.4,-25,25),Math.max(.6,lagged.z+3)):P(b.x,b.z);move(d,target,7.4,12)});
+
+let motionHome=[],motionTemplates=[],motionPending=null,motionLog=[];
+const motionClone=a=>a.map(w=>w.slice());
+function resetMotionHome(){motionHome=s[6].map(a=>a[0].slice());motionTemplates=s[6].map(motionClone);motionPending=null;motionLog=[]}
+function motionLabel(i){return ids[i]||'Receiver'}
+function motionRoute(template,dest,flipAcross=true){
+ const old=template[0],flip=flipAcross&&Math.abs(old[0])>=.5&&Math.abs(dest[0])>=.5&&Math.sign(old[0])!==Math.sign(dest[0])?-1:1;
+ return [[dest[0],dest[1]],...template.slice(1).map(w=>[cl(dest[0]+(w[0]-old[0])*flip,-25.8,25.8),cl(w[1],-12,goal()+6)])];
 }
-return frames;
+// The five linemen plus one eligible receiver at each end form a settled seven-man line.
+function settledLegal(points){
+ let line=points.filter(p=>Math.abs(p[1])<.05);
+ return line.length===2&&line.some(p=>p[0]<-7)&&line.some(p=>p[0]>7)&&points.every((p,i)=>Math.abs(p[0])<=25.8&&p[1]<=.05&&p[1]>=-8.5&&(Math.abs(p[0])>=7||p[1]<=-2.2)&&points.every((q,j)=>i===j||Math.hypot(p[0]-q[0],p[1]-q[1])>=2.15)&&Math.hypot(p[0],p[1]+5)>=2.15)
 }
-function startMotion(i){if(phase!=='pre'||i===4||i===0||i===3){msg('Motion an off-ball slot receiver (H or Y). The outside receivers stay on the line.');return}
-let base=copyFrame(frameAt(0)),origin=base.rx[i],sign=origin.x<0?1:-1,choices=[14,17,20,11,5].map(x=>P(x*sign,-1.5)),dest=choices.find(p=>base.rx.every((r,j)=>j===i||dist(p,r)>3.1))||choices[0];
-motionFrames=motionPlan(base,i,dest,!man());motionDuration=(motionFrames.length-1)*DT;motionClock=0;motionBegin=performance.now();motion=i;phase='motion';targets(false);adjustButtons([]);actions([['MOTION IN PROGRESS',()=>{}]]);$('vactions').firstChild.disabled=true;document.querySelectorAll('#pg5 .setup select,#pg5 #vscriptfile').forEach(x=>x.disabled=true);msg('<b>'+ids[i]+' in motion.</b> Watch the defense communicate and adjust.');cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);}
-function finishMotion(){let f=copyFrame(motionFrames.at(-1)),old=s[6][motion],p=f.rx[motion],dx=p.x/mir-old[0][0];s[6][motion]=old.map((w,j)=>j===0?[p.x/mir,p.z]:[cl(w[0]+dx,-25,25),w[1]]);preState=f;phase='pre';motionFrames=[];t=0;buildSim();document.querySelectorAll('#pg5 .setup select,#pg5 #vscriptfile').forEach(x=>x.disabled=false);preControls();msg('<b>Motion complete.</b> Read the new alignment, then snap.');draw();}
+function motionDestinationOptions(points,i,home){
+ let origin=points[i],free=(x,z,ignore=i)=>points.every((p,j)=>j===ignore||Math.hypot(x-p[0],z-p[1])>=2.6)&&Math.hypot(x,z+5)>=2.6;
+ let choices=[['SLOT L',[-9,-12,-15,-18].map(x=>[x,-1.5])],['SLOT R',[9,12,15,18].map(x=>[x,-1.5])],['WIDE L',[-24,-22,-25.5,-20].map(x=>[x,-1.5])],['WIDE R',[24,22,25.5,20].map(x=>[x,-1.5])],['BACKFIELD L',[[-3.5,-5],[-5.8,-5.8],[-2.8,-7.8]]],['BACKFIELD R',[[3.5,-5],[5.8,-5.8],[2.8,-7.8]]]];
+ if(home)choices.push(['ORIGINAL',[home]]);
+ return choices.map(([label,targets])=>{let dest=targets.find(p=>free(p[0],p[1])&&Math.hypot(p[0]-origin[0],p[1]-origin[1])>.35);return dest?{label,dest}:null}).filter(Boolean)
+}
+function settleFormation(points,i,dest,label=''){
+ let out=points.map(p=>p.slice());out[i]=dest.slice();
+ const canLine=j=>Math.abs(out[j][0])>=7.1;
+ const free=(x,z,j)=>out.every((p,k)=>j===k||Math.hypot(x-p[0],z-p[1])>=2.55)&&Math.hypot(x,z+5)>=2.55;
+ let ends=[];
+ for(let side of [-1,1]){
+  const sidePlayers=()=>out.map((p,j)=>({p,j})).filter(({p,j})=>p[0]*side>7.1&&canLine(j));
+  let pool=sidePlayers().filter(({j})=>j!==i||label.startsWith('WIDE')||label==='ORIGINAL'&&Math.abs(dest[1])<.05);
+  // Retain existing end when legal. When the selected player leaves the line, a teammate replaces him.
+  pool.sort((a,b)=>Number(Math.abs(points[b.j][1])<.05)-Number(Math.abs(points[a.j][1])<.05)||Math.abs(b.p[0])-Math.abs(a.p[0]));
+  let end=pool[0]?.j;
+  if(end==null){
+   let spare=out.map((p,j)=>({p,j})).filter(({j,p})=>j!==i&&!ends.includes(j)&&!(Math.abs(p[1])<.05&&p[0]*side<0)&&j!==4).sort((a,b)=>Math.abs(a.p[0]-side*20)-Math.abs(b.p[0]-side*20));
+   for(let a of spare){let x=[21,24,18,15,12].map(v=>v*side).find(x=>free(x,0,a.j));if(x!=null){end=a.j;out[end]=[x,0];break}}
+  }
+  if(end==null||ends.includes(end))return null;
+  ends.push(end);out[end][1]=0;
+ }
+ for(let j=0;j<out.length;j++)if(!ends.includes(j)&&out[j][1]>-1.25)out[j][1]=-1.5;
+ // A selected wide player may be off the line when an eligible end already occupies that side.
+ // Avoid stacked teammates and buried line receivers.
+ for(let j=0;j<out.length;j++)if(!ends.includes(j)&&!free(out[j][0],out[j][1],j)){
+  if(j===i)return null;
+  let q=out[j],choices=[-3,3,-5,5].map(dx=>[cl(q[0]+dx,-25.5,25.5),q[1]]).concat([[q[0],-3.5],[q[0],-6]]);
+  let p=choices.find(p=>(Math.abs(p[0])>=7||p[1]<=-2.2)&&free(p[0],p[1],j));
+  if(!p)return null;out[j]=p;
+ }
+ return settledLegal(out)?out:null;
+}
+function segmentClear(a,b,obstacles){
+ let dx=b.x-a.x,dz=b.z-a.z,den=dx*dx+dz*dz;
+ return obstacles.every(o=>{let u=den?cl(((o.x-a.x)*dx+(o.z-a.z)*dz)/den,0,1):0;return Math.hypot(o.x-a.x-dx*u,o.z-a.z-dz*u)>=1.18})
+}
+function motionPath(base,i,dest){
+ let origin=base.rx[i],obstacles=base.rx.filter((_,j)=>j!==i).concat(base.ol,[P(0,-5)]);
+ let paths=[[dest],...[ -2.9,-3.8,-6.8,-8.2].map(z=>[P(origin.x,z),P(dest.x,z),dest])];
+ // Try straight lateral/diagonal routes first and prefer a clear lane behind the line.
+ let valid=paths.filter(path=>path.every((p,k)=>p.z<=.05&&segmentClear(k?path[k-1]:origin,p,obstacles))).sort((a,b)=>a.reduce((n,p,k)=>n+dist(k?a[k-1]:origin,p),0)-b.reduce((n,p,k)=>n+dist(k?b[k-1]:origin,p),0));
+ if(valid.length)return valid[0].filter((p,k,a)=>dist(k?a[k-1]:origin,p)>.02);
+ // Find a clear piecewise path through a small grid of legal backfield lanes.
+ let nodes=[origin,dest];for(let x=-25;x<=25;x+=2.5)for(let z of [-1.5,-3,-4,-6.5,-8.2])if(obstacles.every(o=>dist(P(x,z),o)>=1.3))nodes.push(P(x,z));
+ let cost=nodes.map(()=>Infinity),prev=nodes.map(()=>-1),done=new Set();cost[0]=0;
+ for(let k=0;k<nodes.length;k++){
+  let u=-1;for(let j=0;j<nodes.length;j++)if(!done.has(j)&&(u<0||cost[j]<cost[u]))u=j;
+  if(u<0||!Number.isFinite(cost[u]))break;if(u===1){let path=[];for(let j=1;j!==0;j=prev[j])path.unshift(nodes[j]);return path}
+  done.add(u);for(let j=1;j<nodes.length;j++)if(!done.has(j)&&segmentClear(nodes[u],nodes[j],obstacles)){let v=cost[u]+dist(nodes[u],nodes[j]);if(v<cost[j]){cost[j]=v;prev[j]=u}}
+ }
+ return null
+}
+function motionPlan(base,i,dest,zone){
+ let path=motionPath(base,i,dest);if(!path)return null;
+ let origin=base.rx[i],rx=base.rx.map(p=>P(p.x,p.z)),cv=base.cv.map(p=>({...p,vx:0,vz:0})),positions=[P(origin.x,origin.z)],from=origin;
+ // Cosine easing on each segment, preserving finite speed and a fully settled formation at the snap.
+ for(let to of path){let d=dist(from,to),duration=Math.max(.28,Math.PI*d/(2*6.6),Math.PI*Math.sqrt(d/(2*12))),steps=Math.ceil(duration/DT);
+  for(let j=1;j<=steps;j++){let u=(1-Math.cos(Math.PI*j/steps))/2;positions.push(P(mix(from.x,to.x,u),mix(from.z,to.z,u)))}from=to
+ }
+ for(let j=0;j<Math.ceil(1/DT);j++)positions.push(P(dest.x,dest.z));
+ let frames=[],iq=defenseIQ(difficulty),nearest=base.cv.map((p,j)=>({j,d:dist(p,origin)})).sort((a,b)=>a.d-b.d)[0]?.j;
+ for(let k=0;k<positions.length;k++){
+  rx[i]=positions[k];
+  frames.push({rx:rx.map(p=>P(p.x,p.z)),cv:cv.map(p=>P(p.x,p.z)),ru:base.ru,ol:base.ol});
+  let delayed=positions[Math.max(0,k-Math.round(iq.recognition/DT))],delta=delayed.x-origin.x;
+  cv.forEach((d,j)=>{let b=base.cv[j],responsible=i<5&&i<base.cv.length?i:nearest,deep=s[7][j]?.[1]>20;
+   let target=zone?P(cl(b.x+delta*(deep?.06:Math.abs(b.x-origin.x)<15?.24:.08),-25,25),b.z):j===responsible?P(cl(delayed.x+(delayed.x<0?.45:-.45),-25,25),Math.max(.65,delayed.z+2.3)):P(b.x,b.z);
+   move(d,target,7.4,12)
+  });
+ }
+ return frames;
+}
+function planFormationMotion(base,points,i){
+ let wanted=points.map(p=>P(p[0]*mir,p[1])),current=copyFrame(base),frames=[current],remaining=wanted.map((p,j)=>({p,j})).filter(({p,j})=>dist(p,current.rx[j])>.05),moved=[];
+ // Move the companion end first where possible, then the requested player. All players finish stationary.
+ while(remaining.length){
+  let candidates=remaining.slice().sort((a,b)=>Number(a.j===i)-Number(b.j===i)),chosen=null,part=null;
+  for(let a of candidates){if(current.rx.some((p,j)=>j!==a.j&&dist(p,a.p)<1.8))continue;let f=motionPlan(current,a.j,a.p,!man());if(f){chosen=a;part=f;break}}
+  if(!chosen)return null;
+  frames.push(...part.slice(1));current=copyFrame(part.at(-1));moved.push(chosen.j);remaining=remaining.filter(a=>a.j!==chosen.j);
+ }
+ return {frames,moved};
+}
+function showMotionDestinations(i){
+ if(phase!=='pre')return;
+ let points=s[6].map(a=>a[0]),choices=motionDestinationOptions(points,i,motionHome[i]).map(o=>({...o,points:settleFormation(points,i,o.dest,o.label)})).filter(o=>o.points);
+ targets(false);
+ adjustButtons(choices.map(o=>[o.label,()=>startMotion(i,o)]).concat([['CANCEL',preControls]]));
+ $('vadjustlabel').textContent=motionLabel(i)+' · CHOOSE ALIGNMENT';
+ msg('<b>'+motionLabel(i)+'</b> · Pick a slot, wide or backfield position. Another receiver will shift onto the line when needed.');queueControlsVisible();
+}
+function startMotion(i,option){
+ if(phase!=='pre'||i<0||i>=5)return;if(!option){showMotionDestinations(i);return}
+ let base=copyFrame(frameAt(0)),points=settleFormation(s[6].map(a=>a[0]),i,option.dest,option.label);
+ if(!points){msg('That shift would leave an illegal or crowded formation. Choose another position.');return}
+ let plan=planFormationMotion(base,points,i);if(!plan||plan.frames.length<2){msg('No clear motion path for that shift. Choose another alignment.');return}
+ motionPending={points,moved:plan.moved,i,label:option.label};motionFrames=plan.frames;motionDuration=(motionFrames.length-1)*DT;motionClock=0;motionBegin=performance.now();motion=i;phase='motion';targets(false);adjustButtons([]);actions([['SHIFT IN PROGRESS',()=>{}]]);$('vactions').firstChild.disabled=true;
+ document.querySelectorAll('#pg5 .setup select,#pg5 #vscriptfile').forEach(x=>x.disabled=true);msg('<b>'+motionLabel(i)+' → '+option.label+'.</b> '+(plan.moved.length>1?'Companion alignment shifts preserve eligibility. ':'')+'Watch the defense adjust.');cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+}
+function finishMotion(){
+ let pending=motionPending;if(!pending)return;
+ let f=copyFrame(motionFrames.at(-1));for(let j of pending.moved)s[6][j]=motionRoute(motionTemplates[j]||s[6][j],pending.points[j]);
+ preState=f;phase='pre';motionFrames=[];motionPending=null;t=0;motionLog.push({player:pending.i,label:pending.label,moved:pending.moved.slice()});buildSim();
+ document.querySelectorAll('#pg5 .setup select,#pg5 #vscriptfile').forEach(x=>x.disabled=false);preControls();msg('<b>'+motionLabel(pending.i)+' · '+pending.label+'.</b> Formation set. '+(pending.moved.length>1?'Eligible ends adjusted. ':'')+'Read the defense, then snap.');draw();
+}
+
 function routeStep(p,i,time,q){let a=plan(i),j=Math.min(p.wp,a.length-1),w=a[j],target=P(w[0]*mir,Math.min(w[1],goal()+3)),max=RECEIVERS[i][5],acc=14+RECEIVERS[i][1];if(extended&&time>ex+.45){target=P(cl(q.x+(i%2?10:-12)+(i-2)*3,-25,25),Math.min(goal()+3,p.z+(i===4?2:6)));move(p,target,max,acc);return}
 if(j<a.length-1){let next=a[j+1],prev=a[j-1],ux=w[0]-prev[0],uz=w[1]-prev[1],vx=next[0]-w[0],vz=next[1]-w[1],angle=Math.acos(cl((ux*vx+uz*vz)/(Math.hypot(ux,uz)*Math.hypot(vx,vz)||1),-1,1)),d=dist(p,target),corner=cl(max*(1-angle/Math.PI*.84),1.8,max);if(d<.55||(d<1.5&&angle<.35)){p.wp++;w=a[p.wp];target=P(w[0]*mir,Math.min(w[1],goal()+3));}else{max=Math.min(max,Math.sqrt(corner*corner+2*acc*d));}}
 move(p,target,max,acc,j<a.length-1?1.8:0);}
@@ -899,13 +1011,13 @@ function ratingStrip(){let a=currentPassStats();return '<div class="ratingstrip"
 
 function header(){campaignHeader();updatePassDisplay();updateScenarioDisplay();$('vsettingmode').textContent=$('vmode').selectedOptions[0]?.textContent||'';$('vscore').textContent=isCampaign()?String(total):total+' / '+(mode==='daily'?1000:Math.max(n+1,grades.length)*200);$('vspot').textContent=s[3]<50?'OWN '+s[3]:'OPP '+goal();$('vdown').textContent=s[1]+' & '+s[2];$('vconcept').textContent=s[0];$('vcam').textContent=helmet?'ALL-22 CAM':'HELMET CAM';$('vdots').replaceChildren();for(let i=0;i<(isCampaign()?0:5);i++){let b=document.createElement('i');b.style.background=i<grades.length?(grades[i]>=100?'#e9c675':'#f18583'):i===n%5?'#f5f8fc':'#405265';$('vdots').append(b);}}
 function adjustButtons(items){let a=$('vadjust');a.hidden=!items.length;$('vadjustlabel').hidden=!items.length;$('vadjustlabel').textContent=phase==='pre'?'PRE-SNAP ADJUSTMENTS':'QUARTERBACK EYES';a.replaceChildren();items.forEach(([label,fn])=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;a.append(b);});}
-function targets(show,fn=choose){let a=$('vtargets');a.hidden=!show;$('vtargetlabel').hidden=!show;a.replaceChildren();if(show)ids.forEach((id,i)=>{let b=document.createElement('button');b.textContent=id;b.title=RECEIVERS[i][0];b.onclick=()=>fn(i);a.append(b);});}
-function preControls(){targets(false);adjustButtons([['MOTION',()=>{msg('Select H or Y to motion across the formation.');targets(true,i=>{startMotion(i);});}],['AUDIBLE',()=>{aud++;let pool=conceptNames.filter(c=>c!==s[0]),r=rng(hash32(scenarioKey()+':aud:'+aud));s[0]=choice(r,pool);s[6]=conceptRoutes(s[0],s[2],s[3],r,scenarioInfo.formation);s[6][1][0][1]=s[6][2][0][1]=-1.5;preState=null;motion=-1;hot={};buildSim();header();preControls();msg('Audible: '+s[0]+'. Defense retains its original call.');draw();}],['HOT ROUTE',()=>{msg('Select a receiver to change their route.');targets(true,i=>{targets(false);let x=s[6][i][0][0],z=s[6][i][0][1],dir=x<0?1:-1;adjustButtons([['SLANT',()=>setHot(i,'Slant',[[x,z],[x,3],[x+dir*12,12]])],['GO',()=>setHot(i,'Go',[[x,z],[x,10],[x,Math.min(60,goal()+6)]])],['OUT',()=>setHot(i,'Out',[[x,z],[x,8],[cl(x-dir*10,-25,25),8]])],['HITCH',()=>setHot(i,'Hitch',[[x,z],[x,6],[x,5]])]]);});}]]);actions([['SNAP BALL',snap,true]]);}
-function setHot(i,name,a){s[6][i]=a;hot[i]=name;buildSim();preControls();msg(ids[i]+' hot route: '+name);draw();}
-function prep(){cancelAnimationFrame(raf);let item=pickScenario(scenarioKey(),usesDrive()?{spot:driveSpot,down:driveDown,need:Math.min(driveNeed,100-driveSpot)}:null);s=item.play;scenarioInfo=item.info;phase='pre';t=0;preState=null;motionFrames=[];filmAlt=null;lockedBenchmark=null;s[6][1][0][1]=s[6][2][0][1]=-1.5;selectedQB=$('vqb').value;loadReceivers();setupGameBoard();snapEPTable=epTables.get(Number($('vseason').value))||null;$('vseason').disabled=false;difficulty=Number($('vdef').value);limit=MAX_LIVE;extended=false;ex=0;eyes=[];motion=-1;hot={};aud=0;pick=-1;flight=record=null;replay=false;pan=0;seedPlay=hash32(scenarioKey()+':'+scenarioInfo.id);buildSim();$('vcoach').hidden=$('vfilm').hidden=true;document.querySelectorAll('#pg5 .setup select').forEach(x=>x.disabled=false);header();msg('<b>Pre-snap:</b> Read the shell, adjust the play, then snap. The rush determines how long you have.');preControls();draw();maybeFetchScenarios();}
+function targets(show,fn=choose){let a=$('vtargets');a.hidden=!show;$('vtargetlabel').hidden=!show;a.replaceChildren();if(show)$('vtargetlabel').textContent='ELIGIBLE RECEIVERS';if(show)ids.forEach((id,i)=>{let b=document.createElement('button');b.textContent=id;b.title=RECEIVERS[i][0];b.onclick=()=>fn(i);a.append(b);});}
+function preControls(){targets(false);adjustButtons([['MOTION',()=>{msg('Select any eligible receiver: X, H, Y, Z or RB.');targets(true,showMotionDestinations);$('vtargetlabel').textContent='SELECT PLAYER TO SHIFT';queueControlsVisible();}],['AUDIBLE',()=>{aud++;let pool=conceptNames.filter(c=>c!==s[0]),r=rng(hash32(scenarioKey()+':aud:'+aud));s[0]=choice(r,pool);s[6]=conceptRoutes(s[0],s[2],s[3],r,scenarioInfo.formation);s[6][1][0][1]=s[6][2][0][1]=-1.5;preState=null;motion=-1;hot={};resetMotionHome();buildSim();header();preControls();msg('Audible: '+s[0]+'. Defense retains its original call.');draw();}],['HOT ROUTE',()=>{msg('Select a receiver to change their route.');targets(true,i=>{targets(false);let x=s[6][i][0][0],z=s[6][i][0][1],dir=x<0?1:-1;adjustButtons([['SLANT',()=>setHot(i,'Slant',[[x,z],[x,3],[x+dir*12,12]])],['GO',()=>setHot(i,'Go',[[x,z],[x,10],[x,Math.min(60,goal()+6)]])],['OUT',()=>setHot(i,'Out',[[x,z],[x,8],[cl(x-dir*10,-25,25),8]])],['HITCH',()=>setHot(i,'Hitch',[[x,z],[x,6],[x,5]])]]);});}]]);actions([['SNAP BALL',snap,true]]);}
+function setHot(i,name,a){s[6][i]=a;motionTemplates[i]=motionClone(a);hot[i]=name;buildSim();preControls();msg(ids[i]+' hot route: '+name);draw();}
+function prep(){cancelAnimationFrame(raf);let item=pickScenario(scenarioKey(),usesDrive()?{spot:driveSpot,down:driveDown,need:Math.min(driveNeed,100-driveSpot)}:null);s=item.play;scenarioInfo=item.info;phase='pre';t=0;preState=null;motionFrames=[];filmAlt=null;lockedBenchmark=null;s[6][1][0][1]=s[6][2][0][1]=-1.5;resetMotionHome();selectedQB=$('vqb').value;loadReceivers();setupGameBoard();snapEPTable=epTables.get(Number($('vseason').value))||null;$('vseason').disabled=false;difficulty=Number($('vdef').value);limit=MAX_LIVE;extended=false;ex=0;eyes=[];motion=-1;hot={};aud=0;pick=-1;flight=record=null;replay=false;pan=0;seedPlay=hash32(scenarioKey()+':'+scenarioInfo.id);buildSim();$('vcoach').hidden=$('vfilm').hidden=true;document.querySelectorAll('#pg5 .setup select').forEach(x=>x.disabled=false);header();msg('<b>Pre-snap:</b> Read the shell, adjust the play, then snap. The rush determines how long you have.');preControls();draw();maybeFetchScenarios();}
 function liveControls(){targets(true);adjustButtons([['LOOK LEFT',()=>look(-1)],['LOOK RIGHT',()=>look(1)]]);actions([['EXTEND PLAY',extend],['SCRAMBLE',run],['THROW AWAY',away]]);if(extended)$('vactions').firstChild.disabled=true;}
 function look(dir){if(phase!=='live')return;sync();if(pocketClosed())return closePocket();eyes.push({at:t,side:dir});buildSim();msg('Looking '+(dir<0?'left':'right')+' — safeties react with a delay.');}
-function snap(){if(phase!=='pre')return;$('vgamesettings').open=false;lockedBenchmark=lockSnapBenchmark();if(pendingHistoricalKey){usedScripts.add(pendingHistoricalKey);persist(USED_KEY,[...usedScripts])}phase='live';$('vseason').disabled=true;document.querySelectorAll('#pg5 .setup select').forEach(x=>x.disabled=true);start=performance.now();msg('<b>Tap a receiver to lock your read.</b>');liveControls();raf=requestAnimationFrame(tick);}function sync(){t=(performance.now()-start)/1000;}
+function snap(){if(phase!=='pre')return;if(motionLog.length&&!settledLegal(s[6].map(a=>a[0]))){msg('Formation must be set with two eligible ends before the snap.');return;}$('vgamesettings').open=false;lockedBenchmark=lockSnapBenchmark();if(pendingHistoricalKey){usedScripts.add(pendingHistoricalKey);persist(USED_KEY,[...usedScripts])}phase='live';$('vseason').disabled=true;document.querySelectorAll('#pg5 .setup select').forEach(x=>x.disabled=true);start=performance.now();msg('<b>Tap a receiver to lock your read.</b>');liveControls();raf=requestAnimationFrame(tick);}function sync(){t=(performance.now()-start)/1000;}
 function extend(){if(phase!=='live'||extended)return;sync();if(pocketClosed())return closePocket();extended=true;ex=t;let f=frameAt(t);side=f.ru.filter(p=>p.x>0).length>f.ru.filter(p=>p.x<0).length?-1:1;buildSim();msg('<b>Outside the pocket.</b> Receivers enter scramble drill.');liveControls();}
 function choose(i){if(phase!=='live')return;sync();if(pocketClosed())return closePocket();cancelAnimationFrame(raf);phase='choose';pick=i;release=t;targets(false);adjustButtons([]);msg('<b>'+ids[i]+' · '+RECEIVERS[i][0]+' · '+release.toFixed(2)+'s.</b> Read locked. Choose your throw.');actions([['BULLET',()=>throwBall('bullet'),true],['TOUCH',()=>throwBall('touch'),true],['LOB',()=>throwBall('lob'),true]]);draw();}
 function lane(p,a,b){let dx=b.x-a.x,dz=b.z-a.z,u=((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1);return u>.15&&u<.85?Math.hypot(p.x-a.x-dx*u,p.z-a.z-dz*u):99;}
@@ -1179,6 +1291,7 @@ function coachBreakdown(e){
  if(e.sep<1.5)lead+='That is a contested catch point: the nearest coverage defender has '+lev+'. Do not confuse a receiver flashing open with a clean window at arrival.';
  else if(e.sep<3)lead+='The window is playable, but the defender has '+lev+'. You need the right trajectory and ball timing.';
  else lead+='Good separation at the projected catch point. Make the defender close ground rather than giving him a free play on the ball.';
+ if(motionLog.length)notes.push(['PRE-SNAP SHIFT',motionLog.map(m=>motionLabel(m.player)+' → '+m.label+(m.moved.length>1?' (companion shift)':'')).join(' · ')+'. Defense adjusted before the snap.']);
  notes.push(['READ / LEVERAGE',lead+' Separation: '+e.sep.toFixed(1)+' yd.']);
  let time=e.pressure<1.5?'The rush was in your lap. Get to the answer earlier; do not wait for the route to look wide open.':e.pressure<3?'The pocket was tightening. Hitch once at most and get the ball out.':'You still had room in the pocket. Use that time to confirm the window, but do not hold the ball unnecessarily.';
  if(extended)time+=' You were outside the original pocket; protect your base before throwing on the move.';
