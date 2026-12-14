@@ -116,14 +116,54 @@ def profiles():
     if not out["qbs"]:
         raise RuntimeError("No qualifying 2026 NGS QB profiles")
     return out
+def rosters():
+    """Compact season roster identities; not official ratings or depth order."""
+    valid_teams = set("BUF MIA NE NYJ BAL CIN CLE PIT HOU IND JAX TEN DEN KC LV LAC DAL NYG PHI WAS CHI DET GB MIN ATL CAR NO TB ARI LAR SF SEA".split())
+    aliases = {"FB":"RB","DE":"EDGE","OLB":"LB","ILB":"LB","MLB":"LB","NT":"DT","DB":"CB","FS":"S","SS":"S","SAF":"S","T":"OT","G":"OG"}
+    valid_pos = set("QB WR TE RB LT LG C RG RT EDGE DT LB CB S OT OG OL".split())
+    records = {}
+    for a in rows(f"{ROOT}/rosters/roster_{YEAR}.csv.gz"):
+        if integer(a.get("season")) != YEAR:
+            continue
+        team, pid, name = a.get("team"), a.get("gsis_id"), a.get("full_name")
+        raw = (a.get("position") or "").upper()
+        depth = (a.get("depth_chart_position") or "").upper()
+        pos = depth if depth in valid_pos else aliases.get(raw, raw)
+        if team not in valid_teams or not pid or not name or pos not in valid_pos:
+            continue
+        week = integer(a.get("week")) or 0
+        status = (a.get("status") or "").upper()
+        age = num(a.get("age"))
+        if age is None:
+            try:
+                birth = datetime.fromisoformat(a.get("birth_date") or "").date()
+                now = datetime.now(timezone.utc).date()
+                age = now.year-birth.year-((now.month,now.day)<(birth.month,birth.day))
+            except ValueError:
+                pass
+        row = {"id":pid,"name":name,"pos":pos,"age":age,"week":week,"status":status}
+        key = (team,pid)
+        if key not in records or week >= records[key]["week"]:
+            records[key] = row
+    teams = {}
+    for team in sorted(valid_teams):
+        pool = [r for (t,_),r in records.items() if t == team]
+        if not pool:
+            raise RuntimeError(f"No roster records for {team}")
+        week = max(r["week"] for r in pool)
+        teams[team] = [r for r in pool if r["week"] == week and r["status"] in ("ACT","ACTIVE")]
+        if len(teams[team]) < 15:
+            raise RuntimeError(f"Incomplete active roster for {team}")
+    return {"season":YEAR,"teams":teams,"generated_at":datetime.now(timezone.utc).isoformat(),"source":"NFLverse season roster; identities only"}
+
 if __name__ == "__main__":
     stamp = datetime.now(timezone.utc).isoformat()
     sample = scenarios()
+    profile = profiles()
+    roster = rosters()
+    if len(sample)<1000 or len(profile["qbs"])<24:
+        raise RuntimeError("Incomplete 2026 scenario or NGS snapshot")
     write("data/scenarios/2026.json", {"season":YEAR,"generated_at":stamp,"source":"NFLverse PBP; CC BY 4.0","plays":sample})
-    print(f"Published {len(sample)} real dropbacks, through week {max(x['week'] for x in sample)}.")
-    try:
-        profile = profiles()
-        write("data/profiles/2026.json", {"season":YEAR,"generated_at":stamp,"source":"NFLverse NGS; modeled physical defaults","profile":profile})
-        print(f"Published {len(profile['qbs'])} QB profiles through week {profile['last_week']}.")
-    except Exception as exc:
-        print(f"NGS snapshot not refreshed: {exc}")
+    write("data/profiles/2026.json", {"season":YEAR,"generated_at":stamp,"source":"NFLverse NGS; modeled physical defaults","profile":profile})
+    write("data/rosters/2026.json", roster)
+    print(f"Prepared {len(sample)} dropbacks, {len(profile['qbs'])} QB profiles and {sum(map(len,roster['teams'].values()))} active roster identities.")
