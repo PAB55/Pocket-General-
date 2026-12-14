@@ -18,9 +18,9 @@ function validateSource(source, adaptive=false) {
    let e={i:-1,gain:0,score:0,end:5},roll=r(),run=roll<.38&&state.down<4;
    if(state.down===4&&!(need<=2&&spot>=45&&spot<65&&r()<.3)){e.result=spot>=60?'FIELD GOAL':'PUNT';e.good=e.result==='FIELD GOAL'&&r()<cl(.55+(spot-60)*.014,.55,.96);}
    else{
-    passStyle=run?'rpo':'standard';protection={slide:0,extra:adaptive&&!run&&nr>=6?1:0};buildSim();
+    let recognize=adaptive&&(adaptive!=='imperfect'||rng(hash32(g+':recognition:'+n))()<.78),hesitate=adaptive==='imperfect'&&rng(hash32(g+':hesitation:'+n))()<.22;passStyle=run?'rpo':'standard';protection={slide:0,extra:recognize&&!run&&nr>=6?1:0};buildSim();
     if(run&&meshTime(0)!==null){e.result='HANDOFF';e.end=meshTime(0);runAfterCatch(e);}
-    else {let draw=r(),at=adaptive?(nr>=6?.78+draw*.66:1.10+draw*1.35):1.25+draw*1.7;if(at>=limit){e.result='SACK';e.gain=Math.round(qb(limit).z);e.end=limit;}else{
+    else {let draw=r(),at=recognize?(nr>=6?.78+draw*.66:1.10+draw*1.35):1.25+draw*1.7;if(hesitate)at+=.35+r()*.50;if(at>=limit){e.result='SACK';e.gain=Math.round(qb(limit).z);e.end=limit;}else{
      let f=frameAt(at),i=f.rx.map((p,j)=>({j,v:Math.min(...f.cv.map(d=>dist(p,d)))-Math.max(0,p.z-need-8)*.09+(r()-.5)*2.5})).filter(p=>!isBlocker(p.j)).sort((a,b)=>b.v-a.v)[0].j;
      let type=f.rx[i].z>17?'lob':f.rx[i].z>8?'touch':'bullet',from=qb(at),aim=leadThrow(from,type,at,time=>route(i,time),1,room+8);
      e=resolvePassFlight({i,type,release:at,from,...aim,pressure:pocketSpace(at),reactions:passReactions(at,aim.travel,aim.target)});if(e.result==='COMPLETE')runAfterCatch(e);else if(e.result==='INTERCEPTION')runInterception(e);Object.assign(e,{score:0,sep:e.actualSeparation??2,read:0,timing:0,pass:0,eyeScore:0,chains:0});}}
@@ -36,4 +36,4 @@ function validateSource(source, adaptive=false) {
 }
 
 
-console.log(JSON.stringify(validateSource(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),process.argv.includes('--adaptive')),null,2));
+console.log(JSON.stringify(validateSource(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),process.argv.includes('--imperfect')?'imperfect':process.argv.includes('--adaptive')),null,2));
