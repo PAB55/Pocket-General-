@@ -1513,12 +1513,19 @@ function stadiumGoalpost(z){
  let foot=project(P(0,z)),r=foot.k,base=foot.y-2*r,cross=base-22*r,top=cross-21*r;
  g.save();g.lineCap='round';g.lineJoin='round';g.strokeStyle='#dcb95e';g.lineWidth=Math.max(1.4,2.6*r);g.beginPath();g.moveTo(foot.x,base);g.lineTo(foot.x,cross);g.moveTo(foot.x-21*r,top);g.lineTo(foot.x-21*r,cross);g.lineTo(foot.x+21*r,cross);g.lineTo(foot.x+21*r,top);g.stroke();g.restore();
 }
-function paintArcadeField(){
- const los=s[3],top=viewTop(),bottom=viewBottom(),end=100-los,left=-los;
- const low=Math.max(bottom,left-10),high=Math.min(top,end+10),start=Math.max(left,bottom),stop=Math.min(end,top);
- const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#4a586b');bg.addColorStop(1,'#27374a');rect(0,0,W,H,bg);
- // Keep the same downfield camera depth at the goal line. Show the stadium behind the end zone, not artificial extra turf.
- stadiumRear(end+10,top);
+let sideStadiumCache=document.createElement('canvas'),sideStadiumKey='';
+function drawStadiumSides(){
+ const key=[cv.width,cv.height,W,H,VIEW_YARDS].join(':');
+ if(key!==sideStadiumKey){
+  const c=sideStadiumCache.getContext('2d');
+  if(!c)return;
+  sideStadiumCache.width=cv.width;sideStadiumCache.height=cv.height;c.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+  const los=0,bottom=0,top=VIEW_YARDS;
+  const projectSide=p=>{let u=(top-p.z)/VIEW_YARDS,den=1-.45*cl(u,-.5,1.15);return {x:W/2+p.x*sx*.61/den,y:H*.55*u/den,k:.61/den};};
+  const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+  const line=(a,b,color,w)=>{let p=projectSide(a),q=projectSide(b);c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke();};
+  const stadiumStrip=(side,inner,outer,bottom,top,color)=>{let points=[P(side*inner,bottom),P(side*inner,top),P(side*outer,top),P(side*outer,bottom)].map(projectSide);c.beginPath();points.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=color;c.fill();};
+  const project=projectSide;
  for(let side of [-1,1]){
   for(let tier=0;tier<7;tier++){
    let near=half+4.1+tier*1.85,far=near+1.85;
@@ -1544,6 +1551,17 @@ function paintArcadeField(){
   line(P(side*(half+1.13),bottom),P(side*(half+1.13),top),'#ffffffbc',1.1);
   for(let yd=Math.ceil((los+bottom)/5)*5;yd<los+top;yd+=5){let z=yd-los;line(P(side*(half+1.18),z),P(side*(half+2.78),z),'#aebfce88',.65);}
  }
+  sideStadiumKey=key;
+ }
+ g.drawImage(sideStadiumCache,0,0,W,H);
+}
+function paintArcadeField(){
+ const los=s[3],top=viewTop(),bottom=viewBottom(),end=100-los,left=-los;
+ const low=Math.max(bottom,left-10),high=Math.min(top,end+10),start=Math.max(left,bottom),stop=Math.min(end,top);
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#4a586b');bg.addColorStop(1,'#27374a');rect(0,0,W,H,bg);
+ // Keep the same downfield camera depth at the goal line. Show the stadium behind the end zone, not artificial extra turf.
+ stadiumRear(end+10,top);
+ drawStadiumSides();
  for(let y=Math.floor((los+start)/5)*5;y<los+stop;y+=5){let z=y-los;band(Math.max(start,z),Math.min(stop,z+5),Math.floor(y/5)%2?'#306f50':'#367a56');}
  if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),'#285b46');if(bottom<left)band(Math.max(bottom,left-10),Math.min(top,left),'#285b46');
  g.save();g.beginPath();for(let [j,p] of [P(-half,low),P(-half,high),P(half,high),P(half,low)].entries()){let q=project(p);if(j)g.lineTo(q.x,q.y);else g.moveTo(q.x,q.y);}g.closePath();g.clip();
