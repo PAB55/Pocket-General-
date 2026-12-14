@@ -1,0 +1,21 @@
+name: Runner health diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/runner-health.yml'
+permissions: {}
+jobs:
+  ubuntu-current:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Confirm runner allocated
+        run: echo "Runner started successfully"
+  ubuntu-previous:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 3
+    steps:
+      - name: Confirm runner allocated
+        run: echo "Runner started successfully"
