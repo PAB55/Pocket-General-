@@ -23,7 +23,7 @@ jobs:
       - name: Synthetic ingestion smoke test
         run: python3 -u scripts/calibrate_nflverse.py --self-test
       - name: Build and validate SQLite calibration
-        run: python3 -u scripts/calibrate_nflverse.py
+        run: python3 -u scripts/calibrate_nflverse.py --missing-only
       - name: Fetch current-season situations and NGS
         if: always()
         continue-on-error: true
