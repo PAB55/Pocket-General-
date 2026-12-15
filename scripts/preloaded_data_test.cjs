@@ -1,0 +1,33 @@
+'use strict';
+// Exercise the committed production data and actual loader/matcher/hydration functions.
+const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),parse=p=>JSON.parse(read(p));
+const source=read('index.html'),lines=source.split('\n'),get=n=>{let i=lines.findIndex(x=>x.startsWith('function '+n+'('));if(i<0)throw Error('Missing '+n);if(lines[i].endsWith('}'))return lines[i];let j=lines.findIndex((x,k)=>k>i&&x.startsWith('}'));if(j<0)throw Error('Unterminated '+n);return lines.slice(i,j+1).join('\n');};
+const names=['hash32','rng','newFranchisePlayer','overall','modeledSalary','ensureFranchiseEconomy','applyRealRoster','cpuSetDepth','cpuClubStrength','ensureCPUFranchises','validRosterPack','validProfilePack','historyText','historyScore','originalRecord','chartCoverage','validateScripts','liveQBMatch','opponentIdentity'];
+const pre="const window={},clubs='BUF MIA NE NYJ BAL CIN CLE PIT HOU IND JAX TEN DEN KC LV LAC DAL NYG PHI WAS CHI DET GB MIN ATL CAR NO TB ARI LAR SF SEA'.split(' '),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),$=()=>({value:'2026'}),archetype=()=>['Test'],defenseNames=[],nflCoverageMap={},calibrationTeam=()=>null,snapCalibration=null;";
+const declarations=lines.filter(x=>x.startsWith('const rosterSlots=')||x.startsWith('const rosterAttrs=')).join('\n');
+const verify=function(expected){
+ const check=(ok,msg)=>{if(!ok)throw Error(msg)},pack=window.PG_PRELOADED_2026;
+ check(JSON.stringify(pack.profile)===JSON.stringify(expected.profile.profile),'Profile bundle mismatch');
+ check(JSON.stringify(pack.roster)===JSON.stringify(expected.roster),'Roster bundle mismatch');
+ check(JSON.stringify(pack.scenario.plays)===JSON.stringify(expected.scenario.plays),'Scenario bundle mismatch');
+ check(JSON.stringify(pack.teamContext)===JSON.stringify(expected.context),'Context bundle mismatch');
+ check(validRosterPack(pack.roster,'2026')&&validProfilePack(pack.profile),'Invalid game pack');
+ const pool=Object.values(pack.roster.teams).flat();
+ check(pool.length===1462&&new Set(pool.map(p=>p.id)).size===pool.length,'Roster count or duplicate identity');
+ check(pool.filter(p=>p.status==='ACT').length===1110&&pool.filter(p=>p.status==='DEPTH_LISTED').length===352,'Status provenance');
+ check(clubs.every(t=>['LT','LG','C','RG','RT','QB'].every(pos=>pack.roster.teams[t].some(p=>p.pos===pos))),'Position coverage');
+ let c={team:'BUF',year:1,sourceSeason:'2026',results:[],next:{n:0},roster:rosterSlots.map((pos,i)=>newFranchisePlayer({team:'BUF',year:1},pos,i,false,76))};c.depth=c.roster.map(p=>p.id);applyRealRoster(c);ensureFranchiseEconomy(c);let league=ensureCPUFranchises(c),all=[c,...Object.values(league.clubs)],real=all.flatMap(a=>a.roster.filter(p=>p.realId));
+ check(all.length===32&&all.every(a=>a.depth.length===22&&a.roster.length<=53&&a.realRosterSeason===2026),'Hydration across 32 franchises');
+ check(real.length===pool.length&&new Set(real.map(p=>p.realId)).size===pool.length,'Real roster identity lost or duplicated');
+ check(c.roster[0].name==='Josh Allen'&&c.roster.some(p=>p.pos==='LT'&&p.name==='Dion Dawkins'),'Buffalo roster alignment');
+ let q=pack.profile.qbs['Josh Allen'],count=10000,m=liveQBMatch({readCount:count,releaseSum:q[0]*count,tight:Math.round(q[1]*count/100),depthSum:q[2]*count});
+ check(m.name==='Josh Allen'&&m.week===14,'Live QB match with real data');
+ const rows=validateScripts(pack.scenario);
+ check(rows.length===2011&&new Set(rows.map(x=>x.offense)).size===32&&rows.every(x=>x.apiSource==='SHIELD'&&!x.coverage),'Historical sample validity');
+ check(pack.teamContext.team_games===412&&Object.keys(pack.teamContext.teams).length===32,'Team context');
+ check(Math.abs(opponentIdentity(c,'KC').runRate-pack.teamContext.teams.KC.run_rate)<1e-9,'Observed opponent tendency');
+ return {rosterIdentities:real.length,teams:all.length,qbs:Object.keys(pack.profile.qbs).length,receivers:Object.values(pack.profile.receivers).flat().length,scenarioRows:rows.length,teamGames:pack.teamContext.team_games,liveMatch:m.name};
+};
+const boot=read('data/preloaded-2026.js'),schedule=read('data/schedules/2026.js'),expected={profile:parse('data/profiles/2026.json'),roster:parse('data/rosters/2026.json'),scenario:parse('data/scenarios/2026.json'),context:parse('data/team-context/2026.json')};
+if(!source.includes('<script src="./data/preloaded-2026.js"></script>'))throw Error('Missing boot script');
+console.log(new Function('expected',pre+'\n'+schedule+'\n'+boot+'\nconst liveProfiles={2026:window.PG_PRELOADED_2026.profile},realRosterPacks={2026:window.PG_PRELOADED_2026.roster};\n'+declarations+'\n'+names.map(get).join('\n')+'\nreturn ('+verify.toString()+')(expected);')(expected));
