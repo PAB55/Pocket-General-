@@ -404,5 +404,98 @@
   ],
   "release": {
     "deploy": false
-  }
+  },
+  "comparisons": [
+    {
+      "against": "first million",
+      "seed": 87011,
+      "evaluate": 240,
+      "offense": {
+        "champion": {
+          "n": 240,
+          "epa": 0.6819032119784088,
+          "runRate": 0.37083333333333335,
+          "rushYPC": 7.056179775280899,
+          "passCompletion": 0.6158940397350994,
+          "turnover": 0.016666666666666666,
+          "sack": 0,
+          "failedMesh": 0,
+          "conversion": 0.4625
+        },
+        "candidate": {
+          "n": 240,
+          "epa": 0.8220721043473069,
+          "runRate": 0.35,
+          "rushYPC": 8.083333333333334,
+          "passCompletion": 0.6346153846153846,
+          "turnover": 0.025,
+          "sack": 0,
+          "failedMesh": 0,
+          "conversion": 0.45416666666666666
+        },
+        "comparison": {
+          "n": 240,
+          "delta": 0.14016889236889857,
+          "lower95": -0.08618254104229539,
+          "upper95": 0.3665203257800925
+        },
+        "gate": {
+          "eligible": false,
+          "checks": {
+            "sample": true,
+            "positiveLowerBound": false,
+            "practicalEffect": true,
+            "turnoverGuard": true,
+            "sackGuard": true,
+            "playBalance": true,
+            "mesh": true
+          },
+          "action": "shadow only; no automatic deployment"
+        }
+      },
+      "defense": {
+        "champion": {
+          "n": 240,
+          "epa": 0.590659378118881,
+          "runRate": 0.37916666666666665,
+          "rushYPC": 4.230769230769231,
+          "passCompletion": 0.7181208053691275,
+          "turnover": 0.004166666666666667,
+          "sack": 0,
+          "failedMesh": 0,
+          "conversion": 0.42083333333333334
+        },
+        "candidate": {
+          "n": 240,
+          "epa": 0.5649884229822397,
+          "runRate": 0.37916666666666665,
+          "rushYPC": 4.0989010989010985,
+          "passCompletion": 0.6711409395973155,
+          "turnover": 0.008333333333333333,
+          "sack": 0,
+          "failedMesh": 0,
+          "conversion": 0.4125
+        },
+        "comparison": {
+          "n": 240,
+          "delta": 0.025670955136641475,
+          "lower95": -0.14635133179101956,
+          "upper95": 0.1976932420643025
+        },
+        "gate": {
+          "eligible": false,
+          "checks": {
+            "sample": true,
+            "positiveLowerBound": false,
+            "practicalEffect": false,
+            "turnoverGuard": true,
+            "sackGuard": true
+          },
+          "action": "shadow only; no automatic deployment"
+        }
+      },
+      "deploy": false
+    }
+  ],
+  "physicalValidationEvaluations": 738
 }
