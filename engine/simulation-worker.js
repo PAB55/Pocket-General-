@@ -639,6 +639,10 @@ function interceptionSpot(e,spot){
  if(!Number.isFinite(z))return null;
  const p=spot+z;return p>=100?20:cl(Math.round(100-p),1,99);
 }
+function normalizeSack(e,spot){
+ if(e.result==='SACK'&&Number.isFinite(e.gain)&&spot+Math.round(e.gain)<=0){e.gain=-spot;e.deadReason='SAFETY';}
+ return e;
+}
 function epaTransition(e,{down,need,spot,clock=null}){
  const results=['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','SCRAMBLE','QB RUN','HANDOFF','THROW AWAY','PUNT','FIELD GOAL'];
  if(!e||!results.includes(e.result)||!Number.isInteger(down)||down<1||down>4||!Number.isFinite(spot)||spot<1||spot>99||!Number.isFinite(need)||need<1||need>100-spot)return null;
@@ -822,7 +826,7 @@ function flightSample(e,at){
    break;
   }
   if(!e)e={i:-1,result:contactTime!==null?'SACK':'PLAY DEAD',gain:contactTime!==null?Math.round(qb(contactTime).z):0,end:contactTime??MAX_LIVE};
-  const state=decisionState(),ep=calculateEPA(e,state,null),gain=Math.round(e.gain||0);
+  const state=decisionState();normalizeSack(e,state.spot);const ep=calculateEPA(e,state,null),gain=Math.round(e.gain||0);
   return {policy,...(learningTrace?{learningTrace:{i:e.i,result:e.result,release:e.release??null,end:e.end,sim:sim.slice(0,Math.ceil((e.release??e.end)/DT)+1),runFrames:e.runFrames??null,learnedCuts:e.learnedCuts??null}}:{}),...(diagnostics?{passContact:e.passContact??null,targetSeparation:e.targetSeparation??null,intendedAir:e.intendedAir??null,completedAir:e.result==='COMPLETE'?e.catchGain:null,yac:e.result==='COMPLETE'?e.yac:null,...(releaseModel?{decisionTime:e.decisionTime??null,releasePrep:e.releasePrep??null,sackPhase:e.sackPhase??(e.result==='SACK'?'read':null)}:{})}:{}),pocketLimit:limit,contactTime,result:e.result,gain,epa:ep?.value??0,epaMethod:ep?.method??null,release:e.release??null,target:e.i,passType:e.type??null,pressure:e.pressure??null,separation:e.actualSeparation??null,decisionSeparation:e.i>=0?chosen?.sep??null:null,end:e.end,conversion:e.result==='COMPLETE'&&gain>=state.need,td:e.result==='COMPLETE'&&gain+state.spot>=100,playerRoleEvidence:physicalDefenseEvidence(e),returnTD:!!e.returnTD,returnEndZ:e.returnEnd?.z??null,deadReason:e.deadReason??null};
  }
  if(job?.kind==='agent-snap')return agentSnap(job.policy,job.timing??null,job.readModel??null,job.diagnostics===true,job.learningTrace===true,job.releaseModel??null);
@@ -830,7 +834,7 @@ function flightSample(e,at){
   if(!calledRun||passStyle!=='rpo')throw Error('Run concept and mesh required');
   buildSim();let at=null;for(let j=Math.ceil(.35/DT);j*DT<=Math.min(.85,limit);j++){if(dist(frameAt(j*DT).rx[4],qb(j*DT))<=1.25){at=j*DT;break;}}
   let e=at===null?{i:-1,result:'SACK',gain:Math.round(qb(Math.min(.85,limit)).z),end:Math.min(.85,limit),failedMesh:true}:runAfterCatch({i:-1,result:'HANDOFF',gain:0,score:0,end:at});
-  const state=decisionState(),ep=calculateEPA(e,state,null);
+  const state=decisionState();normalizeSack(e,state.spot);const ep=calculateEPA(e,state,null);
   return {...(job.learningTrace===true?{learningTrace:{i:e.i,result:e.result,release:null,end:e.end,runFrames:e.runFrames??null,learnedCuts:e.learnedCuts??null,runBlockSamples:e.runBlockSamples??null}}:{}),policy:calledRun.name,result:e.result,gain:e.gain,epa:ep?.value??0,epaMethod:ep?.method??null,conversion:e.result==='HANDOFF'&&e.gain>=state.need,td:e.result==='HANDOFF'&&e.gain+state.spot>=100,failedMesh:!!e.failedMesh,blocks:e.runBlockSamples?.length||0,playerRoleEvidence:physicalDefenseEvidence(e),end:e.end,deadReason:e.deadReason??null};
  }
  if(job){
