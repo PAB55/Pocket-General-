@@ -34,7 +34,7 @@ function createLab(source,worker){
   const offenseComparison=paired(ob,ot),defenseComparison=paired(db,dt,-1),offenseBaseline=metric(ob),offenseTrained=metric(ot),defenseBaseline=metric(db),defenseTrained=metric(dt);
   return {schema:1,scope:'synthetic pass-only production physics; arcade EP; held-out route families; not NFL calibrated',seed,training:{snaps:train,outcomes:counts},evaluation:{pairedScenarios:evaluate,policyEvaluations:evaluate*4,offenseBaseline,offenseTrained,defenseBaseline,defenseTrained,offenseComparison,defenseComparison},promotion:{offense:gate(offenseComparison,offenseBaseline,offenseTrained,'offense'),defense:gate(defenseComparison,defenseBaseline,defenseTrained,'defense')},policies:clone({offense:op,defense:dp})};
  }
- return {run,play,scenario,gate};
+ return {run,play,scenario,gate,input};
 }
 module.exports={createLab};
 if(require.main===module){const root=path.join(__dirname,'..'),lab=createLab(fs.readFileSync(path.join(root,'index.html'),'utf8'),require('../engine/simulation-worker.js'));console.log(JSON.stringify(lab.run(Number(process.argv[2]||1),Number(process.argv[3]||120),Number(process.argv[4]||80)),null,2));}

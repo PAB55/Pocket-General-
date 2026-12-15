@@ -1,0 +1,371 @@
+{
+  "scope": "mixed synthetic physics; frozen holdout; call-level agents; no automatic deployment",
+  "seed": 41,
+  "training": {
+    "snaps": 360,
+    "run": 248,
+    "pass": 112,
+    "outcomes": {
+      "COMPLETE": 65,
+      "HANDOFF": 248,
+      "INCOMPLETE": 45,
+      "INTERCEPTION": 2
+    }
+  },
+  "evaluation": {
+    "pairedScenarios": 220,
+    "policyEvaluations": 880,
+    "offenseBaseline": {
+      "n": 220,
+      "epa": 0.3328842913590697,
+      "runRate": 0.39545454545454545,
+      "rushYPC": 3.8045977011494254,
+      "passCompletion": 0.6541353383458647,
+      "turnover": 0.01818181818181818,
+      "sack": 0,
+      "failedMesh": 0,
+      "conversion": 0.30454545454545456
+    },
+    "offenseTrained": {
+      "n": 220,
+      "epa": 0.6244024697818353,
+      "runRate": 0.7227272727272728,
+      "rushYPC": 7.716981132075472,
+      "passCompletion": 0.5901639344262295,
+      "turnover": 0,
+      "sack": 0,
+      "failedMesh": 0,
+      "conversion": 0.4590909090909091
+    },
+    "defenseBaseline": {
+      "n": 220,
+      "epa": 0.32462588452013974,
+      "runRate": 0.39545454545454545,
+      "rushYPC": 5.32183908045977,
+      "passCompletion": 0.7443609022556391,
+      "turnover": 0.004545454545454545,
+      "sack": 0,
+      "failedMesh": 0,
+      "conversion": 0.37727272727272726
+    },
+    "defenseTrained": {
+      "n": 220,
+      "epa": 0.24772337418990006,
+      "runRate": 0.39545454545454545,
+      "rushYPC": 4.206896551724138,
+      "passCompletion": 0.631578947368421,
+      "turnover": 0.01818181818181818,
+      "sack": 0,
+      "failedMesh": 0,
+      "conversion": 0.33181818181818185
+    },
+    "offenseComparison": {
+      "n": 220,
+      "delta": 0.29151817842276584,
+      "lower95": 0.03762106712686564,
+      "upper95": 0.545415289718666
+    },
+    "defenseComparison": {
+      "n": 220,
+      "delta": 0.07690251033023968,
+      "lower95": -0.08794681841714408,
+      "upper95": 0.24175183907762343
+    }
+  },
+  "promotion": {
+    "offense": {
+      "eligible": false,
+      "checks": {
+        "sample": true,
+        "positiveLowerBound": true,
+        "practicalEffect": true,
+        "turnoverGuard": true,
+        "sackGuard": true,
+        "playBalance": false,
+        "mesh": true
+      },
+      "action": "shadow only; no automatic deployment"
+    },
+    "defense": {
+      "eligible": false,
+      "checks": {
+        "sample": true,
+        "positiveLowerBound": false,
+        "practicalEffect": true,
+        "turnoverGuard": true,
+        "sackGuard": true
+      },
+      "action": "shadow only; no automatic deployment"
+    }
+  },
+  "policies": {
+    "offense": {
+      "long": {
+        "balanced": {
+          "n": 2,
+          "mean": 0.22511322099318543
+        },
+        "late": {
+          "n": 61,
+          "mean": 0.7178300341603621
+        },
+        "quick": {
+          "n": 3,
+          "mean": 0.6474458545446949
+        },
+        "OUTSIDE ZONE": {
+          "n": 3,
+          "mean": 0.17426154215117357
+        },
+        "POWER": {
+          "n": 5,
+          "mean": 0.08681437827260197
+        },
+        "vertical": {
+          "n": 1,
+          "mean": -3
+        },
+        "INSIDE ZONE": {
+          "n": 2,
+          "mean": -0.6373103199280523
+        },
+        "DUO": {
+          "n": 2,
+          "mean": 0.7859197127939639
+        },
+        "TOSS": {
+          "n": 2,
+          "mean": 0.25460607540907243
+        }
+      },
+      "normal": {
+        "OUTSIDE ZONE": {
+          "n": 28,
+          "mean": 0.021472250010356863
+        },
+        "POWER": {
+          "n": 2,
+          "mean": -0.3331399902728911
+        },
+        "late": {
+          "n": 5,
+          "mean": -0.16625501141872606
+        },
+        "vertical": {
+          "n": 5,
+          "mean": 0.8254757986608379
+        },
+        "patient": {
+          "n": 7,
+          "mean": 0.26243374187458146
+        },
+        "TOSS": {
+          "n": 3,
+          "mean": -0.4088306079724486
+        },
+        "quick": {
+          "n": 3,
+          "mean": 0.06310498606935228
+        },
+        "DUO": {
+          "n": 68,
+          "mean": 0.5586005297544002
+        },
+        "COUNTER": {
+          "n": 2,
+          "mean": -0.1072536245498803
+        },
+        "INSIDE ZONE": {
+          "n": 2,
+          "mean": 0.6661020945852649
+        },
+        "balanced": {
+          "n": 1,
+          "mean": 0.20489805179499776
+        }
+      },
+      "short": {
+        "late": {
+          "n": 2,
+          "mean": 0.07819680654563055
+        },
+        "INSIDE ZONE": {
+          "n": 2,
+          "mean": 0.25325666462829033
+        },
+        "TOSS": {
+          "n": 3,
+          "mean": 0.12885466094575293
+        },
+        "OUTSIDE ZONE": {
+          "n": 8,
+          "mean": 0.09978477046605273
+        },
+        "DUO": {
+          "n": 54,
+          "mean": 0.255625350393799
+        },
+        "patient": {
+          "n": 3,
+          "mean": -0.4010749215259353
+        },
+        "quick": {
+          "n": 2,
+          "mean": -0.39773887487483406
+        },
+        "balanced": {
+          "n": 3,
+          "mean": 0.29252854467152245
+        },
+        "POWER": {
+          "n": 1,
+          "mean": -0.40000000000000013
+        },
+        "vertical": {
+          "n": 3,
+          "mean": 0.6300000000000001
+        },
+        "COUNTER": {
+          "n": 2,
+          "mean": -0.10599311165166414
+        }
+      },
+      "redzone": {
+        "balanced": {
+          "n": 3,
+          "mean": 0.29003042580835664
+        },
+        "TOSS": {
+          "n": 6,
+          "mean": 0.22259531135205146
+        },
+        "POWER": {
+          "n": 47,
+          "mean": 0.14899377207118114
+        },
+        "vertical": {
+          "n": 1,
+          "mean": -0.71
+        },
+        "COUNTER": {
+          "n": 3,
+          "mean": 0.5533288312796228
+        },
+        "late": {
+          "n": 5,
+          "mean": 0.12799999999999995
+        },
+        "OUTSIDE ZONE": {
+          "n": 3,
+          "mean": 0.13362075023043235
+        },
+        "quick": {
+          "n": 2,
+          "mean": 0.24044963449458434
+        }
+      }
+    },
+    "defense": {
+      "long": {
+        "Cover 3": {
+          "n": 66,
+          "mean": 0
+        },
+        "Cover 0 blitz": {
+          "n": 2,
+          "mean": 0.34082424635076825
+        },
+        "Cover 2": {
+          "n": 5,
+          "mean": 0.11860405474748259
+        },
+        "Cover 4": {
+          "n": 2,
+          "mean": 0
+        },
+        "Cover 1": {
+          "n": 5,
+          "mean": -1.007532278431584
+        },
+        "Cover 2 Man": {
+          "n": 1,
+          "mean": 0
+        }
+      },
+      "normal": {
+        "Cover 3": {
+          "n": 23,
+          "mean": 0
+        },
+        "Cover 2": {
+          "n": 4,
+          "mean": 0.0785604196204567
+        },
+        "Cover 1": {
+          "n": 5,
+          "mean": -0.07894517380153612
+        },
+        "Cover 2 Man": {
+          "n": 84,
+          "mean": 0.25334283035620964
+        },
+        "Cover 0 blitz": {
+          "n": 5,
+          "mean": -0.036157633202156605
+        },
+        "Cover 4": {
+          "n": 5,
+          "mean": -0.2735725940316881
+        }
+      },
+      "short": {
+        "Cover 3": {
+          "n": 64,
+          "mean": 0
+        },
+        "Cover 1": {
+          "n": 3,
+          "mean": 0.3042931504359587
+        },
+        "Cover 2": {
+          "n": 4,
+          "mean": 0.31887149581684343
+        },
+        "Cover 0 blitz": {
+          "n": 3,
+          "mean": -0.01823206141835443
+        },
+        "Cover 2 Man": {
+          "n": 6,
+          "mean": 0.12215446970556615
+        },
+        "Cover 4": {
+          "n": 3,
+          "mean": 0.8993723374038918
+        }
+      },
+      "redzone": {
+        "Cover 3": {
+          "n": 13,
+          "mean": 0
+        },
+        "Cover 2 Man": {
+          "n": 48,
+          "mean": 0.1821765125905348
+        },
+        "Cover 4": {
+          "n": 3,
+          "mean": -0.9517976949153455
+        },
+        "Cover 2": {
+          "n": 4,
+          "mean": 0.7862104775073541
+        },
+        "Cover 1": {
+          "n": 2,
+          "mean": 0
+        }
+      }
+    }
+  }
+}
