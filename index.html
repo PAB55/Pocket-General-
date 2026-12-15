@@ -2723,6 +2723,40 @@ function drawStadiumSides(){
  }
  g.drawImage(sideStadiumCache,0,0,W,H);
 }
+// Yard numerals are original, font-independent paint stencils, not screen-space UI labels.
+const yardStencilCache=new Map();
+function yardNumberLayout(yard,side){
+ const half=80/3,base=side*(half-12),inward=-side;
+ return {value:String(Math.min(yard,100-yard)),centerX:base+inward*1.25,centerZ:yard,angle:side<0?-Math.PI/2:Math.PI/2,width:3.65,height:2.5,arrow:yard===50?0:(yard<50?-1:1)};
+}
+function yardNumberStamp(value){
+ if(yardStencilCache.has(value))return yardStencilCache.get(value);
+ const c=document.createElement('canvas');c.width=96;c.height=64;const ctx=c.getContext('2d');
+ // Angular athletic block glyphs with open counters and no font dependencies.
+ const glyphs={
+ '0':[[[1,0],[5,0],[6,1],[6,9],[5,10],[1,10],[0,9],[0,1]],[[2,2],[2,8],[4,8],[4,2]]],
+ '1':[[[0,2],[2,0],[4,0],[4,8],[6,8],[6,10],[0,10],[0,8],[2,8],[2,3],[0,4]]],
+ '2':[[[0,1],[1,0],[5,0],[6,1],[6,4],[2,8],[6,8],[6,10],[0,10],[0,7],[4,3],[4,2],[2,2],[2,3],[0,3]]],
+ '3':[[[0,0],[5,0],[6,1],[6,4],[5,5],[6,6],[6,9],[5,10],[0,10],[0,8],[4,8],[4,6],[1,6],[1,4],[4,4],[4,2],[0,2]]],
+ '4':[[[0,0],[2,0],[2,4],[4,4],[4,0],[6,0],[6,10],[4,10],[4,6],[0,6]]],
+ '5':[[[0,0],[6,0],[6,2],[2,2],[2,4],[5,4],[6,5],[6,9],[5,10],[0,10],[0,8],[4,8],[4,6],[0,6]]]
+ };
+ ctx.fillStyle='#f1f2e8';
+ for(let i=0;i<value.length;i++){
+  const parts=glyphs[value[i]];ctx.beginPath();
+  for(const poly of parts){poly.forEach(([x,y],j)=>{const xx=3+i*51+x*6.5,yy=2+y*6;j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)});ctx.closePath();}
+  ctx.fill('evenodd');
+ }
+ yardStencilCache.set(value,c);return c;
+}
+function drawYardNumber(ctx,yard,side,los){
+ const n=yardNumberLayout(yard,side),p=project(P(n.centerX,yard-los));
+ const a=project(P(n.centerX,yard-los-n.width/2)),b=project(P(n.centerX,yard-los+n.width/2));
+ const l=project(P(n.centerX-n.height/2,yard-los)),r=project(P(n.centerX+n.height/2,yard-los));
+ const w=Math.abs(a.y-b.y),h=Math.abs(l.x-r.x);
+ ctx.save();ctx.translate(p.x,p.y);ctx.rotate(n.angle);ctx.drawImage(yardNumberStamp(n.value),-w/2,-h/2,w,h);ctx.restore();
+ if(n.arrow){const z=yard-los+n.arrow*2.55,q=project(P(n.centerX,z)),tip=project(P(n.centerX,z+n.arrow*.53)),left=project(P(n.centerX-.30,z)),right=project(P(n.centerX+.30,z));ctx.save();ctx.strokeStyle='#f1f2e8';ctx.lineWidth=Math.max(.8,p.k*1.25);ctx.beginPath();ctx.moveTo(left.x,left.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();ctx.beginPath();ctx.moveTo(right.x,right.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();ctx.restore();}
+}
 function paintArcadeField(){
  const los=s[3],top=viewTop(),bottom=viewBottom(),end=100-los,left=-los;
  const low=Math.max(bottom,left-10),high=Math.min(top,end+10),start=Math.max(left,bottom),stop=Math.min(end,top);
@@ -2745,7 +2779,7 @@ function paintArcadeField(){
   let z=y-los,p=project(P(0,z));
   if(y%5===0)line(P(-half,z),P(half,z),'#e8f1e0b8',y===0||y===100?2.2:Math.max(.65,1.15*p.k));
   else for(let x of [-half+.6,-3.083,3.083,half-.6])line(P(x-.40,z),P(x+.40,z),'#e6f0e4a6',Math.max(.55,.78*p.k));
-  if(y%10===0&&y>0&&y<100){for(let x of [-16,16]){let q=project(P(x,z));g.save();g.translate(q.x,q.y+2*q.k);g.transform(1.1,0,-.13,.80,0,0);g.font='italic 900 '+(29*q.k)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#eaf2e4ef';g.fillText(Math.min(y,100-y),0,0);g.restore();}}
+  if(y%10===0&&y>0&&y<100)for(let side of [-1,1])drawYardNumber(g,y,side,los);
  }
  if(end>=bottom&&end<=top)line(P(-half,end),P(half,end),'#f6f8ed',2.3);
  if(end+10>=bottom&&end+10<=top)line(P(-half,end+10),P(half,end+10),'#f6f8ed',1.6);
@@ -2781,7 +2815,7 @@ function paintField(){if(!helmet){paintArcadeField();return;}
 function paintGPUField(){
  let batch=gpuLayers.batch,los=s[3],bottom=viewBottom(),top=viewTop(),end=100-los;
  if(!batch.setField({top:los+top,depth:VIEW_YARDS,los,first:los+s[2]}))return false;
- for(let yard=Math.max(10,Math.ceil((los+bottom)/10)*10);yard<=Math.min(90,los+top);yard+=10)for(let x of [-16,16]){let q=project(P(x,yard-los));batch.fieldText(Math.min(yard,100-yard),q.x,q.y+2*q.k,64*q.k,29*q.k);}
+ for(let yard=Math.max(10,Math.ceil((los+bottom)/10)*10);yard<=Math.min(90,los+top);yard+=10)for(let side of [-1,1])drawYardNumber(batch.ctx,yard,side,los);
  if(top>end+3&&bottom<end+7){let p=project(P(0,end+5));batch.fieldText('POCKET GENERAL',p.x,p.y,224*p.k,28*p.k);}
  if(end+10>=bottom&&end+10<=top){let p=project(P(0,end+10)),r=p.k,y=p.y-2*r,cross=y-22*r,high=cross-21*r,ctx=batch.ctx;ctx.save();ctx.lineWidth=Math.max(1.4,2.6*r);ctx.strokeStyle='#f0c75b';ctx.lineCap='round';for(const [a,b,c,d] of [[p.x,y,p.x,cross],[p.x-21*r,high,p.x-21*r,cross],[p.x-21*r,cross,p.x+21*r,cross],[p.x+21*r,cross,p.x+21*r,high]]){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();}ctx.restore();}
  return true;
@@ -2791,7 +2825,7 @@ function field(){
  if(gpuFrameActive&&$('vrenderer').value==='auto'&&paintGPUField()){gpuFieldActive=true;g=gpuLayers.overlayContext;rendererStatus('WebGL · field + batched player sprites');return;}
  if(gpuFrameActive)rendererStatus('WebGL · batched player sprites / Canvas field');
  // Keep a screen-space cache for the static pocket; recache only as camera moves.
- let key=['stadium-v654',s[3],s[2],cv.width,cv.height,cameraLow.toFixed(4),VIEW_YARDS].join(':');
+ let key=['stadium-v655',s[3],s[2],cv.width,cv.height,cameraLow.toFixed(4),VIEW_YARDS].join(':');
  if(key!==cacheKey){
   paintArcadeField();
   if(fieldCache.width!==cv.width||fieldCache.height!==cv.height){fieldCache.width=cv.width;fieldCache.height=cv.height;}
