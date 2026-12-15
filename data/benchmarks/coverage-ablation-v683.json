@@ -1,0 +1,869 @@
+{
+  "schema": 1,
+  "workerCommit": "7d6af450f0f72b941eb8d05001df8b3bfd89bdee508d5068a6470bddab624190",
+  "sourceCommit": "eeb32d1648a0acf3b7e5bb99e8728d5c7d6d47e81c2c03234d6dde8c60f7f871",
+  "legacyParity": 12,
+  "invalidCoverageModelRejected": true,
+  "reports": [
+    {
+      "schema": 1,
+      "scope": "Paired equal synthetic coverage/style mixture; no real tracking validation; unreacted target separation is a forecast proxy, not NFL NGS target separation",
+      "seed": 84221,
+      "n": 90,
+      "physicalEvaluations": 360,
+      "invariantChecks": 360,
+      "baseline": {
+        "n": 90,
+        "attempts": 90,
+        "completions": 65,
+        "completion": 0.7222222222222222,
+        "interception": 0,
+        "sack": 0,
+        "air": 5.250426151862033,
+        "gain": 8.738461538461538,
+        "catchSeparation": 4.601202341583327,
+        "unreactedTargetSeparation": 4.8003715622785466,
+        "epa": 0.30444334550758306
+      },
+      "models": {
+        "leverage-v1": {
+          "candidate": {
+            "n": 90,
+            "attempts": 90,
+            "completions": 57,
+            "completion": 0.6333333333333333,
+            "interception": 0.022222222222222223,
+            "sack": 0,
+            "air": 5.433855445895991,
+            "gain": 8.508771929824562,
+            "catchSeparation": 5.206051820763318,
+            "unreactedTargetSeparation": 5.027021470822529,
+            "epa": 0.14479236257583836
+          },
+          "defensiveEPA": {
+            "delta": 0.15965098293174473,
+            "lower95": 0.024352312182719243,
+            "upper95": 0.2949496536807702
+          },
+          "checks": {
+            "epaImproved": true,
+            "catchSeparationReduced": false,
+            "positiveLowerBound": true
+          },
+          "deploy": false
+        },
+        "flat-v1": {
+          "candidate": {
+            "n": 90,
+            "attempts": 90,
+            "completions": 65,
+            "completion": 0.7222222222222222,
+            "interception": 0,
+            "sack": 0,
+            "air": 5.366132361780574,
+            "gain": 8.830769230769231,
+            "catchSeparation": 4.583184973098687,
+            "unreactedTargetSeparation": 4.8271289969043485,
+            "epa": 0.33152239712019343
+          },
+          "defensiveEPA": {
+            "delta": -0.027079051612610292,
+            "lower95": -0.14895488923955996,
+            "upper95": 0.09479678601433938
+          },
+          "checks": {
+            "epaImproved": false,
+            "catchSeparationReduced": true,
+            "positiveLowerBound": false
+          },
+          "deploy": false
+        },
+        "intercept-v1": {
+          "candidate": {
+            "n": 90,
+            "attempts": 90,
+            "completions": 66,
+            "completion": 0.7333333333333333,
+            "interception": 0.022222222222222223,
+            "sack": 0,
+            "air": 5.250426151862033,
+            "gain": 8.863636363636363,
+            "catchSeparation": 4.662913591176757,
+            "unreactedTargetSeparation": 4.8003715622785466,
+            "epa": 0.30496656456830434
+          },
+          "defensiveEPA": {
+            "delta": -0.0005232190607211991,
+            "lower95": -0.13212685977681193,
+            "upper95": 0.13108042165536954
+          },
+          "checks": {
+            "epaImproved": false,
+            "catchSeparationReduced": false,
+            "positiveLowerBound": false
+          },
+          "deploy": false
+        }
+      },
+      "byCoverage": {
+        "Cover 1": {
+          "baseline": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 8,
+            "completion": 0.5333333333333333,
+            "interception": 0,
+            "sack": 0,
+            "air": 7.041703938727521,
+            "gain": 9.75,
+            "catchSeparation": 2.8962449079158294,
+            "unreactedTargetSeparation": 2.4703746923311654,
+            "epa": 0.10818384439803369
+          },
+          "leverage-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 7,
+            "completion": 0.4666666666666667,
+            "interception": 0,
+            "sack": 0,
+            "air": 7.33838032072076,
+            "gain": 10.571428571428571,
+            "catchSeparation": 3.0340103578572637,
+            "unreactedTargetSeparation": 2.424440907363845,
+            "epa": 0.074634393735775
+          },
+          "flat-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 8,
+            "completion": 0.5333333333333333,
+            "interception": 0,
+            "sack": 0,
+            "air": 7.041703938727521,
+            "gain": 9.75,
+            "catchSeparation": 2.8962449079158294,
+            "unreactedTargetSeparation": 2.4703746923311654,
+            "epa": 0.10818384439803369
+          },
+          "intercept-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 10,
+            "completion": 0.6666666666666666,
+            "interception": 0,
+            "sack": 0,
+            "air": 7.041703938727521,
+            "gain": 10.2,
+            "catchSeparation": 3.04831480290105,
+            "unreactedTargetSeparation": 2.4703746923311654,
+            "epa": 0.3782518304848962
+          }
+        },
+        "Cover 2": {
+          "baseline": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 12,
+            "completion": 0.8,
+            "interception": 0,
+            "sack": 0,
+            "air": 3.06050035486123,
+            "gain": 4.833333333333333,
+            "catchSeparation": 5.284460443009064,
+            "unreactedTargetSeparation": 6.2367048433468515,
+            "epa": 0.04118387845523747
+          },
+          "leverage-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 11,
+            "completion": 0.7333333333333333,
+            "interception": 0,
+            "sack": 0,
+            "air": 3.1198484859070565,
+            "gain": 5.2727272727272725,
+            "catchSeparation": 6.216004318472742,
+            "unreactedTargetSeparation": 6.728883464632303,
+            "epa": 0.030337079006835226
+          },
+          "flat-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 13,
+            "completion": 0.8666666666666667,
+            "interception": 0,
+            "sack": 0,
+            "air": 3.326314953719598,
+            "gain": 6.538461538461538,
+            "catchSeparation": 4.915649777170062,
+            "unreactedTargetSeparation": 5.897515445004987,
+            "epa": 0.305988083094039
+          },
+          "intercept-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 12,
+            "completion": 0.8,
+            "interception": 0,
+            "sack": 0,
+            "air": 3.06050035486123,
+            "gain": 5.416666666666667,
+            "catchSeparation": 5.30421989105085,
+            "unreactedTargetSeparation": 6.2367048433468515,
+            "epa": 0.11006293632293179
+          }
+        },
+        "Cover 3": {
+          "baseline": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 11,
+            "completion": 0.7333333333333333,
+            "interception": 0,
+            "sack": 0,
+            "air": 5.938282756711284,
+            "gain": 9.727272727272727,
+            "catchSeparation": 5.2856997293079,
+            "unreactedTargetSeparation": 5.263690069964113,
+            "epa": 0.4132488171617223
+          },
+          "leverage-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 10,
+            "completion": 0.6666666666666666,
+            "interception": 0,
+            "sack": 0,
+            "air": 5.975076197417362,
+            "gain": 9.5,
+            "catchSeparation": 5.985496883780437,
+            "unreactedTargetSeparation": 5.600993516680174,
+            "epa": 0.28127569578731854
+          },
+          "flat-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 10,
+            "completion": 0.6666666666666666,
+            "interception": 0,
+            "sack": 0,
+            "air": 5.870775482753012,
+            "gain": 8.6,
+            "catchSeparation": 5.900125736372091,
+            "unreactedTargetSeparation": 6.12196725293891,
+            "epa": 0.37968385998275006
+          },
+          "intercept-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 11,
+            "completion": 0.7333333333333333,
+            "interception": 0,
+            "sack": 0,
+            "air": 5.938282756711284,
+            "gain": 9.727272727272727,
+            "catchSeparation": 5.353757984512877,
+            "unreactedTargetSeparation": 5.263690069964113,
+            "epa": 0.5054286526074743
+          }
+        },
+        "Cover 4": {
+          "baseline": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 14,
+            "completion": 0.9333333333333333,
+            "interception": 0,
+            "sack": 0,
+            "air": 3.6794650988316606,
+            "gain": 8.857142857142858,
+            "catchSeparation": 5.93584516895227,
+            "unreactedTargetSeparation": 7.297210053245917,
+            "epa": 0.5979719061062945
+          },
+          "leverage-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 13,
+            "completion": 0.8666666666666667,
+            "interception": 0,
+            "sack": 0,
+            "air": 4.631692202610769,
+            "gain": 9.384615384615385,
+            "catchSeparation": 6.609357002728583,
+            "unreactedTargetSeparation": 8.028689065798533,
+            "epa": 0.5959079599742353
+          },
+          "flat-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 14,
+            "completion": 0.9333333333333333,
+            "interception": 0,
+            "sack": 0,
+            "air": 4.175395033442804,
+            "gain": 8.857142857142858,
+            "catchSeparation": 5.75587294895674,
+            "unreactedTargetSeparation": 6.938666876367795,
+            "epa": 0.529206968322127
+          },
+          "intercept-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 14,
+            "completion": 0.9333333333333333,
+            "interception": 0,
+            "sack": 0,
+            "air": 3.6794650988316606,
+            "gain": 8.857142857142858,
+            "catchSeparation": 5.950043566468182,
+            "unreactedTargetSeparation": 7.297210053245917,
+            "epa": 0.5979719061062945
+          }
+        },
+        "Cover 0 blitz": {
+          "baseline": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 9,
+            "completion": 0.6,
+            "interception": 0,
+            "sack": 0,
+            "air": 4.987342044742532,
+            "gain": 11,
+            "catchSeparation": 4.360570766916207,
+            "unreactedTargetSeparation": 4.368316056441392,
+            "epa": 0.315931234858029
+          },
+          "leverage-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 9,
+            "completion": 0.6,
+            "interception": 0.06666666666666667,
+            "sack": 0,
+            "air": 4.987342044742532,
+            "gain": 10.333333333333334,
+            "catchSeparation": 4.273473308268601,
+            "unreactedTargetSeparation": 4.289144467701787,
+            "epa": 0.1777782674195859
+          },
+          "flat-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 9,
+            "completion": 0.6,
+            "interception": 0,
+            "sack": 0,
+            "air": 4.987342044742532,
+            "gain": 11,
+            "catchSeparation": 4.360570766916207,
+            "unreactedTargetSeparation": 4.368316056441392,
+            "epa": 0.315931234858029
+          },
+          "intercept-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 9,
+            "completion": 0.6,
+            "interception": 0.06666666666666667,
+            "sack": 0,
+            "air": 4.987342044742532,
+            "gain": 11,
+            "catchSeparation": 4.361457810401355,
+            "unreactedTargetSeparation": 4.368316056441392,
+            "epa": 0.17838197740713
+          }
+        },
+        "Cover 2 Man": {
+          "baseline": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 11,
+            "completion": 0.7333333333333333,
+            "interception": 0,
+            "sack": 0,
+            "air": 6.7952627172979785,
+            "gain": 9.272727272727273,
+            "catchSeparation": 2.9095455757742013,
+            "unreactedTargetSeparation": 3.1659336583418294,
+            "epa": 0.35014039206618114
+          },
+          "leverage-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 7,
+            "completion": 0.4666666666666667,
+            "interception": 0.06666666666666667,
+            "sack": 0,
+            "air": 6.550793423977459,
+            "gain": 6.142857142857143,
+            "catchSeparation": 3.2704234468021016,
+            "unreactedTargetSeparation": 3.0899774027585294,
+            "epa": -0.29117922046872013
+          },
+          "flat-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 11,
+            "completion": 0.7333333333333333,
+            "interception": 0,
+            "sack": 0,
+            "air": 6.7952627172979785,
+            "gain": 9.272727272727273,
+            "catchSeparation": 2.9095455757742013,
+            "unreactedTargetSeparation": 3.1659336583418294,
+            "epa": 0.35014039206618114
+          },
+          "intercept-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 10,
+            "completion": 0.6666666666666666,
+            "interception": 0.06666666666666667,
+            "sack": 0,
+            "air": 6.7952627172979785,
+            "gain": 8.8,
+            "catchSeparation": 3.217344224223686,
+            "unreactedTargetSeparation": 3.1659336583418294,
+            "epa": 0.059702084481098615
+          }
+        }
+      },
+      "deploy": false
+    },
+    {
+      "schema": 1,
+      "scope": "Paired equal synthetic coverage/style mixture; no real tracking validation; unreacted target separation is a forecast proxy, not NFL NGS target separation",
+      "seed": 84222,
+      "n": 90,
+      "physicalEvaluations": 360,
+      "invariantChecks": 360,
+      "baseline": {
+        "n": 90,
+        "attempts": 85,
+        "completions": 55,
+        "completion": 0.6470588235294118,
+        "interception": 0.047058823529411764,
+        "sack": 0.05555555555555555,
+        "air": 6.887062848307247,
+        "gain": 9.036363636363637,
+        "catchSeparation": 5.447337638565229,
+        "unreactedTargetSeparation": 5.502874958422123,
+        "epa": -0.04837790746255553
+      },
+      "models": {
+        "leverage-v1": {
+          "candidate": {
+            "n": 90,
+            "attempts": 85,
+            "completions": 55,
+            "completion": 0.6470588235294118,
+            "interception": 0.023529411764705882,
+            "sack": 0.05555555555555555,
+            "air": 6.242311296405548,
+            "gain": 8.963636363636363,
+            "catchSeparation": 6.103668578252007,
+            "unreactedTargetSeparation": 5.945609858468659,
+            "epa": 0.04819805946198719
+          },
+          "defensiveEPA": {
+            "delta": -0.09657596692454273,
+            "lower95": -0.25178132571999556,
+            "upper95": 0.058629391870910125
+          },
+          "checks": {
+            "epaImproved": false,
+            "catchSeparationReduced": false,
+            "positiveLowerBound": false
+          },
+          "deploy": false
+        },
+        "flat-v1": {
+          "candidate": {
+            "n": 90,
+            "attempts": 85,
+            "completions": 54,
+            "completion": 0.6352941176470588,
+            "interception": 0.047058823529411764,
+            "sack": 0.05555555555555555,
+            "air": 7.231030287909022,
+            "gain": 10.37037037037037,
+            "catchSeparation": 5.691106406891598,
+            "unreactedTargetSeparation": 5.632706805821503,
+            "epa": 0.003223278574241827
+          },
+          "defensiveEPA": {
+            "delta": -0.05160118603679728,
+            "lower95": -0.151540454992207,
+            "upper95": 0.04833808291861244
+          },
+          "checks": {
+            "epaImproved": false,
+            "catchSeparationReduced": false,
+            "positiveLowerBound": false
+          },
+          "deploy": false
+        },
+        "intercept-v1": {
+          "candidate": {
+            "n": 90,
+            "attempts": 85,
+            "completions": 57,
+            "completion": 0.6705882352941176,
+            "interception": 0.03529411764705882,
+            "sack": 0.05555555555555555,
+            "air": 6.887062848307247,
+            "gain": 9,
+            "catchSeparation": 5.50184273131153,
+            "unreactedTargetSeparation": 5.502874958422123,
+            "epa": 0.011702362879729415
+          },
+          "defensiveEPA": {
+            "delta": -0.060080270342284886,
+            "lower95": -0.1466320614606469,
+            "upper95": 0.026471520776077118
+          },
+          "checks": {
+            "epaImproved": false,
+            "catchSeparationReduced": false,
+            "positiveLowerBound": false
+          },
+          "deploy": false
+        }
+      },
+      "byCoverage": {
+        "Cover 1": {
+          "baseline": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 7,
+            "completion": 0.4666666666666667,
+            "interception": 0.06666666666666667,
+            "sack": 0,
+            "air": 10.284373072719609,
+            "gain": 9,
+            "catchSeparation": 3.8227191145028807,
+            "unreactedTargetSeparation": 3.295615467877163,
+            "epa": -0.39020122091349657
+          },
+          "leverage-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 7,
+            "completion": 0.4666666666666667,
+            "interception": 0.06666666666666667,
+            "sack": 0,
+            "air": 9.486872680915562,
+            "gain": 8.857142857142858,
+            "catchSeparation": 3.861897300399,
+            "unreactedTargetSeparation": 3.2337915442941094,
+            "epa": -0.36934230671086243
+          },
+          "flat-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 7,
+            "completion": 0.4666666666666667,
+            "interception": 0.06666666666666667,
+            "sack": 0,
+            "air": 10.284373072719609,
+            "gain": 9.142857142857142,
+            "catchSeparation": 3.8227191145028807,
+            "unreactedTargetSeparation": 3.295615467877163,
+            "epa": -0.3855667646738644
+          },
+          "intercept-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 7,
+            "completion": 0.4666666666666667,
+            "interception": 0.06666666666666667,
+            "sack": 0,
+            "air": 10.284373072719609,
+            "gain": 8.857142857142858,
+            "catchSeparation": 3.9081623431535903,
+            "unreactedTargetSeparation": 3.295615467877163,
+            "epa": -0.40540590125395704
+          }
+        },
+        "Cover 2": {
+          "baseline": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 8,
+            "completion": 0.5333333333333333,
+            "interception": 0,
+            "sack": 0,
+            "air": 6.385889642603123,
+            "gain": 6.625,
+            "catchSeparation": 4.63753218686106,
+            "unreactedTargetSeparation": 5.954414407495798,
+            "epa": -0.10295572124779626
+          },
+          "leverage-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 9,
+            "completion": 0.6,
+            "interception": 0,
+            "sack": 0,
+            "air": 5.593962817956884,
+            "gain": 6.111111111111111,
+            "catchSeparation": 5.158347357574507,
+            "unreactedTargetSeparation": 6.449893869321789,
+            "epa": -0.08942411319479454
+          },
+          "flat-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 8,
+            "completion": 0.5333333333333333,
+            "interception": 0,
+            "sack": 0,
+            "air": 7.201757050134884,
+            "gain": 12.75,
+            "catchSeparation": 5.608666129851011,
+            "unreactedTargetSeparation": 6.0964328295885615,
+            "epa": 0.21015014124120698
+          },
+          "intercept-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 10,
+            "completion": 0.6666666666666666,
+            "interception": 0,
+            "sack": 0,
+            "air": 6.385889642603123,
+            "gain": 7.4,
+            "catchSeparation": 4.324039561397565,
+            "unreactedTargetSeparation": 5.954414407495798,
+            "epa": 0.08507450285981369
+          }
+        },
+        "Cover 3": {
+          "baseline": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 10,
+            "completion": 0.6666666666666666,
+            "interception": 0,
+            "sack": 0,
+            "air": 6.659489531949824,
+            "gain": 10.5,
+            "catchSeparation": 6.5600178132223474,
+            "unreactedTargetSeparation": 7.309834989369859,
+            "epa": 0.27909299087521866
+          },
+          "leverage-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 10,
+            "completion": 0.6666666666666666,
+            "interception": 0,
+            "sack": 0,
+            "air": 4.944598570651128,
+            "gain": 8.6,
+            "catchSeparation": 6.882750020365028,
+            "unreactedTargetSeparation": 7.834520447339986,
+            "epa": 0.20874806831351214
+          },
+          "flat-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 9,
+            "completion": 0.6,
+            "interception": 0,
+            "sack": 0,
+            "air": 7.792770948828131,
+            "gain": 13,
+            "catchSeparation": 7.073067679841733,
+            "unreactedTargetSeparation": 7.66057011555696,
+            "epa": 0.23821207995485072
+          },
+          "intercept-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 10,
+            "completion": 0.6666666666666666,
+            "interception": 0,
+            "sack": 0,
+            "air": 6.659489531949824,
+            "gain": 10.5,
+            "catchSeparation": 7.313634775575508,
+            "unreactedTargetSeparation": 7.309834989369859,
+            "epa": 0.2735802046789113
+          }
+        },
+        "Cover 4": {
+          "baseline": {
+            "n": 15,
+            "attempts": 14,
+            "completions": 13,
+            "completion": 0.9285714285714286,
+            "interception": 0,
+            "sack": 0.06666666666666667,
+            "air": 3.302917907185457,
+            "gain": 6.384615384615385,
+            "catchSeparation": 7.854131050295209,
+            "unreactedTargetSeparation": 9.22969429246297,
+            "epa": 0.31727521683703486
+          },
+          "leverage-v1": {
+            "n": 15,
+            "attempts": 14,
+            "completions": 13,
+            "completion": 0.9285714285714286,
+            "interception": 0,
+            "sack": 0.06666666666666667,
+            "air": 3.302917907185457,
+            "gain": 6.461538461538462,
+            "catchSeparation": 9.32385190285977,
+            "unreactedTargetSeparation": 10.685388999023777,
+            "epa": 0.3500229252495511
+          },
+          "flat-v1": {
+            "n": 15,
+            "attempts": 14,
+            "completions": 13,
+            "completion": 0.9285714285714286,
+            "interception": 0,
+            "sack": 0.06666666666666667,
+            "air": 3.302917907185457,
+            "gain": 6.461538461538462,
+            "catchSeparation": 7.999490536509574,
+            "unreactedTargetSeparation": 9.49000884994507,
+            "epa": 0.3500229252495511
+          },
+          "intercept-v1": {
+            "n": 15,
+            "attempts": 14,
+            "completions": 13,
+            "completion": 0.9285714285714286,
+            "interception": 0,
+            "sack": 0.06666666666666667,
+            "air": 3.302917907185457,
+            "gain": 6.3076923076923075,
+            "catchSeparation": 7.728016378838202,
+            "unreactedTargetSeparation": 9.22969429246297,
+            "epa": 0.307516675150929
+          }
+        },
+        "Cover 0 blitz": {
+          "baseline": {
+            "n": 15,
+            "attempts": 11,
+            "completions": 8,
+            "completion": 0.7272727272727273,
+            "interception": 0.09090909090909091,
+            "sack": 0.26666666666666666,
+            "air": 5.102701085439239,
+            "gain": 10.375,
+            "catchSeparation": 5.799282643337978,
+            "unreactedTargetSeparation": 4.846405170434908,
+            "epa": -0.21905352046336418
+          },
+          "leverage-v1": {
+            "n": 15,
+            "attempts": 11,
+            "completions": 9,
+            "completion": 0.8181818181818182,
+            "interception": 0,
+            "sack": 0.26666666666666666,
+            "air": 5.018065443502707,
+            "gain": 13,
+            "catchSeparation": 5.750774404391908,
+            "unreactedTargetSeparation": 5.012739862051074,
+            "epa": 0.30362063096691677
+          },
+          "flat-v1": {
+            "n": 15,
+            "attempts": 11,
+            "completions": 8,
+            "completion": 0.7272727272727273,
+            "interception": 0.09090909090909091,
+            "sack": 0.26666666666666666,
+            "air": 5.102701085439239,
+            "gain": 10.375,
+            "catchSeparation": 5.799282643337978,
+            "unreactedTargetSeparation": 4.846405170434908,
+            "epa": -0.21905352046336418
+          },
+          "intercept-v1": {
+            "n": 15,
+            "attempts": 11,
+            "completions": 8,
+            "completion": 0.7272727272727273,
+            "interception": 0,
+            "sack": 0.26666666666666666,
+            "air": 5.102701085439239,
+            "gain": 10.25,
+            "catchSeparation": 5.79498697114634,
+            "unreactedTargetSeparation": 4.846405170434908,
+            "epa": -0.007710938730858619
+          }
+        },
+        "Cover 2 Man": {
+          "baseline": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 9,
+            "completion": 0.6,
+            "interception": 0.13333333333333333,
+            "sack": 0,
+            "air": 8.872233050439965,
+            "gain": 12.222222222222221,
+            "catchSeparation": 2.405126210212667,
+            "unreactedTargetSeparation": 2.454681435031504,
+            "epa": -0.17442518986292954
+          },
+          "leverage-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 7,
+            "completion": 0.4666666666666667,
+            "interception": 0.06666666666666667,
+            "sack": 0,
+            "air": 8.585025238166118,
+            "gain": 12.714285714285714,
+            "catchSeparation": 2.921259986077494,
+            "unreactedTargetSeparation": 2.524544372440192,
+            "epa": -0.11443684785239965
+          },
+          "flat-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 9,
+            "completion": 0.6,
+            "interception": 0.13333333333333333,
+            "sack": 0,
+            "air": 8.872233050439965,
+            "gain": 12.222222222222221,
+            "catchSeparation": 2.405126210212667,
+            "unreactedTargetSeparation": 2.454681435031504,
+            "epa": -0.17442518986292954
+          },
+          "intercept-v1": {
+            "n": 15,
+            "attempts": 15,
+            "completions": 9,
+            "completion": 0.6,
+            "interception": 0.13333333333333333,
+            "sack": 0,
+            "air": 8.872233050439965,
+            "gain": 12,
+            "catchSeparation": 2.5607830243204455,
+            "unreactedTargetSeparation": 2.454681435031504,
+            "epa": -0.18284036542646206
+          }
+        }
+      },
+      "deploy": false
+    }
+  ],
+  "release": {
+    "deploy": false,
+    "reason": "Exploratory shadow alternatives; no deployment without independent confirmation and tracking-grounded calibration."
+  }
+}
