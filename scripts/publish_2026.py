@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 
 import calibrate_nflverse as cal
 import refresh_2026_franchise_data as src
+import bundle_preloaded_2026 as bundle
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
@@ -150,8 +151,9 @@ def main():
                 manifest=json.loads((stage/FILES[5]).read_text(encoding="utf-8"))
                 manifest["files"]={name:{"sha256":sha(stage/name),"bytes":(stage/name).stat().st_size} for name in FILES[:5]}
                 src.write(stage/FILES[5],manifest)
+            bundle.build(stage, context_root=ROOT)
             # Stage all outputs before touching repository files.
-            for name in FILES:
+            for name in FILES + [bundle.BUNDLE]:
                 destination=ROOT/name
                 destination.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copyfile(stage/name,destination)
@@ -160,10 +162,10 @@ def main():
             # csv.DictReader retains its reader, and these streams are closed on process exit.
             readers.clear()
     if args.publish:
-        subprocess.check_call(["git","add","--",*FILES],cwd=ROOT)
+        subprocess.check_call(["git","add","--",*FILES,bundle.BUNDLE],cwd=ROOT)
         subprocess.check_call(["git","commit","-m","Publish validated 2026 NFLverse source package"],cwd=ROOT)
         subprocess.check_call(["git","push","origin","main"],cwd=ROOT)
     else:
-        print("All six files prepared; review and publish together. No push performed.")
+        print("All source files and the startup bundle prepared; review and publish together. No push performed.")
 if __name__=="__main__":
     main()
