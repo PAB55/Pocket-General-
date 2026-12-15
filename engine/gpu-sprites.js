@@ -12,8 +12,8 @@
  function multiply(a,b){return [a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];}
  // Inverse of the game's All-22 project(): exact world-space yard coordinate at each pixel.
  function fieldWorldAt(x,y,width,height,top,depth){
-  const v=y/height,u=v/(.65+.35*v),den=1-.35*u;
-  return {x:(x-width/2)*den/(((width-4)/(160/3))*.65),yard:top-depth*u};
+  const v=y/height,u=v/(.52+.48*v),den=1-.48*u;
+  return {x:(x-width/2)*den/(((width-4)/(160/3))*.58),yard:top-depth*u};
  }
  const FIELD_VS='attribute vec2 aPoint;varying vec2 vPoint;void main(){vPoint=aPoint;gl_Position=vec4(aPoint,0.0,1.0);}';
  const FIELD_FS=`
@@ -30,12 +30,12 @@
  float mark(float d,float w,float aa){return 1.0-smoothstep(w,w+aa,d);}
  void main(){
   float v=(1.0-vPoint.y)*0.5;
-  float u=v/(0.65+0.35*v),den=1.0-0.35*u;
+  float u=v/(0.52+0.48*v),den=1.0-0.48*u;
   float sx=(uSize.x-4.0)/(160.0/3.0);
-  float x=vPoint.x*uSize.x*0.5*den/(sx*0.65),ax=abs(x);
+  float x=vPoint.x*uSize.x*0.5*den/(sx*0.58),ax=abs(x);
   float yard=uField.x-uField.y*u;
-  float px=den/(sx*0.65);
-  float py=uField.y*0.65/pow(0.65+0.35*v,2.0)/uSize.y;
+  float px=den/(sx*0.58);
+  float py=uField.y*0.52/pow(0.52+0.48*v,2.0)/uSize.y;
   vec3 turf=mix(vec3(.169,.447,.318),vec3(.180,.463,.333),mod(floor(yard/5.0),2.0));
   vec2 ground=vec2(x,yard);
   float grain=hash(floor(ground*vec2(15.0,24.0)))-.5;
