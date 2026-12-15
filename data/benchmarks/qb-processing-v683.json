@@ -1,0 +1,355 @@
+{
+  "schema": 1,
+  "sourceCommit": "d6c659c17bc53ebaadcbcd1b3290031f3d5b8f2d6f2ad331b7c145b8abad57fa",
+  "workerCommit": "7735fa18c4426e70e5dfe2a8b18fb6f1a4c04c19e3c9fe47902053e4829078f7",
+  "legacyParity": 12,
+  "invalidTraitsRejected": true,
+  "reports": [
+    {
+      "schema": 1,
+      "scope": "paired synthetic snaps, equal policy and coverage mixture; ratings are synthetic; not league-representative",
+      "seed": 48121,
+      "n": 120,
+      "physicalEvaluations": 246,
+      "baseline": {
+        "n": 120,
+        "attempts": 120,
+        "sack": 0,
+        "completion": 0.625,
+        "interception": 0.041666666666666664,
+        "completeGain": 18.733333333333334,
+        "epa": 0.76677299686537,
+        "release": 1.9049999999999996,
+        "dead": 0
+      },
+      "candidate": {
+        "n": 120,
+        "attempts": 115,
+        "sack": 0.041666666666666664,
+        "completion": 0.6608695652173913,
+        "interception": 0.017391304347826087,
+        "completeGain": 18.723684210526315,
+        "epa": 0.8842871658790201,
+        "release": 2.052173913043477,
+        "dead": 0
+      },
+      "reference": {
+        "sack": 0.06899,
+        "completion": 0.64122,
+        "interception": 0.02292,
+        "completeGain": 11.267
+      },
+      "groups": {
+        "quick": [
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.75,
+            "interception": 0,
+            "completeGain": 11.222222222222221,
+            "epa": 0.689362180747633,
+            "release": 1,
+            "dead": 0
+          },
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.625,
+            "interception": 0,
+            "completeGain": 9.8,
+            "epa": 0.32539436315906883,
+            "release": 1.1833333333333336,
+            "dead": 0
+          }
+        ],
+        "balanced": [
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.6666666666666666,
+            "interception": 0.041666666666666664,
+            "completeGain": 11.875,
+            "epa": 0.2821057042810937,
+            "release": 1.5,
+            "dead": 0
+          },
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.5416666666666666,
+            "interception": 0.041666666666666664,
+            "completeGain": 13.153846153846153,
+            "epa": 0.49028372598418124,
+            "release": 1.6958333333333335,
+            "dead": 0
+          }
+        ],
+        "vertical": [
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.625,
+            "interception": 0.041666666666666664,
+            "completeGain": 23.266666666666666,
+            "epa": 1.0050059893234238,
+            "release": 2.0208333333333344,
+            "dead": 0
+          },
+          {
+            "n": 24,
+            "attempts": 23,
+            "sack": 0.041666666666666664,
+            "completion": 0.7391304347826086,
+            "interception": 0,
+            "completeGain": 22.352941176470587,
+            "epa": 1.4013199090022503,
+            "release": 2.1956521739130435,
+            "dead": 0
+          }
+        ],
+        "patient": [
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.375,
+            "interception": 0.041666666666666664,
+            "completeGain": 11.333333333333334,
+            "epa": 0.10166004101331516,
+            "release": 2.1874999999999996,
+            "dead": 0
+          },
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.75,
+            "interception": 0.041666666666666664,
+            "completeGain": 17,
+            "epa": 1.1345995442599293,
+            "release": 2.4291666666666676,
+            "dead": 0
+          }
+        ],
+        "late": [
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.7083333333333334,
+            "interception": 0.08333333333333333,
+            "completeGain": 33.05882352941177,
+            "epa": 1.7557310689613839,
+            "release": 2.8166666666666678,
+            "dead": 0
+          },
+          {
+            "n": 24,
+            "attempts": 20,
+            "sack": 0.16666666666666666,
+            "completion": 0.65,
+            "interception": 0,
+            "completeGain": 32.23076923076923,
+            "epa": 1.0698382869896712,
+            "release": 2.9050000000000002,
+            "dead": 0
+          }
+        ]
+      },
+      "pairedEPA": {
+        "delta": 0.11751416901365015,
+        "lower95": -0.24691266102858866,
+        "upper95": 0.48194099905588894
+      },
+      "contactSacks": 5,
+      "checks": {
+        "physicalSacks": true,
+        "deterministic": true,
+        "sackCloser": true,
+        "completionCloser": false,
+        "gainCloser": true
+      },
+      "deploy": false
+    },
+    {
+      "schema": 1,
+      "scope": "paired synthetic snaps, equal policy and coverage mixture; ratings are synthetic; not league-representative",
+      "seed": 48122,
+      "n": 120,
+      "physicalEvaluations": 246,
+      "baseline": {
+        "n": 120,
+        "attempts": 120,
+        "sack": 0,
+        "completion": 0.6416666666666667,
+        "interception": 0.05,
+        "completeGain": 18.285714285714285,
+        "epa": 0.8913883206486947,
+        "release": 1.9083333333333325,
+        "dead": 0
+      },
+      "candidate": {
+        "n": 120,
+        "attempts": 119,
+        "sack": 0.008333333333333333,
+        "completion": 0.6386554621848739,
+        "interception": 0.05042016806722689,
+        "completeGain": 18.986842105263158,
+        "epa": 0.9313684294296602,
+        "release": 2.136974789915967,
+        "dead": 0
+      },
+      "reference": {
+        "sack": 0.06899,
+        "completion": 0.64122,
+        "interception": 0.02292,
+        "completeGain": 11.267
+      },
+      "groups": {
+        "quick": [
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.5416666666666666,
+            "interception": 0,
+            "completeGain": 12.923076923076923,
+            "epa": 0.5106735323950647,
+            "release": 1,
+            "dead": 0
+          },
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.625,
+            "interception": 0.041666666666666664,
+            "completeGain": 12.533333333333333,
+            "epa": 0.4546591245019833,
+            "release": 1.3124999999999998,
+            "dead": 0
+          }
+        ],
+        "balanced": [
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.7083333333333334,
+            "interception": 0.041666666666666664,
+            "completeGain": 10.588235294117647,
+            "epa": 0.5479038206474415,
+            "release": 1.5,
+            "dead": 0
+          },
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.6666666666666666,
+            "interception": 0.041666666666666664,
+            "completeGain": 15.6875,
+            "epa": 0.8575149174628874,
+            "release": 1.8041666666666665,
+            "dead": 0
+          }
+        ],
+        "vertical": [
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.7083333333333334,
+            "interception": 0,
+            "completeGain": 21.529411764705884,
+            "epa": 1.382118527083027,
+            "release": 2.0208333333333344,
+            "dead": 0
+          },
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.7083333333333334,
+            "interception": 0,
+            "completeGain": 23,
+            "epa": 1.4397180635483335,
+            "release": 2.2125000000000004,
+            "dead": 0
+          }
+        ],
+        "patient": [
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.7083333333333334,
+            "interception": 0.041666666666666664,
+            "completeGain": 22.058823529411764,
+            "epa": 1.1059697217782603,
+            "release": 2.1874999999999996,
+            "dead": 0
+          },
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.6666666666666666,
+            "interception": 0.041666666666666664,
+            "completeGain": 18.125,
+            "epa": 0.9103821956240302,
+            "release": 2.445833333333333,
+            "dead": 0
+          }
+        ],
+        "late": [
+          {
+            "n": 24,
+            "attempts": 24,
+            "sack": 0,
+            "completion": 0.5416666666666666,
+            "interception": 0.16666666666666666,
+            "completeGain": 24.53846153846154,
+            "epa": 0.9102760013396779,
+            "release": 2.833333333333334,
+            "dead": 0
+          },
+          {
+            "n": 24,
+            "attempts": 23,
+            "sack": 0.041666666666666664,
+            "completion": 0.5217391304347826,
+            "interception": 0.13043478260869565,
+            "completeGain": 26.916666666666668,
+            "epa": 0.9945678460110638,
+            "release": 2.943478260869565,
+            "dead": 0
+          }
+        ]
+      },
+      "pairedEPA": {
+        "delta": 0.03998010878096555,
+        "lower95": -0.2517102531644451,
+        "upper95": 0.3316704707263762
+      },
+      "contactSacks": 1,
+      "checks": {
+        "physicalSacks": true,
+        "deterministic": true,
+        "sackCloser": true,
+        "completionCloser": false,
+        "gainCloser": false
+      },
+      "deploy": false
+    }
+  ],
+  "release": {
+    "deploy": false,
+    "reason": "Shadow timing experiment only; equal synthetic policy weights and unresolved passing depth calibration."
+  }
+}
