@@ -1,0 +1,272 @@
+{
+  "schema": 1,
+  "sourceWeeks": [
+    13,
+    14
+  ],
+  "sample": 180,
+  "offset": 360,
+  "reference": {
+    "source": "NFLverse play-by-play: https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",
+    "plays": 25305,
+    "throughWeek": 14,
+    "league": {
+      "n": 25305,
+      "dropbacks": 14436,
+      "attempts": 13440,
+      "runs": 10869,
+      "run_rate": 0.42952,
+      "completion": 0.64122,
+      "interception": 0.02292,
+      "sack": 0.06899,
+      "complete_gain": 11.267,
+      "rush_gain": 4.347,
+      "cpoe": 0.043
+    }
+  },
+  "ngsReference": {
+    "schema": 1,
+    "season": 2026,
+    "scope": "REG_all qualifying players; weighted descriptive summaries, not play-level tracking or necessarily full league coverage",
+    "sources": [
+      {
+        "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/passing/2026/REG_all.json",
+        "retrievedContentSha": "4c02ba8ee32fc893724032c2f481bac9a4d83f7c"
+      },
+      {
+        "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_all.json",
+        "retrievedContentSha": "65af5caa8364c7fa544f7fb9bf055c0af9040606"
+      }
+    ],
+    "passing": {
+      "timeToThrow": {
+        "mean": 2.84733,
+        "weight": 12176,
+        "players": 38,
+        "weightField": "attempts"
+      },
+      "intendedAirYards": {
+        "mean": 8.03876,
+        "weight": 12176,
+        "players": 38,
+        "weightField": "attempts"
+      },
+      "completedAirYards": {
+        "mean": 5.78613,
+        "weight": 7790,
+        "players": 38,
+        "weightField": "completions"
+      }
+    },
+    "receiving": {
+      "separation": {
+        "mean": 2.97983,
+        "weight": 7989,
+        "players": 117,
+        "weightField": "targets"
+      },
+      "yac": {
+        "mean": 4.86745,
+        "weight": 5193,
+        "players": 117,
+        "weightField": "receptions"
+      },
+      "expectedYac": {
+        "mean": 4.1337,
+        "weight": 5193,
+        "players": 117,
+        "weightField": "receptions"
+      }
+    },
+    "notes": [
+      "Time-to-throw and intended air-yard means are weighted by reported attempts; the underlying provider may use different valid-play denominators.",
+      "Receiver separation includes targets, including incompletions; simulated catch-only separation is not a directly comparable statistic.",
+      "Receiving qualifiers exclude some players; reference is not a tracking dataset.",
+      "Raw player aggregates are not duplicated in this repository."
+    ]
+  },
+  "policy": "Paired QB policies: fixed release versus pressure-aware early outlet selection and QB profile release/depth preferences. Both use same actual team QB summary (first matching profile, not necessarily historical starter), generic receivers, modeled coverages, and no historical outcome in resolution.",
+  "limitations": [
+    "Descriptive baseline, not held-out validation; reference pack overlaps source weeks.",
+    "Historical situation sample is pass-family only; source description used solely for inclusion.",
+    "No play-level tracking, observed target or observed release time. NGS aggregate references are qualified-player summaries; catch-only separation is not like-for-like.",
+    "Sack and pass results depend on the scripted QB policy; not human-player rates.",
+    "Six-man blitzes are deliberately overrepresented; aggregate sack rates are not directly league-weighted."
+  ],
+  "results": [
+    {
+      "difficulty": 1,
+      "policy": "fixed",
+      "n": 180,
+      "attempts": 157,
+      "rushBreakdown": [
+        {
+          "rush": 4,
+          "n": 150,
+          "sacks": 0,
+          "sackRate": 0
+        },
+        {
+          "rush": 6,
+          "n": 30,
+          "sacks": 23,
+          "sackRate": 0.76667
+        }
+      ],
+      "counts": {
+        "complete": 110,
+        "incomplete": 44,
+        "interception": 3,
+        "sack": 23
+      },
+      "metrics": {
+        "completion": 0.70064,
+        "interception": 0.01911,
+        "sack": 0.12778,
+        "complete_gain": 15.88182,
+        "yac": 3.24545,
+        "release_seconds": 2.32325,
+        "intended_air_yards": 13.24183,
+        "completed_air_yards": 12.65302,
+        "catch_separation": 4.23872
+      },
+      "gaps": {
+        "completion": 0.05942,
+        "interception": -0.00381,
+        "sack": 0.05879,
+        "complete_gain": 4.61482
+      }
+    },
+    {
+      "difficulty": 1,
+      "policy": "pressure-aware",
+      "n": 180,
+      "attempts": 179,
+      "rushBreakdown": [
+        {
+          "rush": 4,
+          "n": 150,
+          "sacks": 1,
+          "sackRate": 0.00667
+        },
+        {
+          "rush": 6,
+          "n": 30,
+          "sacks": 0,
+          "sackRate": 0
+        }
+      ],
+      "counts": {
+        "complete": 125,
+        "incomplete": 47,
+        "interception": 7,
+        "sack": 1
+      },
+      "metrics": {
+        "completion": 0.69832,
+        "interception": 0.03911,
+        "sack": 0.00556,
+        "complete_gain": 8.728,
+        "yac": 3.264,
+        "release_seconds": 2.55076,
+        "intended_air_yards": 5.69252,
+        "completed_air_yards": 5.49313,
+        "catch_separation": 4.81674
+      },
+      "gaps": {
+        "completion": 0.0571,
+        "interception": 0.01619,
+        "sack": -0.06343,
+        "complete_gain": -2.539
+      }
+    },
+    {
+      "difficulty": 1.13,
+      "policy": "fixed",
+      "n": 180,
+      "attempts": 146,
+      "rushBreakdown": [
+        {
+          "rush": 4,
+          "n": 150,
+          "sacks": 8,
+          "sackRate": 0.05333
+        },
+        {
+          "rush": 6,
+          "n": 30,
+          "sacks": 26,
+          "sackRate": 0.86667
+        }
+      ],
+      "counts": {
+        "complete": 87,
+        "incomplete": 58,
+        "interception": 1,
+        "sack": 34
+      },
+      "metrics": {
+        "completion": 0.59589,
+        "interception": 0.00685,
+        "sack": 0.18889,
+        "complete_gain": 15.68966,
+        "yac": 2.75862,
+        "release_seconds": 2.30068,
+        "intended_air_yards": 12.68638,
+        "completed_air_yards": 12.94151,
+        "catch_separation": 4.84847
+      },
+      "gaps": {
+        "completion": -0.04533,
+        "interception": -0.01607,
+        "sack": 0.1199,
+        "complete_gain": 4.42266
+      }
+    },
+    {
+      "difficulty": 1.13,
+      "policy": "pressure-aware",
+      "n": 180,
+      "attempts": 178,
+      "rushBreakdown": [
+        {
+          "rush": 4,
+          "n": 150,
+          "sacks": 2,
+          "sackRate": 0.01333
+        },
+        {
+          "rush": 6,
+          "n": 30,
+          "sacks": 0,
+          "sackRate": 0
+        }
+      ],
+      "counts": {
+        "complete": 107,
+        "incomplete": 66,
+        "interception": 5,
+        "sack": 2
+      },
+      "metrics": {
+        "completion": 0.60112,
+        "interception": 0.02809,
+        "sack": 0.01111,
+        "complete_gain": 8.72897,
+        "yac": 3.14953,
+        "release_seconds": 2.50012,
+        "intended_air_yards": 5.54665,
+        "completed_air_yards": 5.59198,
+        "catch_separation": 4.89251
+      },
+      "gaps": {
+        "completion": -0.0401,
+        "interception": 0.00517,
+        "sack": -0.05788,
+        "complete_gain": -2.53803
+      }
+    }
+  ],
+  "engineCommit": "54c5bf0e4b41477525d6d0f263ab81a9312b36aaf9d1de2894936561837e2ff0",
+  "comparison": "Same scenarios and policies as V6.62; includes intervening snap acceleration and coverage changes, not isolated causal effects."
+}
