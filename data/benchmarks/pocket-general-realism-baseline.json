@@ -1,0 +1,316 @@
+{
+  "sourceCommit": "6bddd3fc2c61f6a598bc591bb8c52017aea03fe64e3b1ec9e1fdd4c45ba9f129",
+  "historicalBlob": "5a6ad907bbaaf0dfe0270c48ae14ad4f6f4b31eead88e5b37efe18909a0984a8",
+  "schema": 1,
+  "scope": "Synthetic imperfect or adaptive policy, not human telemetry. Filtered Shield sample, not official NFLverse totals. Sack denominator excludes scrambles; classified pass attempts exclude unclassified historical plays. Designed rushes include handoffs and QB runs, not scrambles.",
+  "policy": "imperfect",
+  "historicalGames": 161,
+  "simulatedGames": 36,
+  "sample": {
+    "attempts": 1176,
+    "designedRushes": 865,
+    "scrambles": 138
+  },
+  "cohorts": [
+    {
+      "seed": 0,
+      "games": 12,
+      "sample": {
+        "attempts": 397,
+        "designedRushes": 288,
+        "scrambles": 42
+      },
+      "comparison": [
+        {
+          "metric": "completion",
+          "actual": 0.7103274559193955,
+          "reference": 0.6348535482602713,
+          "difference": 0.0754739076591242,
+          "tolerance": 0.05,
+          "withinBand": false
+        },
+        {
+          "metric": "interception",
+          "actual": 0.017632241813602016,
+          "reference": 0.023589541969726756,
+          "difference": -0.00595730015612474,
+          "tolerance": 0.015,
+          "withinBand": true
+        },
+        {
+          "metric": "sack",
+          "actual": 0.022167487684729065,
+          "reference": 0.06921327876307412,
+          "difference": -0.047045791078345056,
+          "tolerance": 0.02,
+          "withinBand": false
+        },
+        {
+          "metric": "yardsPerCompletion",
+          "actual": 13.198581560283689,
+          "reference": 11.211952314599783,
+          "difference": 1.9866292456839059,
+          "tolerance": 1.5,
+          "withinBand": false
+        },
+        {
+          "metric": "designedYPC",
+          "actual": 5.725694444444445,
+          "reference": 4.0745381733626145,
+          "difference": 1.6511562710818302,
+          "tolerance": 0.75,
+          "withinBand": false
+        },
+        {
+          "metric": "negativeRushRate",
+          "actual": 0.1527777777777778,
+          "reference": 0.09572406665805451,
+          "difference": 0.05705371111972328,
+          "tolerance": 0.04,
+          "withinBand": false
+        },
+        {
+          "metric": "explosiveRushRate",
+          "actual": 0.059027777777777776,
+          "reference": 0.020023252809714506,
+          "difference": 0.03900452496806327,
+          "tolerance": 0.025,
+          "withinBand": false
+        },
+        {
+          "metric": "scrambleYPC",
+          "actual": 6.071428571428571,
+          "reference": 7.544423440453686,
+          "difference": -1.472994869025115,
+          "tolerance": 1.5,
+          "withinBand": true
+        }
+      ]
+    },
+    {
+      "seed": 24,
+      "games": 12,
+      "sample": {
+        "attempts": 378,
+        "designedRushes": 293,
+        "scrambles": 46
+      },
+      "comparison": [
+        {
+          "metric": "completion",
+          "actual": 0.7037037037037037,
+          "reference": 0.6348535482602713,
+          "difference": 0.06885015544343243,
+          "tolerance": 0.05,
+          "withinBand": false
+        },
+        {
+          "metric": "interception",
+          "actual": 0.015873015873015872,
+          "reference": 0.023589541969726756,
+          "difference": -0.007716526096710884,
+          "tolerance": 0.015,
+          "withinBand": true
+        },
+        {
+          "metric": "sack",
+          "actual": 0.043037974683544304,
+          "reference": 0.06921327876307412,
+          "difference": -0.026175304079529817,
+          "tolerance": 0.02,
+          "withinBand": false
+        },
+        {
+          "metric": "yardsPerCompletion",
+          "actual": 12.048872180451127,
+          "reference": 11.211952314599783,
+          "difference": 0.8369198658513444,
+          "tolerance": 1.5,
+          "withinBand": true
+        },
+        {
+          "metric": "designedYPC",
+          "actual": 6.877133105802048,
+          "reference": 4.0745381733626145,
+          "difference": 2.8025949324394333,
+          "tolerance": 0.75,
+          "withinBand": false
+        },
+        {
+          "metric": "negativeRushRate",
+          "actual": 0.13310580204778158,
+          "reference": 0.09572406665805451,
+          "difference": 0.03738173538972707,
+          "tolerance": 0.04,
+          "withinBand": true
+        },
+        {
+          "metric": "explosiveRushRate",
+          "actual": 0.07167235494880546,
+          "reference": 0.020023252809714506,
+          "difference": 0.05164910213909095,
+          "tolerance": 0.025,
+          "withinBand": false
+        },
+        {
+          "metric": "scrambleYPC",
+          "actual": 6.217391304347826,
+          "reference": 7.544423440453686,
+          "difference": -1.32703213610586,
+          "tolerance": 1.5,
+          "withinBand": true
+        }
+      ]
+    },
+    {
+      "seed": 48,
+      "games": 12,
+      "sample": {
+        "attempts": 401,
+        "designedRushes": 284,
+        "scrambles": 50
+      },
+      "comparison": [
+        {
+          "metric": "completion",
+          "actual": 0.6433915211970075,
+          "reference": 0.6348535482602713,
+          "difference": 0.008537972936736193,
+          "tolerance": 0.05,
+          "withinBand": true
+        },
+        {
+          "metric": "interception",
+          "actual": 0.03740648379052369,
+          "reference": 0.023589541969726756,
+          "difference": 0.013816941820796937,
+          "tolerance": 0.015,
+          "withinBand": true
+        },
+        {
+          "metric": "sack",
+          "actual": 0.029055690072639227,
+          "reference": 0.06921327876307412,
+          "difference": -0.0401575886904349,
+          "tolerance": 0.02,
+          "withinBand": false
+        },
+        {
+          "metric": "yardsPerCompletion",
+          "actual": 13.554263565891473,
+          "reference": 11.211952314599783,
+          "difference": 2.34231125129169,
+          "tolerance": 1.5,
+          "withinBand": false
+        },
+        {
+          "metric": "designedYPC",
+          "actual": 6.225352112676056,
+          "reference": 4.0745381733626145,
+          "difference": 2.1508139393134416,
+          "tolerance": 0.75,
+          "withinBand": false
+        },
+        {
+          "metric": "negativeRushRate",
+          "actual": 0.11971830985915492,
+          "reference": 0.09572406665805451,
+          "difference": 0.023994243201100413,
+          "tolerance": 0.04,
+          "withinBand": true
+        },
+        {
+          "metric": "explosiveRushRate",
+          "actual": 0.0528169014084507,
+          "reference": 0.020023252809714506,
+          "difference": 0.032793648598736194,
+          "tolerance": 0.025,
+          "withinBand": false
+        },
+        {
+          "metric": "scrambleYPC",
+          "actual": 6.76,
+          "reference": 7.544423440453686,
+          "difference": -0.7844234404536863,
+          "tolerance": 1.5,
+          "withinBand": true
+        }
+      ]
+    }
+  ],
+  "pooled": [
+    {
+      "metric": "completion",
+      "actual": 0.685374149659864,
+      "reference": 0.6348535482602713,
+      "difference": 0.05052060139959269,
+      "tolerance": 0.05,
+      "withinBand": false
+    },
+    {
+      "metric": "interception",
+      "actual": 0.023809523809523808,
+      "reference": 0.023589541969726756,
+      "difference": 0.00021998183979705238,
+      "tolerance": 0.015,
+      "withinBand": true
+    },
+    {
+      "metric": "sack",
+      "actual": 0.03130148270181219,
+      "reference": 0.06921327876307412,
+      "difference": -0.03791179606126193,
+      "tolerance": 0.02,
+      "withinBand": false
+    },
+    {
+      "metric": "yardsPerCompletion",
+      "actual": 12.933002481389579,
+      "reference": 11.211952314599783,
+      "difference": 1.7210501667897962,
+      "tolerance": 1.5,
+      "withinBand": false
+    },
+    {
+      "metric": "designedYPC",
+      "actual": 6.279768786127168,
+      "reference": 4.0745381733626145,
+      "difference": 2.205230612764553,
+      "tolerance": 0.75,
+      "withinBand": false
+    },
+    {
+      "metric": "negativeRushRate",
+      "actual": 0.1352601156069364,
+      "reference": 0.09572406665805451,
+      "difference": 0.039536048948881894,
+      "tolerance": 0.04,
+      "withinBand": true
+    },
+    {
+      "metric": "explosiveRushRate",
+      "actual": 0.06127167630057803,
+      "reference": 0.020023252809714506,
+      "difference": 0.04124842349086352,
+      "tolerance": 0.025,
+      "withinBand": false
+    },
+    {
+      "metric": "scrambleYPC",
+      "actual": 6.369565217391305,
+      "reference": 7.544423440453686,
+      "difference": -1.1748582230623814,
+      "tolerance": 1.5,
+      "withinBand": true
+    }
+  ],
+  "allCohortsWithinBands": false,
+  "pooledWithinBands": false,
+  "trainingAuthorized": false,
+  "limitations": [
+    "Historical mirror is descriptive, not official play-level EPA or tracking.",
+    "Synthetic single-team policy is not a representative human or league-wide policy.",
+    "Engineering bands are provisional and must be frozen before independent validation.",
+    "No device telemetry, trained EP model or independent calibrated policy validation."
+  ]
+}
