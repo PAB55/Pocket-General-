@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 from datetime import datetime, timezone
 import refresh_2026_franchise_data as src
+import bundle_preloaded_2026 as bundle
 
 ROOT = Path(__file__).resolve().parents[1]
 ROSTER = "data/rosters/2026.json"
@@ -57,9 +58,11 @@ def main():
     src.write(ROOT / ROSTER, pack)
     digest = hashlib.sha256((ROOT / ROSTER).read_bytes()).hexdigest()
     src.write(ROOT / MANIFEST, {"schema": 1, "season": 2026, "generated_at": datetime.now(timezone.utc).isoformat(), "source_url": URL, "source_sha256_decompressed": hashlib.sha256(raw).hexdigest(), "source_license": "CC BY 4.0; NFLverse", "teams": len(teams), "identities": len(ids), "file": ROSTER, "sha256": digest})
+    if all((ROOT / f).is_file() for f in ("data/profiles/2026.json", "data/scenarios/2026.json")):
+        bundle.build(ROOT)
     print(json.dumps({"teams": len(teams), "identities": len(ids), "sha256": digest}))
     if args.publish:
-        git("add", "--", ROSTER, MANIFEST)
+        git("add", "--", ROSTER, MANIFEST, *([bundle.BUNDLE] if (ROOT / bundle.BUNDLE).is_file() else []))
         if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode:
             git("commit", "-m", "Publish validated 2026 NFLverse roster identities")
             git("push", "origin", "main")
