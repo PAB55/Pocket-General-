@@ -311,6 +311,12 @@ ru.forEach((p,i)=>{
  let engaged=blocker&&engagement[i]!==null&&!released[i],target;
  if(engaged){
   target=rushBattleTarget(plan,time-engagement[i],shed[i],blocker,time);
+  // One counter per engagement, based on the blocker's delayed movement, not the future release.
+  if(scenarioInfo?.hybridTrenches&&!scenarioInfo.tracking&&!calledRun&&['standard','fake'].includes(passStyle)&&k<5&&plan.kind!=='stunt'){
+   const rating=cl(scenarioInfo.defensiveTraits?.ru?.[i]?.rating??75,55,99),elapsed=time-engagement[i],lag=cl(.18-(rating-75)*.003,.10,.26),seen=sim[Math.max(0,j-Math.round(lag/DT))],prior=sim[Math.max(0,j-Math.round((lag+.18)/DT))],b=seen.ol[k],r=seen.ru[i],drift=b.x-prior.ol[k].x;
+   if(plan.counter===undefined&&elapsed>=cl(.62-(rating-75)*.008,.40,.80)&&Math.abs(drift)>.14&&Math.abs(b.x-r.x)<1.8){const direction=-Math.sign(drift);if(direction&&Math.abs(r.x+direction*.7)<14.5){plan.counter={at:time,dir:direction,strength:cl((rating-55)/44,0,1)};}}
+   if(plan.counter){const u=cl((time-plan.counter.at)/.32,0,1),shift=plan.counter.dir*plan.counter.strength*.85*u*u*(3-2*u);target=P(cl(target.x+shift,-15,15),target.z);}
+  }
  }else if(blocker&&!released[i]&&engagement[i]===null){
   // Attack a shoulder instead of running straight into the middle of a blocker.
   let width=plan.edge?.75:.42,offset=plan.kind==='power'?.12:plan.cut*width;
@@ -345,6 +351,11 @@ ol.forEach((p,i)=>{
   // An unoccupied blocker slides toward a nearby threat rather than standing at the snap point.
   let nearby=ru.map((d,j)=>({d,j,gap:dist(d,p)})).filter(x=>x.gap<4.5&&x.d.z>q.z&&x.d.z<2).sort((a,b)=>a.gap-b.gap)[0];
   target=nearby?P(cl(nearby.d.x,base-1.85,base+1.85),cl(nearby.d.z-1.0,-3.7,-.5)):P(base+protection.slide*.8,-1.6);
+ }
+ // An assigned blocker reads the rusher's actual lateral movement; maintain inside leverage without changing assignments.
+ if(scenarioInfo?.hybridTrenches&&!scenarioInfo.tracking&&!calledRun&&['standard','fake'].includes(passStyle)&&r&&time>.30&&!released[ri]){
+  const grade=cl(rosterBlock(camp,i),-.9,1.25),skill=cl(.50+grade*.35,.15,.90),lag=cl(.20-grade*.055,.12,.27),seen=sim[Math.max(0,j-Math.round(lag/DT))].ru[ri],prior=sim[Math.max(0,j-Math.round((lag+.15)/DT))].ru[ri],lateral=cl((seen.x-prior.x)/.15,-5,5),towardInside=Math.sign(q.x-seen.x)||0;
+  const redirect=cl(lateral*.09+towardInside*.18,-.55,.55)*skill;target=P(cl(target.x+redirect,base-3.5,base+3.5),target.z);
  }
  move(p,target,4.9,16,1.0);
 });
