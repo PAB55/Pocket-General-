@@ -16,3 +16,5 @@ The game loads the selected season's JSON on demand. No API key is required. The
 
 ## 2026 franchise fixture preload
 `data/schedules/2026.js` is a compact extract of [NFLverse nfldata games.csv](https://github.com/nflverse/nfldata/blob/master/data/games.csv), with the source Git blob SHA stored in the pack. It contains 272 regular-season fixtures (18 weeks, 17 games per team) and each club’s last recorded starter QB identity through week 14. No actual scores are included. This does not establish active roster status or player ratings. The full active roster and Next Gen Stats remain separate imports.
+
+If the official 2026 roster package and direct NFLverse feed are unavailable, the browser may attempt the public ESPN team roster endpoint (32 clubs, current season only). This is an unverified network fallback until tested on a real browser, not a published NFLverse snapshot. ESPN-listed identities do not prove game-day active status, and their IDs use an `espn:` namespace. Modeled injuries, contracts and player attributes are never represented as source data.
