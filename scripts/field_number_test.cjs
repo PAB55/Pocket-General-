@@ -12,5 +12,5 @@ for(let y=10;y<100;y+=10)for(const side of [-1,1]){
  api.drawYardNumber(ctx,y,side,25);
 }
 assert.equal(calls.length,18);assert(calls.every(a=>a[3]>0&&a[4]>0));assert.equal(api.yardNumberStamp('40'),api.yardNumberStamp('40'));
-assert(s.includes('drawYardNumber(g,y,side,los)')&&s.includes('drawYardNumber(batch.ctx,yard,side,los)'));
+assert(s.includes('markH=Math.min(w*.74,markW*.82)'));assert(s.includes('drawYardNumber(g,y,side,los)')&&s.includes('drawYardNumber(batch.ctx,yard,side,los)'));
 console.log('18 field-number cases passed; shared Canvas/WebGL rendering');
