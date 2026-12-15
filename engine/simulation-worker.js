@@ -665,7 +665,7 @@ function flightSample(e,at){
  function calculateReference(){const scan=benchmarkPasses(limit,evaluate,pocketSpace);return scan?{scan,frame:copyFrame(frameAt(scan.best.release))}:null;}
  // Offline self-play uses the same physical outcome kernel. The policy observes only the current frame.
  function agentSnap(policy){
-  const styles={balanced:{wait:1.50,depth:.065,risk:.70},quick:{wait:.95,depth:.025,risk:.95},vertical:{wait:2.05,depth:.125,risk:.55},patient:{wait:2.30,depth:.075,risk:1.0}};
+  const styles={balanced:{wait:1.50,depth:.065,risk:.70},quick:{wait:.95,depth:.025,risk:.95},vertical:{wait:2.05,depth:.125,risk:.55},patient:{wait:2.30,depth:.075,risk:1.0},late:{wait:3.15,depth:.085,risk:.95}};
   const style=styles[policy];if(!style)throw Error('Invalid agent policy');
   buildSim();let chosen=null,e=null;
   for(let step=30;step<=210;step+=6){
@@ -689,7 +689,7 @@ function flightSample(e,at){
   }
   if(!e)e={i:-1,result:contactTime!==null&&contactTime<=3.6?'SACK':'THROW AWAY',gain:contactTime!==null&&contactTime<=3.6?Math.round(qb(contactTime).z):0,end:Math.min(contactTime??3.6,3.6)};
   const state=decisionState(),ep=calculateEPA(e,state,null),gain=Math.round(e.gain||0);
-  return {policy,result:e.result,gain,epa:ep?.value??0,epaMethod:ep?.method??null,release:e.release??null,target:e.i,passType:e.type??null,pressure:e.pressure??null,separation:e.actualSeparation??null,decisionSeparation:e.i>=0?chosen?.sep??null:null,end:e.end,conversion:e.result==='COMPLETE'&&gain>=state.need,td:e.result==='COMPLETE'&&gain+state.spot>=100,returnTD:!!e.returnTD};
+  return {policy,pocketLimit:limit,contactTime,result:e.result,gain,epa:ep?.value??0,epaMethod:ep?.method??null,release:e.release??null,target:e.i,passType:e.type??null,pressure:e.pressure??null,separation:e.actualSeparation??null,decisionSeparation:e.i>=0?chosen?.sep??null:null,end:e.end,conversion:e.result==='COMPLETE'&&gain>=state.need,td:e.result==='COMPLETE'&&gain+state.spot>=100,returnTD:!!e.returnTD};
  }
  if(job?.kind==='agent-snap')return agentSnap(job.policy);
  if(job?.kind==='agent-run'){

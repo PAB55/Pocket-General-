@@ -1,0 +1,456 @@
+{
+  "scope": "Synthetic physics benchmark versus committed 2026 NFL aggregate references; not matched real play replay. Differences are diagnostics, not equivalent population estimates.",
+  "reference": {
+    "season": 2026,
+    "week": 14,
+    "plays": 25305,
+    "league": {
+      "n": 25305,
+      "dropbacks": 14436,
+      "attempts": 13440,
+      "runs": 10869,
+      "run_rate": 0.42952,
+      "completion": 0.64122,
+      "interception": 0.02292,
+      "sack": 0.06899,
+      "complete_gain": 11.267,
+      "rush_gain": 4.347,
+      "cpoe": 0.043
+    }
+  },
+  "rushing": {
+    "baseline": {
+      "scope": "paired synthetic physics run benchmark; actual RPO route setup; not NFL calibration",
+      "pairedSituations": 24,
+      "snaps": 144,
+      "carries": 144,
+      "failedMesh": 0,
+      "yardsPerCarry": 0.5902777777777778,
+      "epaPerSnap": -0.42768848405632615,
+      "blockObservations": 657,
+      "concepts": {
+        "INSIDE ZONE": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 2.4583333333333335,
+          "epa": -0.24919863594771052,
+          "negativeRate": 0.20833333333333334,
+          "explosiveRate": 0
+        },
+        "OUTSIDE ZONE": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": -1.125,
+          "epa": -0.58823958716129,
+          "negativeRate": 0.625,
+          "explosiveRate": 0
+        },
+        "POWER": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 0.375,
+          "epa": -0.4812336188006286,
+          "negativeRate": 0.3333333333333333,
+          "explosiveRate": 0.041666666666666664
+        },
+        "COUNTER": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": -0.9583333333333334,
+          "epa": -0.5411603500835593,
+          "negativeRate": 0.5833333333333334,
+          "explosiveRate": 0
+        },
+        "DUO": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 3.4166666666666665,
+          "epa": -0.17606758407300382,
+          "negativeRate": 0.125,
+          "explosiveRate": 0
+        },
+        "TOSS": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": -0.625,
+          "epa": -0.5302311282717688,
+          "negativeRate": 0.4583333333333333,
+          "explosiveRate": 0
+        }
+      }
+    },
+    "candidate": {
+      "scope": "paired synthetic physics run benchmark; actual RPO route setup; not NFL calibration",
+      "pairedSituations": 24,
+      "snaps": 144,
+      "carries": 144,
+      "failedMesh": 0,
+      "yardsPerCarry": -0.2569444444444444,
+      "epaPerSnap": -0.4894732947008465,
+      "blockObservations": 568,
+      "concepts": {
+        "INSIDE ZONE": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 0.25,
+          "epa": -0.4580789002070798,
+          "negativeRate": 0.25,
+          "explosiveRate": 0
+        },
+        "OUTSIDE ZONE": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": -0.6666666666666666,
+          "epa": -0.5171125088129794,
+          "negativeRate": 0.375,
+          "explosiveRate": 0
+        },
+        "POWER": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": -0.5416666666666666,
+          "epa": -0.5295737286152227,
+          "negativeRate": 0.625,
+          "explosiveRate": 0
+        },
+        "COUNTER": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": -1.7083333333333333,
+          "epa": -0.6512568895784407,
+          "negativeRate": 0.875,
+          "explosiveRate": 0
+        },
+        "DUO": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 1.7916666666666667,
+          "epa": -0.2820248126726366,
+          "negativeRate": 0.08333333333333333,
+          "explosiveRate": 0
+        },
+        "TOSS": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": -0.6666666666666666,
+          "epa": -0.4987929283187212,
+          "negativeRate": 0.375,
+          "explosiveRate": 0
+        }
+      }
+    },
+    "adopted": false
+  },
+  "passing": {
+    "baseline": {
+      "n": 220,
+      "epa": 0.4327250204649266,
+      "yards": 7.459090909090909,
+      "completion": 0.6727272727272727,
+      "turnover": 0.00909090909090909,
+      "sack": 0,
+      "conversion": 0.42272727272727273,
+      "meanPocket": 3.2403030303030316,
+      "pressureAtRelease": 5.70009617726757,
+      "meanRelease": 1.5,
+      "contactBefore3": 0.21363636363636362
+    },
+    "completionGap": 0.03150727272727272,
+    "sackGap": -0.06899,
+    "interceptionGap": -0.013829090909090909
+  },
+  "training": {
+    "schema": 1,
+    "scope": "synthetic pass-only production physics; arcade EP; held-out route families; not NFL calibrated",
+    "seed": 31,
+    "training": {
+      "snaps": 360,
+      "outcomes": {
+        "COMPLETE": 232,
+        "INCOMPLETE": 118,
+        "INTERCEPTION": 10
+      }
+    },
+    "evaluation": {
+      "pairedScenarios": 220,
+      "policyEvaluations": 880,
+      "offenseBaseline": {
+        "n": 220,
+        "epa": 0.4327250204649266,
+        "yards": 7.459090909090909,
+        "completion": 0.6727272727272727,
+        "turnover": 0.00909090909090909,
+        "sack": 0,
+        "conversion": 0.42272727272727273,
+        "meanPocket": 3.2403030303030316,
+        "pressureAtRelease": 5.70009617726757,
+        "meanRelease": 1.5,
+        "contactBefore3": 0.21363636363636362
+      },
+      "offenseTrained": {
+        "n": 220,
+        "epa": 0.9239849770638291,
+        "yards": 12.618181818181819,
+        "completion": 0.6772727272727272,
+        "turnover": 0.01818181818181818,
+        "sack": 0,
+        "conversion": 0.4727272727272727,
+        "meanPocket": 3.2403030303030316,
+        "pressureAtRelease": 4.482604830523758,
+        "meanRelease": 2.0349999999999975,
+        "contactBefore3": 0.21363636363636362
+      },
+      "defenseBaseline": {
+        "n": 220,
+        "epa": 0.6312599520487485,
+        "yards": 9.131818181818181,
+        "completion": 0.7363636363636363,
+        "turnover": 0.013636363636363636,
+        "sack": 0,
+        "conversion": 0.38181818181818183,
+        "meanPocket": 3.6001515151515138,
+        "pressureAtRelease": 5.354282408893154,
+        "meanRelease": 2.057727272727275,
+        "contactBefore3": 0.01818181818181818
+      },
+      "defenseTrained": {
+        "n": 220,
+        "epa": 0.575993371676753,
+        "yards": 9.49090909090909,
+        "completion": 0.6409090909090909,
+        "turnover": 0.02727272727272727,
+        "sack": 0,
+        "conversion": 0.35454545454545455,
+        "meanPocket": 3.6001515151515138,
+        "pressureAtRelease": 5.354282408893154,
+        "meanRelease": 2.057727272727275,
+        "contactBefore3": 0.01818181818181818
+      },
+      "offenseComparison": {
+        "n": 220,
+        "delta": 0.4912599565989025,
+        "se": 0.12556198819187958,
+        "lower95": 0.2451584597428185,
+        "upper95": 0.7373614534549865
+      },
+      "defenseComparison": {
+        "n": 220,
+        "delta": 0.05526658037199605,
+        "se": 0.1103315656326745,
+        "lower95": -0.16098328826804598,
+        "upper95": 0.2715164490120381
+      }
+    },
+    "promotion": {
+      "offense": {
+        "eligible": true,
+        "checks": {
+          "sample": true,
+          "positiveLowerBound": true,
+          "practicalEffect": true,
+          "turnoverGuard": true,
+          "sackGuard": true
+        },
+        "action": "shadow only; no automatic deployment"
+      },
+      "defense": {
+        "eligible": false,
+        "checks": {
+          "sample": true,
+          "positiveLowerBound": false,
+          "practicalEffect": true,
+          "turnoverGuard": true,
+          "sackGuard": true
+        },
+        "action": "shadow only; no automatic deployment"
+      }
+    },
+    "policies": {
+      "offense": {
+        "normal": {
+          "balanced": {
+            "n": 24,
+            "mean": 0.1157984142002315
+          },
+          "late": {
+            "n": 94,
+            "mean": 0.7271193338282659
+          },
+          "patient": {
+            "n": 4,
+            "mean": 0.030601807251617874
+          },
+          "vertical": {
+            "n": 6,
+            "mean": 0.8080510251727293
+          },
+          "quick": {
+            "n": 1,
+            "mean": 1.1782988760885642
+          }
+        },
+        "short": {
+          "balanced": {
+            "n": 15,
+            "mean": -0.13779547085044588
+          },
+          "quick": {
+            "n": 5,
+            "mean": 0.12119138175180412
+          },
+          "patient": {
+            "n": 13,
+            "mean": 0.3356548718869118
+          },
+          "late": {
+            "n": 27,
+            "mean": 0.6233808818842886
+          },
+          "vertical": {
+            "n": 2,
+            "mean": -0.5609382518127799
+          }
+        },
+        "redzone": {
+          "balanced": {
+            "n": 39,
+            "mean": 0.6012811502621943
+          },
+          "late": {
+            "n": 2,
+            "mean": 0.25127413504414076
+          },
+          "vertical": {
+            "n": 9,
+            "mean": 0.6488362546775188
+          },
+          "quick": {
+            "n": 1,
+            "mean": -0.7100000000000002
+          },
+          "patient": {
+            "n": 2,
+            "mean": -0.4080894442323859
+          }
+        },
+        "long": {
+          "balanced": {
+            "n": 72,
+            "mean": 0.3412681194484313
+          },
+          "vertical": {
+            "n": 5,
+            "mean": 0.2215931316930279
+          },
+          "patient": {
+            "n": 7,
+            "mean": 0.3863776214833235
+          },
+          "quick": {
+            "n": 31,
+            "mean": 0.8205560552229463
+          },
+          "late": {
+            "n": 1,
+            "mean": 1.6060937852199393
+          }
+        }
+      },
+      "defense": {
+        "normal": {
+          "Cover 2": {
+            "n": 8,
+            "mean": -0.935292680554611
+          },
+          "Cover 3": {
+            "n": 70,
+            "mean": 0
+          },
+          "Cover 2 Man": {
+            "n": 36,
+            "mean": 0.5288095842832058
+          },
+          "Cover 1": {
+            "n": 11,
+            "mean": -0.342574158600805
+          },
+          "Cover 4": {
+            "n": 3,
+            "mean": -1.128628216756737
+          },
+          "Cover 0 blitz": {
+            "n": 1,
+            "mean": -1.2048548759990498
+          }
+        },
+        "short": {
+          "Cover 3": {
+            "n": 34,
+            "mean": 0
+          },
+          "Cover 2 Man": {
+            "n": 8,
+            "mean": -0.22035043573656116
+          },
+          "Cover 2": {
+            "n": 8,
+            "mean": 0.18503929947622477
+          },
+          "Cover 4": {
+            "n": 1,
+            "mean": 0
+          },
+          "Cover 1": {
+            "n": 10,
+            "mean": -0.18361291211265432
+          },
+          "Cover 0 blitz": {
+            "n": 1,
+            "mean": -3
+          }
+        },
+        "redzone": {
+          "Cover 3": {
+            "n": 49,
+            "mean": 0
+          },
+          "Cover 1": {
+            "n": 2,
+            "mean": 0
+          },
+          "Cover 2": {
+            "n": 2,
+            "mean": -0.6495215912657377
+          }
+        },
+        "long": {
+          "Cover 3": {
+            "n": 52,
+            "mean": 0
+          },
+          "Cover 2": {
+            "n": 6,
+            "mean": 0.1463861058933254
+          },
+          "Cover 2 Man": {
+            "n": 3,
+            "mean": -0.12004205779515109
+          },
+          "Cover 4": {
+            "n": 4,
+            "mean": -0.8826120818467653
+          },
+          "Cover 1": {
+            "n": 50,
+            "mean": 0.037517204671099834
+          },
+          "Cover 0 blitz": {
+            "n": 1,
+            "mean": -3
+          }
+        }
+      }
+    }
+  },
+  "releaseDecision": "No automatic deployment; review independent seeds and observed calibration before promotion."
+}
