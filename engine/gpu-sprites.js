@@ -12,8 +12,8 @@
  function multiply(a,b){return [a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];}
  // Inverse of the game's All-22 project(): exact world-space yard coordinate at each pixel.
  function fieldWorldAt(x,y,width,height,top,depth){
-  const v=y/height,u=v/(.80+.20*v),den=1-.20*u;
-  return {x:(x-width/2)*den/(((width-16)/(160/3))*.78),yard:top-depth*u};
+  const v=y/height,u=v/(.71+.29*v),den=1-.29*u;
+  return {x:(x-width/2)*den/(((width-16)/(160/3))*.70),yard:top-depth*u};
  }
  const FIELD_VS='attribute vec2 aPoint;varying vec2 vPoint;void main(){vPoint=aPoint;gl_Position=vec4(aPoint,0.0,1.0);}';
  const FIELD_FS=`
@@ -26,22 +26,23 @@
  uniform vec2 uSize;
  uniform vec4 uField;
  float hash(vec2 p){vec2 q=fract(p*vec2(.1031,.11369));q+=dot(q,q.yx+19.19);return fract(q.x*q.y);}
+ float softNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}
  float mark(float d,float w,float aa){return 1.0-smoothstep(w,w+aa,d);}
  void main(){
   float v=(1.0-vPoint.y)*0.5;
-  float u=v/(0.80+0.20*v),den=1.0-0.20*u;
+  float u=v/(0.71+0.29*v),den=1.0-0.29*u;
   float sx=(uSize.x-16.0)/(160.0/3.0);
-  float x=vPoint.x*uSize.x*0.5*den/(sx*0.78),ax=abs(x);
+  float x=vPoint.x*uSize.x*0.5*den/(sx*0.70),ax=abs(x);
   float yard=uField.x-uField.y*u;
-  float px=den/(sx*0.78);
-  float py=uField.y*0.80/pow(0.80+0.20*v,2.0)/uSize.y;
-  vec3 turf=mix(vec3(0.125,0.373,0.263),vec3(0.161,0.435,0.298),mod(floor(yard/5.0),2.0));
-  turf+=vec3((hash(floor(vec2(x,yard)*9.0))-.5)*.035);turf+=vec3((hash(floor(vec2(x*.7,yard*.8)))-.5)*.025);
-  turf*=mix(1.07,.97,v);turf+=vec3(.014,.018,.006)*(1.0-v);
+  float px=den/(sx*0.70);
+  float py=uField.y*0.71/pow(0.71+0.29*v,2.0)/uSize.y;
+  vec3 turf=mix(vec3(.114,.404,.271),vec3(.157,.463,.302),mod(floor(yard/5.0),2.0));
+  vec2 ground=vec2(x,yard);float wear=softNoise(ground*vec2(.42,.7))-.5;float blades=hash(floor(ground*vec2(12.0,9.0)))-.5;
+  turf+=vec3(wear*.072+blades*.026);turf*=mix(1.10,.93,v)*(1.0-.12*smoothstep(17.0,27.0,ax));
   vec3 col=mix(vec3(.32,.38,.46),vec3(.15,.21,.29),v);
   if(ax<=26.666667 && yard>=-10.0 && yard<=110.0){
    col=turf;
-   if(yard<0.0 || yard>100.0)col=vec3(.157,.357,.275)*mix(1.1,.96,v);
+   if(yard<0.0 || yard>100.0)col=turf*.84;
    float yardMark=abs(yard-floor(yard+.5)),five=abs(yard-5.0*floor(yard/5.0+.5));
    float boundary=mark(abs(ax-26.666667),.85*px,.55*px);
    float endline=max(mark(abs(yard+10.0),.65*py,.4*py),mark(abs(yard-110.0),.65*py,.4*py));
@@ -58,9 +59,9 @@
    if(uField.w<=100.0)col=mix(col,vec3(.95,.83,.47),mark(abs(yard-uField.w),1.05*py,.45*py));
   }else if(yard>=-10.0 && yard<=110.0 && ax>26.666667){
    float off=ax-26.666667;
-   if(off<4.1){col=vec3(.68,.74,.79);if(off>.18&&off<3.94)col=mix(vec3(.94,.96,.96),vec3(.73,.80,.82),clamp(off/4.1,0.0,1.0));if(mod(yard,5.0)<.12)col*=.77;if(off>3.94)col=vec3(.12,.20,.27);}
-   else{float tier=floor((off-4.1)/1.85);col=mix(vec3(.22,.29,.37),vec3(.27,.33,.41),mod(tier,2.0));if(fract((off-4.1)/1.85)<.12)col*=.65;vec2 seats=vec2(floor((off-4.1)*2.0),floor(yard*1.6));float seat=hash(seats);vec2 f=fract(vec2((off-4.1)*2.0,yard*1.6));if(f.x>.2&&f.x<.67&&f.y>.12&&f.y<.68)col=mix(col,seat>.8?vec3(.87,.74,.48):vec3(.64,.70,.77),.65);}
-  }else{float row=fract(v*35.0);if(row>.2&&row<.72)col=mix(col,vec3(.65,.70,.74),hash(vec2(floor(vPoint.x*92.0),floor(v*35.0)))*.35);}
+   if(off<4.1){col=vec3(.72,.78,.81);if(off<.75||off>2.55&&off<3.25)col=vec3(.92,.95,.94);if(off>3.25)col=vec3(.43,.51,.58);if(off>3.94)col=vec3(.10,.16,.24);if(mod(yard,5.0)<.10)col*=.83;col*=mix(.88,1.0,v);}
+   else{float tier=floor((off-4.1)/1.85);col=mix(vec3(.12,.17,.25),vec3(.19,.24,.32),mod(tier,2.0));if(fract((off-4.1)/1.85)<.12)col*=.65;vec2 seats=vec2(floor((off-4.1)*2.0),floor(yard*1.6));float seat=hash(seats);vec2 f=fract(vec2((off-4.1)*2.0,yard*1.6));if(f.x>.2&&f.x<.67&&f.y>.12&&f.y<.68)col=mix(col,seat>.8?vec3(.87,.74,.48):vec3(.64,.70,.77),.65);}
+  }else{float rear=max(yard-110.0,-10.0-yard),row=rear*1.15;float tier=floor(row);col=mix(vec3(.105,.145,.22),vec3(.19,.24,.32),mod(tier,2.0));vec2 seat=vec2((x+40.0)*1.65,row);vec2 sf=fract(seat);float h=hash(floor(seat));if(sf.x>.18&&sf.x<.72&&sf.y>.18&&sf.y<.70)col=mix(col,h>.77?vec3(.89,.73,.39):vec3(.68,.74,.80),.65);if(fract(row)<.13)col*=.65;if(rear<.42)col=vec3(.77,.82,.84);}
   gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
  }`;
  function createSpriteBatch(canvas,doc){
@@ -86,7 +87,7 @@
   }
   const stamp=(size,draw)=>{let c=doc.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'));return imageSlot(c);};
   const white=stamp(4,c=>{c.fillStyle='#fff';c.fillRect(0,0,4,4);}),disk=stamp(64,c=>{c.fillStyle='#fff';c.beginPath();c.arc(32,32,30,0,Math.PI*2);c.fill();});
-  const glyphs=new Map();function textSprite(value){let key=String(value);if(!glyphs.has(key)){let c=doc.createElement('canvas');c.width=120;c.height=48;let g=c.getContext('2d');g.font='800 '+(key.length>3?15:39)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle=key.length>3?'#d5bc79':'#f3f7ed';g.fillText(key,60,24);glyphs.set(key,c);}return glyphs.get(key);}
+  const glyphs=new Map();function textSprite(value){let key=String(value);if(!glyphs.has(key)){let c=doc.createElement('canvas');c.width=120;c.height=48;let g=c.getContext('2d');g.font=(key.length>3?'900 ':'italic 800 ')+(key.length>3?15:39)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle=key.length>3?'#d5bc79':'#e5eedee0';g.fillText(key,60,24);glyphs.set(key,c);}return glyphs.get(key);}
   let m=[1,0,0,1,0,0],stack=[],shape=null,pen=null;
   const ctx={fillStyle:'#fff',strokeStyle:'#fff',lineWidth:1,lineCap:'butt',
    save(){stack.push([m.slice(),this.fillStyle,this.strokeStyle,this.lineWidth,this.lineCap]);},
