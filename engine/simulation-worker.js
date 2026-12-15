@@ -731,8 +731,8 @@ function flightSample(e,at){
    if(contactTime!==null&&contactTime<=at){e={i:-1,result:'SACK',gain:Math.round(qb(contactTime).z),end:contactTime};break;}
    const f=frameAt(at),from=qb(at),pressure=pocketSpace(at);
    // Anticipate imminent pressure from two past observations, never from actual future contact time.
-   const observedAt=Math.max(0,at-scan),pastAt=Math.max(0,observedAt-.15),observedGap=pocketSpace(observedAt),closingSpeed=Math.max(0,(pocketSpace(pastAt)-observedGap)/Math.max(.05,observedAt-pastAt));
-   const urgent=releaseModel==='windup-adaptive-v1'&&!blind&&policy!=='hold'&&at>=.8&&(observedGap<2.5||(observedGap<4.5&&closingSpeed>1&&(observedGap-.95)/closingSpeed<.55));
+   const adaptive=releaseModel==='windup-adaptive-v1',observedAt=Math.max(0,at-scan),observedGap=(timing||adaptive)?(observedAt===at?pressure:pocketSpace(observedAt)):pressure;
+   let urgent=false;if(adaptive&&!blind&&policy!=='hold'&&at>=.8){const pastAt=Math.max(0,observedAt-.15),closingSpeed=Math.max(0,(pocketSpace(pastAt)-observedGap)/Math.max(.05,observedAt-pastAt));urgent=observedGap<2.5||(observedGap<4.5&&closingSpeed>1&&(observedGap-.95)/closingSpeed<.55);}
    if(timing){const threat=observedGap;if(!urgent&&at<planned&&(policy==='hold'||blind||threat>2.8))continue;}else if(!urgent&&at<style.wait&&(policy==='hold'||pressure>1.65))continue;
    const choices=f.rx.map((p,i)=>{
     if(!availableReceiver(i,at))return null;
