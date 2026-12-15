@@ -513,12 +513,12 @@ function gradeParts(v){
  anticipation=pct(.5+(v.sep-v.releaseSep)/3),timingWindow=pct((v.sep-.6)/2.8),
  conversion=v.need<=0?1:pct(v.expectedGain/v.need),late=v.down>=3,
  value=pct((v.decisionEPA+.65)/2.15),conversionValue=late?pct(v.prob*conversion-v.risk*.75):pct(.55+v.prob*conversion*.5-v.risk);
- let read=pts(safe/.88,40)+pts(window,20),
- timing=pts(pocket,20)+pts(timingWindow,20)+pts(anticipation,10),
- pass=pts(lane,18)+pts(reach,12)+pts(v.trajectoryQuality,10),
- eyeScore=v.eyeBenefit>=.6?30:v.eyeBenefit>=.25?26:v.eyeBenefit<=-.35?9:v.eyeBenefit<=-.1?14:20,
- chains=pts(value,12)+pts(conversionValue,8);
- return {read,timing,pass,eyeScore,chains,score:read+timing+pass+eyeScore+chains,components:{safe:pts(safe/.88,40),window:pts(window,20),pocket:pts(pocket,20),timingWindow:pts(timingWindow,20),anticipation:pts(anticipation,10),lane:pts(lane,18),reach:pts(reach,12),trajectory:pts(v.trajectoryQuality,10),value:pts(value,12),conversion:pts(conversionValue,8)}};
+ let read=pts(safe/.88,54)+pts(window,26),
+ timing=pts(pocket,16)+pts(timingWindow,16)+pts(anticipation,8),
+ pass=pts(lane,9)+pts(reach,6)+pts(v.trajectoryQuality,5),
+ eyeScore=v.eyeBenefit>=.6?20:v.eyeBenefit>=.25?17:v.eyeBenefit<=-.35?6:v.eyeBenefit<=-.1?9:13,
+ chains=pts(value,24)+pts(conversionValue,16);
+ return {read,timing,pass,eyeScore,chains,score:read+timing+pass+eyeScore+chains,components:{safe:pts(safe/.88,54),window:pts(window,26),pocket:pts(pocket,16),timingWindow:pts(timingWindow,16),anticipation:pts(anticipation,8),lane:pts(lane,9),reach:pts(reach,6),trajectory:pts(v.trajectoryQuality,5),value:pts(value,24),conversion:pts(conversionValue,16)}};
 }
 function lateClockValue(e,state,table,clock){
  let ep=calculateEPA(e,state,table);if(!ep)return 0;
@@ -554,9 +554,9 @@ function rankReads(options,context={}){
  for(let e of valid){
  let value=footballReadValue(e),targetGap=Math.max(0,best-targets.get(e.i)),trajectoryGap=Math.max(0,targets.get(e.i)-value),timingGap=Math.max(0,window-overall),situationGap=Math.max(0,overall-value),eyeBase=context.eyeBaselines?.[e.i+':'+e.type],eyeGap=Number.isFinite(eyeBase)?Math.max(0,eyeBase-value):0;
  let bestFlight=viable.get(e.i),flightGap=bestFlight?Math.max(0,footballReadValue(bestFlight)-value):0;
- let readLoss=decisionDeduction(targetGap,60,36),timingLoss=decisionDeduction(timingGap,50,30),passLoss=!bestFlight?0:e.prob<=0?40:cl(Math.round(Math.max(0,flightGap-TRAJECTORY_TOLERANCE)*40),0,40),eyeLoss=cl(Math.round(Math.max(0,eyeGap-EYES_TOLERANCE)*24),0,30),situationLoss=e.prob<=0?20:decisionDeduction(situationGap,20,12);
- e.read=60-readLoss;e.timing=50-timingLoss;e.pass=40-passLoss;e.eyeScore=30-eyeLoss;e.chains=20-situationLoss;
- e.rawOpportunity??=e.gradeParts;e.gradeParts={version:3,targetGap,trajectoryGap:flightGap,timingGap,eyeGap,situationGap,timingCompared:Number.isFinite(context.timingValue),timingRelease:Number.isFinite(context.timingRelease)?context.timingRelease:null,eyesCompared:Number.isFinite(eyeBase),eyeDelta:Number.isFinite(eyeBase)?value-eyeBase:null,eyeAction:context.eyeAction||'neutral',bestTrajectory:bestFlight?.type??null,bestTrajectoryValue:bestFlight?footballReadValue(bestFlight):null,trajectoryComparable:!!bestFlight};
+ let readLoss=decisionDeduction(targetGap,80,48),timingLoss=decisionDeduction(timingGap,40,24),passLoss=!bestFlight?0:e.prob<=0?20:cl(Math.round(Math.max(0,flightGap-TRAJECTORY_TOLERANCE)*20),0,20),eyeLoss=cl(Math.round(Math.max(0,eyeGap-EYES_TOLERANCE)*16),0,20),situationLoss=e.prob<=0?40:decisionDeduction(situationGap,40,24);
+ e.read=80-readLoss;e.timing=40-timingLoss;e.pass=20-passLoss;e.eyeScore=20-eyeLoss;e.chains=40-situationLoss;
+ e.rawOpportunity??=e.gradeParts;e.gradeParts={version:4,targetGap,trajectoryGap:flightGap,timingGap,eyeGap,situationGap,timingCompared:Number.isFinite(context.timingValue),timingRelease:Number.isFinite(context.timingRelease)?context.timingRelease:null,eyesCompared:Number.isFinite(eyeBase),eyeDelta:Number.isFinite(eyeBase)?value-eyeBase:null,eyeAction:context.eyeAction||'neutral',bestTrajectory:bestFlight?.type??null,bestTrajectoryValue:bestFlight?footballReadValue(bestFlight):null,trajectoryComparable:!!bestFlight};
  e.readLoss=readLoss;e.situationLoss=situationLoss;e.opportunityCost=readLoss+passLoss+situationLoss;e.valueGap=Math.max(0,best-value);e.score=e.read+e.timing+e.pass+e.eyeScore+e.chains;
  }return options.sort(footballReadOrder)
 }
