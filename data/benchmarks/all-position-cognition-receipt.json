@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "sourceBlob": "16d6e80544fc4851b69ce7d49457711badbbb95a2ab6f4fddf98f3d3f40e5cad",
+  "workerBlob": "c241d081955ce4b8bbe785ea6959e193b2e87f7fdd327d256e20ac40cf6ac380",
+  "allPosition": {
+    "scenarios": 12,
+    "changed": {
+      "receiver": 12,
+      "coverage": 12,
+      "block": 12,
+      "rush": 12
+    },
+    "neutral": 48,
+    "repeat": 48,
+    "qbChanged": 19,
+    "qbNeutral": 256,
+    "qbParity": 768,
+    "scope": "Synthetic deterministic sensitivity, not evidence of NFL-calibrated player skill."
+  },
+  "parity": {
+    "parityCases": 24,
+    "framesPerCase": 721,
+    "kernelFunctions": 71,
+    "passCases": 72,
+    "runCases": 72,
+    "continuations": 27,
+    "outcomes": {
+      "COMPLETE": 22,
+      "INCOMPLETE": 45,
+      "INTERCEPTION": 5
+    },
+    "workerProtocol": true,
+    "telemetry": true
+  },
+  "duplicateGuardRejected": true,
+  "trainingAuthorized": false,
+  "limitations": [
+    "Extracted-source synthetic tests; no mobile or complete browser runtime test.",
+    "Sensitivity is not directional or empirical skill calibration.",
+    "Player attributes are modeled, not measured NFL cognitive ratings."
+  ]
+}
