@@ -677,7 +677,8 @@ function flightSample(e,at){
   }
   return out;
  }
- function agentSnap(policy,timing=null){
+ function agentSnap(policy,timing=null,readModel=null,diagnostics=false){
+  if(readModel!==null&&readModel!=='arrival-v1')throw Error('Invalid read model');
   const styles={balanced:{wait:1.50,depth:.065,risk:.70},quick:{wait:.95,depth:.025,risk:.95},vertical:{wait:2.05,depth:.125,risk:.55},patient:{wait:2.30,depth:.075,risk:1.0},late:{wait:3.15,depth:.085,risk:.95},hold:{wait:4.15,depth:.08,risk:1.15}};
   const style=styles[policy];if(!style)throw Error('Invalid agent policy');
   buildSim();let chosen=null,e=null;
@@ -700,22 +701,31 @@ function flightSample(e,at){
    const choices=f.rx.map((p,i)=>{
     if(!availableReceiver(i,at))return null;
     const sep=Math.min(...f.cv.map(d=>dist(d,p))),laneSpace=Math.min(...f.cv.concat(f.ru).filter(d=>dist(d,from)>1.1).map(d=>lane(d,from,p)),5);
+    // Shadow policy: value the arrival window, not merely current separation or route depth.
+    if(readModel==='arrival-v1'){
+     const type=p.z>18?'lob':p.z>9?'touch':'bullet',aim=leadThrow(from,type,at,time=>route(i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);
+     const arrival=frameAt(at+aim.travel),catchSep=Math.min(...arrival.cv.map(d=>dist(d,aim.target))),react=passReactions(at,aim.travel,aim.target),closing=Math.min(5,...react.map(d=>Math.max(.4,(d.eta-aim.travel)*d.speed+1.1))),window=Math.min(catchSep,closing);
+     const depth=aim.target.z,desired=policy==='vertical'?Math.max(15,s[2]+5):policy==='quick'?5:Math.min(13,Math.max(7,s[2]+2)),deepCost=Math.max(0,depth-desired)*.10;
+     const score=Math.min(4.5,window)*.85+Math.min(4,sep)*.18+style.depth*.55*Math.min(16,depth)-deepCost-style.risk*Math.max(0,1.8-laneSpace)-.05*Math.max(0,-depth)-.28*Math.max(0,aim.travel-.65);
+     return {i,score,sep,depth:p.z,aim,type};
+    }
     const score=Math.min(5,sep)+style.depth*Math.min(28,p.z)-style.risk*Math.max(0,1.8-laneSpace)-.05*Math.max(0,-p.z);
     return {i,score,sep,depth:p.z};
    }).filter(Boolean).sort((a,b)=>b.score-a.score||a.i-b.i);
    chosen=choices[0];if(!chosen)continue;
    if(chosen.sep<1.1&&pressure>2&&at<Math.min(timing?3.8:3.1,(timing?planned:style.wait)+.65))continue;
    // No free in-pocket throwaway when pressured; continue with an eligible target.
-   const type=chosen.depth>18?'lob':chosen.depth>9?'touch':'bullet',aim=leadThrow(from,type,at,time=>route(chosen.i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);
+   const type=chosen.type??(chosen.depth>18?'lob':chosen.depth>9?'touch':'bullet'),aim=chosen.aim??leadThrow(from,type,at,time=>route(chosen.i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);
    e=resolvePassFlight({i:chosen.i,type,release:at,from,...aim,pressure,reactions:passReactions(at,aim.travel,aim.target),gain:0});
+   if(diagnostics)e.intendedAir=aim.target.z;
    if(e.result==='COMPLETE')runAfterCatch(e);else if(e.result==='INTERCEPTION')runInterception(e);
    break;
   }
   if(!e)e={i:-1,result:contactTime!==null?'SACK':'PLAY DEAD',gain:contactTime!==null?Math.round(qb(contactTime).z):0,end:contactTime??MAX_LIVE};
   const state=decisionState(),ep=calculateEPA(e,state,null),gain=Math.round(e.gain||0);
-  return {policy,pocketLimit:limit,contactTime,result:e.result,gain,epa:ep?.value??0,epaMethod:ep?.method??null,release:e.release??null,target:e.i,passType:e.type??null,pressure:e.pressure??null,separation:e.actualSeparation??null,decisionSeparation:e.i>=0?chosen?.sep??null:null,end:e.end,conversion:e.result==='COMPLETE'&&gain>=state.need,td:e.result==='COMPLETE'&&gain+state.spot>=100,playerRoleEvidence:physicalDefenseEvidence(e),returnTD:!!e.returnTD,returnEndZ:e.returnEnd?.z??null,deadReason:e.deadReason??null};
+  return {policy,...(diagnostics?{intendedAir:e.intendedAir??null,completedAir:e.result==='COMPLETE'?e.catchGain:null,yac:e.result==='COMPLETE'?e.yac:null}:{}),pocketLimit:limit,contactTime,result:e.result,gain,epa:ep?.value??0,epaMethod:ep?.method??null,release:e.release??null,target:e.i,passType:e.type??null,pressure:e.pressure??null,separation:e.actualSeparation??null,decisionSeparation:e.i>=0?chosen?.sep??null:null,end:e.end,conversion:e.result==='COMPLETE'&&gain>=state.need,td:e.result==='COMPLETE'&&gain+state.spot>=100,playerRoleEvidence:physicalDefenseEvidence(e),returnTD:!!e.returnTD,returnEndZ:e.returnEnd?.z??null,deadReason:e.deadReason??null};
  }
- if(job?.kind==='agent-snap')return agentSnap(job.policy,job.timing??null);
+ if(job?.kind==='agent-snap')return agentSnap(job.policy,job.timing??null,job.readModel??null,job.diagnostics===true);
  if(job?.kind==='agent-run'){
   if(!calledRun||passStyle!=='rpo')throw Error('Run concept and mesh required');
   buildSim();let at=null;for(let j=Math.ceil(.35/DT);j*DT<=Math.min(.85,limit);j++){if(dist(frameAt(j*DT).rx[4],qb(j*DT))<=1.25){at=j*DT;break;}}
