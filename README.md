@@ -182,3 +182,8 @@ Replaces oval-based player torsos with cached 120×120 antialiased, team-specifi
 ### V6.49 — Stadium field redesign
 
 Reference-driven field presentation: stronger trapezoidal perspective with nearly full-width foreground; adaptive depth near opponent territory to show the end zone and permit the rear seating bowl beyond the back line. Textured darker emerald turf, soft field-space wear, subtle five-yard mowing stripes, italic yard numbers, layered bright sideline rails, darker tiered crowd seating and gold goalposts. Both Canvas and WebGL projections and field treatments updated; no snow added. V6.48 nominal player sizing retained, with a floor on distant shrinkage. Actual 53 1/3-yard field width, physics, team art and five-snap QB report unchanged. Tests use JS and mocked GPU, not real browser rendering. No copied Dimes assets.
+
+
+### V6.50 — Reference field composition and review overlay
+
+Based on the supplied post-snap Dimes screenshot, default All-22 perspective now has a far-to-near width ratio of .64 with 404/420 logical pixels of near field width. Live depth 48–50 yards; coverage review/film 60–68 yards at midfield with existing end-zone extension. Broader continuous white/silver rails, higher-contrast crowd details, static pale mottled turf patches (not snow), larger italic painted numbers farther apart, more visible orange dashed zones with outlined labels and a gold recommended-read line. Both renderers updated; Canvas side cache clipped at rear stadium. Larger V6.48 player scale, team uniforms, football dimensions, decision logic and final QB comparison retained. JS/mock GPU tests pass; actual live Safari visual fidelity, deployment and frame rate remain unverified.
