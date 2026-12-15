@@ -67,7 +67,7 @@ function routeStep(p,i,time,q){
 }
 // Smooth acceleration onset; no change to top speed or tracking replay coordinates.
 function snapAcceleration(time,initial=.42,duration=.38){const u=cl(time/duration,0,1);return initial+(1-initial)*u*u*(3-2*u);}
-function move(p,target,maxV,acc,through=0,maxX=26,minZ=Math.max(-15,-s[3]-10),maxZ=goal()+8){let dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);let speed=Math.min(maxV,Math.sqrt(through*through+2*acc*d));let vx=d?dx/d*speed:0,vz=d?dz/d*speed:0,ax=vx-p.vx,az=vz-p.vz,a=Math.hypot(ax,az),k=a?Math.min(1,acc*DT/a):0;p.vx+=ax*k;p.vz+=az*k;let vm=Math.hypot(p.vx,p.vz);if(vm>maxV){p.vx*=maxV/vm;p.vz*=maxV/vm}p.x=cl(p.x+p.vx*DT,-maxX,maxX);p.z=cl(p.z+p.vz*DT,minZ,maxZ);}
+function move(p,target,maxV,acc,through=0,maxX=26,minZ=Math.max(-15,-s[3]-10),maxZ=goal()+8){let dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);let speed=Math.min(maxV,Math.sqrt(through*through+2*acc*d));let vx=d?dx/d*speed:0,vz=d?dz/d*speed:0,ax=vx-p.vx,az=vz-p.vz,a=Math.hypot(ax,az),k=a?Math.min(1,acc*DT/a):0;p.vx+=ax*k;p.vz+=az*k;p.x=cl(p.x+p.vx*DT,-maxX,maxX);p.z=cl(p.z+p.vz*DT,minZ,maxZ);}
 function baseQB(time){
  let track=scenarioInfo?.tracking;
  if(track&&bdbUnchanged())return bdbPoint(track,0,time);

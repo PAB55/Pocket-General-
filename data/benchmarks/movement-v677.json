@@ -1,0 +1,19 @@
+{
+  "scope": "36 paired synthetic passing snaps; not NFL calibration",
+  "metrics": {
+    "previous": {
+      "n": 36,
+      "completion": 24,
+      "picks": 0,
+      "sacks": 0,
+      "meanEPA": 0.37903826742245517
+    },
+    "updated": {
+      "n": 36,
+      "completion": 24,
+      "picks": 0,
+      "sacks": 0,
+      "meanEPA": 0.37903826742245517
+    }
+  }
+}
