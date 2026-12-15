@@ -1247,16 +1247,42 @@ function defenseLearningUpdate(c,o){
  if(!c||!o||!allowed.includes(o.result)||typeof o.coverage!=='string'||![o.gain,o.need,o.down,o.spot].every(Number.isFinite))return false;
  const {coverage,result,gain,need,team,down,spot}=o,stop=result==='INTERCEPTION'||result==='SACK'?1:result==='INCOMPLETE'||result==='THROW AWAY'?.85:Math.max(0,Math.min(1,.8-.6*gain/Math.max(1,need)));
  const depth=Number.isFinite(o.depth)?Math.max(-10,Math.min(80,o.depth)):null,ledger=Array.isArray(c.defenseLearning?.rows)?c.defenseLearning.rows:[];
- c.defenseLearning={schema:1,rows:ledger.concat({coverage,team:typeof team==='string'?team:'',bucket:adaptiveDefenseBucket({down,need,spot}),stop,depth}).slice(-120)};
+ const id=typeof o.snapId==='string'&&o.snapId.length<=100?o.snapId:null;
+ if(id&&ledger.some(x=>x.snapId===id))return false;
+ const kind=['HANDOFF','QB RUN'].includes(result)?'run':result==='SCRAMBLE'?'scramble':'pass',family=['quick','intermediate','deep','interior','perimeter','other-run'].includes(o.family)?o.family:null;
+ const release=kind==='pass'&&Number.isFinite(o.release)&&o.release>=0&&o.release<=8?o.release:null,location=kind==='pass'&&Number.isFinite(o.targetX)?Math.abs(o.targetX)>=13?'outside':'middle':null;
+ c.defenseLearning={schema:1,rows:ledger.concat({coverage,team:typeof team==='string'?team:'',bucket:adaptiveDefenseBucket({down,need,spot}),stop,depth,kind,family,release,location,snapId:id}).slice(-120)};
  return true;
 }
 function learnedCoverageWeights(weights,state,ledger,team){
  const rows=Array.isArray(ledger?.rows)?ledger.rows.slice(-120).filter(x=>x&&typeof x.coverage==='string'&&Number.isFinite(x.stop)&&x.stop>=0&&x.stop<=1):[];
  if(rows.length<8)return weights.map(x=>x.slice());
- const bucket=adaptiveDefenseBucket(state);let allN=0,allStop=0,passN=0,short=0,deep=0;const stats=Object.create(null);
- for(let i=0;i<rows.length;i++){const x=rows[i],w=Math.pow(.985,rows.length-i-1)*(x.bucket===bucket?1:.35)*(x.team===team?1:.6);allN+=w;allStop+=w*x.stop;let a=stats[x.coverage]??={n:0,s:0};a.n+=w;a.s+=w*x.stop;if(Number.isFinite(x.depth)){passN+=w;short+=w*Number(x.depth<9);deep+=w*Number(x.depth>=20);}}
+ const bucket=adaptiveDefenseBucket(state);let allN=0,allStop=0,passN=0,short=0,deep=0,kindN=0,run=0,perimeter=0,runN=0,quickRelease=0,slowRelease=0,releaseN=0,middle=0,locationN=0,familyN=0,quickFamily=0;const stats=Object.create(null);
+ for(let i=0;i<rows.length;i++){
+  const x=rows[i],w=Math.pow(.985,rows.length-i-1)*(x.bucket===bucket?1:.35)*(x.team===team?1:.6);
+  allN+=w;allStop+=w*x.stop;let a=stats[x.coverage]??={n:0,s:0};a.n+=w;a.s+=w*x.stop;
+  if(Number.isFinite(x.depth)){passN+=w;short+=w*Number(x.depth<9);deep+=w*Number(x.depth>=20);}
+  if(['run','pass','scramble'].includes(x.kind)){kindN+=w;run+=w*Number(x.kind==='run');}
+  if(x.kind==='run'&&['interior','perimeter'].includes(x.family)){runN+=w;perimeter+=w*Number(x.family==='perimeter');}
+  if(x.kind==='pass'&&Number.isFinite(x.release)&&x.release>=0&&x.release<=8){releaseN+=w;quickRelease+=w*Number(x.release<=1.8);slowRelease+=w*Number(x.release>=2.8);}
+  if(x.kind==='pass'&&['middle','outside'].includes(x.location)){locationN+=w;middle+=w*Number(x.location==='middle');}
+  if(x.kind==='pass'&&['quick','intermediate','deep'].includes(x.family)){familyN+=w;quickFamily+=w*Number(x.family==='quick');}
+ }
  const prior=(allStop+4)/(allN+8),shortRate=(short+3)/(passN+6),deepRate=(deep+1)/(passN+6),conf=Math.min(1,passN/12);
- return weights.map(([name,w])=>{const a=stats[name]||{n:0,s:0},reward=(a.s+6*prior)/(a.n+6),fit=1+Math.max(-.20,Math.min(.20,(reward-prior)*.85));let tendency=1;if(['Cover 1 Robber','Cover 2','Cover 3 Sim Pressure'].includes(name))tendency+=Math.max(0,shortRate-.5)*.45*conf;if(['Cover 4','Cover 6','Tampa 2'].includes(name))tendency+=Math.max(0,deepRate-.20)*.65*conf;return [name,w*Math.max(.80,Math.min(1.35,fit*tendency))];});
+ // Shrink tendencies toward neutral and keep the original coverage support and bounded weights.
+ const excess=(hits,n,neutral)=>n<6?0:Math.max(0,(hits+neutral*8)/(n+8)-neutral)*Math.min(1,n/16);
+ const runHeavy=excess(run,kindN,.43),perimeterHeavy=excess(perimeter,runN,.35),interiorHeavy=excess(runN-perimeter,runN,.65),fast=excess(quickRelease,releaseN,.30),slow=excess(slowRelease,releaseN,.35),inside=excess(middle,locationN,.50),outside=excess(locationN-middle,locationN,.50),quick=excess(quickFamily,familyN,.35);
+ return weights.map(([name,w])=>{
+  const a=stats[name]||{n:0,s:0},reward=(a.s+6*prior)/(a.n+6),fit=1+Math.max(-.20,Math.min(.20,(reward-prior)*.85));let tendency=1;
+  if(['Cover 1 Robber','Cover 2','Cover 3 Sim Pressure'].includes(name))tendency+=Math.max(0,shortRate-.5)*.45*conf;
+  if(['Cover 4','Cover 6','Tampa 2'].includes(name))tendency+=Math.max(0,deepRate-.20)*.65*conf;
+  if(['Cover 1','Cover 3','Cover 1 Robber'].includes(name))tendency+=.45*runHeavy;
+  if(['Cover 2','Cover 6','Cover 9'].includes(name))tendency+=.30*perimeterHeavy+.20*outside;
+  if(['Cover 1','Cover 3'].includes(name))tendency+=.22*interiorHeavy;
+  if(['Cover 1 Robber','Tampa 2','Cover 3'].includes(name))tendency+=.32*inside+.25*fast+.15*quick;
+  if(['Cover 0 blitz','Cover 3 Sim Pressure'].includes(name))tendency+=.42*slow-.28*fast;
+  return [name,w*Math.max(.80,Math.min(1.35,fit*tendency))];
+ });
 }
 // Frozen V6.80 defense evidence (training seed 53; independent validation seed 8047).
 // Optional prior only: preserve existing calls, historical frequencies, human control and online learning.
@@ -2263,7 +2289,7 @@ function requestOpponentPhysics(e,done){
  try{worker=new Worker('./engine/simulation-worker.js?v=685');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input,job:{kind:'opponent-drive'}});}catch{finish(null);}
  return true;
 }
-function campaignAfterSnap(e){if(!camp)return;let state={spot:s[3],down:['','1st','2nd','3rd','4th'].indexOf(s[1]),need:s[2]},end=driveDone||['PUNT','FIELD GOAL'].includes(e.result);defenseLearningUpdate(camp,{...state,coverage:s[5],team:opponent(camp),result:e.result,gain:e.gain,depth:e.i>=0?(e.intendedTarget||e.target)?.z:null});e.clockPolicy=clockPolicy;let next=transitionGame(camp,e,state,end,hash32(camp.year+':'+camp.week+':'+n));delete e.opponentResolver;earnDefense(camp,e);if(camp.pending){advanceInjuryWeek(camp);simulateGameInjuries(camp);}if(e.clockDetail?.periodBreak==='HALFTIME')recoverFranchise(camp,.62);camp.next={...next,n:n+1,seconds:camp.seconds};e.clockDetail.toQuarter=Math.min(5,camp.quarter);e.clockDetail.toSeconds=camp.seconds;driveDone=end||camp.pending||['HALFTIME','OVERTIME'].includes(e.clockDetail.periodBreak);saveCamp()}
+function campaignAfterSnap(e){if(!camp)return;let state={spot:s[3],down:['','1st','2nd','3rd','4th'].indexOf(s[1]),need:s[2]},end=driveDone||['PUNT','FIELD GOAL'].includes(e.result);defenseLearningUpdate(camp,{...state,coverage:s[5],team:opponent(camp),result:e.result,gain:e.gain,depth:e.i>=0?(e.intendedTarget||e.target)?.z:null,targetX:e.i>=0?(e.intendedTarget||e.target)?.x:null,release:e.release,snapId:camp.year+':'+camp.week+':'+n,family:['HANDOFF','QB RUN'].includes(e.result)?(/^(OUTSIDE ZONE|TOSS|SWEEP|PIN & PULL|LEAD OUTSIDE)/i.test(e.runConcept||'')?'perimeter':/^(INSIDE ZONE|MID ZONE|SPLIT ZONE|DUO|ISO|TRAP|WHAM|POWER|COUNTER|DRAW|QB SNEAK)/i.test(e.runConcept||'')?'interior':'other-run'):conceptFamily(s[0])});e.clockPolicy=clockPolicy;let next=transitionGame(camp,e,state,end,hash32(camp.year+':'+camp.week+':'+n));delete e.opponentResolver;earnDefense(camp,e);if(camp.pending){advanceInjuryWeek(camp);simulateGameInjuries(camp);}if(e.clockDetail?.periodBreak==='HALFTIME')recoverFranchise(camp,.62);camp.next={...next,n:n+1,seconds:camp.seconds};e.clockDetail.toQuarter=Math.min(5,camp.quarter);e.clockDetail.toSeconds=camp.seconds;driveDone=end||camp.pending||['HALFTIME','OVERTIME'].includes(e.clockDetail.periodBreak);saveCamp()}
 function beginCampaign(kind){camp=ensureRoster(campaigns[kind]||makeCamp(kind));ensureCPUFranchises(camp);if(camp.complete&&!camp.postseason&&!camp.draft&&camp.results.length>=17)endRegular(camp);camp.stats=Object.assign(blankStats(),camp.stats||{});camp.gameStats=Object.assign(blankStats(),camp.gameStats||{});if(!camp.results.length&&camp.drive===0&&camp.next.n===0)camp.opp=oppPoints(camp);saveCamp();restoreCampaign()}
 function restoreCampaign(){gameRegulation(camp);mode=camp.kind;$('vmode').value=mode;let a=camp.gameStats;sessionStats=Object.assign(blankStats(),a);sessionHistory=[];sessionPlays=[];n=camp.next.n;total=a.points;grades=[];att=a.attempts;cmp=a.completions;yds=a.passYds;td=a.td;int=a.picks;driveSpot=cl(Math.round(camp.next.spot),1,99);driveDown=camp.next.down;driveNeed=cl(Math.round(camp.next.need),1,100-driveSpot);driveDone=false;prep();if(camp.pending){phase='done';showCampaignResult();draw()}}
 function advanceCampaign(){if(!camp?.pending)return;if(camp.complete){if(camp.cpuLeague&&!camp.draft){dash(camp.kind);return;}let d=createDraft(camp);saveCamp();if(!d.complete){dash(camp.kind);return;}let old=camp,archive=[...old.prior,{year:old.year,record:winRecord(old),stats:{...old.stats},results:old.results,postResults:old.postResults||[],champion:old.postseason?.champion||null}];settleFranchiseContracts(old);progressCPUOffseason(old);camp=makeCamp(old.kind,old.year+1,archive,old.team);camp.finance=old.finance;camp.cpuLeague=old.cpuLeague;camp.roster=old.roster;camp.roster.forEach(p=>{p.injury=null;if(!old.draft?.picks.includes(p.id))ageFranchisePlayer(p,old.year+1);else p.fatigue=0;p.careerStats??={};for(let [key,value] of Object.entries(p.stats||{}))if(Number.isFinite(value))p.careerStats[key]=(p.careerStats[key]||0)+value;p.stats={snaps:0,targets:0,catches:0,yards:0,td:0,attempts:0,picks:0,sacks:0,rushAttempts:0,rushYards:0,rushTD:0};});camp.depth=old.depth.slice();camp.sourceSeason=old.sourceSeason;camp.observedQBWeek=old.observedQBWeek;camp.realRosterSeason=old.realRosterSeason;camp.realRosterSource=old.realRosterSource;camp.realRosterCount=old.realRosterCount;camp.franchiseSeed=old.franchiseSeed;camp.defenseLearning=old.defenseLearning;camp.recentConcepts=[];}else{let priorWeek=camp.week;if(camp.regularComplete){if(!preparePlayoffs(camp)){saveCamp();showCampaignResult();return;}}else{camp.week++;while(camp.week<=camp.schedule.length&&!leagueFixture(camp,camp.week))camp.week++;}advanceInjuryWeek(camp,Math.max(0,camp.week-priorWeek-1));recoverFranchise(camp,0);camp.ot=null;camp.drive=0;camp.points=0;camp.quarter=1;camp.seconds=900;camp.defPoints=0;camp.timeouts=3;camp.opponentPossessions=0;camp.opponentSnaps=0;camp.offenseSeconds=0;camp.defenseSeconds=0;camp.gameStats=blankStats();camp.next={spot:25,down:1,need:10,n:0};camp.pending=false}camp.opp=oppPoints(camp);saveCamp();restoreCampaign()}
