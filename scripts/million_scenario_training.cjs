@@ -9,7 +9,7 @@ function buildPilot(api,seed=73,perCell=4){
  if(!Number.isInteger(perCell)||perCell<2||perCell>100)throw Error('Invalid pilot budget');
  const cells={},situations=Object.fromEntries(CTX.map(c=>[c,[]]));let i=0;
  while(CTX.some(c=>situations[c].length<perCell)){const q=api.scenario('million-pilot:'+seed+':'+i++);if(situations[q.context].length<perCell)situations[q.context].push(q);}
- for(const c of CTX)for(const o of RUNS.concat(PASSES))for(const d of DEF)cells[key(c,o,d)]=situations[c].map(q=>{const e=api.play(q,o,d);return {result:e.result,gain:e.gain,returnEndZ:e.returnEndZ??null,returnTD:!!e.returnTD,deadReason:e.deadReason??null};});
+ for(const c of CTX)for(const o of RUNS.concat(PASSES))for(const d of DEF)cells[key(c,o,d)]=situations[c].map(q=>{const e=api.play(q,o,d);return {spot:q.spot,down:q.down,need:q.need,result:e.result,gain:e.gain,returnEndZ:e.returnEndZ??null,returnTD:!!e.returnTD,deadReason:e.deadReason??null};});
  return {schema:1,seed,perCell,uniqueSituations:CTX.length*perCell,physicalEvaluations:CTX.length*(RUNS.length+PASSES.length)*DEF.length*perCell,cells};
 }
 function createTrainer(workerSource,reference,pilot){
@@ -20,7 +20,7 @@ function createTrainer(workerSource,reference,pilot){
  function sample(q,o,d,r){
   const run=RUNS.includes(o),cell=pilot.cells[key(q.context,o,d)],u=r(),v=r(),x=r(),y=r();let e;
   // Partial pooling: 8 NFL-aggregate pseudo-observations per cell, physical outcomes retain matchup information.
-  if(u<cell.length/(cell.length+8)){const a=cell[Math.min(cell.length-1,Math.floor(v*cell.length))];e={...a,returnEnd:a.returnEndZ===null?undefined:{z:a.returnEndZ}};}
+  if(u<cell.length/(cell.length+8)){let candidates=cell;if(cell.every(a=>Number.isFinite(a.spot)&&Number.isFinite(a.down)&&Number.isFinite(a.need))){candidates=cell.map(a=>({a,d:Math.abs(a.spot-q.spot)/12+Math.abs(a.need-q.need)/4+Math.abs(a.down-q.down)*.8})).sort((a,b)=>a.d-b.d).slice(0,Math.min(4,cell.length)).map(x=>x.a);}const a=candidates[Math.min(candidates.length-1,Math.floor(v*candidates.length))];e={...a,returnEnd:a.returnEndZ===null?undefined:{z:a.returnEndZ}};if(Number.isFinite(a.spot)){e.returnTD=e.result==='INTERCEPTION'&&Number.isFinite(a.returnEndZ)&&q.spot+a.returnEndZ<=0;if(e.deadReason==='SAFETY'&&q.spot+e.gain>0)e.deadReason='TACKLED';}}
   else if(run){const raw=v<.14?-1-Math.floor(x*3):v>.85?12+x*12:1+x*4;const gain=Math.round(raw*reference.rush_gain/4.347);e={result:'HANDOFF',gain};}
   else if(v<reference.sack)e={result:'SACK',gain:-Math.round(3+x*6)};
   else {const a=(v-reference.sack)/(1-reference.sack);if(a<reference.interception)e={result:'INTERCEPTION',gain:0,target:{z:Math.round(4+x*24)}};else if(a<reference.interception+reference.completion){const gain=Math.round((x<.15?18+y*18:3+y*11)*reference.complete_gain/11.267);e={result:'COMPLETE',gain};}else e={result:'INCOMPLETE',gain:0};}

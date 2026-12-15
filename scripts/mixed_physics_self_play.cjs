@@ -43,7 +43,19 @@ function createMixedLab(source,worker,createLab){
   off.checks.playBalance=offenseTrained.runRate>=.20&&offenseTrained.runRate<=.65;off.checks.mesh=offenseTrained.failedMesh<=offenseBaseline.failedMesh;off.eligible=Object.values(off.checks).every(Boolean);
   return {scope:'mixed synthetic physics; frozen holdout; call-level agents; no automatic deployment',seed,evaluation:{pairedScenarios:evaluate,policyEvaluations:evaluate*4,offenseBaseline,offenseTrained,defenseBaseline,defenseTrained,offenseComparison,defenseComparison},promotion:{offense:off,defense:def},policies:{offense:op,defense:dp}};
  }
- return {run,play,scenario:lab.scenario,familyRate,evaluateFrozen};
+ function compareFrozen(champion,candidate,seed,evaluate=300){
+  if(!Number.isInteger(seed)||!Number.isInteger(evaluate)||evaluate<1||evaluate>2000)throw Error('Invalid comparison budget');
+  const frozen=JSON.stringify([champion,candidate]),oldO=[],newO=[],oldD=[],newD=[];
+  for(let i=0;i<evaluate;i++){
+   const q=lab.scenario('champion-challenge:'+seed+':'+i,true),random=rng(hash32(q.key)),base=baseline(q,random),heldD=defense[Math.floor(random()*defense.length)],choiceSeed=hash32(q.key+':common-choice'),o0=chooseOffense(q,champion.offense,rng(choiceSeed),false,base),o1=chooseOffense(q,candidate.offense,rng(choiceSeed),false,base),d0=decide(champion.defense,q.context,defense,rng(choiceSeed),false,'Cover 3'),d1=decide(candidate.defense,q.context,defense,rng(choiceSeed),false,'Cover 3'),cache=new Map(),get=(o,d)=>{const k=o+'|'+d;if(!cache.has(k))cache.set(k,play(q,o,d));return cache.get(k);};
+   oldO.push(get(o0,heldD));newO.push(get(o1,heldD));oldD.push(get(base,d0));newD.push(get(base,d1));
+  }
+  if(frozen!==JSON.stringify([champion,candidate]))throw Error('Comparison mutated policies');
+  const ob=metric(oldO),ot=metric(newO),db=metric(oldD),dt=metric(newD),oc=compare(oldO,newO,1),dc=compare(oldD,newD,-1),off=lab.gate(oc,ob,ot,'offense'),def=lab.gate(dc,db,dt,'defense');
+  off.checks.playBalance=ot.runRate>=.20&&ot.runRate<=.65;off.checks.mesh=ot.failedMesh<=ob.failedMesh;off.eligible=Object.values(off.checks).every(Boolean);
+  return {seed,evaluate,offense:{champion:ob,candidate:ot,comparison:oc,gate:off},defense:{champion:db,candidate:dt,comparison:dc,gate:def},deploy:false};
+ }
+ return {run,play,scenario:lab.scenario,familyRate,evaluateFrozen,compareFrozen};
 }
 module.exports={createMixedLab};
 if(require.main===module){const root=path.join(__dirname,'..');console.log(JSON.stringify(createMixedLab(fs.readFileSync(path.join(root,'index.html'),'utf8'),require('../engine/simulation-worker.js'),require('./physics_self_play.cjs').createLab).run(Number(process.argv[2]||1),Number(process.argv[3]||240),Number(process.argv[4]||200)),null,2));}
