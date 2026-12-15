@@ -681,7 +681,7 @@ function flightSample(e,at){
    }).filter(Boolean).sort((a,b)=>b.score-a.score||a.i-b.i);
    chosen=choices[0];if(!chosen)continue;
    if(chosen.sep<1.1&&pressure>2&&at<Math.min(3.1,style.wait+.65))continue;
-   if(chosen.sep<.65&&pressure<1.35){e={i:-1,result:'THROW AWAY',gain:0,end:at};break;}
+   // No free in-pocket throwaway when pressured; continue with an eligible target.
    const type=chosen.depth>18?'lob':chosen.depth>9?'touch':'bullet',aim=leadThrow(from,type,at,time=>route(chosen.i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);
    e=resolvePassFlight({i:chosen.i,type,release:at,from,...aim,pressure,reactions:passReactions(at,aim.travel,aim.target),gain:0});
    if(e.result==='COMPLETE')runAfterCatch(e);else if(e.result==='INTERCEPTION')runInterception(e);
@@ -692,6 +692,13 @@ function flightSample(e,at){
   return {policy,result:e.result,gain,epa:ep?.value??0,epaMethod:ep?.method??null,release:e.release??null,target:e.i,passType:e.type??null,pressure:e.pressure??null,separation:e.actualSeparation??null,decisionSeparation:e.i>=0?chosen?.sep??null:null,end:e.end,conversion:e.result==='COMPLETE'&&gain>=state.need,td:e.result==='COMPLETE'&&gain+state.spot>=100,returnTD:!!e.returnTD};
  }
  if(job?.kind==='agent-snap')return agentSnap(job.policy);
+ if(job?.kind==='agent-run'){
+  if(!calledRun||passStyle!=='rpo')throw Error('Run concept and mesh required');
+  buildSim();let at=null;for(let j=Math.ceil(.35/DT);j*DT<=Math.min(.85,limit);j++){if(dist(frameAt(j*DT).rx[4],qb(j*DT))<=1.25){at=j*DT;break;}}
+  let e=at===null?{i:-1,result:'SACK',gain:Math.round(qb(Math.min(.85,limit)).z),end:Math.min(.85,limit),failedMesh:true}:runAfterCatch({i:-1,result:'HANDOFF',gain:0,score:0,end:at});
+  const state=decisionState(),ep=calculateEPA(e,state,null);
+  return {policy:calledRun.name,result:e.result,gain:e.gain,epa:ep?.value??0,epaMethod:ep?.method??null,conversion:e.result==='HANDOFF'&&e.gain>=state.need,td:e.result==='HANDOFF'&&e.gain+state.spot>=100,failedMesh:!!e.failedMesh,blocks:e.runBlockSamples?.length||0};
+ }
  if(job){
   sim=unpackSimulation(job.timeline);
   if(job.kind==='reference'){if(!Number.isFinite(job.pocket)||job.pocket<=0||job.pocket>MAX_LIVE)throw Error('Invalid reference pocket');limit=job.pocket;return calculateReference();}

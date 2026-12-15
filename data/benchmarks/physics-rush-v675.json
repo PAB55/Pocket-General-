@@ -1,0 +1,47 @@
+{
+  "scope": "synthetic physics run benchmark; not trained policy or NFL calibration",
+  "snaps": 36,
+  "carries": 36,
+  "failedMesh": 0,
+  "yardsPerCarry": 2.4444444444444446,
+  "epaPerSnap": -0.22256066509644493,
+  "blockObservations": 173,
+  "concepts": {
+    "INSIDE ZONE": {
+      "snaps": 6,
+      "carries": 6,
+      "ypc": 11.5,
+      "epa": 0.7960554722336606
+    },
+    "OUTSIDE ZONE": {
+      "snaps": 6,
+      "carries": 6,
+      "ypc": -1,
+      "epa": -0.5460581314316691
+    },
+    "POWER": {
+      "snaps": 6,
+      "carries": 6,
+      "ypc": 1.3333333333333333,
+      "epa": -0.32096947977034834
+    },
+    "COUNTER": {
+      "snaps": 6,
+      "carries": 6,
+      "ypc": 0.8333333333333334,
+      "epa": -0.43566311943353536
+    },
+    "DUO": {
+      "snaps": 6,
+      "carries": 6,
+      "ypc": 2.8333333333333335,
+      "epa": -0.30548591374373063
+    },
+    "TOSS": {
+      "snaps": 6,
+      "carries": 6,
+      "ypc": -0.8333333333333334,
+      "epa": -0.5232428184330465
+    }
+  }
+}
