@@ -677,15 +677,26 @@ function flightSample(e,at){
   }
   return out;
  }
- function agentSnap(policy){
+ function agentSnap(policy,timing=null){
   const styles={balanced:{wait:1.50,depth:.065,risk:.70},quick:{wait:.95,depth:.025,risk:.95},vertical:{wait:2.05,depth:.125,risk:.55},patient:{wait:2.30,depth:.075,risk:1.0},late:{wait:3.15,depth:.085,risk:.95},hold:{wait:4.15,depth:.08,risk:1.15}};
   const style=styles[policy];if(!style)throw Error('Invalid agent policy');
   buildSim();let chosen=null,e=null;
+  // Optional shadow experiment: slower processing and delayed pressure perception, not forced sacks.
+  let planned=style.wait,scan=0,blind=false;
+  if(timing!==null){
+   if(typeof timing!=='object'||!Number.isFinite(timing.processing)||!Number.isFinite(timing.recognition))throw Error('Invalid QB timing traits');
+   let x=2166136261;for(const c of String(seedPlay)+':qb-processing-v1'){x^=c.charCodeAt(0);x=Math.imul(x,16777619);}x=x>>>0||1;
+   const readRng=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296;};
+   const recognition=cl(timing.recognition,55,99),processing=cl(timing.processing,55,99);
+   planned+=cl(.25+(75-processing)*.018+(readRng()+readRng()-1)*.55,0,1.1);
+   scan=cl(.18+(75-recognition)*.008,.08,.45);
+   blind=readRng()<cl(.07+(75-recognition)*.003,.01,.17);
+  }
   for(let step=30;step<=Math.floor(MAX_LIVE/DT);step+=6){
    const at=step*DT;
    if(contactTime!==null&&contactTime<=at){e={i:-1,result:'SACK',gain:Math.round(qb(contactTime).z),end:contactTime};break;}
    const f=frameAt(at),from=qb(at),pressure=pocketSpace(at);
-   if(at<style.wait&&(policy==='hold'||pressure>1.65))continue;
+   if(timing){const threat=pocketSpace(Math.max(0,at-scan));if(at<planned&&(policy==='hold'||blind||threat>2.8))continue;}else if(at<style.wait&&(policy==='hold'||pressure>1.65))continue;
    const choices=f.rx.map((p,i)=>{
     if(!availableReceiver(i,at))return null;
     const sep=Math.min(...f.cv.map(d=>dist(d,p))),laneSpace=Math.min(...f.cv.concat(f.ru).filter(d=>dist(d,from)>1.1).map(d=>lane(d,from,p)),5);
@@ -693,7 +704,7 @@ function flightSample(e,at){
     return {i,score,sep,depth:p.z};
    }).filter(Boolean).sort((a,b)=>b.score-a.score||a.i-b.i);
    chosen=choices[0];if(!chosen)continue;
-   if(chosen.sep<1.1&&pressure>2&&at<Math.min(3.1,style.wait+.65))continue;
+   if(chosen.sep<1.1&&pressure>2&&at<Math.min(timing?3.8:3.1,(timing?planned:style.wait)+.65))continue;
    // No free in-pocket throwaway when pressured; continue with an eligible target.
    const type=chosen.depth>18?'lob':chosen.depth>9?'touch':'bullet',aim=leadThrow(from,type,at,time=>route(chosen.i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);
    e=resolvePassFlight({i:chosen.i,type,release:at,from,...aim,pressure,reactions:passReactions(at,aim.travel,aim.target),gain:0});
@@ -704,7 +715,7 @@ function flightSample(e,at){
   const state=decisionState(),ep=calculateEPA(e,state,null),gain=Math.round(e.gain||0);
   return {policy,pocketLimit:limit,contactTime,result:e.result,gain,epa:ep?.value??0,epaMethod:ep?.method??null,release:e.release??null,target:e.i,passType:e.type??null,pressure:e.pressure??null,separation:e.actualSeparation??null,decisionSeparation:e.i>=0?chosen?.sep??null:null,end:e.end,conversion:e.result==='COMPLETE'&&gain>=state.need,td:e.result==='COMPLETE'&&gain+state.spot>=100,playerRoleEvidence:physicalDefenseEvidence(e),returnTD:!!e.returnTD,returnEndZ:e.returnEnd?.z??null,deadReason:e.deadReason??null};
  }
- if(job?.kind==='agent-snap')return agentSnap(job.policy);
+ if(job?.kind==='agent-snap')return agentSnap(job.policy,job.timing??null);
  if(job?.kind==='agent-run'){
   if(!calledRun||passStyle!=='rpo')throw Error('Run concept and mesh required');
   buildSim();let at=null;for(let j=Math.ceil(.35/DT);j*DT<=Math.min(.85,limit);j++){if(dist(frameAt(j*DT).rx[4],qb(j*DT))<=1.25){at=j*DT;break;}}
