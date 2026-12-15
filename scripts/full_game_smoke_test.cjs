@@ -20,7 +20,7 @@ function validateSource(source, adaptive=false, franchise=false) {
    let e={i:-1,gain:0,score:0,end:5},roll=r(),run=roll<.38&&state.down<4;
    if(state.down===4&&!(need<=2&&spot>=45&&spot<65&&r()<.3)){e.result=spot>=60?'FIELD GOAL':'PUNT';e.good=e.result==='FIELD GOAL'&&r()<cl(.55+(spot-60)*.014,.55,.96);}
    else{
-    let recognize=adaptive&&(adaptive!=='imperfect'||rng(hash32(g+':recognition:'+n))()<.78),hesitate=adaptive==='imperfect'&&rng(hash32(g+':hesitation:'+n))()<.22;passStyle=run?'rpo':'standard';protection={slide:0,extra:recognize&&!run&&nr>=6?1:0};buildSim();
+    let recognize=adaptive&&(adaptive!=='imperfect'||rng(hash32(g+':recognition:'+n))()<.78),hesitate=adaptive==='imperfect'&&rng(hash32(g+':hesitation:'+n))()<.22;passStyle=run?'rpo':'standard';let names=Object.keys(runConcepts),name=names[(g+n)%names.length];calledRun=run?{name,...runConcepts[name],dir:(g+n)%2?1:-1}:null;protection={slide:0,extra:recognize&&!run&&nr>=6?1:0};buildSim();
     if(run&&meshTime(0)!==null){e.result='HANDOFF';e.end=meshTime(0);runAfterCatch(e);}
     else {let draw=r(),at=recognize?(nr>=6?.78+draw*.66:1.10+draw*1.35):1.25+draw*1.7;if(hesitate)at+=.35+r()*.50;if(at>=limit){e.result='SACK';e.gain=Math.round(qb(limit).z);e.end=limit;}else{
      if(franchise&&rng(hash32(g+':scramble:'+n))()<.10){e=runAfterCatch({i:-1,result:'SCRAMBLE',gain:0,end:at});}else{let f=frameAt(at),i=f.rx.map((p,j)=>({j,v:Math.min(...f.cv.map(d=>dist(p,d)))-Math.max(0,p.z-need-8)*.09+(r()-.5)*2.5})).filter(p=>!isBlocker(p.j)).sort((a,b)=>b.v-a.v)[0].j;
