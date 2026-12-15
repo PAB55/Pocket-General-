@@ -39,7 +39,7 @@
    let order=[m.qb,...rx,...ol,...ru,...cv],frames=[];
    for(let f=snap;f<=release;f++){let map=c.frames.get(f);if(!map||order.some(p=>!map.has(p.id)))return reject();let pts=order.map(p=>normalize(map.get(p.id)));if(pts.some(p=>Math.abs(p[0])>27||p[1]<-m.p.spot-10.5||p[1]>110.5-m.p.spot))return reject();frames.push(pts.flat())}
    for(let j=1;j<frames.length;j++)for(let k=0;k<44;k+=2)if(Math.hypot(frames[j][k]-frames[j-1][k],frames[j][k+1]-frames[j-1][k+1])>1.6)return reject();
-   let target=rx.find(p=>p.target);rows.push({...m.p,rush:ru.length,route:target?.label,targetName:target?.name,targetRole:target?.pos,tracking:{hz:10,frames,routeLabels:rx.map(p=>p.label),receiverNames:rx.map(p=>p.name),qbName:m.qb.name,coverageAssignments:cv.map(p=>p.assignment)}});stats.accepted++;
+   let target=rx.find(p=>p.target);rows.push({...m.p,rush:ru.length,route:target?.label,targetName:target?.name,targetRole:target?.pos,tracking:{hz:10,frames,routeLabels:rx.map(p=>p.label),receiverNames:rx.map(p=>p.name),qbName:m.qb.name,coverageAssignments:cv.map(p=>p.assignment),positions:order.map(p=>p.pos)}});stats.accepted++;
   }
   let track=reader(v=>{let k=key(v);if(current?.key!==k){flush();if(seen.has(k))throw Error('Tracking must be grouped by gameId and playId');seen.add(k);current={key:k,meta:metadata(k),frames:new Map(),snap:null,release:null,dir:v('playDirection')}}
    if(!current.meta)return;let f=num(v('frameId')),event=String(v('event')||''),id=v('nflId'),x=num(v('x')),y=num(v('y'));
