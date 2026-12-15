@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 function verifyWorker(source,worker,perf){
  const lines=source.split('\n'),get=n=>{const i=lines.findIndex(s=>s.startsWith('function '+n+'('));if(i<0)throw Error(n);if(n==='buildSim'){const j=lines.findIndex((x,k)=>k>i&&x.startsWith('function frameAt('));return lines.slice(i,j).join('\n').trim()}if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((x,k)=>k>i&&x==='}');if(j<0)throw Error(n);return lines.slice(i,j+1).join('\n')};
  const check=(ok,m)=>{if(!ok)throw Error(m)};
- const names=['manScheme','deepCount','deepRole','modeledRole','initialCoverageDepth','noise','plan','bdbPoint','bdbDuration','bdbFrame','bdbUnchanged','bdbLiveAt','routeStep','move','baseQB','rolloutDistance','qpos','scrambleRoles','scrambleAnchor','scrambleTarget','isBlocker','protectionAssignments','defenseVariant','shellAlignment','adjustedZoneTarget','defenseIQ','zoneAssignments','zoneTarget','competitiveZoneAssignments','patternZoneAssignments','competitiveManTarget','competitiveReadPoint','disguiseTarget','competitiveZoneTarget','specialtyTarget','pressureAlignment','rushProfiles','rushBattleTarget','rushPursuitTarget','buildSim','refreshPocket','frameAt','samplePosition','lane'];
+ const names=['manScheme','deepCount','deepRole','modeledRole','initialCoverageDepth','noise','plan','bdbPoint','bdbDuration','bdbFrame','bdbUnchanged','bdbLiveAt','pressReleaseFactor','routeCornerSpeed','defenderTurnFactor','routeStep','move','baseQB','rolloutDistance','qpos','scrambleRoles','scrambleAnchor','scrambleTarget','isBlocker','protectionAssignments','defenseVariant','shellAlignment','adjustedZoneTarget','defenseIQ','zoneAssignments','zoneTarget','competitiveZoneAssignments','patternZoneAssignments','competitiveManTarget','competitiveReadPoint','disguiseTarget','competitiveZoneTarget','specialtyTarget','pressureAlignment','rushProfiles','rushBattleTarget','rushPursuitTarget','buildSim','refreshPocket','frameAt','samplePosition','lane'];
  for(const name of names)check(worker.includes(get(name)),'Worker kernel diverged: '+name);
  const variantStart=lines.findIndex(s=>s.startsWith('const defensiveVariants=')),variantEnd=lines.findIndex((s,i)=>i>variantStart&&s==='];');check(worker.includes(lines.slice(variantStart,variantEnd+1).join('\n')),'Defensive variants drifted');
  const run=new Function(worker+'\nreturn {calculateSimulation,packSimulation};')();
@@ -39,6 +39,21 @@ function verifyWorker(source,worker,perf){
  check(pr.elitePreviewStage(4001,{...state,deadline:14001})==='hidden','Timeout restored preview');
  check(JSON.stringify(pr.previewRoute(route,'stem'))==='[[0,0],[0,5]]','Stem reveals a turn or exceeds cap');
  check(JSON.stringify(pr.previewRoute(route,'full'))===saved&&pr.previewRoute(route,'hidden').length===0&&JSON.stringify(route)===saved,'Preview mutated actual route');
+ const mov=new Function('const cl=(v,a,b)=>Math.max(a,Math.min(b,v));'+['pressReleaseFactor','routeCornerSpeed','defenderTurnFactor'].map(get).join('\n')+';return {pressReleaseFactor,routeCornerSpeed,defenderTurnFactor};')();
+ const wr={x:10,z:0},cb={x:10.3,z:.7},press=(t,skill=3,d=cb)=>mov.pressReleaseFactor(t,wr,d,skill);
+ check(press(0)<press(.25)&&press(.25)<press(.54)&&press(.55)===1,'Press release envelope');
+ check(press(0,5)>press(0,1),'Release skill ordering');
+ check(press(0,3,{x:10,z:6})===1&&press(0,3,{x:15,z:.5})===1&&press(0,3,null)===1,'Off coverage penalized');
+ check(mov.routeCornerSpeed(10,0,3)===10&&mov.routeCornerSpeed(10,Math.PI,3)<mov.routeCornerSpeed(10,Math.PI/2,3),'Corner speed angle');
+ check(mov.routeCornerSpeed(10,Math.PI/2,5)>mov.routeCornerSpeed(10,Math.PI/2,1),'Route skill ordering');
+ const runner={x:0,z:0,vx:0,vz:8};
+ check(mov.defenderTurnFactor(runner,{x:0,z:5})===1&&mov.defenderTurnFactor(runner,{x:5,z:0})>mov.defenderTurnFactor(runner,{x:0,z:-5}),'Hip turn cost');
+ check(mov.defenderTurnFactor({...runner,vz:0},{x:0,z:-5})===1&&mov.defenderTurnFactor({...runner,vz:8},{x:0,z:0})===1,'Stationary recovery penalty');
+ let pressInput=JSON.parse(JSON.stringify(base));pressInput.s[5]='Cover 1';pressInput.scenarioInfo.variant=1;let normalInput=JSON.parse(JSON.stringify(pressInput));normalInput.scenarioInfo.variant=0;
+ let pressSim=reference(pressInput).sim,normalSim=reference(normalInput).sim;
+ check(pressSim[18].rx[0].z<normalSim[18].rx[0].z,'Press release not active in trajectory');
+ let standardInput=JSON.parse(JSON.stringify(pressInput));standardInput.difficulty=1;let standardNormal=JSON.parse(JSON.stringify(normalInput));standardNormal.difficulty=1;
+ check(JSON.stringify(reference(standardInput).sim[18].rx)===JSON.stringify(reference(standardNormal).sim[18].rx),'Standard receiver movement changed by press');
  let cases=0;
  for(const scheme of ['Cover 1','Cover 3','Cover 0 blitz','Tampa 2'])for(const style of ['standard','chip','rpo'])for(const campaign of [false,true]){
   let input=JSON.parse(JSON.stringify(base));input.s[5]=scheme;input.scenarioInfo.variant=cases%6;input.seedPlay+=cases;input.passStyle=style;input.campaign=campaign;input.blockRatings=[.1,-.1,.4,0,-.4];input.opponentPressure=1.15;input.extended=cases%3===0;input.ex=1.05;input.side=cases%2?1:-1;input.eyes=cases%4===0?[{at:.4,side:1}]:[];input.mir=cases%2?1:-1;
