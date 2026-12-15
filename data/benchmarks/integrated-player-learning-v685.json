@@ -1,0 +1,3416 @@
+{
+  "schema": 1,
+  "scope": "Synthetic fixed roster identities, diverse situations; actual production trajectories; default QB physics; no live deployment or full-game validation. No independent NFL tracking.",
+  "seed": 61261,
+  "training": {
+    "snaps": 180,
+    "counts": {
+      "qb": 115,
+      "movement": 134,
+      "block": 766,
+      "defense": 55,
+      "scout": 180
+    },
+    "outcomes": {
+      "HANDOFF": 65,
+      "COMPLETE": 73,
+      "INCOMPLETE": 37,
+      "INTERCEPTION": 5
+    }
+  },
+  "evaluation": {
+    "situations": 120,
+    "evaluations": 480,
+    "cohorts": [
+      {
+        "cohort": 0,
+        "baseline": {
+          "n": 60,
+          "epa": 0.4498175311510189,
+          "runRate": 0.45,
+          "rushGain": 4.444444444444445,
+          "failedMesh": 0,
+          "completion": 0.7272727272727273,
+          "interception": 0,
+          "sack": 0,
+          "completeGain": 12.833333333333334,
+          "release": 1.4000000000000001,
+          "attempts": 33,
+          "dropbacks": 33
+        },
+        "offenseOnly": {
+          "n": 60,
+          "epa": 0.45550454675166063,
+          "runRate": 0.45,
+          "rushGain": 4.555555555555555,
+          "failedMesh": 0,
+          "completion": 0.7272727272727273,
+          "interception": 0,
+          "sack": 0,
+          "completeGain": 12.708333333333334,
+          "release": 1.4151515151515153,
+          "attempts": 33,
+          "dropbacks": 33
+        },
+        "defenseOnly": {
+          "n": 60,
+          "epa": 0.43707338733669554,
+          "runRate": 0.45,
+          "rushGain": 4.444444444444445,
+          "failedMesh": 0,
+          "completion": 0.7272727272727273,
+          "interception": 0,
+          "sack": 0,
+          "completeGain": 12.541666666666666,
+          "release": 1.4000000000000001,
+          "attempts": 33,
+          "dropbacks": 33
+        },
+        "both": {
+          "n": 60,
+          "epa": 0.44276040293733726,
+          "runRate": 0.45,
+          "rushGain": 4.555555555555555,
+          "failedMesh": 0,
+          "completion": 0.7272727272727273,
+          "interception": 0,
+          "sack": 0,
+          "completeGain": 12.416666666666666,
+          "release": 1.4151515151515153,
+          "attempts": 33,
+          "dropbacks": 33
+        },
+        "offenseDelta": {
+          "delta": 0.00568701560064165,
+          "lower95": -0.00904275324622662,
+          "upper95": 0.02041678444750992
+        },
+        "defenseDeltaOffensiveEPA": {
+          "delta": -0.01274414381432345,
+          "lower95": -0.037722665690397436,
+          "upper95": 0.012234378061750534
+        },
+        "combinedDelta": {
+          "delta": -0.0070571282136818,
+          "lower95": -0.03621755960978933,
+          "upper95": 0.022103303182425725
+        }
+      },
+      {
+        "cohort": 1,
+        "baseline": {
+          "n": 60,
+          "epa": 0.29395852644282144,
+          "runRate": 0.43333333333333335,
+          "rushGain": 3.269230769230769,
+          "failedMesh": 0,
+          "completion": 0.5882352941176471,
+          "interception": 0,
+          "sack": 0,
+          "completeGain": 15.4,
+          "release": 1.411764705882353,
+          "attempts": 34,
+          "dropbacks": 34
+        },
+        "offenseOnly": {
+          "n": 60,
+          "epa": 0.30118432444791776,
+          "runRate": 0.43333333333333335,
+          "rushGain": 3.5384615384615383,
+          "failedMesh": 0,
+          "completion": 0.5882352941176471,
+          "interception": 0,
+          "sack": 0,
+          "completeGain": 15.5,
+          "release": 1.4411764705882353,
+          "attempts": 34,
+          "dropbacks": 34
+        },
+        "defenseOnly": {
+          "n": 60,
+          "epa": 0.35494953265817253,
+          "runRate": 0.43333333333333335,
+          "rushGain": 3.9615384615384617,
+          "failedMesh": 0,
+          "completion": 0.6176470588235294,
+          "interception": 0,
+          "sack": 0,
+          "completeGain": 14.80952380952381,
+          "release": 1.411764705882353,
+          "attempts": 34,
+          "dropbacks": 34
+        },
+        "both": {
+          "n": 60,
+          "epa": 0.3621753306632689,
+          "runRate": 0.43333333333333335,
+          "rushGain": 4.230769230769231,
+          "failedMesh": 0,
+          "completion": 0.6176470588235294,
+          "interception": 0,
+          "sack": 0,
+          "completeGain": 14.904761904761905,
+          "release": 1.4411764705882353,
+          "attempts": 34,
+          "dropbacks": 34
+        },
+        "offenseDelta": {
+          "delta": 0.007225798005096329,
+          "lower95": -0.0008827504374110786,
+          "upper95": 0.015334346447603737
+        },
+        "defenseDeltaOffensiveEPA": {
+          "delta": 0.060991006215351036,
+          "lower95": -0.00790089705558434,
+          "upper95": 0.12988290948628642
+        },
+        "combinedDelta": {
+          "delta": 0.06821680422044736,
+          "lower95": -0.0007357313751974875,
+          "upper95": 0.1371693398160922
+        }
+      }
+    ]
+  },
+  "reference": {
+    "n": 25305,
+    "dropbacks": 14436,
+    "attempts": 13440,
+    "runs": 10869,
+    "run_rate": 0.42952,
+    "completion": 0.64122,
+    "interception": 0.02292,
+    "sack": 0.06899,
+    "complete_gain": 11.267,
+    "rush_gain": 4.347,
+    "cpoe": 0.043
+  },
+  "policies": {
+    "qb": {
+      "id": "qb",
+      "pos": "QB",
+      "decisionAgent": {
+        "schema": 1,
+        "contexts": {
+          "qb-long": {
+            "intermediate": {
+              "n": 35,
+              "mean": 0.5143749999999998
+            },
+            "quick": {
+              "n": 2,
+              "mean": 0.4607142857142857
+            },
+            "deep": {
+              "n": 3,
+              "mean": 0.396875
+            }
+          },
+          "qb-short": {
+            "quick": {
+              "n": 13,
+              "mean": 0.5138888888888888
+            },
+            "intermediate": {
+              "n": 1,
+              "mean": 0.5333333333333333
+            }
+          },
+          "qb-normal": {
+            "intermediate": {
+              "n": 30,
+              "mean": 0.5292857142857144
+            },
+            "deep": {
+              "n": 5,
+              "mean": 0.66
+            },
+            "quick": {
+              "n": 10,
+              "mean": 0.4766666666666666
+            }
+          },
+          "qb-redzone": {
+            "quick": {
+              "n": 16,
+              "mean": 0.5747619047619048
+            }
+          }
+        },
+        "recent": [
+          "integrated-train:61261:2:qb-long",
+          "integrated-train:61261:3:qb-short",
+          "integrated-train:61261:4:qb-normal",
+          "integrated-train:61261:5:qb-long",
+          "integrated-train:61261:7:qb-long",
+          "integrated-train:61261:9:qb-normal",
+          "integrated-train:61261:11:qb-long",
+          "integrated-train:61261:12:qb-long",
+          "integrated-train:61261:15:qb-short",
+          "integrated-train:61261:17:qb-long",
+          "integrated-train:61261:18:qb-long",
+          "integrated-train:61261:19:qb-long",
+          "integrated-train:61261:20:qb-redzone",
+          "integrated-train:61261:21:qb-short",
+          "integrated-train:61261:22:qb-normal",
+          "integrated-train:61261:23:qb-redzone",
+          "integrated-train:61261:25:qb-normal",
+          "integrated-train:61261:27:qb-long",
+          "integrated-train:61261:28:qb-redzone",
+          "integrated-train:61261:30:qb-short",
+          "integrated-train:61261:31:qb-normal",
+          "integrated-train:61261:32:qb-normal",
+          "integrated-train:61261:34:qb-long",
+          "integrated-train:61261:35:qb-long",
+          "integrated-train:61261:36:qb-redzone",
+          "integrated-train:61261:37:qb-normal",
+          "integrated-train:61261:39:qb-long",
+          "integrated-train:61261:41:qb-long",
+          "integrated-train:61261:42:qb-long",
+          "integrated-train:61261:43:qb-long",
+          "integrated-train:61261:44:qb-long",
+          "integrated-train:61261:45:qb-normal",
+          "integrated-train:61261:47:qb-redzone",
+          "integrated-train:61261:48:qb-long",
+          "integrated-train:61261:49:qb-long",
+          "integrated-train:61261:50:qb-redzone",
+          "integrated-train:61261:51:qb-long",
+          "integrated-train:61261:52:qb-normal",
+          "integrated-train:61261:54:qb-normal",
+          "integrated-train:61261:55:qb-redzone",
+          "integrated-train:61261:56:qb-normal",
+          "integrated-train:61261:57:qb-long",
+          "integrated-train:61261:59:qb-long",
+          "integrated-train:61261:61:qb-short",
+          "integrated-train:61261:62:qb-long",
+          "integrated-train:61261:63:qb-normal",
+          "integrated-train:61261:65:qb-normal",
+          "integrated-train:61261:66:qb-redzone",
+          "integrated-train:61261:67:qb-redzone",
+          "integrated-train:61261:68:qb-short",
+          "integrated-train:61261:71:qb-normal",
+          "integrated-train:61261:72:qb-long",
+          "integrated-train:61261:73:qb-normal",
+          "integrated-train:61261:74:qb-normal",
+          "integrated-train:61261:75:qb-redzone",
+          "integrated-train:61261:77:qb-normal",
+          "integrated-train:61261:78:qb-normal",
+          "integrated-train:61261:80:qb-long",
+          "integrated-train:61261:81:qb-normal",
+          "integrated-train:61261:82:qb-normal",
+          "integrated-train:61261:84:qb-short",
+          "integrated-train:61261:85:qb-normal",
+          "integrated-train:61261:86:qb-normal",
+          "integrated-train:61261:89:qb-normal",
+          "integrated-train:61261:90:qb-normal",
+          "integrated-train:61261:94:qb-redzone",
+          "integrated-train:61261:96:qb-long",
+          "integrated-train:61261:97:qb-normal",
+          "integrated-train:61261:99:qb-redzone",
+          "integrated-train:61261:100:qb-normal",
+          "integrated-train:61261:101:qb-normal",
+          "integrated-train:61261:103:qb-long",
+          "integrated-train:61261:104:qb-long",
+          "integrated-train:61261:106:qb-redzone",
+          "integrated-train:61261:108:qb-long",
+          "integrated-train:61261:109:qb-short",
+          "integrated-train:61261:110:qb-normal",
+          "integrated-train:61261:112:qb-normal",
+          "integrated-train:61261:115:qb-normal",
+          "integrated-train:61261:116:qb-short",
+          "integrated-train:61261:120:qb-redzone",
+          "integrated-train:61261:122:qb-long",
+          "integrated-train:61261:123:qb-normal",
+          "integrated-train:61261:124:qb-normal",
+          "integrated-train:61261:128:qb-short",
+          "integrated-train:61261:129:qb-long",
+          "integrated-train:61261:130:qb-long",
+          "integrated-train:61261:132:qb-redzone",
+          "integrated-train:61261:133:qb-long",
+          "integrated-train:61261:134:qb-normal",
+          "integrated-train:61261:136:qb-normal",
+          "integrated-train:61261:139:qb-normal",
+          "integrated-train:61261:140:qb-normal",
+          "integrated-train:61261:141:qb-long",
+          "integrated-train:61261:143:qb-normal",
+          "integrated-train:61261:145:qb-normal",
+          "integrated-train:61261:148:qb-long",
+          "integrated-train:61261:151:qb-long",
+          "integrated-train:61261:155:qb-normal",
+          "integrated-train:61261:156:qb-long",
+          "integrated-train:61261:157:qb-normal",
+          "integrated-train:61261:158:qb-normal",
+          "integrated-train:61261:159:qb-long",
+          "integrated-train:61261:160:qb-long",
+          "integrated-train:61261:161:qb-normal",
+          "integrated-train:61261:162:qb-long",
+          "integrated-train:61261:163:qb-short",
+          "integrated-train:61261:166:qb-normal",
+          "integrated-train:61261:167:qb-short",
+          "integrated-train:61261:168:qb-short",
+          "integrated-train:61261:171:qb-short",
+          "integrated-train:61261:173:qb-normal",
+          "integrated-train:61261:174:qb-normal",
+          "integrated-train:61261:175:qb-long",
+          "integrated-train:61261:178:qb-redzone"
+        ]
+      }
+    },
+    "rx": [
+      {
+        "id": "rx0",
+        "pos": "WR",
+        "attrs": {
+          "defense": 73,
+          "block": 73
+        },
+        "positionalPolicy": {
+          "schema": 1,
+          "contexts": {
+            "yac-congested": {
+              "outside": {
+                "n": 2,
+                "mean": 0.5070266476517331
+              },
+              "inside": {
+                "n": 1,
+                "mean": 0.5239631925273562
+              }
+            }
+          },
+          "lastSnap": "integrated-train:61261:97",
+          "recentSnaps": [
+            "integrated-train:61261:68",
+            "integrated-train:61261:94",
+            "integrated-train:61261:97"
+          ]
+        }
+      },
+      {
+        "id": "rx1",
+        "pos": "WR",
+        "attrs": {
+          "defense": 74,
+          "block": 74
+        },
+        "positionalPolicy": {
+          "schema": 1,
+          "contexts": {
+            "option-tight": {
+              "hold": {
+                "n": 2,
+                "mean": 0.4813036267124384
+              },
+              "inside": {
+                "n": 2,
+                "mean": 0.48566976466524536
+              }
+            },
+            "yac-congested": {
+              "inside": {
+                "n": 4,
+                "mean": 0.4528249244331761
+              },
+              "outside": {
+                "n": 1,
+                "mean": 0.48452733310528984
+              }
+            },
+            "yac-open": {
+              "inside": {
+                "n": 1,
+                "mean": 0.5245662345948072
+              },
+              "outside": {
+                "n": 1,
+                "mean": 0.4633615473860863
+              },
+              "hold": {
+                "n": 1,
+                "mean": 0.5391166227034295
+              }
+            }
+          },
+          "lastSnap": "integrated-train:61261:168",
+          "recentSnaps": [
+            "integrated-train:61261:25",
+            "integrated-train:61261:34",
+            "integrated-train:61261:65",
+            "integrated-train:61261:67",
+            "integrated-train:61261:77",
+            "integrated-train:61261:86",
+            "integrated-train:61261:100",
+            "integrated-train:61261:106",
+            "integrated-train:61261:122",
+            "integrated-train:61261:124",
+            "integrated-train:61261:129",
+            "integrated-train:61261:168"
+          ]
+        }
+      },
+      {
+        "id": "rx2",
+        "pos": "TE",
+        "attrs": {
+          "defense": 75,
+          "block": 75
+        },
+        "positionalPolicy": {
+          "schema": 1,
+          "contexts": {
+            "yac-congested": {
+              "outside": {
+                "n": 1,
+                "mean": 0.5189467968211513
+              },
+              "inside": {
+                "n": 3,
+                "mean": 0.48778790886681556
+              }
+            },
+            "yac-open": {
+              "hold": {
+                "n": 1,
+                "mean": 0.485335737334905
+              },
+              "outside": {
+                "n": 1,
+                "mean": 0.49782047208770014
+              }
+            }
+          },
+          "lastSnap": "integrated-train:61261:166",
+          "recentSnaps": [
+            "integrated-train:61261:18",
+            "integrated-train:61261:25",
+            "integrated-train:61261:36",
+            "integrated-train:61261:43",
+            "integrated-train:61261:45",
+            "integrated-train:61261:166"
+          ]
+        },
+        "assignmentDevelopment": {
+          "schema": 1,
+          "roles": {
+            "Inline blocker": {
+              "n": 2,
+              "wins": 0,
+              "lastSnap": "integrated-train:61261:164",
+              "recentSnaps": [
+                "integrated-train:61261:76",
+                "integrated-train:61261:164"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "rx3",
+        "pos": "WR",
+        "attrs": {
+          "defense": 76,
+          "block": 76
+        },
+        "positionalPolicy": {
+          "schema": 1,
+          "contexts": {
+            "yac-congested": {
+              "outside": {
+                "n": 2,
+                "mean": 0.537821425012686
+              }
+            },
+            "yac-open": {
+              "hold": {
+                "n": 1,
+                "mean": 0.4400599381146945
+              }
+            }
+          },
+          "lastSnap": "integrated-train:61261:136",
+          "recentSnaps": [
+            "integrated-train:61261:20",
+            "integrated-train:61261:124",
+            "integrated-train:61261:136"
+          ]
+        }
+      },
+      {
+        "id": "rx4",
+        "pos": "RB",
+        "attrs": {
+          "defense": 77,
+          "block": 77
+        },
+        "positionalPolicy": {
+          "schema": 1,
+          "contexts": {
+            "gap-congested": {
+              "outside": {
+                "n": 20,
+                "mean": 0.4522320825987099
+              },
+              "hold": {
+                "n": 5,
+                "mean": 0.41255940284539316
+              },
+              "inside": {
+                "n": 1,
+                "mean": 0.454971090199332
+              }
+            },
+            "yac-congested": {
+              "outside": {
+                "n": 6,
+                "mean": 0.5673578839760098
+              },
+              "inside": {
+                "n": 1,
+                "mean": 0.5118033494941869
+              },
+              "hold": {
+                "n": 3,
+                "mean": 0.6185266623486405
+              }
+            },
+            "yac-open": {
+              "outside": {
+                "n": 22,
+                "mean": 0.47515730092185826
+              },
+              "inside": {
+                "n": 11,
+                "mean": 0.4341920184605107
+              },
+              "hold": {
+                "n": 4,
+                "mean": 0.4580186973913667
+              }
+            },
+            "gap-open": {
+              "outside": {
+                "n": 27,
+                "mean": 0.4019076705532888
+              },
+              "inside": {
+                "n": 4,
+                "mean": 0.4355730593738415
+              },
+              "hold": {
+                "n": 6,
+                "mean": 0.43248554413928314
+              }
+            }
+          },
+          "lastSnap": "integrated-train:61261:179",
+          "recentSnaps": [
+            "integrated-train:61261:0",
+            "integrated-train:61261:1",
+            "integrated-train:61261:2",
+            "integrated-train:61261:4",
+            "integrated-train:61261:6",
+            "integrated-train:61261:8",
+            "integrated-train:61261:10",
+            "integrated-train:61261:11",
+            "integrated-train:61261:13",
+            "integrated-train:61261:14",
+            "integrated-train:61261:15",
+            "integrated-train:61261:16",
+            "integrated-train:61261:19",
+            "integrated-train:61261:24",
+            "integrated-train:61261:26",
+            "integrated-train:61261:27",
+            "integrated-train:61261:28",
+            "integrated-train:61261:29",
+            "integrated-train:61261:33",
+            "integrated-train:61261:35",
+            "integrated-train:61261:37",
+            "integrated-train:61261:38",
+            "integrated-train:61261:40",
+            "integrated-train:61261:41",
+            "integrated-train:61261:42",
+            "integrated-train:61261:46",
+            "integrated-train:61261:48",
+            "integrated-train:61261:51",
+            "integrated-train:61261:53",
+            "integrated-train:61261:54",
+            "integrated-train:61261:55",
+            "integrated-train:61261:56",
+            "integrated-train:61261:57",
+            "integrated-train:61261:58",
+            "integrated-train:61261:60",
+            "integrated-train:61261:62",
+            "integrated-train:61261:64",
+            "integrated-train:61261:66",
+            "integrated-train:61261:69",
+            "integrated-train:61261:70",
+            "integrated-train:61261:74",
+            "integrated-train:61261:76",
+            "integrated-train:61261:79",
+            "integrated-train:61261:80",
+            "integrated-train:61261:82",
+            "integrated-train:61261:83",
+            "integrated-train:61261:84",
+            "integrated-train:61261:87",
+            "integrated-train:61261:88",
+            "integrated-train:61261:91",
+            "integrated-train:61261:92",
+            "integrated-train:61261:93",
+            "integrated-train:61261:95",
+            "integrated-train:61261:96",
+            "integrated-train:61261:98",
+            "integrated-train:61261:101",
+            "integrated-train:61261:102",
+            "integrated-train:61261:104",
+            "integrated-train:61261:105",
+            "integrated-train:61261:107",
+            "integrated-train:61261:108",
+            "integrated-train:61261:111",
+            "integrated-train:61261:112",
+            "integrated-train:61261:113",
+            "integrated-train:61261:114",
+            "integrated-train:61261:115",
+            "integrated-train:61261:117",
+            "integrated-train:61261:118",
+            "integrated-train:61261:119",
+            "integrated-train:61261:120",
+            "integrated-train:61261:121",
+            "integrated-train:61261:125",
+            "integrated-train:61261:126",
+            "integrated-train:61261:127",
+            "integrated-train:61261:128",
+            "integrated-train:61261:130",
+            "integrated-train:61261:132",
+            "integrated-train:61261:133",
+            "integrated-train:61261:135",
+            "integrated-train:61261:137",
+            "integrated-train:61261:138",
+            "integrated-train:61261:139",
+            "integrated-train:61261:141",
+            "integrated-train:61261:142",
+            "integrated-train:61261:144",
+            "integrated-train:61261:145",
+            "integrated-train:61261:146",
+            "integrated-train:61261:147",
+            "integrated-train:61261:149",
+            "integrated-train:61261:150",
+            "integrated-train:61261:151",
+            "integrated-train:61261:152",
+            "integrated-train:61261:153",
+            "integrated-train:61261:154",
+            "integrated-train:61261:156",
+            "integrated-train:61261:158",
+            "integrated-train:61261:159",
+            "integrated-train:61261:160",
+            "integrated-train:61261:161",
+            "integrated-train:61261:162",
+            "integrated-train:61261:164",
+            "integrated-train:61261:165",
+            "integrated-train:61261:169",
+            "integrated-train:61261:170",
+            "integrated-train:61261:171",
+            "integrated-train:61261:173",
+            "integrated-train:61261:176",
+            "integrated-train:61261:177",
+            "integrated-train:61261:178",
+            "integrated-train:61261:179"
+          ]
+        }
+      }
+    ],
+    "ol": [
+      {
+        "id": "ol0",
+        "pos": "LT",
+        "attrs": {
+          "defense": 73,
+          "block": 73
+        },
+        "assignmentDevelopment": {
+          "schema": 1,
+          "roles": {
+            "Run blocker": {
+              "n": 37,
+              "wins": 10,
+              "lastSnap": "integrated-train:61261:179",
+              "recentSnaps": [
+                "integrated-train:61261:0",
+                "integrated-train:61261:1",
+                "integrated-train:61261:8",
+                "integrated-train:61261:10",
+                "integrated-train:61261:14",
+                "integrated-train:61261:16",
+                "integrated-train:61261:26",
+                "integrated-train:61261:40",
+                "integrated-train:61261:53",
+                "integrated-train:61261:60",
+                "integrated-train:61261:70",
+                "integrated-train:61261:76",
+                "integrated-train:61261:79",
+                "integrated-train:61261:83",
+                "integrated-train:61261:88",
+                "integrated-train:61261:91",
+                "integrated-train:61261:92",
+                "integrated-train:61261:93",
+                "integrated-train:61261:95",
+                "integrated-train:61261:98",
+                "integrated-train:61261:102",
+                "integrated-train:61261:113",
+                "integrated-train:61261:117",
+                "integrated-train:61261:118",
+                "integrated-train:61261:121",
+                "integrated-train:61261:125",
+                "integrated-train:61261:127",
+                "integrated-train:61261:137",
+                "integrated-train:61261:144",
+                "integrated-train:61261:149",
+                "integrated-train:61261:152",
+                "integrated-train:61261:153",
+                "integrated-train:61261:154",
+                "integrated-train:61261:169",
+                "integrated-train:61261:170",
+                "integrated-train:61261:176",
+                "integrated-train:61261:179"
+              ]
+            },
+            "Pass protector": {
+              "n": 114,
+              "wins": 114,
+              "lastSnap": "integrated-train:61261:178",
+              "recentSnaps": [
+                "integrated-train:61261:2",
+                "integrated-train:61261:3",
+                "integrated-train:61261:4",
+                "integrated-train:61261:5",
+                "integrated-train:61261:7",
+                "integrated-train:61261:9",
+                "integrated-train:61261:11",
+                "integrated-train:61261:12",
+                "integrated-train:61261:15",
+                "integrated-train:61261:17",
+                "integrated-train:61261:18",
+                "integrated-train:61261:19",
+                "integrated-train:61261:20",
+                "integrated-train:61261:21",
+                "integrated-train:61261:22",
+                "integrated-train:61261:23",
+                "integrated-train:61261:25",
+                "integrated-train:61261:27",
+                "integrated-train:61261:28",
+                "integrated-train:61261:30",
+                "integrated-train:61261:31",
+                "integrated-train:61261:32",
+                "integrated-train:61261:34",
+                "integrated-train:61261:35",
+                "integrated-train:61261:36",
+                "integrated-train:61261:37",
+                "integrated-train:61261:39",
+                "integrated-train:61261:41",
+                "integrated-train:61261:42",
+                "integrated-train:61261:43",
+                "integrated-train:61261:44",
+                "integrated-train:61261:45",
+                "integrated-train:61261:47",
+                "integrated-train:61261:48",
+                "integrated-train:61261:49",
+                "integrated-train:61261:51",
+                "integrated-train:61261:52",
+                "integrated-train:61261:54",
+                "integrated-train:61261:55",
+                "integrated-train:61261:56",
+                "integrated-train:61261:57",
+                "integrated-train:61261:59",
+                "integrated-train:61261:61",
+                "integrated-train:61261:62",
+                "integrated-train:61261:63",
+                "integrated-train:61261:65",
+                "integrated-train:61261:66",
+                "integrated-train:61261:67",
+                "integrated-train:61261:68",
+                "integrated-train:61261:71",
+                "integrated-train:61261:72",
+                "integrated-train:61261:73",
+                "integrated-train:61261:74",
+                "integrated-train:61261:75",
+                "integrated-train:61261:77",
+                "integrated-train:61261:78",
+                "integrated-train:61261:80",
+                "integrated-train:61261:81",
+                "integrated-train:61261:82",
+                "integrated-train:61261:84",
+                "integrated-train:61261:85",
+                "integrated-train:61261:86",
+                "integrated-train:61261:89",
+                "integrated-train:61261:90",
+                "integrated-train:61261:94",
+                "integrated-train:61261:96",
+                "integrated-train:61261:97",
+                "integrated-train:61261:99",
+                "integrated-train:61261:100",
+                "integrated-train:61261:101",
+                "integrated-train:61261:103",
+                "integrated-train:61261:104",
+                "integrated-train:61261:106",
+                "integrated-train:61261:108",
+                "integrated-train:61261:109",
+                "integrated-train:61261:110",
+                "integrated-train:61261:112",
+                "integrated-train:61261:115",
+                "integrated-train:61261:116",
+                "integrated-train:61261:120",
+                "integrated-train:61261:122",
+                "integrated-train:61261:123",
+                "integrated-train:61261:124",
+                "integrated-train:61261:128",
+                "integrated-train:61261:129",
+                "integrated-train:61261:130",
+                "integrated-train:61261:132",
+                "integrated-train:61261:133",
+                "integrated-train:61261:134",
+                "integrated-train:61261:136",
+                "integrated-train:61261:139",
+                "integrated-train:61261:140",
+                "integrated-train:61261:141",
+                "integrated-train:61261:143",
+                "integrated-train:61261:145",
+                "integrated-train:61261:148",
+                "integrated-train:61261:151",
+                "integrated-train:61261:155",
+                "integrated-train:61261:156",
+                "integrated-train:61261:157",
+                "integrated-train:61261:158",
+                "integrated-train:61261:159",
+                "integrated-train:61261:160",
+                "integrated-train:61261:161",
+                "integrated-train:61261:162",
+                "integrated-train:61261:163",
+                "integrated-train:61261:166",
+                "integrated-train:61261:167",
+                "integrated-train:61261:168",
+                "integrated-train:61261:171",
+                "integrated-train:61261:173",
+                "integrated-train:61261:174",
+                "integrated-train:61261:175",
+                "integrated-train:61261:178"
+              ]
+            },
+            "Zone blocker": {
+              "n": 26,
+              "wins": 7,
+              "lastSnap": "integrated-train:61261:177",
+              "recentSnaps": [
+                "integrated-train:61261:6",
+                "integrated-train:61261:13",
+                "integrated-train:61261:24",
+                "integrated-train:61261:29",
+                "integrated-train:61261:33",
+                "integrated-train:61261:38",
+                "integrated-train:61261:46",
+                "integrated-train:61261:58",
+                "integrated-train:61261:64",
+                "integrated-train:61261:69",
+                "integrated-train:61261:87",
+                "integrated-train:61261:105",
+                "integrated-train:61261:107",
+                "integrated-train:61261:111",
+                "integrated-train:61261:114",
+                "integrated-train:61261:119",
+                "integrated-train:61261:126",
+                "integrated-train:61261:135",
+                "integrated-train:61261:138",
+                "integrated-train:61261:146",
+                "integrated-train:61261:147",
+                "integrated-train:61261:150",
+                "integrated-train:61261:164",
+                "integrated-train:61261:165",
+                "integrated-train:61261:172",
+                "integrated-train:61261:177"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "ol1",
+        "pos": "LG",
+        "attrs": {
+          "defense": 74,
+          "block": 74
+        },
+        "assignmentDevelopment": {
+          "schema": 1,
+          "roles": {
+            "Mauler": {
+              "n": 31,
+              "wins": 25,
+              "lastSnap": "integrated-train:61261:179",
+              "recentSnaps": [
+                "integrated-train:61261:0",
+                "integrated-train:61261:1",
+                "integrated-train:61261:10",
+                "integrated-train:61261:14",
+                "integrated-train:61261:16",
+                "integrated-train:61261:26",
+                "integrated-train:61261:53",
+                "integrated-train:61261:70",
+                "integrated-train:61261:76",
+                "integrated-train:61261:83",
+                "integrated-train:61261:88",
+                "integrated-train:61261:91",
+                "integrated-train:61261:92",
+                "integrated-train:61261:93",
+                "integrated-train:61261:95",
+                "integrated-train:61261:98",
+                "integrated-train:61261:102",
+                "integrated-train:61261:113",
+                "integrated-train:61261:118",
+                "integrated-train:61261:121",
+                "integrated-train:61261:125",
+                "integrated-train:61261:127",
+                "integrated-train:61261:137",
+                "integrated-train:61261:144",
+                "integrated-train:61261:149",
+                "integrated-train:61261:152",
+                "integrated-train:61261:154",
+                "integrated-train:61261:169",
+                "integrated-train:61261:170",
+                "integrated-train:61261:176",
+                "integrated-train:61261:179"
+              ]
+            },
+            "Pass protector": {
+              "n": 109,
+              "wins": 109,
+              "lastSnap": "integrated-train:61261:178",
+              "recentSnaps": [
+                "integrated-train:61261:2",
+                "integrated-train:61261:3",
+                "integrated-train:61261:4",
+                "integrated-train:61261:5",
+                "integrated-train:61261:7",
+                "integrated-train:61261:9",
+                "integrated-train:61261:11",
+                "integrated-train:61261:12",
+                "integrated-train:61261:17",
+                "integrated-train:61261:18",
+                "integrated-train:61261:19",
+                "integrated-train:61261:20",
+                "integrated-train:61261:21",
+                "integrated-train:61261:22",
+                "integrated-train:61261:23",
+                "integrated-train:61261:25",
+                "integrated-train:61261:27",
+                "integrated-train:61261:28",
+                "integrated-train:61261:30",
+                "integrated-train:61261:31",
+                "integrated-train:61261:32",
+                "integrated-train:61261:34",
+                "integrated-train:61261:35",
+                "integrated-train:61261:36",
+                "integrated-train:61261:37",
+                "integrated-train:61261:39",
+                "integrated-train:61261:41",
+                "integrated-train:61261:42",
+                "integrated-train:61261:43",
+                "integrated-train:61261:44",
+                "integrated-train:61261:45",
+                "integrated-train:61261:47",
+                "integrated-train:61261:48",
+                "integrated-train:61261:49",
+                "integrated-train:61261:51",
+                "integrated-train:61261:52",
+                "integrated-train:61261:54",
+                "integrated-train:61261:55",
+                "integrated-train:61261:57",
+                "integrated-train:61261:59",
+                "integrated-train:61261:61",
+                "integrated-train:61261:62",
+                "integrated-train:61261:63",
+                "integrated-train:61261:65",
+                "integrated-train:61261:66",
+                "integrated-train:61261:67",
+                "integrated-train:61261:68",
+                "integrated-train:61261:71",
+                "integrated-train:61261:72",
+                "integrated-train:61261:73",
+                "integrated-train:61261:74",
+                "integrated-train:61261:75",
+                "integrated-train:61261:77",
+                "integrated-train:61261:78",
+                "integrated-train:61261:80",
+                "integrated-train:61261:81",
+                "integrated-train:61261:82",
+                "integrated-train:61261:84",
+                "integrated-train:61261:85",
+                "integrated-train:61261:86",
+                "integrated-train:61261:89",
+                "integrated-train:61261:90",
+                "integrated-train:61261:94",
+                "integrated-train:61261:96",
+                "integrated-train:61261:97",
+                "integrated-train:61261:99",
+                "integrated-train:61261:100",
+                "integrated-train:61261:101",
+                "integrated-train:61261:103",
+                "integrated-train:61261:104",
+                "integrated-train:61261:108",
+                "integrated-train:61261:109",
+                "integrated-train:61261:110",
+                "integrated-train:61261:112",
+                "integrated-train:61261:115",
+                "integrated-train:61261:120",
+                "integrated-train:61261:122",
+                "integrated-train:61261:123",
+                "integrated-train:61261:124",
+                "integrated-train:61261:128",
+                "integrated-train:61261:129",
+                "integrated-train:61261:130",
+                "integrated-train:61261:132",
+                "integrated-train:61261:133",
+                "integrated-train:61261:134",
+                "integrated-train:61261:136",
+                "integrated-train:61261:139",
+                "integrated-train:61261:140",
+                "integrated-train:61261:141",
+                "integrated-train:61261:143",
+                "integrated-train:61261:145",
+                "integrated-train:61261:148",
+                "integrated-train:61261:151",
+                "integrated-train:61261:155",
+                "integrated-train:61261:156",
+                "integrated-train:61261:157",
+                "integrated-train:61261:158",
+                "integrated-train:61261:159",
+                "integrated-train:61261:160",
+                "integrated-train:61261:161",
+                "integrated-train:61261:162",
+                "integrated-train:61261:163",
+                "integrated-train:61261:166",
+                "integrated-train:61261:167",
+                "integrated-train:61261:171",
+                "integrated-train:61261:173",
+                "integrated-train:61261:174",
+                "integrated-train:61261:175",
+                "integrated-train:61261:178"
+              ]
+            },
+            "Zone blocker": {
+              "n": 26,
+              "wins": 21,
+              "lastSnap": "integrated-train:61261:177",
+              "recentSnaps": [
+                "integrated-train:61261:6",
+                "integrated-train:61261:13",
+                "integrated-train:61261:24",
+                "integrated-train:61261:29",
+                "integrated-train:61261:33",
+                "integrated-train:61261:38",
+                "integrated-train:61261:46",
+                "integrated-train:61261:58",
+                "integrated-train:61261:64",
+                "integrated-train:61261:69",
+                "integrated-train:61261:87",
+                "integrated-train:61261:105",
+                "integrated-train:61261:107",
+                "integrated-train:61261:111",
+                "integrated-train:61261:114",
+                "integrated-train:61261:119",
+                "integrated-train:61261:126",
+                "integrated-train:61261:135",
+                "integrated-train:61261:138",
+                "integrated-train:61261:146",
+                "integrated-train:61261:147",
+                "integrated-train:61261:150",
+                "integrated-train:61261:164",
+                "integrated-train:61261:165",
+                "integrated-train:61261:172",
+                "integrated-train:61261:177"
+              ]
+            },
+            "Pulling guard": {
+              "n": 2,
+              "wins": 0,
+              "lastSnap": "integrated-train:61261:40",
+              "recentSnaps": [
+                "integrated-train:61261:8",
+                "integrated-train:61261:40"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "ol2",
+        "pos": "C",
+        "attrs": {
+          "defense": 75,
+          "block": 75
+        },
+        "assignmentDevelopment": {
+          "schema": 1,
+          "roles": {
+            "Power blocker": {
+              "n": 32,
+              "wins": 18,
+              "lastSnap": "integrated-train:61261:176",
+              "recentSnaps": [
+                "integrated-train:61261:0",
+                "integrated-train:61261:1",
+                "integrated-train:61261:8",
+                "integrated-train:61261:10",
+                "integrated-train:61261:14",
+                "integrated-train:61261:16",
+                "integrated-train:61261:26",
+                "integrated-train:61261:40",
+                "integrated-train:61261:53",
+                "integrated-train:61261:60",
+                "integrated-train:61261:70",
+                "integrated-train:61261:76",
+                "integrated-train:61261:79",
+                "integrated-train:61261:83",
+                "integrated-train:61261:88",
+                "integrated-train:61261:91",
+                "integrated-train:61261:92",
+                "integrated-train:61261:93",
+                "integrated-train:61261:95",
+                "integrated-train:61261:98",
+                "integrated-train:61261:102",
+                "integrated-train:61261:118",
+                "integrated-train:61261:125",
+                "integrated-train:61261:127",
+                "integrated-train:61261:137",
+                "integrated-train:61261:149",
+                "integrated-train:61261:152",
+                "integrated-train:61261:153",
+                "integrated-train:61261:154",
+                "integrated-train:61261:169",
+                "integrated-train:61261:170",
+                "integrated-train:61261:176"
+              ]
+            },
+            "Zone blocker": {
+              "n": 22,
+              "wins": 17,
+              "lastSnap": "integrated-train:61261:177",
+              "recentSnaps": [
+                "integrated-train:61261:6",
+                "integrated-train:61261:13",
+                "integrated-train:61261:24",
+                "integrated-train:61261:29",
+                "integrated-train:61261:38",
+                "integrated-train:61261:46",
+                "integrated-train:61261:58",
+                "integrated-train:61261:87",
+                "integrated-train:61261:105",
+                "integrated-train:61261:107",
+                "integrated-train:61261:111",
+                "integrated-train:61261:114",
+                "integrated-train:61261:126",
+                "integrated-train:61261:135",
+                "integrated-train:61261:138",
+                "integrated-train:61261:146",
+                "integrated-train:61261:147",
+                "integrated-train:61261:150",
+                "integrated-train:61261:164",
+                "integrated-train:61261:165",
+                "integrated-train:61261:172",
+                "integrated-train:61261:177"
+              ]
+            },
+            "Anchor": {
+              "n": 19,
+              "wins": 19,
+              "lastSnap": "integrated-train:61261:178",
+              "recentSnaps": [
+                "integrated-train:61261:9",
+                "integrated-train:61261:43",
+                "integrated-train:61261:47",
+                "integrated-train:61261:50",
+                "integrated-train:61261:51",
+                "integrated-train:61261:59",
+                "integrated-train:61261:61",
+                "integrated-train:61261:65",
+                "integrated-train:61261:75",
+                "integrated-train:61261:90",
+                "integrated-train:61261:99",
+                "integrated-train:61261:100",
+                "integrated-train:61261:115",
+                "integrated-train:61261:128",
+                "integrated-train:61261:130",
+                "integrated-train:61261:132",
+                "integrated-train:61261:136",
+                "integrated-train:61261:155",
+                "integrated-train:61261:178"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "ol3",
+        "pos": "RG",
+        "attrs": {
+          "defense": 76,
+          "block": 76
+        },
+        "assignmentDevelopment": {
+          "schema": 1,
+          "roles": {
+            "Mauler": {
+              "n": 27,
+              "wins": 19,
+              "lastSnap": "integrated-train:61261:170",
+              "recentSnaps": [
+                "integrated-train:61261:0",
+                "integrated-train:61261:1",
+                "integrated-train:61261:8",
+                "integrated-train:61261:10",
+                "integrated-train:61261:14",
+                "integrated-train:61261:16",
+                "integrated-train:61261:26",
+                "integrated-train:61261:40",
+                "integrated-train:61261:60",
+                "integrated-train:61261:70",
+                "integrated-train:61261:76",
+                "integrated-train:61261:79",
+                "integrated-train:61261:91",
+                "integrated-train:61261:92",
+                "integrated-train:61261:93",
+                "integrated-train:61261:95",
+                "integrated-train:61261:98",
+                "integrated-train:61261:102",
+                "integrated-train:61261:113",
+                "integrated-train:61261:117",
+                "integrated-train:61261:121",
+                "integrated-train:61261:125",
+                "integrated-train:61261:127",
+                "integrated-train:61261:144",
+                "integrated-train:61261:149",
+                "integrated-train:61261:153",
+                "integrated-train:61261:170"
+              ]
+            },
+            "Pass protector": {
+              "n": 110,
+              "wins": 110,
+              "lastSnap": "integrated-train:61261:178",
+              "recentSnaps": [
+                "integrated-train:61261:2",
+                "integrated-train:61261:3",
+                "integrated-train:61261:4",
+                "integrated-train:61261:5",
+                "integrated-train:61261:7",
+                "integrated-train:61261:9",
+                "integrated-train:61261:11",
+                "integrated-train:61261:12",
+                "integrated-train:61261:17",
+                "integrated-train:61261:18",
+                "integrated-train:61261:19",
+                "integrated-train:61261:20",
+                "integrated-train:61261:21",
+                "integrated-train:61261:22",
+                "integrated-train:61261:23",
+                "integrated-train:61261:25",
+                "integrated-train:61261:27",
+                "integrated-train:61261:28",
+                "integrated-train:61261:30",
+                "integrated-train:61261:31",
+                "integrated-train:61261:32",
+                "integrated-train:61261:34",
+                "integrated-train:61261:35",
+                "integrated-train:61261:36",
+                "integrated-train:61261:37",
+                "integrated-train:61261:39",
+                "integrated-train:61261:41",
+                "integrated-train:61261:42",
+                "integrated-train:61261:43",
+                "integrated-train:61261:44",
+                "integrated-train:61261:45",
+                "integrated-train:61261:47",
+                "integrated-train:61261:48",
+                "integrated-train:61261:49",
+                "integrated-train:61261:50",
+                "integrated-train:61261:51",
+                "integrated-train:61261:52",
+                "integrated-train:61261:54",
+                "integrated-train:61261:55",
+                "integrated-train:61261:57",
+                "integrated-train:61261:59",
+                "integrated-train:61261:61",
+                "integrated-train:61261:62",
+                "integrated-train:61261:63",
+                "integrated-train:61261:65",
+                "integrated-train:61261:66",
+                "integrated-train:61261:67",
+                "integrated-train:61261:68",
+                "integrated-train:61261:71",
+                "integrated-train:61261:72",
+                "integrated-train:61261:73",
+                "integrated-train:61261:74",
+                "integrated-train:61261:75",
+                "integrated-train:61261:77",
+                "integrated-train:61261:78",
+                "integrated-train:61261:80",
+                "integrated-train:61261:81",
+                "integrated-train:61261:82",
+                "integrated-train:61261:84",
+                "integrated-train:61261:85",
+                "integrated-train:61261:86",
+                "integrated-train:61261:89",
+                "integrated-train:61261:90",
+                "integrated-train:61261:94",
+                "integrated-train:61261:96",
+                "integrated-train:61261:97",
+                "integrated-train:61261:99",
+                "integrated-train:61261:100",
+                "integrated-train:61261:101",
+                "integrated-train:61261:103",
+                "integrated-train:61261:104",
+                "integrated-train:61261:108",
+                "integrated-train:61261:109",
+                "integrated-train:61261:110",
+                "integrated-train:61261:112",
+                "integrated-train:61261:115",
+                "integrated-train:61261:120",
+                "integrated-train:61261:122",
+                "integrated-train:61261:123",
+                "integrated-train:61261:124",
+                "integrated-train:61261:128",
+                "integrated-train:61261:129",
+                "integrated-train:61261:130",
+                "integrated-train:61261:132",
+                "integrated-train:61261:133",
+                "integrated-train:61261:134",
+                "integrated-train:61261:136",
+                "integrated-train:61261:139",
+                "integrated-train:61261:140",
+                "integrated-train:61261:141",
+                "integrated-train:61261:143",
+                "integrated-train:61261:145",
+                "integrated-train:61261:148",
+                "integrated-train:61261:151",
+                "integrated-train:61261:155",
+                "integrated-train:61261:156",
+                "integrated-train:61261:157",
+                "integrated-train:61261:158",
+                "integrated-train:61261:159",
+                "integrated-train:61261:160",
+                "integrated-train:61261:161",
+                "integrated-train:61261:162",
+                "integrated-train:61261:163",
+                "integrated-train:61261:166",
+                "integrated-train:61261:167",
+                "integrated-train:61261:171",
+                "integrated-train:61261:173",
+                "integrated-train:61261:174",
+                "integrated-train:61261:175",
+                "integrated-train:61261:178"
+              ]
+            },
+            "Zone blocker": {
+              "n": 25,
+              "wins": 18,
+              "lastSnap": "integrated-train:61261:177",
+              "recentSnaps": [
+                "integrated-train:61261:6",
+                "integrated-train:61261:13",
+                "integrated-train:61261:24",
+                "integrated-train:61261:29",
+                "integrated-train:61261:33",
+                "integrated-train:61261:38",
+                "integrated-train:61261:46",
+                "integrated-train:61261:58",
+                "integrated-train:61261:64",
+                "integrated-train:61261:69",
+                "integrated-train:61261:87",
+                "integrated-train:61261:107",
+                "integrated-train:61261:111",
+                "integrated-train:61261:114",
+                "integrated-train:61261:119",
+                "integrated-train:61261:126",
+                "integrated-train:61261:135",
+                "integrated-train:61261:138",
+                "integrated-train:61261:146",
+                "integrated-train:61261:147",
+                "integrated-train:61261:150",
+                "integrated-train:61261:164",
+                "integrated-train:61261:165",
+                "integrated-train:61261:172",
+                "integrated-train:61261:177"
+              ]
+            },
+            "Pulling guard": {
+              "n": 6,
+              "wins": 3,
+              "lastSnap": "integrated-train:61261:179",
+              "recentSnaps": [
+                "integrated-train:61261:83",
+                "integrated-train:61261:88",
+                "integrated-train:61261:137",
+                "integrated-train:61261:152",
+                "integrated-train:61261:176",
+                "integrated-train:61261:179"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "ol4",
+        "pos": "RT",
+        "attrs": {
+          "defense": 77,
+          "block": 77
+        },
+        "assignmentDevelopment": {
+          "schema": 1,
+          "roles": {
+            "Run blocker": {
+              "n": 37,
+              "wins": 4,
+              "lastSnap": "integrated-train:61261:179",
+              "recentSnaps": [
+                "integrated-train:61261:0",
+                "integrated-train:61261:1",
+                "integrated-train:61261:8",
+                "integrated-train:61261:10",
+                "integrated-train:61261:14",
+                "integrated-train:61261:16",
+                "integrated-train:61261:26",
+                "integrated-train:61261:40",
+                "integrated-train:61261:53",
+                "integrated-train:61261:60",
+                "integrated-train:61261:70",
+                "integrated-train:61261:76",
+                "integrated-train:61261:79",
+                "integrated-train:61261:83",
+                "integrated-train:61261:88",
+                "integrated-train:61261:91",
+                "integrated-train:61261:92",
+                "integrated-train:61261:93",
+                "integrated-train:61261:95",
+                "integrated-train:61261:98",
+                "integrated-train:61261:102",
+                "integrated-train:61261:113",
+                "integrated-train:61261:117",
+                "integrated-train:61261:118",
+                "integrated-train:61261:121",
+                "integrated-train:61261:125",
+                "integrated-train:61261:127",
+                "integrated-train:61261:137",
+                "integrated-train:61261:144",
+                "integrated-train:61261:149",
+                "integrated-train:61261:152",
+                "integrated-train:61261:153",
+                "integrated-train:61261:154",
+                "integrated-train:61261:169",
+                "integrated-train:61261:170",
+                "integrated-train:61261:176",
+                "integrated-train:61261:179"
+              ]
+            },
+            "Pass protector": {
+              "n": 115,
+              "wins": 115,
+              "lastSnap": "integrated-train:61261:178",
+              "recentSnaps": [
+                "integrated-train:61261:2",
+                "integrated-train:61261:3",
+                "integrated-train:61261:4",
+                "integrated-train:61261:5",
+                "integrated-train:61261:7",
+                "integrated-train:61261:9",
+                "integrated-train:61261:11",
+                "integrated-train:61261:12",
+                "integrated-train:61261:15",
+                "integrated-train:61261:17",
+                "integrated-train:61261:18",
+                "integrated-train:61261:19",
+                "integrated-train:61261:20",
+                "integrated-train:61261:21",
+                "integrated-train:61261:22",
+                "integrated-train:61261:23",
+                "integrated-train:61261:25",
+                "integrated-train:61261:27",
+                "integrated-train:61261:28",
+                "integrated-train:61261:30",
+                "integrated-train:61261:31",
+                "integrated-train:61261:32",
+                "integrated-train:61261:34",
+                "integrated-train:61261:35",
+                "integrated-train:61261:36",
+                "integrated-train:61261:37",
+                "integrated-train:61261:39",
+                "integrated-train:61261:41",
+                "integrated-train:61261:42",
+                "integrated-train:61261:43",
+                "integrated-train:61261:44",
+                "integrated-train:61261:45",
+                "integrated-train:61261:47",
+                "integrated-train:61261:48",
+                "integrated-train:61261:49",
+                "integrated-train:61261:50",
+                "integrated-train:61261:51",
+                "integrated-train:61261:52",
+                "integrated-train:61261:54",
+                "integrated-train:61261:55",
+                "integrated-train:61261:56",
+                "integrated-train:61261:57",
+                "integrated-train:61261:59",
+                "integrated-train:61261:61",
+                "integrated-train:61261:62",
+                "integrated-train:61261:63",
+                "integrated-train:61261:65",
+                "integrated-train:61261:66",
+                "integrated-train:61261:67",
+                "integrated-train:61261:68",
+                "integrated-train:61261:71",
+                "integrated-train:61261:72",
+                "integrated-train:61261:73",
+                "integrated-train:61261:74",
+                "integrated-train:61261:75",
+                "integrated-train:61261:77",
+                "integrated-train:61261:78",
+                "integrated-train:61261:80",
+                "integrated-train:61261:81",
+                "integrated-train:61261:82",
+                "integrated-train:61261:84",
+                "integrated-train:61261:85",
+                "integrated-train:61261:86",
+                "integrated-train:61261:89",
+                "integrated-train:61261:90",
+                "integrated-train:61261:94",
+                "integrated-train:61261:96",
+                "integrated-train:61261:97",
+                "integrated-train:61261:99",
+                "integrated-train:61261:100",
+                "integrated-train:61261:101",
+                "integrated-train:61261:103",
+                "integrated-train:61261:104",
+                "integrated-train:61261:106",
+                "integrated-train:61261:108",
+                "integrated-train:61261:109",
+                "integrated-train:61261:110",
+                "integrated-train:61261:112",
+                "integrated-train:61261:115",
+                "integrated-train:61261:116",
+                "integrated-train:61261:120",
+                "integrated-train:61261:122",
+                "integrated-train:61261:123",
+                "integrated-train:61261:124",
+                "integrated-train:61261:128",
+                "integrated-train:61261:129",
+                "integrated-train:61261:130",
+                "integrated-train:61261:132",
+                "integrated-train:61261:133",
+                "integrated-train:61261:134",
+                "integrated-train:61261:136",
+                "integrated-train:61261:139",
+                "integrated-train:61261:140",
+                "integrated-train:61261:141",
+                "integrated-train:61261:143",
+                "integrated-train:61261:145",
+                "integrated-train:61261:148",
+                "integrated-train:61261:151",
+                "integrated-train:61261:155",
+                "integrated-train:61261:156",
+                "integrated-train:61261:157",
+                "integrated-train:61261:158",
+                "integrated-train:61261:159",
+                "integrated-train:61261:160",
+                "integrated-train:61261:161",
+                "integrated-train:61261:162",
+                "integrated-train:61261:163",
+                "integrated-train:61261:166",
+                "integrated-train:61261:167",
+                "integrated-train:61261:168",
+                "integrated-train:61261:171",
+                "integrated-train:61261:173",
+                "integrated-train:61261:174",
+                "integrated-train:61261:175",
+                "integrated-train:61261:178"
+              ]
+            },
+            "Zone blocker": {
+              "n": 26,
+              "wins": 2,
+              "lastSnap": "integrated-train:61261:177",
+              "recentSnaps": [
+                "integrated-train:61261:6",
+                "integrated-train:61261:13",
+                "integrated-train:61261:24",
+                "integrated-train:61261:29",
+                "integrated-train:61261:33",
+                "integrated-train:61261:38",
+                "integrated-train:61261:46",
+                "integrated-train:61261:58",
+                "integrated-train:61261:64",
+                "integrated-train:61261:69",
+                "integrated-train:61261:87",
+                "integrated-train:61261:105",
+                "integrated-train:61261:107",
+                "integrated-train:61261:111",
+                "integrated-train:61261:114",
+                "integrated-train:61261:119",
+                "integrated-train:61261:126",
+                "integrated-train:61261:135",
+                "integrated-train:61261:138",
+                "integrated-train:61261:146",
+                "integrated-train:61261:147",
+                "integrated-train:61261:150",
+                "integrated-train:61261:164",
+                "integrated-train:61261:165",
+                "integrated-train:61261:172",
+                "integrated-train:61261:177"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "def": {
+      "roster": [
+        {
+          "id": "d0",
+          "pos": "EDGE",
+          "attrs": {
+            "defense": 73,
+            "block": 73
+          },
+          "assignmentDevelopment": {
+            "schema": 1,
+            "roles": {
+              "Run defender": {
+                "n": 1,
+                "wins": 1,
+                "lastSnap": "integrated-train:61261:26",
+                "recentSnaps": [
+                  "integrated-train:61261:26"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "d1",
+          "pos": "EDGE",
+          "attrs": {
+            "defense": 74,
+            "block": 74
+          }
+        },
+        {
+          "id": "d2",
+          "pos": "DT",
+          "attrs": {
+            "defense": 75,
+            "block": 75
+          },
+          "assignmentDevelopment": {
+            "schema": 1,
+            "roles": {
+              "Run stopper": {
+                "n": 19,
+                "wins": 18,
+                "lastSnap": "integrated-train:61261:179",
+                "recentSnaps": [
+                  "integrated-train:61261:14",
+                  "integrated-train:61261:24",
+                  "integrated-train:61261:33",
+                  "integrated-train:61261:53",
+                  "integrated-train:61261:60",
+                  "integrated-train:61261:64",
+                  "integrated-train:61261:79",
+                  "integrated-train:61261:83",
+                  "integrated-train:61261:91",
+                  "integrated-train:61261:105",
+                  "integrated-train:61261:107",
+                  "integrated-train:61261:117",
+                  "integrated-train:61261:118",
+                  "integrated-train:61261:125",
+                  "integrated-train:61261:144",
+                  "integrated-train:61261:153",
+                  "integrated-train:61261:165",
+                  "integrated-train:61261:176",
+                  "integrated-train:61261:179"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "d3",
+          "pos": "DT",
+          "attrs": {
+            "defense": 76,
+            "block": 76
+          },
+          "assignmentDevelopment": {
+            "schema": 1,
+            "roles": {
+              "Run stopper": {
+                "n": 2,
+                "wins": 2,
+                "lastSnap": "integrated-train:61261:138",
+                "recentSnaps": [
+                  "integrated-train:61261:135",
+                  "integrated-train:61261:138"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "d4",
+          "pos": "LB",
+          "attrs": {
+            "defense": 77,
+            "block": 77
+          },
+          "assignmentDevelopment": {
+            "schema": 1,
+            "roles": {
+              "Run stuffer": {
+                "n": 7,
+                "wins": 2,
+                "lastSnap": "integrated-train:61261:170",
+                "recentSnaps": [
+                  "integrated-train:61261:1",
+                  "integrated-train:61261:16",
+                  "integrated-train:61261:58",
+                  "integrated-train:61261:93",
+                  "integrated-train:61261:98",
+                  "integrated-train:61261:146",
+                  "integrated-train:61261:170"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "d5",
+          "pos": "LB",
+          "attrs": {
+            "defense": 73,
+            "block": 73
+          },
+          "assignmentDevelopment": {
+            "schema": 1,
+            "roles": {
+              "Run stuffer": {
+                "n": 7,
+                "wins": 5,
+                "lastSnap": "integrated-train:61261:154",
+                "recentSnaps": [
+                  "integrated-train:61261:46",
+                  "integrated-train:61261:70",
+                  "integrated-train:61261:76",
+                  "integrated-train:61261:102",
+                  "integrated-train:61261:119",
+                  "integrated-train:61261:121",
+                  "integrated-train:61261:154"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "d6",
+          "pos": "LB",
+          "attrs": {
+            "defense": 74,
+            "block": 74
+          },
+          "assignmentDevelopment": {
+            "schema": 1,
+            "roles": {
+              "Run stuffer": {
+                "n": 7,
+                "wins": 3,
+                "lastSnap": "integrated-train:61261:164",
+                "recentSnaps": [
+                  "integrated-train:61261:6",
+                  "integrated-train:61261:69",
+                  "integrated-train:61261:113",
+                  "integrated-train:61261:114",
+                  "integrated-train:61261:142",
+                  "integrated-train:61261:152",
+                  "integrated-train:61261:164"
+                ]
+              },
+              "Coverage linebacker": {
+                "n": 2,
+                "wins": 2,
+                "lastSnap": "integrated-train:61261:134",
+                "recentSnaps": [
+                  "integrated-train:61261:72",
+                  "integrated-train:61261:134"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "d7",
+          "pos": "CB",
+          "attrs": {
+            "defense": 75,
+            "block": 75
+          },
+          "assignmentDevelopment": {
+            "schema": 1,
+            "roles": {
+              "Press-man corner": {
+                "n": 1,
+                "wins": 1,
+                "lastSnap": "integrated-train:61261:81",
+                "recentSnaps": [
+                  "integrated-train:61261:81"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "d8",
+          "pos": "CB",
+          "attrs": {
+            "defense": 76,
+            "block": 76
+          },
+          "assignmentDevelopment": {
+            "schema": 1,
+            "roles": {
+              "Ball hawk": {
+                "n": 2,
+                "wins": 2,
+                "lastSnap": "integrated-train:61261:129",
+                "recentSnaps": [
+                  "integrated-train:61261:63",
+                  "integrated-train:61261:129"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "d9",
+          "pos": "S",
+          "attrs": {
+            "defense": 77,
+            "block": 77
+          },
+          "assignmentDevelopment": {
+            "schema": 1,
+            "roles": {
+              "Box safety": {
+                "n": 1,
+                "wins": 0,
+                "lastSnap": "integrated-train:61261:13",
+                "recentSnaps": [
+                  "integrated-train:61261:13"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "d10",
+          "pos": "S",
+          "attrs": {
+            "defense": 73,
+            "block": 73
+          },
+          "assignmentDevelopment": {
+            "schema": 1,
+            "roles": {
+              "Box safety": {
+                "n": 5,
+                "wins": 4,
+                "lastSnap": "integrated-train:61261:172",
+                "recentSnaps": [
+                  "integrated-train:61261:38",
+                  "integrated-train:61261:92",
+                  "integrated-train:61261:127",
+                  "integrated-train:61261:131",
+                  "integrated-train:61261:172"
+                ]
+              },
+              "Ball hawk": {
+                "n": 1,
+                "wins": 1,
+                "lastSnap": "integrated-train:61261:90",
+                "recentSnaps": [
+                  "integrated-train:61261:90"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "depth": [
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4",
+        "d5",
+        "d6",
+        "d7",
+        "d8",
+        "d9",
+        "d10"
+      ]
+    },
+    "scout": {
+      "defenseLearning": {
+        "schema": 1,
+        "rows": [
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 0.8857142857142858,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:60"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 0.85,
+            "depth": 11.868780402222486,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:61"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 0.5230769230769232,
+            "depth": 2.608603493833903,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:62"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 1,
+            "depth": 7.421246115193513,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:63"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 0.8,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:64"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0,
+            "depth": 8.96460128250936,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:65"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "late:medium:red",
+            "stop": 0.3714285714285715,
+            "depth": 2.385256824509979,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:66"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "late:medium:red",
+            "stop": 0,
+            "depth": 11.463078067393287,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:67"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "late:short:field",
+            "stop": 0,
+            "depth": 9.14622130250234,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:68"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 0.9384615384615385,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:69"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.5272727272727273,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:70"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0,
+            "depth": 21.86520643541278,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:71"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 1,
+            "depth": 5.788667693400634,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:72"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.85,
+            "depth": 23.476479549173153,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:73"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 0.3500000000000001,
+            "depth": 3.037726209698894,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:74"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "early:medium:red",
+            "stop": 0.85,
+            "depth": 6.658626570168628,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:75"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "early:long:red",
+            "stop": 0.20000000000000007,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:76"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 0,
+            "depth": 10.94129124344119,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:77"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.85,
+            "depth": 1.903681626231412,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:78"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.8600000000000001,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:79"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 0.6000000000000001,
+            "depth": 0.46714436623392663,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:80"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 0.85,
+            "depth": 8.790947925435892,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:81"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.2600000000000001,
+            "depth": 2.0921410707346415,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:82"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "late:medium:red",
+            "stop": 0.8,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:83"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 0,
+            "depth": 1.5041267963813436,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:84"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 0.85,
+            "depth": 6.79806533217319,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:85"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 0,
+            "depth": 20.178815967465173,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:86"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.2600000000000001,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:87"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 0.275,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:88"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 0.85,
+            "depth": 9.723402037032713,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:89"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 1,
+            "depth": 3.0383637580795027,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:90"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.6615384615384616,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:91"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 0.28,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:92"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0.68,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:93"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "early:medium:red",
+            "stop": 0,
+            "depth": 8.944399234372668,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:94"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.2500000000000001,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:95"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.5333333333333334,
+            "depth": 0.83234745999522,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:96"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0,
+            "depth": 15.398458333964445,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:97"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:98"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "late:long:red",
+            "stop": 0.85,
+            "depth": -0.9011061586038281,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:99"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0,
+            "depth": 23.825113017847368,
+            "kind": "pass",
+            "family": "deep",
+            "release": 1.6,
+            "location": null,
+            "snapId": "integrated-train:61261:100"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0,
+            "depth": 5.087753176664801,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:101"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 0.8,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:102"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.85,
+            "depth": 14.000555176664543,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:103"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 0.6153846153846154,
+            "depth": -0.3073334081509681,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:104"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "late:long:red",
+            "stop": 0.8,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:105"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "late:long:red",
+            "stop": 0.13333333333333341,
+            "depth": 7.456072227457068,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:106"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 0.9500000000000001,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:107"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0.3500000000000001,
+            "depth": 2.197841681083038,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:108"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 0,
+            "depth": 7.880667529998367,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:109"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.85,
+            "depth": 18.401534834899604,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:110"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "early:long:red",
+            "stop": 0.13333333333333341,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:111"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.36000000000000004,
+            "depth": 3.0649777019494655,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:112"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 1,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:113"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 0.050000000000000044,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:114"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 0,
+            "depth": 3.0226643245706812,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:115"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "late:short:field",
+            "stop": 0.85,
+            "depth": 1.9514115014132372,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:116"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "late:medium:red",
+            "stop": 0.8857142857142858,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:117"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 0.65,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:118"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 0.8,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:119"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "late:short:red",
+            "stop": 0,
+            "depth": 1.6053731194098262,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:120"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.8400000000000001,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:121"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 0.5428571428571429,
+            "depth": 6.189872938177672,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:122"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 0.85,
+            "depth": 8.947056214051855,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:123"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 0,
+            "depth": 22.042229969400765,
+            "kind": "pass",
+            "family": "deep",
+            "release": 2.1,
+            "location": null,
+            "snapId": "integrated-train:61261:124"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 0.7250000000000001,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:125"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 0,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:126"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 0.09999999999999998,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:127"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 1.1102230246251565e-16,
+            "depth": 0.25040750527414324,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:128"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 1,
+            "depth": 10.934901390047868,
+            "kind": "pass",
+            "family": "deep",
+            "release": 2.1,
+            "location": null,
+            "snapId": "integrated-train:61261:129"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 0.5857142857142857,
+            "depth": 2.8123903254341385,
+            "kind": "pass",
+            "family": "deep",
+            "release": 1.7,
+            "location": null,
+            "snapId": "integrated-train:61261:130"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 1,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:131"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "early:long:red",
+            "stop": 0.20000000000000007,
+            "depth": -0.8791909100667632,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:132"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.5,
+            "depth": 2.9941643011728893,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:133"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 1,
+            "depth": 4.858888710159538,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:134"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 0.8,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:135"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0,
+            "depth": 10.03815352994725,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:136"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 0.5230769230769232,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:137"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 0.8,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:138"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0.09999999999999998,
+            "depth": 2.665847675001043,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:139"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.85,
+            "depth": 14.5054553443553,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:140"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 0.41428571428571437,
+            "depth": 2.368944068641761,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:141"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 1,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:142"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.85,
+            "depth": 44.08745503532566,
+            "kind": "pass",
+            "family": "deep",
+            "release": 2.1,
+            "location": null,
+            "snapId": "integrated-train:61261:143"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.8428571428571429,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:144"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0.08000000000000007,
+            "depth": 3.0389649084830626,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:145"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "early:long:red",
+            "stop": 0.4571428571428572,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:146"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "late:short:field",
+            "stop": 0,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:147"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.85,
+            "depth": 12.634783153308982,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:148"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 0.24,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:149"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "late:short:field",
+            "stop": 0,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:150"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.4000000000000001,
+            "depth": 1.9932050982766643,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:151"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.08000000000000007,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:152"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "late:short:field",
+            "stop": 0.8,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:153"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 0,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:154"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0.85,
+            "depth": 6.769026403820341,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:155"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0.42500000000000004,
+            "depth": 0.2254851083444146,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:156"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0,
+            "depth": 22.05813369424302,
+            "kind": "pass",
+            "family": "deep",
+            "release": 2.1,
+            "location": null,
+            "snapId": "integrated-train:61261:157"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.20000000000000007,
+            "depth": 2.9941815516679804,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:158"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.32000000000000006,
+            "depth": 1.058822502432298,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:159"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0.3500000000000001,
+            "depth": 0.9818158136970214,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:160"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.5428571428571429,
+            "depth": 2.6451353937694124,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:161"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "late:medium:field",
+            "stop": 0.20000000000000007,
+            "depth": 2.4486318481851486,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:162"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "late:short:field",
+            "stop": 0.85,
+            "depth": 6.5887924106136015,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:163"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "late:short:red",
+            "stop": 0.050000000000000044,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:164"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "early:short:red",
+            "stop": 0.5,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:165"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "late:short:field",
+            "stop": 0,
+            "depth": 12.628183831701602,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:166"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 0.85,
+            "depth": 11.300656218923015,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:167"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "late:short:field",
+            "stop": 0,
+            "depth": 7.6204609860879176,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:168"
+          },
+          {
+            "coverage": "Cover 1",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.3285714285714286,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:169"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.8,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:170"
+          },
+          {
+            "coverage": "Cover 3",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 1.1102230246251565e-16,
+            "depth": 1.168246743298087,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:171"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "late:long:field",
+            "stop": 1,
+            "depth": null,
+            "kind": "run",
+            "family": "perimeter",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:172"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "early:short:field",
+            "stop": 0,
+            "depth": -0.051470639195967005,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:173"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.85,
+            "depth": 2.117163784890479,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:174"
+          },
+          {
+            "coverage": "Cover 2",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.85,
+            "depth": 2.202192287250069,
+            "kind": "pass",
+            "family": "intermediate",
+            "release": 1.5,
+            "location": null,
+            "snapId": "integrated-train:61261:175"
+          },
+          {
+            "coverage": "Cover 4",
+            "team": "LAB",
+            "bucket": "early:medium:field",
+            "stop": 0.7250000000000001,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:176"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:177"
+          },
+          {
+            "coverage": "Cover 0 blitz",
+            "team": "LAB",
+            "bucket": "late:long:red",
+            "stop": 0.3090909090909092,
+            "depth": -1.32825094866553,
+            "kind": "pass",
+            "family": "quick",
+            "release": 1,
+            "location": null,
+            "snapId": "integrated-train:61261:178"
+          },
+          {
+            "coverage": "Cover 2 Man",
+            "team": "LAB",
+            "bucket": "early:long:field",
+            "stop": 0.74,
+            "depth": null,
+            "kind": "run",
+            "family": "interior",
+            "release": null,
+            "location": null,
+            "snapId": "integrated-train:61261:179"
+          }
+        ]
+      }
+    }
+  },
+  "deploy": false,
+  "workerCommit": "1abed3fc146d5a8227a5500bd86c2b365c9277ebec72cd6bdb1b5f44d39889b8",
+  "auditCommit": "f2efa47dc03cd720e7fa4bb0a5ee657a941e1e00c31529b73877568cdfd934ca"
+}
