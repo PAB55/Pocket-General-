@@ -14,7 +14,12 @@ function verifySprites(source,renderer){
  check(lib.createSpriteBatch({getContext:()=>null},doc)===null,'Unsupported GPU');
  check(source.includes("if(gpuFrameActive)g=gpuLayers.overlayContext")&&source.includes("if(gpuFrameActive&&!gpuLayers.batch.flush())")&&source.includes("g=baseContext;drawFrame();"),'Missing integration or fallback');
  check(source.includes("pointer-events:none!important")&&source.includes("cv.after(canvas,overlay)"),'Layer input or stacking risk');
- return {frames:6,playersPerFrame:22,drawCalls:calls.draws,atlasUploads:calls.uploads,quadsPerFrame:batch.stats.quads,contextLoss:true,fallback:true};
+ const project=new Function('const cl=(x,a,b)=>Math.max(a,Math.min(b,x));'+lines.find(x=>x.startsWith('function all22Project('))+';return all22Project;')();
+ let projectionCases=0;for(let z of [0,10,20,30,40,50])for(let x of [-80/3,-12,0,12,80/3]){let p=project({x,z},420,340,50,50),w=lib.fieldWorldAt(p.x,p.y,420,340,50,50);check(Math.abs(w.x-x)<1e-8&&Math.abs(w.yard-z)<1e-8,'Projection inverse mismatch');check(p.x>=0&&p.x<=420,'Sideline clipped');projectionCases++;}
+ check(project({x:80/3,z:50},420,340,50,50).x-project({x:-80/3,z:50},420,340,50,50).x>350,'Far field remains too narrow');
+ const ready=new Function(lines.find(x=>x.startsWith('function dailyStyleReady('))+';return dailyStyleReady;')();for(let n=0;n<5;n++)check(!ready('daily',n),'Premature QB report');check(ready('daily',5)&&ready('season',1),'QB report suppressed');
+ check(source.includes("if(!dailyStyleReady(mode,sessionStats.snaps))")&&source.includes("mode==='daily'?'':comparison(sessionHistory"),'Final-only gating missing');
+ return {frames:6,playersPerFrame:22,drawCalls:calls.draws,atlasUploads:calls.uploads,quadsPerFrame:batch.stats.quads,contextLoss:true,fallback:true,projectionCases,finalStyleGate:true};
 }
 module.exports=verifySprites;
 if(require.main===module){let root=path.join(__dirname,'..');console.log(verifySprites(...['index.html','engine/gpu-sprites.js'].map(p=>fs.readFileSync(path.join(root,p),'utf8'))));}
