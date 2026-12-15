@@ -61,7 +61,7 @@ function routeStep(p,i,time,q){
  if(hot[i]==='OPTION'&&j>=a.length-1&&!scenarioInfo?.tracking){
   if(!p.optionTarget){
    // Commit once at the called stem using observed defender motion; no future frames or actual coverage label.
-   const stem=a[Math.max(1,a.length-2)],anchor=P(stem[0]*mir,stem[1]),readLag=scenarioInfo?.hybridReceiverReads?cl(.18-(skill-2.8)*.045-(cl(RECEIVERS[i][8]??75,55,99)-75)*.003,.07,.34):.12,seen=sim[Math.max(0,sim.length-1-Math.round(readLag/DT))],prior=sim[Math.max(0,sim.length-1-Math.round((readLag+.12)/DT))];
+   const stem=a[Math.max(1,a.length-2)],anchor=P(stem[0]*mir,stem[1]),readLag=scenarioInfo?.hybridReceiverReads?cl(cl(.18-(skill-2.8)*.045,.10,.26)-(cl(RECEIVERS[i][8]??75,55,99)-75)*.003,.07,.34):.12,seen=sim[Math.max(0,sim.length-1-Math.round(readLag/DT))],prior=sim[Math.max(0,sim.length-1-Math.round((readLag+.12)/DT))];
    const defenders=seen.cv.map((d,k)=>P(d.x+cl((d.x-prior.cv[k].x)*1.5,-1.4,1.4),d.z+cl((d.z-prior.cv[k].z)*1.5,-1.4,1.4)));
    const nearest=Math.min(...seen.cv.map(d=>dist(d,p))),context=nearest<3.5?'option-tight':'option-space',candidates=[];
    for(const dx of [0,-4.5,4.5]){
@@ -926,7 +926,7 @@ function coverageLayout(name,rush){
 }
 function chooseAgentAction(p,context,actions,random,priors={}){
  if(!actions.length)return null;const stats=p?.decisionAgent?.contexts?.[context]||{};
- const raw=p?.processing??p?.attrs?.processing,processing=Number.isFinite(raw)?Math.max(55,Math.min(99,raw)):75,exploration=context.startsWith('qb-')?Math.max(.12,Math.min(.28,.20-(processing-75)*.003)):.20;
+ const raw=p?.processing??p?.attrs?.processing,processing=Number.isFinite(raw)?Math.max(55,Math.min(99,raw)):75,exploration=typeof context==='string'&&context.startsWith('qb-')?Math.max(.12,Math.min(.28,.20-(processing-75)*.003)):.20;
  if(random()<exploration)return actions[Math.min(actions.length-1,Math.floor(random()*actions.length))];
  let best=null;for(const action of actions){const r=stats[action],confidence=Math.min(1,(r?.n||0)/20),learned=(r?.n||0)>=6?(r.mean-.5)*confidence:0,score=(priors[action]||0)+learned*.8+random()*.075;if(!best||score>best.score)best={action,score};}return best.action;
 }
