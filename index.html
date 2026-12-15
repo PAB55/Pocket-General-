@@ -1896,8 +1896,31 @@ function defensiveShiftTarget(base,seed,room,variant){
 }
 function preShiftFrame(base,target,u){let f=copyFrame(base),a=cl(u,0,1);for(let key of ['cv','ru'])for(let [i,p] of f[key].entries()){let q=target[key][i],d=dist(p,q);if(d<.12)continue;let begin=key==='ru'?.06+(i%2)*.035:.30+(i%3)*.065,end=Math.min(.92,begin+.28+d*.105),t=cl((a-begin)/(end-begin),0,1),ease=t*t*t*(t*(t*6-15)+10);p.x=mix(p.x,q.x,ease);p.z=mix(p.z,q.z,ease);}return f;}
 function preShiftView(now=performance.now()){let a=preShift;if(!a)return frameAt(0);return preShiftFrame(a.base,a.target,(now-a.started)/a.duration);}
-function settlePreShift(now=performance.now()){if(!preShift)return;let f=preShiftView(now);preShift=null;cancelAnimationFrame(raf);preState=f;buildSim();}
-function beginPreShift(){if(scenarioInfo?.tracking)return;let base=copyFrame(frameAt(0)),target=defensiveShiftTarget(base,seedPlay,goal(),defenseVariant(scenarioInfo));if(['cv','ru'].every(k=>base[k].every((p,i)=>dist(p,target[k][i])<.12)))return;preShift={base,target,started:performance.now(),duration:1950};cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);}
+function simulationInput(state=preState){let campaign=!!(isCampaign()&&camp?.roster);return {s,scenarioInfo,seedPlay,hot,eyes,extended,ex,side,mir,preState:state,motionLog,difficulty,selectedQB,PROFILES:{[selectedQB]:PROFILES[selectedQB]},RECEIVERS,protection,passStyle,calledRun,aud,protectionChanged,blockRatings:campaign?Array.from({length:7},(_,k)=>rosterBlock(camp,k)):[],opponentPressure:campaign?opponentIdentity(camp,opponent(camp)).pressure:1,campaign};}
+let trajectoryWorker=null,trajectorySerial=0,trajectoryPending=new Map();
+function requestTrajectory(input,accept){
+ if(typeof Worker==='undefined')return false;
+ try{
+  if(!trajectoryWorker){trajectoryWorker=new Worker('./engine/simulation-worker.js');trajectoryWorker.onmessage=e=>{let m=e.data||{},pending=trajectoryPending.get(m.id);if(!pending)return;trajectoryPending.delete(m.id);if(m.ok)pending(m.result,m.computeMs);};trajectoryWorker.onerror=()=>{trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;};}
+  let id=++trajectorySerial;trajectoryPending.clear();trajectoryPending.set(id,accept);trajectoryWorker.postMessage({id,input});return true;
+ }catch{trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;return false;}
+}
+function unpackTrajectory(result){
+ const keys=['rx','cv','ru','ol'],{frames,counts,length}=result||{};
+ if(!(frames instanceof Float64Array)||!Array.isArray(counts)||counts.length!==4||counts.some(n=>!Number.isInteger(n)||n<1||n>11)||length!==721||frames.length!==length*counts.reduce((n,x)=>n+x*2,0)||!Number.isFinite(result.limit)||result.limit<=0||result.limit>MAX_LIVE||!(result.contactTime===null||result.contactTime===result.limit))return null;
+ let at=0,out=[];for(let i=0;i<length;i++){let f={};for(let j=0;j<4;j++){f[keys[j]]=[];for(let k=0;k<counts[j];k++){let x=frames[at++],z=frames[at++];if(!Number.isFinite(x)||!Number.isFinite(z))return null;f[keys[j]].push(P(x,z));}}out.push(f);}return {sim:out,limit:result.limit,contactTime:result.contactTime};
+}
+function settlePreShift(now=performance.now()){
+ if(!preShift)return;let a=preShift,f=preShiftView(now);preShift=null;cancelAnimationFrame(raf);preState=f;
+ // Only adopt a trajectory for the exact fully-set alignment; mid-shift snaps keep their displayed positions.
+ if(a.ready&&now-a.started>=a.duration){({sim,limit,contactTime}=a.ready);window.PGPerf?.record('workerCommit',a.workerMs);return;}
+ buildSim();
+}
+function beginPreShift(){
+ if(scenarioInfo?.tracking)return;let base=copyFrame(frameAt(0)),target=defensiveShiftTarget(base,seedPlay,goal(),defenseVariant(scenarioInfo));if(['cv','ru'].every(k=>base[k].every((p,i)=>dist(p,target[k][i])<.12)))return;
+ let a=preShift={base,target,started:performance.now(),duration:1950,ready:null};requestTrajectory(simulationInput(preShiftFrame(base,target,1)),(result,ms)=>{if(preShift!==a||phase!=='pre')return;let ready=unpackTrajectory(result);if(ready){a.ready=ready;a.workerMs=ms;}});
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+}
 function resetMotionHome(){motionHome=s[6].map(a=>a[0].slice());motionTemplates=s[6].map(motionClone);motionPending=null;motionLog=[]}
 function motionLabel(i){return ids[i]||'Receiver'}
 function motionRoute(template,dest,flipAcross=true){
