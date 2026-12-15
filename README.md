@@ -157,3 +157,8 @@ Modeled competitive snaps now apply a bounded initial press-release penalty only
 ### V6.44 — Wide tactical field and final QB reveal
 
 Daily Five hides provisional comparisons on snaps 1–4 and shows the style report first after snap five, including the existing automatic final field overlay. All-22 uses a 420×340 logical canvas, flatter wide-field projection shared by Canvas and GPU, compact color-coded team markers with heading accents, and refreshed turf. Helmet mode retains detailed sprites. No physical field dimensions or simulation changes. Projection and QB gate assertions plus existing GPU and season report tests run; real-device rendering remains unverified.
+
+
+### V6.45 — Tactical visual polish
+
+All-22 now uses compact high-contrast receiver labels, trajectory-dependent ball trails and a contrasting ball halo. Tactical players show catch, carry and tackle cues from existing event poses. No physics or simulation timing changes; no new stadium assets. GPU geometry and visual helper checks plus projection and season reporting passed in a mocked/JS harness. Real browser and phone tests are still required.
