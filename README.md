@@ -115,3 +115,7 @@ In Daily Five focus mode only, presentation advances at 1.12× during the live r
 ### V6.35 — Stadium and player readability pass
 
 Redesigned cached player bodies with shaded matching team uniforms, shoulder accents identifying eligible receivers, helmets with facemasks and highlights, and stronger ground shadows. Receiver tags show both progression number and position during a live read. Turf and stadium-side lighting were refreshed in both WebGL and Canvas renderers without changing field projection or gameplay. Cached sprite sizes and atlas reuse are preserved. The GPU field and sprite mock regressions and the new `scripts/stadium_art_test.cjs` pass. These are code-level checks, not real GPU/device visual approval; no Dimes assets were used.
+
+### V6.36 — Film Room timing windows
+
+Receiver separation traces and release-frame comparisons are available in post-play review and advanced film. Dashed lines are projected no-throw continuation, not observed after release. The baseline frame is the saved original pre-snap branch; marker omitted after look-off/extension. Alternative reads include modeled conversion probability. The new separation review regression passes; mobile rendering remains unverified.
