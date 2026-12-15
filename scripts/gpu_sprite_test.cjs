@@ -27,9 +27,18 @@ function verifySprites(source,renderer){
  const project=new Function('const cl=(x,a,b)=>Math.max(a,Math.min(b,x));'+lines.find(x=>x.startsWith('function all22Project('))+';return all22Project;')();
  let projectionCases=0;for(let z of [0,10,20,30,40,50])for(let x of [-80/3,-12,0,12,80/3]){let p=project({x,z},420,340,50,50),w=lib.fieldWorldAt(p.x,p.y,420,340,50,50);check(Math.abs(w.x-x)<1e-8&&Math.abs(w.yard-z)<1e-8,'Projection inverse mismatch');check(p.x>=0&&p.x<=420,'Sideline clipped');projectionCases++;}
  check(project({x:80/3,z:50},420,340,50,50).x-project({x:-80/3,z:50},420,340,50,50).x>310,'Far field remains too narrow');
+ const art=new Function(lines.find(x=>x.startsWith('const TEAM_ART='))+'\n'+lines.slice(lines.findIndex(x=>x.startsWith('function teamVisual(')),lines.findIndex(x=>x.startsWith('function syncTeamArt('))).join('\n')+';return {teamVisual,uniformVisual,teams:Object.keys(TEAM_ART)};')();
+ check(art.teams.length===32&&art.teams.every(k=>art.teamVisual(k).logo&&art.uniformVisual(k,true).jersey&&art.uniformVisual(k,false).helmet),'All teams mapped');
+ check(art.uniformVisual('CAR',false).trim==='#0085ca'&&art.uniformVisual('NO',true).helmet==='#d3bc8d'&&art.uniformVisual('CAR',false).jersey!==art.uniformVisual('NO',true).jersey,'CAR NO uniform distinction');
+ check(art.teamVisual('WSH').key==='WAS'&&art.teamVisual('unknown').logo==='','Logo alias / fallback');
+ check(source.includes("syncTeamArt('vteamofflogo',b.off)")&&source.includes("syncTeamArt('vteamdeflogo',b.def)"),'Score logo binding');
+ const camera=new Function(lines.find(x=>x.startsWith('function tacticalDepth('))+'\n'+lines.find(x=>x.startsWith('function readCameraDepth('))+';return readCameraDepth;')();
+ check(camera(26,-5,false)===46&&camera(26,-5,true)===44&&camera(26,-5,false,true)>46,'Camera depth');
+ const radius=new Function('const helmet=false,cl=(x,a,b)=>Math.max(a,Math.min(b,x));'+lines.find(x=>x.startsWith('function playerRadius('))+';return playerRadius;')();
+ check(radius({k:1})===10&&radius({k:1})/6.4>1.5,'Player scale');
  const ready=new Function(lines.find(x=>x.startsWith('function dailyStyleReady('))+';return dailyStyleReady;')();for(let n=0;n<5;n++)check(!ready('daily',n),'Premature QB report');check(ready('daily',5)&&ready('season',1),'QB report suppressed');
  check(source.includes("if(!dailyStyleReady(mode,sessionStats.snaps))")&&source.includes("mode==='daily'?'':comparison(sessionHistory"),'Final-only gating missing');
- return {frames:6,playersPerFrame:22,drawCalls:calls.draws,atlasUploads:calls.uploads,tacticalPlayers:22,tacticalQuads,eventQuads,visualChecks:5,contextLoss:true,fallback:true,projectionCases,finalStyleGate:true};
+ return {frames:6,playersPerFrame:22,drawCalls:calls.draws,atlasUploads:calls.uploads,tacticalPlayers:22,tacticalQuads,eventQuads,visualChecks:5,contextLoss:true,fallback:true,projectionCases,teamCount:art.teams.length,teamAndCameraChecks:6,finalStyleGate:true};
 }
 module.exports=verifySprites;
 if(require.main===module){let root=path.join(__dirname,'..');console.log(verifySprites(...['index.html','engine/gpu-sprites.js'].map(p=>fs.readFileSync(path.join(root,p),'utf8'))));}
