@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "season": 2026,
+  "scope": "REG_all qualifying players; weighted descriptive summaries, not play-level tracking or necessarily full league coverage",
+  "sources": [
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/passing/2026/REG_all.json",
+      "retrievedContentSha": "4c02ba8ee32fc893724032c2f481bac9a4d83f7c"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_all.json",
+      "retrievedContentSha": "65af5caa8364c7fa544f7fb9bf055c0af9040606"
+    }
+  ],
+  "passing": {
+    "timeToThrow": {
+      "mean": 2.84733,
+      "weight": 12176,
+      "players": 38,
+      "weightField": "attempts"
+    },
+    "intendedAirYards": {
+      "mean": 8.03876,
+      "weight": 12176,
+      "players": 38,
+      "weightField": "attempts"
+    },
+    "completedAirYards": {
+      "mean": 5.78613,
+      "weight": 7790,
+      "players": 38,
+      "weightField": "completions"
+    }
+  },
+  "receiving": {
+    "separation": {
+      "mean": 2.97983,
+      "weight": 7989,
+      "players": 117,
+      "weightField": "targets"
+    },
+    "yac": {
+      "mean": 4.86745,
+      "weight": 5193,
+      "players": 117,
+      "weightField": "receptions"
+    },
+    "expectedYac": {
+      "mean": 4.1337,
+      "weight": 5193,
+      "players": 117,
+      "weightField": "receptions"
+    }
+  },
+  "notes": [
+    "Time-to-throw and intended air-yard means are weighted by reported attempts; the underlying provider may use different valid-play denominators.",
+    "Receiver separation includes targets, including incompletions; simulated catch-only separation is not a directly comparable statistic.",
+    "Receiving qualifiers exclude some players; reference is not a tracking dataset.",
+    "Raw player aggregates are not duplicated in this repository."
+  ]
+}
