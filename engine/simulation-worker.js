@@ -710,7 +710,7 @@ function flightSample(e,at){
   return out;
  }
  function agentSnap(policy,timing=null,readModel=null,diagnostics=false,learningTrace=false,releaseModel=null){
-  if(releaseModel!==null&&releaseModel!=='windup-v1')throw Error('Invalid release model');
+  if(releaseModel!==null&&!['windup-v1','windup-compact-v1','windup-adaptive-v1'].includes(releaseModel))throw Error('Invalid release model');
   if(readModel!==null&&readModel!=='arrival-v1')throw Error('Invalid read model');
   const styles={balanced:{wait:1.50,depth:.065,risk:.70},quick:{wait:.95,depth:.025,risk:.95},vertical:{wait:2.05,depth:.125,risk:.55},patient:{wait:2.30,depth:.075,risk:1.0},late:{wait:3.15,depth:.085,risk:.95},hold:{wait:4.15,depth:.08,risk:1.15}};
   const style=styles[policy];if(!style)throw Error('Invalid agent policy');
@@ -730,7 +730,10 @@ function flightSample(e,at){
    const at=step*DT;
    if(contactTime!==null&&contactTime<=at){e={i:-1,result:'SACK',gain:Math.round(qb(contactTime).z),end:contactTime};break;}
    const f=frameAt(at),from=qb(at),pressure=pocketSpace(at);
-   if(timing){const threat=pocketSpace(Math.max(0,at-scan));if(at<planned&&(policy==='hold'||blind||threat>2.8))continue;}else if(at<style.wait&&(policy==='hold'||pressure>1.65))continue;
+   // Anticipate imminent pressure from two past observations, never from actual future contact time.
+   const observedAt=Math.max(0,at-scan),pastAt=Math.max(0,observedAt-.15),observedGap=pocketSpace(observedAt),closingSpeed=Math.max(0,(pocketSpace(pastAt)-observedGap)/Math.max(.05,observedAt-pastAt));
+   const urgent=releaseModel==='windup-adaptive-v1'&&!blind&&policy!=='hold'&&at>=.8&&(observedGap<2.5||(observedGap<4.5&&closingSpeed>1&&(observedGap-.95)/closingSpeed<.55));
+   if(timing){const threat=observedGap;if(!urgent&&at<planned&&(policy==='hold'||blind||threat>2.8))continue;}else if(!urgent&&at<style.wait&&(policy==='hold'||pressure>1.65))continue;
    const choices=f.rx.map((p,i)=>{
     if(!availableReceiver(i,at))return null;
     const sep=Math.min(...f.cv.map(d=>dist(d,p))),laneSpace=Math.min(...f.cv.concat(f.ru).filter(d=>dist(d,from)>1.1).map(d=>lane(d,from,p)),5);
@@ -746,11 +749,11 @@ function flightSample(e,at){
     return {i,score,sep,depth:p.z};
    }).filter(Boolean).sort((a,b)=>b.score-a.score||a.i-b.i);
    chosen=choices[0];if(!chosen)continue;
-   if(chosen.sep<1.1&&pressure>2&&at<Math.min(timing?3.8:3.1,(timing?planned:style.wait)+.65))continue;
+   if(!urgent&&chosen.sep<1.1&&pressure>2&&at<Math.min(timing?3.8:3.1,(timing?planned:style.wait)+.65))continue;
    // No free in-pocket throwaway when pressured; continue with an eligible target.
    const type=chosen.type??(chosen.depth>18?'lob':chosen.depth>9?'touch':'bullet');
    // Shadow only: decision precedes physical ball release. A defender can reach the QB during the throwing motion.
-   const prep=releaseModel==='windup-v1'?({bullet:.20,touch:.25,lob:.32}[type]??.25):0,releaseAt=prep?Math.ceil((at+prep)/DT-1e-9)*DT:at;
+   const fullPrep=({bullet:.20,touch:.25,lob:.32}[type]??.25),prep=releaseModel==='windup-v1'?fullPrep:releaseModel==='windup-compact-v1'?fullPrep*.5:releaseModel==='windup-adaptive-v1'?fullPrep*(urgent?.55:.80):0,releaseAt=prep?Math.ceil((at+prep)/DT-1e-9)*DT:at;
    if(prep&&contactTime!==null&&contactTime<=Math.min(releaseAt,MAX_LIVE)){e={i:-1,result:'SACK',gain:Math.round(qb(contactTime).z),end:contactTime,decisionTime:at,releasePrep:releaseAt-at,sackPhase:'windup'};break;}
    if(prep&&releaseAt>MAX_LIVE){e={i:-1,result:'PLAY DEAD',gain:0,end:MAX_LIVE,decisionTime:at,releasePrep:releaseAt-at};break;}
    const releaseFrom=prep?qb(releaseAt):from,releasePressure=prep?pocketSpace(releaseAt):pressure,aim=(!prep&&chosen.aim)||leadThrow(releaseFrom,type,releaseAt,time=>route(chosen.i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);
