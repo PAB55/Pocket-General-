@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 function verify(s){
  const a=s.split('\n'),get=n=>{const i=a.findIndex(l=>l.startsWith('function '+n+'('));if(i<0)throw Error(n);return a[i].endsWith('}')?a[i]:a.slice(i,a.findIndex((l,j)=>j>i&&l==='}')+1).join('\n')};
- const names=['chooseAgentAction','observeDecisionAgent','opponentQBContext','opponentQBDecision','applyOpponentAgentEvidence','opponentPossession','hash32','rng','receivingSpot','playerArchetypeCatalog','playerDevelopmentProfile','legacyPlayerDevelopmentStyle','qbDevelopmentStyle'];
+ const names=['chooseAgentAction','observeDecisionAgent','opponentQBContext','opponentQBDecision','applyOpponentAgentEvidence','defenseTechniqueMatchup','opponentPossession','hash32','rng','receivingSpot','playerArchetypeCatalog','playerDevelopmentProfile','legacyPlayerDevelopmentStyle','qbDevelopmentStyle'];
  const api=new Function("const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),calibrationTeam=()=>null,snapCalibration=null,opponentIdentity=()=>({runRate:.35,neutralPace:30}),opponent=()=> 'OPP',rosterDefense=()=>76,betweenPlayBurn=()=>({burn:20});"+names.map(get).join('\n')+';return {chooseAgentAction,observeDecisionAgent,opponentQBContext,opponentQBDecision,applyOpponentAgentEvidence,opponentPossession}')();
  const qb={id:'q',pos:'QB'},other={id:'q2',pos:'QB'},def={id:'d',pos:'EDGE',attrs:{rush:80}},random=()=>.5;
  assert.equal(api.opponentQBContext(3,12,30,false,0),'qb-long');assert.equal(api.opponentQBContext(1,10,85,false,0),'qb-redzone');assert.equal(api.opponentQBContext(1,10,25,true,-7),'qb-late');
