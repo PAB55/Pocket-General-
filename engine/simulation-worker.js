@@ -711,7 +711,7 @@ function flightSample(e,at){
  }
  function agentSnap(policy,timing=null,readModel=null,diagnostics=false,learningTrace=false,releaseModel=null){
   if(releaseModel!==null&&!['windup-v1','windup-compact-v1','windup-adaptive-v1','windup-traits-v1'].includes(releaseModel))throw Error('Invalid release model');
-  if(readModel!==null&&!['arrival-v1','observed-v1'].includes(readModel))throw Error('Invalid read model');
+  if(readModel!==null&&!['arrival-v1','observed-v1','observed-risk-v1'].includes(readModel))throw Error('Invalid read model');
   const styles={balanced:{wait:1.50,depth:.065,risk:.70},quick:{wait:.95,depth:.025,risk:.95},vertical:{wait:2.05,depth:.125,risk:.55},patient:{wait:2.30,depth:.075,risk:1.0},late:{wait:3.15,depth:.085,risk:.95},hold:{wait:4.15,depth:.08,risk:1.15}};
   const style=styles[policy];if(!style)throw Error('Invalid agent policy');
   buildSim();let chosen=null,e=null;
@@ -735,15 +735,17 @@ function flightSample(e,at){
    let urgent=false;if(adaptive&&!blind&&policy!=='hold'&&at>=.8){const pastAt=Math.max(0,observedAt-.15),closingSpeed=Math.max(0,(pocketSpace(pastAt)-observedGap)/Math.max(.05,observedAt-pastAt));const awareness=traitRelease?cl(timing?.recognition??75,55,99):75;urgent=observedGap<(traitRelease?1.65+(awareness-75)*.025:2.5)||(observedGap<4.5&&closingSpeed>1&&(observedGap-.95)/closingSpeed<(traitRelease?.33+(awareness-75)*.006:.55));}
    if(timing){const threat=observedGap;if(!urgent&&at<planned&&(policy==='hold'||blind||threat>2.8))continue;}else if(!urgent&&at<style.wait&&(policy==='hold'||pressure>1.65))continue;
    // Observed policy forecasts positions from delayed observed motion, not future simulation frames.
-   const obs=readModel==='observed-v1'?frameAt(observedAt):null,prev=obs?frameAt(Math.max(0,observedAt-.15)):null,delta=Math.max(.05,Math.min(.15,observedAt));
+   const riskAware=readModel==='observed-risk-v1',obs=(readModel==='observed-v1'||riskAware)?frameAt(observedAt):null,prev=obs?frameAt(Math.max(0,observedAt-.15)):null,delta=Math.max(.05,Math.min(.15,observedAt));
    const project=(p,last,horizon)=>P(cl(p.x+cl((p.x-last.x)/delta,-11,11)*horizon,-26.6,26.6),cl(p.z+cl((p.z-last.z)/delta,-11,11)*horizon,-s[3],goal()+8));
    const choices=f.rx.map((p,i)=>{
     if(!availableReceiver(i,at))return null;
     const sep=Math.min(...f.cv.map(d=>dist(d,p))),laneSpace=Math.min(...f.cv.concat(f.ru).filter(d=>dist(d,from)>1.1).map(d=>lane(d,from,p)),5);
     // Shadow policy: value the arrival window, not merely current separation or route depth.
-    if(readModel==='observed-v1'){
+    if(readModel==='observed-v1'||riskAware){
      const rec=obs.rx[i],type=rec.z>18?'lob':rec.z>9?'touch':'bullet',latency=at-observedAt,aim=leadThrow(from,type,at,t=>project(rec,prev.rx[i],cl(t-observedAt,0,1.35)),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather),horizon=cl(latency+aim.travel,0,1.35),window=Math.min(5,...obs.cv.map((d,j)=>{const pred=project(d,prev.cv[j],horizon*.70);return Math.min(dist(pred,aim.target),Math.max(.25,dist(d,aim.target)-Math.max(0,horizon-.22)*7));})),seenSep=Math.min(...obs.cv.map(d=>dist(d,rec))),seenLane=Math.min(5,...obs.cv.concat(obs.ru).filter(d=>dist(d,from)>1.1).map(d=>lane(d,from,rec))),depth=aim.target.z,desired=policy==='vertical'?Math.max(15,s[2]+5):policy==='quick'?5:Math.min(13,Math.max(7,s[2]+2)),deepCost=Math.max(0,depth-desired)*.10;
-     const score=window*.85+Math.min(4,seenSep)*.18+style.depth*.55*Math.min(16,depth)-deepCost-style.risk*Math.max(0,1.8-seenLane)-.05*Math.max(0,-depth)-.28*Math.max(0,aim.travel-.65);
+     // Extra risk derives from extrapolation horizon, lane congestion and distance beyond the sticks.
+     const uncertainty=riskAware?(.32*Math.max(0,horizon-.35)+.055*Math.max(0,depth-desired)+.08*Math.max(0,depth-12)+.35*Math.max(0,2.1-seenLane)+.18*Math.max(0,2.0-window)):0;
+     const score=window*.85+Math.min(4,seenSep)*.18+style.depth*.55*Math.min(16,depth)-deepCost-style.risk*Math.max(0,1.8-seenLane)-.05*Math.max(0,-depth)-.28*Math.max(0,aim.travel-.65)-uncertainty;
      return {i,score,sep:seenSep,depth:rec.z,type};
     }
     if(readModel==='arrival-v1'){
