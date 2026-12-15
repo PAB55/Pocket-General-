@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 function verifyWorker(source,worker,perf){
  const lines=source.split('\n'),get=n=>{const i=lines.findIndex(s=>s.startsWith('function '+n+'('));if(i<0)throw Error(n);if(n==='buildSim'){const j=lines.findIndex((x,k)=>k>i&&x.startsWith('function frameAt('));return lines.slice(i,j).join('\n').trim()}if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((x,k)=>k>i&&x==='}');if(j<0)throw Error(n);return lines.slice(i,j+1).join('\n')};
  const check=(ok,m)=>{if(!ok)throw Error(m)};
- const names=['manScheme','deepCount','deepRole','modeledRole','initialCoverageDepth','noise','plan','bdbPoint','bdbDuration','bdbFrame','bdbUnchanged','bdbLiveAt','routeStep','move','baseQB','rolloutDistance','qpos','scrambleRoles','scrambleAnchor','scrambleTarget','isBlocker','protectionAssignments','defenseVariant','shellAlignment','adjustedZoneTarget','defenseIQ','zoneAssignments','zoneTarget','competitiveZoneAssignments','competitiveManTarget','competitiveReadPoint','disguiseTarget','competitiveZoneTarget','specialtyTarget','pressureAlignment','rushProfiles','rushBattleTarget','rushPursuitTarget','buildSim','refreshPocket','frameAt','samplePosition','lane'];
+ const names=['manScheme','deepCount','deepRole','modeledRole','initialCoverageDepth','noise','plan','bdbPoint','bdbDuration','bdbFrame','bdbUnchanged','bdbLiveAt','routeStep','move','baseQB','rolloutDistance','qpos','scrambleRoles','scrambleAnchor','scrambleTarget','isBlocker','protectionAssignments','defenseVariant','shellAlignment','adjustedZoneTarget','defenseIQ','zoneAssignments','zoneTarget','competitiveZoneAssignments','patternZoneAssignments','competitiveManTarget','competitiveReadPoint','disguiseTarget','competitiveZoneTarget','specialtyTarget','pressureAlignment','rushProfiles','rushBattleTarget','rushPursuitTarget','buildSim','refreshPocket','frameAt','samplePosition','lane'];
  for(const name of names)check(worker.includes(get(name)),'Worker kernel diverged: '+name);
  const variantStart=lines.findIndex(s=>s.startsWith('const defensiveVariants=')),variantEnd=lines.findIndex((s,i)=>i>variantStart&&s==='];');check(worker.includes(lines.slice(variantStart,variantEnd+1).join('\n')),'Defensive variants drifted');
  const run=new Function(worker+'\nreturn {calculateSimulation,packSimulation};')();
@@ -25,6 +25,20 @@ function verifyWorker(source,worker,perf){
  const mirror=defensive.competitiveManTarget({x:-8,z:10},{x:-8,z:9},{x:-3,z:15},variant,-1,70);check(mirror.x===-withHelp.x&&mirror.z===withHelp.z,'Man leverage mirror incorrect');
  const read=defensive.competitiveReadPoint({x:4,z:8},{x:0,z:7});check(read.x===5.1&&read.z===8.75,'Read projection not bounded');
  check(defensive.competitiveReadPoint(undefined,undefined)===undefined,'Unassigned zone changed');
+ const pattern=new Function(get('patternZoneAssignments')+';return patternZoneAssignments;')();
+ const b=[{x:-10,z:8},{x:10,z:8},{x:0,z:20}],flags=[false,false,true],r=x=>[{x,z:12}];
+ check(JSON.stringify(pattern(r(-8),b,flags))==='[0,-1,0]','Initial bracket failed');
+ check(JSON.stringify(pattern(r(2),b,flags,[0,-1,0]))==='[0,-1,0]','Carry overlap lost');
+ check(JSON.stringify(pattern(r(5),b,flags,[0,-1,0]))==='[-1,0,0]','Crosser handoff failed');
+ check(JSON.stringify(pattern([{x:0,z:24}],b,flags,[0,-1,0]))==='[-1,-1,0]','Vertical released to deep layer');
+ check(pattern([{x:0,z:-100}],b,flags).every(x=>x===-1),'Blocker assigned');
+ check(JSON.stringify(pattern(r(-8),b,flags,[],[false,true,true]))==='[-1,-1,0]','Specialty or man defender consumed threat');
+ const pr=new Function(['eliteClock','elitePreviewStage','previewRoute'].map(get).join('\n')+';return {elitePreviewStage,previewRoute};')();
+ const state={start:1000,deadline:11000,timeouts:1},route=[[0,0],[0,10],[9,10]],saved=JSON.stringify(route);
+ check(pr.elitePreviewStage(2499,state)==='full'&&pr.elitePreviewStage(2500,state)==='stem'&&pr.elitePreviewStage(4000,state)==='hidden','Preview transitions');
+ check(pr.elitePreviewStage(4001,{...state,deadline:14001})==='hidden','Timeout restored preview');
+ check(JSON.stringify(pr.previewRoute(route,'stem'))==='[[0,0],[0,5]]','Stem reveals a turn or exceeds cap');
+ check(JSON.stringify(pr.previewRoute(route,'full'))===saved&&pr.previewRoute(route,'hidden').length===0&&JSON.stringify(route)===saved,'Preview mutated actual route');
  let cases=0;
  for(const scheme of ['Cover 1','Cover 3','Cover 0 blitz','Tampa 2'])for(const style of ['standard','chip','rpo'])for(const campaign of [false,true]){
   let input=JSON.parse(JSON.stringify(base));input.s[5]=scheme;input.scenarioInfo.variant=cases%6;input.seedPlay+=cases;input.passStyle=style;input.campaign=campaign;input.blockRatings=[.1,-.1,.4,0,-.4];input.opponentPressure=1.15;input.extended=cases%3===0;input.ex=1.05;input.side=cases%2?1:-1;input.eyes=cases%4===0?[{at:.4,side:1}]:[];input.mir=cases%2?1:-1;
