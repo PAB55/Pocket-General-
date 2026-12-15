@@ -1259,9 +1259,53 @@ function renderScouting(){
 
 function scenarioKey(){let day=Math.floor(Date.now()/86400000),year=$('vseason').value;return [mode,year,mode==='daily'?day:isCampaign()?0:deckSerial,isCampaign()?camp.year:0,isCampaign()?camp.week:0,isCampaign()?camp.franchiseSeed||0:0,n,usesDrive()?driveSpot:0,usesDrive()?driveDown:0,usesDrive()?driveNeed:0].join(':')}
 function scenarioLabel(){let a=scenarioInfo;if(!a)return '';if(usesDrive())return isCampaign()?stageName(camp).toUpperCase()+' · '+(camp.quarter===5?'OT':'Q'+cl(camp.quarter,1,4))+' · DRIVE '+(camp.drive+1):'DRIVE CHALLENGE';if(a.season){let date=a.original?.date;return a.season+' · WEEK '+a.week+' · '+a.offense+' vs '+a.defense+(date?' · '+date:'')}return 'SIMULATED QB CHALLENGE';}
-function updateScenarioDisplay(){$('vpackschedule').href=NFLVERSE_ROOT+'/pbp/play_by_play_'+calibrationYear()+'.csv.gz';$('vpackroster').href=NFLVERSE_ROOT+'/rosters/roster_'+calibrationYear()+'.csv.gz';$('vcaldownload').href='https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_'+calibrationYear()+'.csv.gz';$('vcalstatus').textContent=calibrationStatus();$('vscenario').textContent=scenarioLabel();$('vdatacoverage').textContent=dataCoverageText();let count=activeScripts().length;$('vscriptcount').textContent=count.toLocaleString()+' historical situations · '+(bdbStatus||chartStatus||apiStatus||(count?'unused matching situations first':hostedStatus||'simulated fallback active'));$('vapi').disabled=!!apiPending.get(Number($('vseason').value));}
+function updateScenarioDisplay(){$('vpackschedule').href=NFLVERSE_ROOT+'/pbp/play_by_play_'+calibrationYear()+'.csv.gz';$('vpackroster').href=NFLVERSE_ROOT+'/rosters/roster_'+calibrationYear()+'.csv.gz';$('vcaldownload').href='https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_'+calibrationYear()+'.csv.gz';$('vcalstatus').textContent=calibrationStatus();$('vscenario').textContent=scenarioLabel();$('vdatacoverage').textContent=dataCoverageText();let count=activeScripts().length;$('vscriptcount').textContent=count.toLocaleString()+' historical situations · '+(bdbStatus||(Number($('vseason').value)===2026&&hostedStatus?hostedStatus:chartStatus||apiStatus||(count?'unused matching situations first':hostedStatus||'simulated fallback active')));$('vapi').disabled=!!apiPending.get(Number($('vseason').value));}
 async function fetchPublishedData(path){for(let url of ['./'+path,'https://raw.githubusercontent.com/PAB55/Pocket-General-/main/'+path]){let ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),18000);try{let r=await fetch(url,{cache:'no-cache',signal:ctl.signal});if(r.ok)return await r.json();}catch{}finally{clearTimeout(timer)}}throw Error('Source snapshot unavailable: '+path);}
-async function loadHostedSeason(force=false){let year=Number($('vseason').value),token=++loadToken;if(!Number.isInteger(year)||year<2018||year>2026)return;if(!force&&(deviceSeasons.has(year)||hostedSeasons.has(year))){if(year===2026&&hostedSeasons.has(year)&&!deviceSeasons.has(year)){let cached=await readDeviceSeason(year).catch(()=>null),bundled=hostedSeasons.get(year),latest=a=>a.reduce((m,x)=>Math.max(m,x.week||0),0);if(cached?.length&&latest(cached)>=latest(bundled)&&cached.length>bundled.length){deviceSeasons.set(year,cached);deviceCounts[year]=cached.length;scenarioCache.clear();hostedStatus='Retained more complete local situations';}}updateScenarioDisplay();return}loadingYear=year;hostedStatus='loading historical data';updateScenarioDisplay();try{let local=await readDeviceSeason(year).catch(()=>[]);if(!force&&local?.length&&year!==2026){deviceSeasons.set(year,local);deviceCounts[year]=local.length;if(token===loadToken){scenarioCache.clear();hostedStatus='Saved on this device';updateScenarioDisplay()}return}let published=await fetchPublishedData('data/scenarios/'+year+'.json'),rows=validateScripts(published).filter(a=>a.season===year);if(!rows.length)throw Error('empty season');let existing=deviceSeasons.get(year)||hostedSeasons.get(year)||local||[],latest=a=>a.reduce((m,x)=>Math.max(m,x.week||0),0);if(existing.length&&(latest(existing)>latest(rows)||published.sourceType==='shield-sample'&&existing.length>rows.length&&latest(existing)>=latest(rows))){deviceSeasons.set(year,existing);deviceCounts[year]=existing.length;hostedStatus='Retained more complete or newer local situations';return;}hostedSeasons.set(year,rows);if(force&&deviceSeasons.has(year)){deviceSeasons.set(year,rows);deviceCounts[year]=rows.length;try{await saveDeviceSeason(year,rows)}catch{}}if(token!==loadToken)return;scenarioCache.clear();hostedStatus=published.sourceType==='shield-sample'?'Published NFL game situations · sampled weeks '+published.coverage.weeks.join(', ')+' · '+published.coverage.games+' games':'Published historical situations · through week '+Math.max(...rows.map(a=>a.week));updateScenarioDisplay();}catch(e){if(token===loadToken){hostedStatus='historical season not published; simulated fallback active';updateScenarioDisplay();}}finally{if(token===loadToken){loadingYear=null;maybeFetchScenarios()}}}
+let supplemental2026Pending=null;
+async function loadSupplemental2026(force=false){
+ if(supplemental2026Pending)return supplemental2026Pending;
+ const shieldOnly=rows=>Array.isArray(rows)&&rows.length&&rows.every(a=>a.apiSource==='SHIELD');
+ const render=()=>{if(Number($('vseason').value)===2026){scenarioCache.clear();updateScenarioDisplay();}};
+ const task=(async()=>{
+  let local=deviceSeasons.get(2026),hosted=hostedSeasons.get(2026);
+  if((local?.length&&!shieldOnly(local))||(hosted?.length&&!shieldOnly(hosted))||!hosted?.length)return;
+  try{
+   const manifest=await fetchPublishedData('data/scenarios/2026-manifest.json');
+   if(manifest.schema!==1||manifest.season!==2026||!Array.isArray(manifest.weeks)||manifest.weeks.some(x=>!Number.isInteger(x.week)||x.week<1||x.week>18||x.path!=='data/scenarios/2026-week'+x.week+'.json'||!Number.isInteger(x.plays)||x.plays<1)||new Set(manifest.weeks.map(x=>x.week)).size!==manifest.weeks.length)throw Error('Invalid weekly manifest');
+   let initial=new Map([...hosted,...(local||[])].map(a=>[a.id,a]));
+   const weekCounts=()=>{let c={};for(const a of initial.values())c[a.week]=(c[a.week]||0)+1;return c;};
+   const counts=weekCounts(),todo=manifest.weeks.filter(x=>force||(counts[x.week]||0)<x.plays);
+   let failed=0;
+   for(let i=0;i<todo.length;i+=2){
+    const batch=await Promise.all(todo.slice(i,i+2).map(async x=>{try{
+     const p=await fetchPublishedData(x.path),rows=validateScripts(p);
+     if(p.season!==2026||p.sourceType!=='shield-sample'||rows.length!==x.plays||p.coverage?.games!==x.games||rows.some(a=>a.season!==2026||a.week!==x.week||a.apiSource!=='SHIELD'))throw Error('Invalid weekly snapshot');
+     return rows;
+    }catch{return null;}}));
+    local=deviceSeasons.get(2026);hosted=hostedSeasons.get(2026);
+    if((local?.length&&!shieldOnly(local))||(hosted?.length&&!shieldOnly(hosted)))return;
+    for(const a of [...(hosted||[]),...(local||[])])initial.set(a.id,a);
+    for(const rows of batch){if(!rows){failed++;continue;}for(const a of rows)initial.set(a.id,a);}
+    const merged=[...initial.values()].sort((a,b)=>a.week-b.week||a.id.localeCompare(b.id));
+    hostedSeasons.set(2026,merged);
+    if(local?.length){deviceSeasons.set(2026,merged);deviceCounts[2026]=merged.length;}
+    if(Number($('vseason').value)===2026)hostedStatus='2026 game situations · '+Object.keys(weekCounts()).length+' weeks loaded';
+    render();
+   }
+   const merged=[...initial.values()].sort((a,b)=>a.week-b.week||a.id.localeCompare(b.id));
+   const after=weekCounts(),complete=manifest.weeks.every(x=>(after[x.week]||0)>=x.plays);
+   if(Number($('vseason').value)===2026)hostedStatus='2026 game situations · '+Object.keys(after).length+' weeks'+(complete?' loaded':' · '+failed+' weekly files unavailable; retry refresh');
+   if(complete&&merged.length>=manifest.coverage.plays&&(!deviceSeasons.get(2026)?.length||shieldOnly(deviceSeasons.get(2026)))){try{await saveDeviceSeason(2026,merged);}catch{}}
+   render();
+  }catch{if(Number($('vseason').value)===2026){hostedStatus='2026 startup situations retained · weekly archive unavailable';render();}}
+ })();
+ supplemental2026Pending=task;try{await task;}finally{supplemental2026Pending=null;}
+}
+async function loadHostedSeason(force=false){
+ const year=Number($('vseason').value);await loadHostedSeasonBase(force);
+ if(year===2026)await loadSupplemental2026(force);
+}
+async function loadHostedSeasonBase(force=false){let year=Number($('vseason').value),token=++loadToken;if(!Number.isInteger(year)||year<2018||year>2026)return;if(!force&&(deviceSeasons.has(year)||hostedSeasons.has(year))){if(year===2026&&hostedSeasons.has(year)&&!deviceSeasons.has(year)){let cached=await readDeviceSeason(year).catch(()=>null),bundled=hostedSeasons.get(year),latest=a=>a.reduce((m,x)=>Math.max(m,x.week||0),0);if(cached?.length&&latest(cached)>=latest(bundled)&&cached.length>bundled.length){deviceSeasons.set(year,cached);deviceCounts[year]=cached.length;scenarioCache.clear();hostedStatus='Retained more complete local situations';}}updateScenarioDisplay();return}loadingYear=year;hostedStatus='loading historical data';updateScenarioDisplay();try{let local=await readDeviceSeason(year).catch(()=>[]);if(!force&&local?.length&&year!==2026){deviceSeasons.set(year,local);deviceCounts[year]=local.length;if(token===loadToken){scenarioCache.clear();hostedStatus='Saved on this device';updateScenarioDisplay()}return}let published=await fetchPublishedData('data/scenarios/'+year+'.json'),rows=validateScripts(published).filter(a=>a.season===year);if(!rows.length)throw Error('empty season');let existing=deviceSeasons.get(year)||hostedSeasons.get(year)||local||[],latest=a=>a.reduce((m,x)=>Math.max(m,x.week||0),0);if(existing.length&&(latest(existing)>latest(rows)||published.sourceType==='shield-sample'&&existing.length>rows.length&&latest(existing)>=latest(rows))){deviceSeasons.set(year,existing);deviceCounts[year]=existing.length;hostedStatus='Retained more complete or newer local situations';return;}hostedSeasons.set(year,rows);if(force&&deviceSeasons.has(year)){deviceSeasons.set(year,rows);deviceCounts[year]=rows.length;try{await saveDeviceSeason(year,rows)}catch{}}if(token!==loadToken)return;scenarioCache.clear();hostedStatus=published.sourceType==='shield-sample'?'Published NFL game situations · sampled weeks '+published.coverage.weeks.join(', ')+' · '+published.coverage.games+' games':'Published historical situations · through week '+Math.max(...rows.map(a=>a.week));updateScenarioDisplay();}catch(e){if(token===loadToken){hostedStatus='historical season not published; simulated fallback active';updateScenarioDisplay();}}finally{if(token===loadToken){loadingYear=null;maybeFetchScenarios()}}}
 initScripts();
 
 let n=0,s=plays[0],phase='pre',t=0,limit=s[4],extended=false,ex=0,side=1,mir=1,helmet=false,pan=0,pick=-1,release=0,flight=null,record=null,replay=false,raf=0,start=0,total=0,grades=[],hits=[],att=0,cmp=0,yds=0,td=0,int=0;
