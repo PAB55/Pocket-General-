@@ -1676,7 +1676,7 @@ function positionalPolicySnapshot(p){
 }
 function observePositionalPolicy(p,sample,snapId){
  if(!p||!['WR','TE','RB'].includes(p.pos)||!sample||!['run-open','run-congested','scramble-open','scramble-congested'].includes(sample.context)||!['inside','outside','hold'].includes(sample.action)||!Number.isFinite(sample.reward)||typeof snapId!=='string'||(sample.context.startsWith('run')&&p.pos!=='RB'))return false;
- const d=p.positionalPolicy??={schema:1,contexts:{},lastSnap:null};if(d.lastSnap===snapId)return false;d.lastSnap=snapId;
+ const d=p.positionalPolicy??={schema:1,contexts:{},lastSnap:null};d.recentSnaps??=d.lastSnap===null?[]:[d.lastSnap];if(d.recentSnaps.includes(snapId))return false;d.recentSnaps.push(snapId);if(d.recentSnaps.length>256)d.recentSnaps.shift();d.lastSnap=snapId;
  const a=d.contexts[sample.context]??={},r=a[sample.action]??={n:0,mean:.5};r.n++;r.mean+=(Math.max(0,Math.min(1,sample.reward))-r.mean)/Math.min(35,r.n+4);return true;
 }
 function positionalMotionSample(frames,i,kind){
@@ -1737,11 +1737,11 @@ function qbDevelopmentHTML(c){
 }
 // Usage archetypes start Balanced. Never infer individual blocking/coverage ability from team box scores.
 function observeSkillPosition(p,e,i,context){
- if(!p||!['WR','TE','RB'].includes(p.pos)||!e||!context)return false;
+ if(!p||!['WR','TE','RB'].includes(p.pos)||!e||!context||typeof context.snapId!=='string'||!context.snapId)return false;
  const target=e.i===i&&['COMPLETE','INCOMPLETE','INTERCEPTION'].includes(e.result),carry=p.pos==='RB'&&i===4&&e.result==='HANDOFF';
  if(!target&&!carry)return false;
  const d=p.positionDevelopment?.schema===1?p.positionDevelopment:(p.positionDevelopment={schema:1,targets:0,depthN:0,deep:0,short:0,catches:0,yacN:0,yac:0,carries:0,runClassN:0,inside:0,perimeter:0,lastSnap:null});
- if(d.lastSnap===context.snapId)return false;d.lastSnap=context.snapId;
+ d.recentSnaps??=d.lastSnap===null?[]:[d.lastSnap];if(d.recentSnaps.includes(context.snapId))return false;d.recentSnaps.push(context.snapId);if(d.recentSnaps.length>256)d.recentSnaps.shift();d.lastSnap=context.snapId;
  const x=d.detail??={targets:0,catches:0,depthN:0,intermediate:0,alignmentN:0,slot:0,routeN:0,seam:0,yacN:0,explosiveYac:0,contestedN:0,contestedCatches:0,redZoneN:0,redZone:0,runN:0,gap:0,shortN:0,shortSuccess:0};
  if(target){x.targets++;x.catches+=Number(e.result==='COMPLETE');const depth=(e.intendedTarget||e.target)?.z;if(Number.isFinite(depth)){x.depthN++;x.intermediate+=Number(depth>=9&&depth<20);}
  if(['inside','outside'].includes(e.developmentAlignment)){x.alignmentN++;x.slot+=Number(e.developmentAlignment==='inside');}
@@ -1749,7 +1749,7 @@ function observeSkillPosition(p,e,i,context){
  if(e.result==='COMPLETE'&&Number.isFinite(e.yac)){x.yacN++;x.explosiveYac+=Number(e.yac>=8);}
  if(['COMPLETE','INCOMPLETE'].includes(e.result)&&!e.offTarget&&Number.isFinite(e.actualSeparation)&&e.actualSeparation<=1){x.contestedN++;x.contestedCatches+=Number(e.result==='COMPLETE');}
  if(Number.isFinite(context.spot)){x.redZoneN++;x.redZone+=Number(context.spot>=80);}}
- if(carry){const call=String(e.runConcept||'').toUpperCase();if(/^(INSIDE ZONE|MID ZONE|SPLIT ZONE|OUTSIDE ZONE|DUO|ISO|TRAP|WHAM|POWER |COUNTER|PIN & PULL)/.test(call)){x.runN++;x.gap+=Number(/^(DUO|ISO|TRAP|WHAM|POWER |COUNTER|PIN & PULL)/.test(call));}if(Number.isFinite(context.need)&&context.need<=3&&Number.isFinite(e.gain)){x.shortN++;x.shortSuccess+=Number(e.gain>=context.need);}}
+ if(carry){const physical=x.physicalRun??={n:0,broken:0,contactN:0,contactWins:0};if(Number.isFinite(e.brokenTackles)&&e.brokenTackles>=0&&Array.isArray(e.tacklers)){physical.n++;physical.broken+=Number(e.brokenTackles>0);if(e.brokenTackles>0||e.tacklers.length){physical.contactN++;physical.contactWins+=Number(e.brokenTackles>0);}}const call=String(e.runConcept||'').toUpperCase();if(/^(INSIDE ZONE|MID ZONE|SPLIT ZONE|OUTSIDE ZONE|DUO|ISO|TRAP|WHAM|POWER |COUNTER|PIN & PULL)/.test(call)){x.runN++;x.gap+=Number(/^(DUO|ISO|TRAP|WHAM|POWER |COUNTER|PIN & PULL)/.test(call));}if(Number.isFinite(context.need)&&context.need<=3&&Number.isFinite(e.gain)){x.shortN++;x.shortSuccess+=Number(e.gain>=context.need);}}
  if(target){d.targets++;const depth=(e.intendedTarget||e.target)?.z;if(Number.isFinite(depth)){d.depthN++;d.deep+=Number(depth>=20);d.short+=Number(depth<9);}
   if(e.result==='COMPLETE'){d.catches++;if(Number.isFinite(e.yac)){d.yacN++;d.yac+=e.yac;}}}
  if(carry){d.carries++;const name=String(e.runConcept||'').toUpperCase();
@@ -1776,7 +1776,7 @@ function playerArchetypeCatalog(pos){return ({"QB":["Field general","Pocket pass
 function observePositionAssignment(p,e,context){
  if(!p||!e||!context||typeof context.snapId!=='string'||e.playerId!==p.id||e.source!=='individual-assignment'||!playerArchetypeCatalog(p.pos).includes(e.role)||typeof e.success!=='boolean')return false;
  const d=p.assignmentDevelopment??={schema:1,roles:{}},r=d.roles[e.role]??={n:0,wins:0,lastSnap:null};
- if(r.lastSnap===context.snapId)return false;r.lastSnap=context.snapId;r.n++;r.wins+=Number(e.success);return true;
+ r.recentSnaps??=r.lastSnap==null?[]:[r.lastSnap];if(r.recentSnaps.includes(context.snapId))return false;r.recentSnaps.push(context.snapId);if(r.recentSnaps.length>256)r.recentSnaps.shift();r.lastSnap=context.snapId;r.n++;r.wins+=Number(e.success);return true;
 }
 function playerDevelopmentProfile(p){
  const roles=playerArchetypeCatalog(p?.pos),candidates=[],base=legacyPlayerDevelopmentStyle(p);
@@ -1791,13 +1791,13 @@ function playerDevelopmentProfile(p){
  }
  if(p?.pos==='TE')add('Seam threat',x.routeN,x.seam,20,.50);
  if(['WR','TE'].includes(p?.pos)){add(p.pos==='WR'?'Possession receiver':'Possession TE',x.targets,x.catches,30,.80);add('Red-zone threat',x.redZoneN,x.redZone,25,.45);}
- if(p?.pos==='RB'){add('Gap-scheme runner',x.runN,x.gap,20,.70);add('Short-yardage back',x.shortN,x.shortSuccess,15,.75);}
- for(const [role,r] of Object.entries(p?.assignmentDevelopment?.roles||{}))add(role,r.n,r.wins,25,.75);
+ if(p?.pos==='RB'){add('Gap-scheme runner',x.runN,x.gap,20,.70);add('Short-yardage back',x.shortN,x.shortSuccess,15,.75);const run=x.physicalRun||{};add('Elusive back',run.contactN,run.contactWins,25,.25);}
+ for(const [role,r] of Object.entries(p?.assignmentDevelopment?.roles||{}).sort((a,b)=>(b[1].wins/(b[1].n+5))-(a[1].wins/(a[1].n+5))||b[1].n-a[1].n||a[0].localeCompare(b[0])))add(role,r.n,r.wins,25,.75);
  return {primary:candidates[0]||'Balanced',secondary:candidates[1]||null,roles,candidates};
 }
 function playerDevelopmentStyle(p){return playerDevelopmentProfile(p).primary;}
 function playerArchetypeHTML(p){
- const d=playerDevelopmentProfile(p),samples=Object.values(p.positionalPolicy?.contexts||{}).flatMap(x=>Object.values(x)).reduce((sum,r)=>sum+r.n,0);return (['WR','TE','RB'].includes(p.pos)?'<p>Adaptive movement experience: '+samples+' observed intervals · '+(samples?'learning situational tendencies':'neutral policy')+'</p>':'')+'<p>Archetype: <b>'+d.primary+'</b>'+(d.secondary?' · Secondary: <b>'+d.secondary+'</b>':'')+' · observed usage, not a scouting grade.</p><details><summary>Position archetypes · '+d.roles.length+'</summary><p>'+d.roles.join(' · ')+'</p><p>'+(d.candidates.length?'Earned: '+d.candidates.join(' · '):'Balanced until sufficient individual evidence.')+'</p></details>';
+ const d=playerDevelopmentProfile(p),samples=Object.values(p.positionalPolicy?.contexts||{}).flatMap(x=>Object.values(x)).reduce((sum,r)=>sum+r.n,0);return (['WR','TE','RB'].includes(p.pos)?'<p>Adaptive movement experience: '+samples+' observed intervals · '+(samples?'learning situational tendencies':'neutral policy')+'</p>':'')+'<p>Archetype: <b>'+d.primary+'</b>'+(d.secondary?' · Secondary: <b>'+d.secondary+'</b>':'')+' · observed usage and assignment results, not a scouting grade.</p><details><summary>Position archetypes · '+d.roles.length+'</summary><p>'+d.roles.join(' · ')+'</p><p>'+(d.candidates.length?'Earned: '+d.candidates.join(' · '):'Balanced until sufficient individual evidence.')+'</p></details>';
 }
 // Evaluate only the assigned opponent and only the actual snap's pocket interval.
 function passBlockObservations(players,assignments,frames,release,step){
