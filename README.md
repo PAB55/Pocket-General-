@@ -142,3 +142,8 @@ Final Daily Five report and final on-field match include identity-bound ESPN hea
 ### V6.41 — Competitive defense intelligence
 
 Competitive difficulty now holds disguised two-high alignments for 0.16–0.30 seconds, then smoothly rotates toward actual assignments over 0.48–0.60 seconds. Man defenders leverage the shoulder opposite available deep help; press-inside keeps inside leverage. Zone targets extrapolate a bounded amount from delayed observed positions, never future route waypoints. Standard difficulty and observed tracking remain unchanged. These are modeled behaviors, not NFL-calibrated defense. Worker/main parity and seven focused defense checks passed; device and live deployment verification remain outstanding.
+
+
+### V6.42 — Pattern handoffs and progressive route preview
+
+Competitive zone assignments use per-layer lateral landmarks, separate carry/release boundaries and explicit eligibility to avoid man or specialty defenders consuming ordinary zone assignments. Delayed receiver observations drive crossing handoffs and vertical releases; no future waypoints. Elite Daily Five displays full routes for 1.5 seconds, then only up to five yards of the actual initial stem for 1.5 seconds, then hides routes and concept. No false offensive play art or change to actual routes; standard and film previews unchanged. Worker/main parity, 10 focused match/preview checks and ballistic tests passed. Device and deployment verification outstanding; this is a heuristic pattern model, not a complete NFL match-coverage playbook.
