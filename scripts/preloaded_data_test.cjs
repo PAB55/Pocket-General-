@@ -23,7 +23,8 @@ const verify=function(expected){
  let q=pack.profile.qbs['Josh Allen'],count=10000,m=liveQBMatch({readCount:count,releaseSum:q[0]*count,tight:Math.round(q[1]*count/100),depthSum:q[2]*count});
  check(m.name==='Josh Allen'&&m.week===14,'Live QB match with real data');
  const rows=validateScripts(pack.scenario);
- check(rows.length===2011&&new Set(rows.map(x=>x.offense)).size===32&&rows.every(x=>x.apiSource==='SHIELD'&&!x.coverage),'Historical sample validity');
+ check(rows.length===3107&&new Set(rows.map(x=>x.offense)).size===32&&rows.every(x=>x.apiSource==='SHIELD'&&!x.coverage),'Historical sample validity');
+ check(pack.scenario.coverage.games===45&&pack.scenario.coverage.weeks.join(',')==='1,2,14','Scenario coverage');
  check(pack.teamContext.team_games===412&&Object.keys(pack.teamContext.teams).length===32,'Team context');
  check(Math.abs(opponentIdentity(c,'KC').runRate-pack.teamContext.teams.KC.run_rate)<1e-9,'Observed opponent tendency');
  return {rosterIdentities:real.length,teams:all.length,qbs:Object.keys(pack.profile.qbs).length,receivers:Object.values(pack.profile.receivers).flat().length,scenarioRows:rows.length,teamGames:pack.teamContext.team_games,liveMatch:m.name};
