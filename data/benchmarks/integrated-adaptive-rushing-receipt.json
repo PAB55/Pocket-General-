@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "sourceBlob": "811340aefb22b76a4d918c6b44418cbda33a1d9bdbde8bb7f12958c6431ac802",
+  "workerBlob": "d0476dbe65b218b7c787150ada6eb0fd1dc708e132987a4db09cae06eb466f75",
+  "holdout": {
+    "disabledParity": 48,
+    "determinism": 48,
+    "changed": 26,
+    "traceChanged": 47,
+    "stats": {
+      "baseline": {
+        "n": 48,
+        "yards": 174,
+        "explosive": 8,
+        "loss": 10,
+        "td": 2,
+        "failedMesh": 0
+      },
+      "adaptive": {
+        "n": 48,
+        "yards": 173,
+        "explosive": 10,
+        "loss": 10,
+        "td": 2,
+        "failedMesh": 0
+      }
+    },
+    "scope": "Synthetic holdout; no claim of NFL calibration"
+  },
+  "cognitive": {
+    "roster": 112,
+    "migration": 16,
+    "upgrade": 16,
+    "neutral": 24,
+    "rbChanged": 24,
+    "lbChanged": 24,
+    "drives": 8,
+    "driveRepeat": 8,
+    "driveChanged": 8,
+    "adaptiveHandoffs": 22,
+    "baselineYards": 227,
+    "adaptiveYards": 248,
+    "scope": "Modeled cognitive sensitivity, not a demonstration that high ratings improve real NFL outcomes"
+  },
+  "limitations": [
+    "Synthetic extracted-source tests, no device or browser runtime validation.",
+    "No monotonic skill or empirical NFL calibration claim.",
+    "Competitive candidate prior to integration still fails multiple cohort realism gates.",
+    "Do not merge both original drafts independently; combined branch requires review."
+  ],
+  "trainingAuthorized": false
+}
