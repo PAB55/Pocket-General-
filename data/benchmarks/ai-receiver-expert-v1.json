@@ -1,0 +1,4602 @@
+{
+  "schema": 1,
+  "kind": "empirical-bayes-position-expert",
+  "season": 2026,
+  "tuningWeeks": [
+    4,
+    12
+  ],
+  "validationWeeks": [
+    13,
+    14
+  ],
+  "deploymentFitWeeks": [
+    1,
+    14
+  ],
+  "playerWeeks": 955,
+  "uniquePlayers": 191,
+  "metrics": {
+    "separation": {
+      "priorWeight": 32,
+      "tuning": [
+        {
+          "k": 32,
+          "score": 0.9040184020129782
+        },
+        {
+          "k": 64,
+          "score": 0.9062522744038021
+        },
+        {
+          "k": 16,
+          "score": 0.9096040593080549
+        },
+        {
+          "k": 128,
+          "score": 0.9127982410282862
+        },
+        {
+          "k": 256,
+          "score": 0.919563913485179
+        },
+        {
+          "k": 8,
+          "score": 0.9224350300508602
+        },
+        {
+          "k": 512,
+          "score": 0.9245482343139088
+        },
+        {
+          "k": 4,
+          "score": 0.9382780484256067
+        }
+      ],
+      "validation": {
+        "model": {
+          "playerWeeks": 135,
+          "knownPlayerWeeks": 126,
+          "weight": 1003,
+          "mae": 0.6964253527814335,
+          "rmse": 0.9026016462592762,
+          "observed": 3.11976835295727,
+          "predicted": 2.9723774752952115
+        },
+        "roleBaseline": {
+          "playerWeeks": 135,
+          "knownPlayerWeeks": 126,
+          "weight": 1003,
+          "mae": 0.7459780911636585,
+          "rmse": 0.9717038766217745,
+          "observed": 3.11976835295727,
+          "predicted": 2.947304264357427
+        },
+        "playerBaseline": {
+          "playerWeeks": 135,
+          "knownPlayerWeeks": 126,
+          "weight": 1003,
+          "mae": 0.7361185308567268,
+          "rmse": 0.9764506348301253,
+          "observed": 3.11976835295727,
+          "predicted": 2.995394967506634
+        }
+      },
+      "rolePriors": {
+        "WR": {
+          "mean": 2.8820900531816496,
+          "weight": 5510
+        },
+        "TE": {
+          "mean": 3.2802370579615783,
+          "weight": 1735
+        }
+      },
+      "passesRoleGate": true,
+      "passesPlayerGate": true
+    },
+    "yac": {
+      "priorWeight": 32,
+      "tuning": [
+        {
+          "k": 32,
+          "score": 3.062010126357139
+        },
+        {
+          "k": 64,
+          "score": 3.0652978427637216
+        },
+        {
+          "k": 128,
+          "score": 3.080973698102658
+        },
+        {
+          "k": 16,
+          "score": 3.083844333719724
+        },
+        {
+          "k": 256,
+          "score": 3.0972232421893637
+        },
+        {
+          "k": 512,
+          "score": 3.1089922824569225
+        },
+        {
+          "k": 8,
+          "score": 3.1331739335898834
+        },
+        {
+          "k": 4,
+          "score": 3.198895391498352
+        }
+      ],
+      "validation": {
+        "model": {
+          "playerWeeks": 135,
+          "knownPlayerWeeks": 126,
+          "weight": 645,
+          "mae": 2.632414175277178,
+          "rmse": 4.170463780492131,
+          "observed": 5.543333333333333,
+          "predicted": 4.741463875167945
+        },
+        "roleBaseline": {
+          "playerWeeks": 135,
+          "knownPlayerWeeks": 126,
+          "weight": 645,
+          "mae": 2.6604482436722545,
+          "rmse": 4.337685737642245,
+          "observed": 5.543333333333333,
+          "predicted": 4.624011461068563
+        },
+        "playerBaseline": {
+          "playerWeeks": 135,
+          "knownPlayerWeeks": 126,
+          "weight": 645,
+          "mae": 2.762396730904266,
+          "rmse": 4.133931260676423,
+          "observed": 5.543333333333333,
+          "predicted": 4.902244125071561
+        }
+      },
+      "rolePriors": {
+        "WR": {
+          "mean": 4.6531392991601495,
+          "weight": 3453
+        },
+        "TE": {
+          "mean": 5.13060113728676,
+          "weight": 1231
+        }
+      },
+      "passesRoleGate": true,
+      "passesPlayerGate": false
+    },
+    "airYards": {
+      "priorWeight": 8,
+      "tuning": [
+        {
+          "k": 8,
+          "score": 3.8985614443655954
+        },
+        {
+          "k": 16,
+          "score": 3.9008591423492764
+        },
+        {
+          "k": 4,
+          "score": 3.9291410613407316
+        },
+        {
+          "k": 32,
+          "score": 3.9436938141922395
+        },
+        {
+          "k": 64,
+          "score": 4.015485325483028
+        },
+        {
+          "k": 128,
+          "score": 4.092308743431362
+        },
+        {
+          "k": 256,
+          "score": 4.154550315852426
+        },
+        {
+          "k": 512,
+          "score": 4.196160055501372
+        }
+      ],
+      "validation": {
+        "model": {
+          "playerWeeks": 135,
+          "knownPlayerWeeks": 126,
+          "weight": 1003,
+          "mae": 3.074088160526164,
+          "rmse": 3.8920958162886605,
+          "observed": 9.503429710867392,
+          "predicted": 10.213747666867858
+        },
+        "roleBaseline": {
+          "playerWeeks": 135,
+          "knownPlayerWeeks": 126,
+          "weight": 1003,
+          "mae": 3.4163444980317297,
+          "rmse": 4.445929606795095,
+          "observed": 9.503429710867392,
+          "predicted": 10.180978602506789
+        },
+        "playerBaseline": {
+          "playerWeeks": 135,
+          "knownPlayerWeeks": 126,
+          "weight": 1003,
+          "mae": 3.165171704485669,
+          "rmse": 3.985917450474627,
+          "observed": 9.503429710867392,
+          "predicted": 10.224216810379549
+        }
+      },
+      "rolePriors": {
+        "WR": {
+          "mean": 11.074225045372057,
+          "weight": 5510
+        },
+        "TE": {
+          "mean": 6.683239193083575,
+          "weight": 1735
+        }
+      },
+      "passesRoleGate": true,
+      "passesPlayerGate": true
+    },
+    "cushion": {
+      "priorWeight": 128,
+      "tuning": [
+        {
+          "k": 128,
+          "score": 1.5266591438450565
+        },
+        {
+          "k": 256,
+          "score": 1.5287372522849214
+        },
+        {
+          "k": 64,
+          "score": 1.5298684095991337
+        },
+        {
+          "k": 512,
+          "score": 1.5317030232498559
+        },
+        {
+          "k": 32,
+          "score": 1.544673255743774
+        },
+        {
+          "k": 16,
+          "score": 1.574748471499412
+        },
+        {
+          "k": 8,
+          "score": 1.6169814474003872
+        },
+        {
+          "k": 4,
+          "score": 1.6625860504286003
+        }
+      ],
+      "validation": {
+        "model": {
+          "playerWeeks": 135,
+          "knownPlayerWeeks": 126,
+          "weight": 1003,
+          "mae": 1.1887079941919731,
+          "rmse": 1.465515007167712,
+          "observed": 6.172939616133284,
+          "predicted": 6.105318640197009
+        },
+        "roleBaseline": {
+          "playerWeeks": 135,
+          "knownPlayerWeeks": 126,
+          "weight": 1003,
+          "mae": 1.2166305285264605,
+          "rmse": 1.5055148469553994,
+          "observed": 6.172939616133284,
+          "predicted": 6.092910450564382
+        },
+        "playerBaseline": {
+          "playerWeeks": 135,
+          "knownPlayerWeeks": 126,
+          "weight": 1003,
+          "mae": 1.2391650055564705,
+          "rmse": 1.5107000058623707,
+          "observed": 6.172939616133284,
+          "predicted": 6.164214900120956
+        }
+      },
+      "rolePriors": {
+        "WR": {
+          "mean": 6.196684934147156,
+          "weight": 5510
+        },
+        "TE": {
+          "mean": 5.783779598179594,
+          "weight": 1735
+        }
+      },
+      "passesRoleGate": true,
+      "passesPlayerGate": true
+    }
+  },
+  "players": {
+    "00-0030279": {
+      "name": "Keenan Allen",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8130637962537337,
+          "weight": 69
+        },
+        "yac": {
+          "mean": 3.6859315749768484,
+          "weight": 49
+        },
+        "airYards": {
+          "mean": 8.803685718999693,
+          "weight": 69
+        },
+        "cushion": {
+          "mean": 6.171435606233396,
+          "weight": 69
+        }
+      }
+    },
+    "00-0030506": {
+      "name": "Travis Kelce",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.553141162040409,
+          "weight": 73
+        },
+        "yac": {
+          "mean": 7.258632548063905,
+          "weight": 49
+        },
+        "airYards": {
+          "mean": 6.886122389440353,
+          "weight": 73
+        },
+        "cushion": {
+          "mean": 5.712691595966221,
+          "weight": 73
+        }
+      }
+    },
+    "00-0031381": {
+      "name": "Davante Adams",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.456537243672075,
+          "weight": 45
+        },
+        "yac": {
+          "mean": 4.71085521310381,
+          "weight": 27
+        },
+        "airYards": {
+          "mean": 14.35497736533918,
+          "weight": 45
+        },
+        "cushion": {
+          "mean": 6.095408506189804,
+          "weight": 45
+        }
+      }
+    },
+    "00-0031408": {
+      "name": "Mike Evans",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.225087706163029,
+          "weight": 57
+        },
+        "yac": {
+          "mean": 4.1128008466636,
+          "weight": 36
+        },
+        "airYards": {
+          "mean": 13.615596928661176,
+          "weight": 57
+        },
+        "cushion": {
+          "mean": 5.872102729211726,
+          "weight": 57
+        }
+      }
+    },
+    "00-0031588": {
+      "name": "Stefon Diggs",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.854046445881437,
+          "weight": 82
+        },
+        "yac": {
+          "mean": 4.360702995036336,
+          "weight": 54
+        },
+        "airYards": {
+          "mean": 8.180820004033071,
+          "weight": 82
+        },
+        "cushion": {
+          "mean": 6.499590272786294,
+          "weight": 82
+        }
+      }
+    },
+    "00-0032464": {
+      "name": "Kalif Raymond",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.5951910210372233,
+          "weight": 40
+        },
+        "yac": {
+          "mean": 4.677910606018141,
+          "weight": 30
+        },
+        "airYards": {
+          "mean": 7.52841250756201,
+          "weight": 40
+        },
+        "cushion": {
+          "mean": 6.516090306969263,
+          "weight": 40
+        }
+      }
+    },
+    "00-0033288": {
+      "name": "George Kittle",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.1156627482778285,
+          "weight": 71
+        },
+        "yac": {
+          "mean": 6.18687319991138,
+          "weight": 45
+        },
+        "airYards": {
+          "mean": 8.044884981578084,
+          "weight": 71
+        },
+        "cushion": {
+          "mean": 5.475136709716858,
+          "weight": 71
+        }
+      }
+    },
+    "00-0033307": {
+      "name": "Kendrick Bourne",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.796889725566924,
+          "weight": 30
+        },
+        "yac": {
+          "mean": 4.543970897606128,
+          "weight": 21
+        },
+        "airYards": {
+          "mean": 7.153784220078329,
+          "weight": 30
+        },
+        "cushion": {
+          "mean": 6.07126555243748,
+          "weight": 30
+        }
+      }
+    },
+    "00-0033555": {
+      "name": "Mack Hollins",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.7989196587623795,
+          "weight": 40
+        },
+        "yac": {
+          "mean": 3.7324641679495576,
+          "weight": 25
+        },
+        "airYards": {
+          "mean": 11.996954174228676,
+          "weight": 40
+        },
+        "cushion": {
+          "mean": 5.978843283159738,
+          "weight": 40
+        }
+      }
+    },
+    "00-0033881": {
+      "name": "Evan Engram",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.513062321695319,
+          "weight": 23
+        },
+        "yac": {
+          "mean": 5.629132689216517,
+          "weight": 15
+        },
+        "airYards": {
+          "mean": 6.74277140466673,
+          "weight": 23
+        },
+        "cushion": {
+          "mean": 5.95813767262906,
+          "weight": 23
+        }
+      }
+    },
+    "00-0033885": {
+      "name": "David Njoku",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.18022461318969,
+          "weight": 10
+        },
+        "yac": {
+          "mean": 5.1295056284089595,
+          "weight": 10
+        },
+        "airYards": {
+          "mean": 5.455884085814923,
+          "weight": 10
+        },
+        "cushion": {
+          "mean": 5.81720136642745,
+          "weight": 10
+        }
+      }
+    },
+    "00-0034348": {
+      "name": "Courtland Sutton",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.6678845233497546,
+          "weight": 46
+        },
+        "yac": {
+          "mean": 3.7957236239413223,
+          "weight": 17
+        },
+        "airYards": {
+          "mean": 12.570625932647713,
+          "weight": 46
+        },
+        "cushion": {
+          "mean": 6.143883169947333,
+          "weight": 46
+        }
+      }
+    },
+    "00-0034351": {
+      "name": "Dallas Goedert",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.185780263147253,
+          "weight": 35
+        },
+        "yac": {
+          "mean": 4.867228213675455,
+          "weight": 26
+        },
+        "airYards": {
+          "mean": 6.664788687085315,
+          "weight": 35
+        },
+        "cushion": {
+          "mean": 5.625561513265191,
+          "weight": 35
+        }
+      }
+    },
+    "00-0034383": {
+      "name": "Dalton Schultz",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.4928318984177835,
+          "weight": 46
+        },
+        "yac": {
+          "mean": 5.1018926411615295,
+          "weight": 31
+        },
+        "airYards": {
+          "mean": 5.70529469527164,
+          "weight": 46
+        },
+        "cushion": {
+          "mean": 6.08853039406315,
+          "weight": 46
+        }
+      }
+    },
+    "00-0034753": {
+      "name": "Mark Andrews",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.381904304014995,
+          "weight": 38
+        },
+        "yac": {
+          "mean": 3.80305219988994,
+          "weight": 30
+        },
+        "airYards": {
+          "mean": 6.877302468362362,
+          "weight": 38
+        },
+        "cushion": {
+          "mean": 5.870918405022016,
+          "weight": 38
+        }
+      }
+    },
+    "00-0034827": {
+      "name": "DJ Moore",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.068270773736047,
+          "weight": 65
+        },
+        "yac": {
+          "mean": 4.82373943430833,
+          "weight": 43
+        },
+        "airYards": {
+          "mean": 12.89361370360242,
+          "weight": 65
+        },
+        "cushion": {
+          "mean": 6.09198102713732,
+          "weight": 65
+        }
+      }
+    },
+    "00-0034829": {
+      "name": "Mike Gesicki",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 2.882075532546741,
+          "weight": 24
+        },
+        "yac": {
+          "mean": 4.809372171289313,
+          "weight": 17
+        },
+        "airYards": {
+          "mean": 10.641122298270892,
+          "weight": 24
+        },
+        "cushion": {
+          "mean": 5.759932819519658,
+          "weight": 24
+        }
+      }
+    },
+    "00-0035229": {
+      "name": "T.J. Hockenson",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.304110570737827,
+          "weight": 56
+        },
+        "yac": {
+          "mean": 4.4937563167944985,
+          "weight": 45
+        },
+        "airYards": {
+          "mean": 6.861186149135447,
+          "weight": 56
+        },
+        "cushion": {
+          "mean": 5.953295952356819,
+          "weight": 56
+        }
+      }
+    },
+    "00-0035640": {
+      "name": "DK Metcalf",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.537119884172049,
+          "weight": 79
+        },
+        "yac": {
+          "mean": 4.913105036241195,
+          "weight": 39
+        },
+        "airYards": {
+          "mean": 13.068549429459498,
+          "weight": 79
+        },
+        "cushion": {
+          "mean": 5.56273271290259,
+          "weight": 79
+        }
+      }
+    },
+    "00-0035644": {
+      "name": "Noah Fant",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.191224501677545,
+          "weight": 13
+        },
+        "yac": {
+          "mean": 5.00734832613622,
+          "weight": 6
+        },
+        "airYards": {
+          "mean": 6.406948264031838,
+          "weight": 13
+        },
+        "cushion": {
+          "mean": 5.798737608884413,
+          "weight": 13
+        }
+      }
+    },
+    "00-0035719": {
+      "name": "Deebo Samuel Sr.",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.572338398557009,
+          "weight": 29
+        },
+        "yac": {
+          "mean": 6.623826501329542,
+          "weight": 23
+        },
+        "airYards": {
+          "mean": 4.616318928729093,
+          "weight": 29
+        },
+        "cushion": {
+          "mean": 6.456036124655006,
+          "weight": 29
+        }
+      }
+    },
+    "00-0036040": {
+      "name": "Juwan Johnson",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.290960523198246,
+          "weight": 36
+        },
+        "yac": {
+          "mean": 4.6437158710707855,
+          "weight": 27
+        },
+        "airYards": {
+          "mean": 6.200588944197014,
+          "weight": 36
+        },
+        "cushion": {
+          "mean": 5.858881986035642,
+          "weight": 36
+        }
+      }
+    },
+    "00-0036322": {
+      "name": "Justin Jefferson",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.901582646684748,
+          "weight": 117
+        },
+        "yac": {
+          "mean": 4.538385310220237,
+          "weight": 73
+        },
+        "airYards": {
+          "mean": 9.984830402903812,
+          "weight": 117
+        },
+        "cushion": {
+          "mean": 6.035117768934766,
+          "weight": 117
+        }
+      }
+    },
+    "00-0036358": {
+      "name": "CeeDee Lamb",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.9571330611032636,
+          "weight": 152
+        },
+        "yac": {
+          "mean": 4.511291345250945,
+          "weight": 100
+        },
+        "airYards": {
+          "mean": 10.878086252268602,
+          "weight": 152
+        },
+        "cushion": {
+          "mean": 6.358663847137649,
+          "weight": 152
+        }
+      }
+    },
+    "00-0036410": {
+      "name": "Tee Higgins",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.50375207144042,
+          "weight": 75
+        },
+        "yac": {
+          "mean": 4.0290750880595905,
+          "weight": 54
+        },
+        "airYards": {
+          "mean": 12.538238558590077,
+          "weight": 75
+        },
+        "cushion": {
+          "mean": 5.941357988033674,
+          "weight": 75
+        }
+      }
+    },
+    "00-0036554": {
+      "name": "Nico Collins",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.350493002865116,
+          "weight": 80
+        },
+        "yac": {
+          "mean": 3.8556006853943425,
+          "weight": 52
+        },
+        "airYards": {
+          "mean": 12.50617954957928,
+          "weight": 80
+        },
+        "cushion": {
+          "mean": 5.916373421013635,
+          "weight": 80
+        }
+      }
+    },
+    "00-0036894": {
+      "name": "Pat Freiermuth",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.002081790723862,
+          "weight": 33
+        },
+        "yac": {
+          "mean": 4.6277454550547645,
+          "weight": 26
+        },
+        "airYards": {
+          "mean": 6.480388135235818,
+          "weight": 33
+        },
+        "cushion": {
+          "mean": 5.905675705385018,
+          "weight": 33
+        }
+      }
+    },
+    "00-0036912": {
+      "name": "DeVonta Smith",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.546827505847878,
+          "weight": 75
+        },
+        "yac": {
+          "mean": 2.96744176375801,
+          "weight": 46
+        },
+        "airYards": {
+          "mean": 12.81872048630092,
+          "weight": 75
+        },
+        "cushion": {
+          "mean": 6.259246798730368,
+          "weight": 75
+        }
+      }
+    },
+    "00-0036963": {
+      "name": "Amon-Ra St. Brown",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.931542467427483,
+          "weight": 129
+        },
+        "yac": {
+          "mean": 4.6378436605849975,
+          "weight": 93
+        },
+        "airYards": {
+          "mean": 8.813677374912238,
+          "weight": 129
+        },
+        "cushion": {
+          "mean": 6.603127869290961,
+          "weight": 129
+        }
+      }
+    },
+    "00-0037005": {
+      "name": "Tommy Tremble",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.000750222848067,
+          "weight": 28
+        },
+        "yac": {
+          "mean": 6.555177622945698,
+          "weight": 20
+        },
+        "airYards": {
+          "mean": 5.2240531540185735,
+          "weight": 28
+        },
+        "cushion": {
+          "mean": 5.766904627566163,
+          "weight": 28
+        }
+      }
+    },
+    "00-0037238": {
+      "name": "Drake London",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.9307713931505037,
+          "weight": 113
+        },
+        "yac": {
+          "mean": 6.094812092049278,
+          "weight": 72
+        },
+        "airYards": {
+          "mean": 10.234411573247739,
+          "weight": 113
+        },
+        "cushion": {
+          "mean": 6.007805460644317,
+          "weight": 113
+        }
+      }
+    },
+    "00-0037239": {
+      "name": "Chris Olave",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.6486093209019903,
+          "weight": 127
+        },
+        "yac": {
+          "mean": 3.4965219426171856,
+          "weight": 80
+        },
+        "airYards": {
+          "mean": 13.982176298985012,
+          "weight": 127
+        },
+        "cushion": {
+          "mean": 6.0705876009313835,
+          "weight": 127
+        }
+      }
+    },
+    "00-0037240": {
+      "name": "Jameson Williams",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8777817007204627,
+          "weight": 58
+        },
+        "yac": {
+          "mean": 4.817768023479475,
+          "weight": 35
+        },
+        "airYards": {
+          "mean": 13.578845460045098,
+          "weight": 58
+        },
+        "cushion": {
+          "mean": 6.416905492316323,
+          "weight": 58
+        }
+      }
+    },
+    "00-0037247": {
+      "name": "George Pickens",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.5383650608226365,
+          "weight": 97
+        },
+        "yac": {
+          "mean": 3.3436608341196203,
+          "weight": 61
+        },
+        "airYards": {
+          "mean": 12.3745123844093,
+          "weight": 97
+        },
+        "cushion": {
+          "mean": 6.123171873648161,
+          "weight": 97
+        }
+      }
+    },
+    "00-0037261": {
+      "name": "Khalil Shakir",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.905971349185505,
+          "weight": 63
+        },
+        "yac": {
+          "mean": 7.008057890560062,
+          "weight": 45
+        },
+        "airYards": {
+          "mean": 6.310616906520794,
+          "weight": 63
+        },
+        "cushion": {
+          "mean": 6.279782311889194,
+          "weight": 63
+        }
+      }
+    },
+    "00-0037291": {
+      "name": "Jalen Nailor",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.610497766824726,
+          "weight": 15
+        },
+        "yac": {
+          "mean": 4.341327830871705,
+          "weight": 6
+        },
+        "airYards": {
+          "mean": 12.16103479839028,
+          "weight": 15
+        },
+        "cushion": {
+          "mean": 6.094095605390462,
+          "weight": 15
+        }
+      }
+    },
+    "00-0037664": {
+      "name": "Alec Pierce",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8121366993651487,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 4.411957154809021,
+          "weight": 4
+        },
+        "airYards": {
+          "mean": 13.53170002592689,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 6.178251280379373,
+          "weight": 6
+        }
+      }
+    },
+    "00-0037740": {
+      "name": "Garrett Wilson",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8015554219917926,
+          "weight": 88
+        },
+        "yac": {
+          "mean": 3.744836601945222,
+          "weight": 57
+        },
+        "airYards": {
+          "mean": 11.62743542044767,
+          "weight": 88
+        },
+        "cushion": {
+          "mean": 5.636258896161278,
+          "weight": 88
+        }
+      }
+    },
+    "00-0037744": {
+      "name": "Trey McBride",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 2.7461524440705123,
+          "weight": 122
+        },
+        "yac": {
+          "mean": 3.6172738911454108,
+          "weight": 93
+        },
+        "airYards": {
+          "mean": 6.108583950343604,
+          "weight": 122
+        },
+        "cushion": {
+          "mean": 5.583693344744143,
+          "weight": 122
+        }
+      }
+    },
+    "00-0037838": {
+      "name": "Isaiah Likely",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.0074864423019276,
+          "weight": 99
+        },
+        "yac": {
+          "mean": 4.437871074678549,
+          "weight": 67
+        },
+        "airYards": {
+          "mean": 7.717625360230547,
+          "weight": 99
+        },
+        "cushion": {
+          "mean": 5.560083503231958,
+          "weight": 99
+        }
+      }
+    },
+    "00-0038117": {
+      "name": "Wan'Dale Robinson",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.956262739947845,
+          "weight": 49
+        },
+        "yac": {
+          "mean": 4.2571281450473455,
+          "weight": 34
+        },
+        "airYards": {
+          "mean": 6.508312287069763,
+          "weight": 49
+        },
+        "cushion": {
+          "mean": 6.292574415654441,
+          "weight": 49
+        }
+      }
+    },
+    "00-0038124": {
+      "name": "Christian Watson",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.3845758697758574,
+          "weight": 94
+        },
+        "yac": {
+          "mean": 4.2602248084958765,
+          "weight": 59
+        },
+        "airYards": {
+          "mean": 14.201115689833104,
+          "weight": 94
+        },
+        "cushion": {
+          "mean": 6.304828850919682,
+          "weight": 94
+        }
+      }
+    },
+    "00-0038129": {
+      "name": "Cade Otton",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.698662049743046,
+          "weight": 48
+        },
+        "yac": {
+          "mean": 5.675219021433483,
+          "weight": 33
+        },
+        "airYards": {
+          "mean": 5.9588555990119385,
+          "weight": 48
+        },
+        "cushion": {
+          "mean": 5.8808591882864585,
+          "weight": 48
+        }
+      }
+    },
+    "00-0038543": {
+      "name": "Jaxon Smith-Njigba",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.821743520472739,
+          "weight": 126
+        },
+        "yac": {
+          "mean": 5.646963660584999,
+          "weight": 93
+        },
+        "airYards": {
+          "mean": 10.835550748977436,
+          "weight": 126
+        },
+        "cushion": {
+          "mean": 5.831895485381668,
+          "weight": 126
+        }
+      }
+    },
+    "00-0038544": {
+      "name": "Quentin Johnston",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.7448543699170758,
+          "weight": 25
+        },
+        "yac": {
+          "mean": 6.108150176119181,
+          "weight": 11
+        },
+        "airYards": {
+          "mean": 12.077084859484133,
+          "weight": 25
+        },
+        "cushion": {
+          "mean": 5.9776187684368365,
+          "weight": 25
+        }
+      }
+    },
+    "00-0038559": {
+      "name": "Michael Wilson",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.72596088524691,
+          "weight": 88
+        },
+        "yac": {
+          "mean": 3.4397645490737925,
+          "weight": 51
+        },
+        "airYards": {
+          "mean": 11.089727087114339,
+          "weight": 88
+        },
+        "cushion": {
+          "mean": 6.027263911593376,
+          "weight": 88
+        }
+      }
+    },
+    "00-0038606": {
+      "name": "Parker Washington",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.4632980791000887,
+          "weight": 76
+        },
+        "yac": {
+          "mean": 5.387573750988174,
+          "weight": 42
+        },
+        "airYards": {
+          "mean": 13.28075952813067,
+          "weight": 76
+        },
+        "cushion": {
+          "mean": 6.142050764285639,
+          "weight": 76
+        }
+      }
+    },
+    "00-0038618": {
+      "name": "Xavier Hutchinson",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.987318769529175,
+          "weight": 68
+        },
+        "yac": {
+          "mean": 4.96544790548713,
+          "weight": 36
+        },
+        "airYards": {
+          "mean": 11.980707899512847,
+          "weight": 68
+        },
+        "cushion": {
+          "mean": 6.161210909375014,
+          "weight": 68
+        }
+      }
+    },
+    "00-0038621": {
+      "name": "DeMario Douglas",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.36759574798067,
+          "weight": 41
+        },
+        "yac": {
+          "mean": 4.821194196154658,
+          "weight": 27
+        },
+        "airYards": {
+          "mean": 11.554363272713807,
+          "weight": 41
+        },
+        "cushion": {
+          "mean": 6.122745591148931,
+          "weight": 41
+        }
+      }
+    },
+    "00-0038933": {
+      "name": "Dalton Kincaid",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.13988989981899,
+          "weight": 40
+        },
+        "yac": {
+          "mean": 5.226495815764704,
+          "weight": 31
+        },
+        "airYards": {
+          "mean": 8.595748198847263,
+          "weight": 40
+        },
+        "cushion": {
+          "mean": 5.839649676844316,
+          "weight": 40
+        }
+      }
+    },
+    "00-0038996": {
+      "name": "Tucker Kraft",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.335650605746723,
+          "weight": 51
+        },
+        "yac": {
+          "mean": 5.444547594017299,
+          "weight": 36
+        },
+        "airYards": {
+          "mean": 5.571117178723196,
+          "weight": 51
+        },
+        "cushion": {
+          "mean": 5.632850641103152,
+          "weight": 51
+        }
+      }
+    },
+    "00-0039064": {
+      "name": "Zay Flowers",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.157788089835261,
+          "weight": 98
+        },
+        "yac": {
+          "mean": 7.471841403807396,
+          "weight": 66
+        },
+        "airYards": {
+          "mean": 7.640696229839399,
+          "weight": 98
+        },
+        "cushion": {
+          "mean": 6.339666688366531,
+          "weight": 98
+        }
+      }
+    },
+    "00-0039065": {
+      "name": "Sam LaPorta",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.492929729208057,
+          "weight": 61
+        },
+        "yac": {
+          "mean": 5.532729265659949,
+          "weight": 41
+        },
+        "airYards": {
+          "mean": 7.020085703545922,
+          "weight": 61
+        },
+        "cushion": {
+          "mean": 5.799744913052846,
+          "weight": 61
+        }
+      }
+    },
+    "00-0039066": {
+      "name": "Michael Mayer",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.1130432309267175,
+          "weight": 43
+        },
+        "yac": {
+          "mean": 5.427109642320853,
+          "weight": 34
+        },
+        "airYards": {
+          "mean": 6.165998304797423,
+          "weight": 43
+        },
+        "cushion": {
+          "mean": 5.628247788890768,
+          "weight": 43
+        }
+      }
+    },
+    "00-0039075": {
+      "name": "Puka Nacua",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.1251846891877837,
+          "weight": 93
+        },
+        "yac": {
+          "mean": 5.184710368363969,
+          "weight": 70
+        },
+        "airYards": {
+          "mean": 8.269443567950262,
+          "weight": 93
+        },
+        "cushion": {
+          "mean": 6.192576133490708,
+          "weight": 93
+        }
+      }
+    },
+    "00-0039146": {
+      "name": "Jayden Reed",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.098329046650873,
+          "weight": 7
+        },
+        "yac": {
+          "mean": 4.405441644946422,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 8.762253357531764,
+          "weight": 7
+        },
+        "cushion": {
+          "mean": 6.315770406697551,
+          "weight": 7
+        }
+      }
+    },
+    "00-0039337": {
+      "name": "Malik Nabers",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.007224842645439,
+          "weight": 114
+        },
+        "yac": {
+          "mean": 4.375233555716741,
+          "weight": 77
+        },
+        "airYards": {
+          "mean": 11.448063937401447,
+          "weight": 114
+        },
+        "cushion": {
+          "mean": 6.476976604287201,
+          "weight": 114
+        }
+      }
+    },
+    "00-0039424": {
+      "name": "Devaughn Vele",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.559186558083815,
+          "weight": 68
+        },
+        "yac": {
+          "mean": 3.579877661193908,
+          "weight": 46
+        },
+        "airYards": {
+          "mean": 10.22978684688127,
+          "weight": 68
+        },
+        "cushion": {
+          "mean": 5.957726094020301,
+          "weight": 68
+        }
+      }
+    },
+    "00-0039491": {
+      "name": "Jalen Coker",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.129778162769366,
+          "weight": 69
+        },
+        "yac": {
+          "mean": 5.390512121178795,
+          "weight": 47
+        },
+        "airYards": {
+          "mean": 9.706412991726967,
+          "weight": 69
+        },
+        "cushion": {
+          "mean": 6.442869314234362,
+          "weight": 69
+        }
+      }
+    },
+    "00-0039739": {
+      "name": "Roman Wilson",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.7456207787915203,
+          "weight": 30
+        },
+        "yac": {
+          "mean": 5.115111379043363,
+          "weight": 17
+        },
+        "airYards": {
+          "mean": 13.717731588499383,
+          "weight": 30
+        },
+        "cushion": {
+          "mean": 6.2009219719673165,
+          "weight": 30
+        }
+      }
+    },
+    "00-0039880": {
+      "name": "Malik Washington",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.992228056971342,
+          "weight": 48
+        },
+        "yac": {
+          "mean": 4.756356469414679,
+          "weight": 31
+        },
+        "airYards": {
+          "mean": 10.148460720767437,
+          "weight": 48
+        },
+        "cushion": {
+          "mean": 6.144176975916547,
+          "weight": 48
+        }
+      }
+    },
+    "00-0039894": {
+      "name": "Xavier Worthy",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.273918631503148,
+          "weight": 45
+        },
+        "yac": {
+          "mean": 4.8865151995734095,
+          "weight": 31
+        },
+        "airYards": {
+          "mean": 8.453845289867479,
+          "weight": 45
+        },
+        "cushion": {
+          "mean": 6.210379604455699,
+          "weight": 45
+        }
+      }
+    },
+    "00-0039915": {
+      "name": "Ladd McConkey",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8502094859137137,
+          "weight": 48
+        },
+        "yac": {
+          "mean": 4.331413399580075,
+          "weight": 32
+        },
+        "airYards": {
+          "mean": 11.313460720767436,
+          "weight": 48
+        },
+        "cushion": {
+          "mean": 6.306645861197932,
+          "weight": 48
+        }
+      }
+    },
+    "00-0040124": {
+      "name": "Tetairoa McMillan",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.842815907143692,
+          "weight": 109
+        },
+        "yac": {
+          "mean": 4.378645219156551,
+          "weight": 71
+        },
+        "airYards": {
+          "mean": 10.951485473187834,
+          "weight": 109
+        },
+        "cushion": {
+          "mean": 5.764229275263725,
+          "weight": 109
+        }
+      }
+    },
+    "00-0040128": {
+      "name": "Tyler Warren",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.2925619029423614,
+          "weight": 73
+        },
+        "yac": {
+          "mean": 4.856115454914704,
+          "weight": 48
+        },
+        "airYards": {
+          "mean": 5.7974804141317104,
+          "weight": 73
+        },
+        "cushion": {
+          "mean": 5.908953342787668,
+          "weight": 73
+        }
+      }
+    },
+    "00-0040129": {
+      "name": "Emeka Egbuka",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.0110277453195886,
+          "weight": 77
+        },
+        "yac": {
+          "mean": 3.9238807196640595,
+          "weight": 48
+        },
+        "airYards": {
+          "mean": 9.861221180740898,
+          "weight": 77
+        },
+        "cushion": {
+          "mean": 6.705170349126029,
+          "weight": 77
+        }
+      }
+    },
+    "00-0040134": {
+      "name": "Pat Bryant",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.9629546552650017,
+          "weight": 32
+        },
+        "yac": {
+          "mean": 3.926258170948657,
+          "weight": 24
+        },
+        "airYards": {
+          "mean": 10.586845009074413,
+          "weight": 32
+        },
+        "cushion": {
+          "mean": 6.191660447317725,
+          "weight": 32
+        }
+      }
+    },
+    "00-0040584": {
+      "name": "Gunnar Helm",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.426814989655273,
+          "weight": 24
+        },
+        "yac": {
+          "mean": 5.134678293738292,
+          "weight": 17
+        },
+        "airYards": {
+          "mean": 5.740497298270895,
+          "weight": 24
+        },
+        "cushion": {
+          "mean": 5.8326753007226655,
+          "weight": 24
+        }
+      }
+    },
+    "00-0040667": {
+      "name": "Matthew Golden",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.715275969461929,
+          "weight": 121
+        },
+        "yac": {
+          "mean": 5.23307383735767,
+          "weight": 69
+        },
+        "airYards": {
+          "mean": 14.530804653976565,
+          "weight": 121
+        },
+        "cushion": {
+          "mean": 6.024244593952083,
+          "weight": 121
+        }
+      }
+    },
+    "00-0040727": {
+      "name": "Tre Harris",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.860273690213365,
+          "weight": 38
+        },
+        "yac": {
+          "mean": 4.281214785743531,
+          "weight": 26
+        },
+        "airYards": {
+          "mean": 10.407691312238619,
+          "weight": 38
+        },
+        "cushion": {
+          "mean": 6.39408537090865,
+          "weight": 38
+        }
+      }
+    },
+    "00-0040735": {
+      "name": "Luther Burden III",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.0886296627751437,
+          "weight": 80
+        },
+        "yac": {
+          "mean": 5.937706408886491,
+          "weight": 55
+        },
+        "airYards": {
+          "mean": 7.302429549579278,
+          "weight": 80
+        },
+        "cushion": {
+          "mean": 6.426010173150387,
+          "weight": 80
+        }
+      }
+    },
+    "00-0041438": {
+      "name": "Carnell Tate",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.9705687152488025,
+          "weight": 85
+        },
+        "yac": {
+          "mean": 6.478187017876419,
+          "weight": 56
+        },
+        "airYards": {
+          "mean": 11.707030111429853,
+          "weight": 85
+        },
+        "cushion": {
+          "mean": 6.146634272968377,
+          "weight": 85
+        }
+      }
+    },
+    "00-0041523": {
+      "name": "Caleb Douglas",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8195724299902856,
+          "weight": 54
+        },
+        "yac": {
+          "mean": 4.421194196154658,
+          "weight": 27
+        },
+        "airYards": {
+          "mean": 13.943287102628652,
+          "weight": 54
+        },
+        "cushion": {
+          "mean": 5.92244089560114,
+          "weight": 54
+        }
+      }
+    },
+    "00-0041547": {
+      "name": "KC Concepcion",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.2552022446040696,
+          "weight": 76
+        },
+        "yac": {
+          "mean": 5.421590946013717,
+          "weight": 50
+        },
+        "airYards": {
+          "mean": 8.569807147178292,
+          "weight": 76
+        },
+        "cushion": {
+          "mean": 6.88412041386264,
+          "weight": 76
+        }
+      }
+    },
+    "00-0033090": {
+      "name": "Hunter Henry",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.6094626539098065,
+          "weight": 33
+        },
+        "yac": {
+          "mean": 5.34574976937587,
+          "weight": 27
+        },
+        "airYards": {
+          "mean": 5.870875940113868,
+          "weight": 33
+        },
+        "cushion": {
+          "mean": 5.595225394826012,
+          "weight": 33
+        }
+      }
+    },
+    "00-0035659": {
+      "name": "Terry McLaurin",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.6738154588659744,
+          "weight": 18
+        },
+        "yac": {
+          "mean": 4.52376143932812,
+          "weight": 8
+        },
+        "airYards": {
+          "mean": 13.659376937037555,
+          "weight": 18
+        },
+        "cushion": {
+          "mean": 6.055586791581068,
+          "weight": 18
+        }
+      }
+    },
+    "00-0036550": {
+      "name": "Rashod Bateman",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8032469018304926,
+          "weight": 26
+        },
+        "yac": {
+          "mean": 3.6951113790433627,
+          "weight": 17
+        },
+        "airYards": {
+          "mean": 13.265700010675777,
+          "weight": 26
+        },
+        "cushion": {
+          "mean": 6.3619848803301045,
+          "weight": 26
+        }
+      }
+    },
+    "00-0036613": {
+      "name": "Jaylen Waddle",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.3285012999129195,
+          "weight": 67
+        },
+        "yac": {
+          "mean": 4.024937774974311,
+          "weight": 41
+        },
+        "airYards": {
+          "mean": 10.93831733817302,
+          "weight": 67
+        },
+        "cushion": {
+          "mean": 6.438087204636766,
+          "weight": 67
+        }
+      }
+    },
+    "00-0036626": {
+      "name": "Dyami Brown",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.934108044167496,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 4.2169571548090214,
+          "weight": 4
+        },
+        "airYards": {
+          "mean": 10.206700025926889,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 6.215340832618179,
+          "weight": 6
+        }
+      }
+    },
+    "00-0036900": {
+      "name": "Ja'Marr Chase",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.9599706114372872,
+          "weight": 125
+        },
+        "yac": {
+          "mean": 5.086555668733835,
+          "weight": 84
+        },
+        "airYards": {
+          "mean": 10.972359401225388,
+          "weight": 125
+        },
+        "cushion": {
+          "mean": 6.0862530009216345,
+          "weight": 125
+        }
+      }
+    },
+    "00-0037545": {
+      "name": "Rashid Shaheed",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.970348153805173,
+          "weight": 14
+        },
+        "yac": {
+          "mean": 4.806511439328119,
+          "weight": 8
+        },
+        "airYards": {
+          "mean": 12.398354561953475,
+          "weight": 14
+        },
+        "cushion": {
+          "mean": 6.392575151907296,
+          "weight": 14
+        }
+      }
+    },
+    "00-0038393": {
+      "name": "Dontayvion Wicks",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.969596292522419,
+          "weight": 24
+        },
+        "yac": {
+          "mean": 4.198307607938825,
+          "weight": 15
+        },
+        "airYards": {
+          "mean": 11.645743761343013,
+          "weight": 24
+        },
+        "cushion": {
+          "mean": 6.213721523492342,
+          "weight": 24
+        }
+      }
+    },
+    "00-0038563": {
+      "name": "Tre Tucker",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.7139977702124543,
+          "weight": 64
+        },
+        "yac": {
+          "mean": 4.399097842017042,
+          "weight": 34
+        },
+        "airYards": {
+          "mean": 14.543941671708005,
+          "weight": 64
+        },
+        "cushion": {
+          "mean": 6.216269393327541,
+          "weight": 64
+        }
+      }
+    },
+    "00-0038608": {
+      "name": "Kayshon Boutte",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.691467000705896,
+          "weight": 15
+        },
+        "yac": {
+          "mean": 4.78596327555059,
+          "weight": 10
+        },
+        "airYards": {
+          "mean": 13.990165233172888,
+          "weight": 15
+        },
+        "cushion": {
+          "mean": 6.084072295367152,
+          "weight": 15
+        }
+      }
+    },
+    "00-0038728": {
+      "name": "Jared Wayne",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.946042349698253,
+          "weight": 7
+        },
+        "yac": {
+          "mean": 4.90795463450367,
+          "weight": 2
+        },
+        "airYards": {
+          "mean": 12.61492002419843,
+          "weight": 7
+        },
+        "cushion": {
+          "mean": 6.208486456080267,
+          "weight": 7
+        }
+      }
+    },
+    "00-0038994": {
+      "name": "Jordan Addison",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.87323316118873,
+          "weight": 38
+        },
+        "yac": {
+          "mean": 4.981304769872681,
+          "weight": 22
+        },
+        "airYards": {
+          "mean": 12.422473920934271,
+          "weight": 38
+        },
+        "cushion": {
+          "mean": 6.186284166089374,
+          "weight": 38
+        }
+      }
+    },
+    "00-0038997": {
+      "name": "Josh Downs",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.7856857682077565,
+          "weight": 70
+        },
+        "yac": {
+          "mean": 4.1836902312253255,
+          "weight": 44
+        },
+        "airYards": {
+          "mean": 10.136843594397133,
+          "weight": 70
+        },
+        "cushion": {
+          "mean": 6.244478700413874,
+          "weight": 70
+        }
+      }
+    },
+    "00-0039067": {
+      "name": "Rashee Rice",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.4907601303159734,
+          "weight": 54
+        },
+        "yac": {
+          "mean": 6.3237563551822875,
+          "weight": 40
+        },
+        "airYards": {
+          "mean": 6.189738715531878,
+          "weight": 54
+        },
+        "cushion": {
+          "mean": 6.151807719253679,
+          "weight": 54
+        }
+      }
+    },
+    "00-0039410": {
+      "name": "Ryan Flournoy",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.061094816538646,
+          "weight": 40
+        },
+        "yac": {
+          "mean": 4.184340959552079,
+          "weight": 28
+        },
+        "airYards": {
+          "mean": 6.970079174228676,
+          "weight": 40
+        },
+        "cushion": {
+          "mean": 6.443822733273118,
+          "weight": 40
+        }
+      }
+    },
+    "00-0039451": {
+      "name": "Isaiah Williams",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.0527004854249853,
+          "weight": 13
+        },
+        "yac": {
+          "mean": 4.65596327555059,
+          "weight": 10
+        },
+        "airYards": {
+          "mean": 6.329704779189354,
+          "weight": 13
+        },
+        "cushion": {
+          "mean": 6.35597403005321,
+          "weight": 13
+        }
+      }
+    },
+    "00-0039890": {
+      "name": "Adonai Mitchell",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.584290980453528,
+          "weight": 42
+        },
+        "yac": {
+          "mean": 4.06694811373724,
+          "weight": 17
+        },
+        "airYards": {
+          "mean": 16.979076007259533,
+          "weight": 42
+        },
+        "cushion": {
+          "mean": 6.210917052020961,
+          "weight": 42
+        }
+      }
+    },
+    "00-0039893": {
+      "name": "Brian Thomas Jr.",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.772323958988692,
+          "weight": 9
+        },
+        "yac": {
+          "mean": 4.426013073517851,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 12.693164727233908,
+          "weight": 9
+        },
+        "cushion": {
+          "mean": 6.236483004166686,
+          "weight": 9
+        }
+      }
+    },
+    "00-0039901": {
+      "name": "Keon Coleman",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.9099470747885663,
+          "weight": 25
+        },
+        "yac": {
+          "mean": 4.180597207316172,
+          "weight": 19
+        },
+        "airYards": {
+          "mean": 11.389509101908377,
+          "weight": 25
+        },
+        "cushion": {
+          "mean": 5.937488049482588,
+          "weight": 25
+        }
+      }
+    },
+    "00-0040138": {
+      "name": "Jaylin Noel",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.2345127502554707,
+          "weight": 10
+        },
+        "yac": {
+          "mean": 4.5621173045559145,
+          "weight": 6
+        },
+        "airYards": {
+          "mean": 8.821322242387582,
+          "weight": 10
+        },
+        "cushion": {
+          "mean": 6.326961388194464,
+          "weight": 10
+        }
+      }
+    },
+    "00-0040663": {
+      "name": "Harold Fannin Jr.",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 4.2873746375601565,
+          "weight": 73
+        },
+        "yac": {
+          "mean": 6.037117659691681,
+          "weight": 55
+        },
+        "airYards": {
+          "mean": 6.1664927598107235,
+          "weight": 73
+        },
+        "cushion": {
+          "mean": 5.824907845167544,
+          "weight": 73
+        }
+      }
+    },
+    "00-0040669": {
+      "name": "Isaac TeSlaa",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.012946133741356,
+          "weight": 18
+        },
+        "yac": {
+          "mean": 4.16526143932812,
+          "weight": 8
+        },
+        "airYards": {
+          "mean": 13.470146167806787,
+          "weight": 18
+        },
+        "cushion": {
+          "mean": 6.385586791581068,
+          "weight": 18
+        }
+      }
+    },
+    "00-0040737": {
+      "name": "Terrance Ferguson",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.281168907044379,
+          "weight": 9
+        },
+        "yac": {
+          "mean": 4.99892727350464,
+          "weight": 6
+        },
+        "airYards": {
+          "mean": 6.623877267333447,
+          "weight": 9
+        },
+        "cushion": {
+          "mean": 5.936972387871654,
+          "weight": 9
+        }
+      }
+    },
+    "00-0041037": {
+      "name": "Denzel Boston",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.4683199331712125,
+          "weight": 53
+        },
+        "yac": {
+          "mean": 4.945174292885413,
+          "weight": 28
+        },
+        "airYards": {
+          "mean": 13.5972754157865,
+          "weight": 53
+        },
+        "cushion": {
+          "mean": 5.982517522490807,
+          "weight": 53
+        }
+      }
+    },
+    "00-0041042": {
+      "name": "Malachi Fields",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.4105387331958363,
+          "weight": 45
+        },
+        "yac": {
+          "mean": 5.546087403394604,
+          "weight": 19
+        },
+        "airYards": {
+          "mean": 13.514788686093894,
+          "weight": 45
+        },
+        "cushion": {
+          "mean": 6.175565401317797,
+          "weight": 45
+        }
+      }
+    },
+    "00-0041048": {
+      "name": "Ted Hurst III",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.6971279312784966,
+          "weight": 35
+        },
+        "yac": {
+          "mean": 3.924714854374996,
+          "weight": 19
+        },
+        "airYards": {
+          "mean": 13.23939070611573,
+          "weight": 35
+        },
+        "cushion": {
+          "mean": 6.124145224360957,
+          "weight": 35
+        }
+      }
+    },
+    "00-0041489": {
+      "name": "Germie Bernard",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.3747925642150247,
+          "weight": 49
+        },
+        "yac": {
+          "mean": 5.461947127957087,
+          "weight": 35
+        },
+        "airYards": {
+          "mean": 5.95497895373643,
+          "weight": 49
+        },
+        "cushion": {
+          "mean": 6.144203417537681,
+          "weight": 49
+        }
+      }
+    },
+    "00-0031610": {
+      "name": "Darren Waller",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.167558140442179,
+          "weight": 24
+        },
+        "yac": {
+          "mean": 4.588942424857841,
+          "weight": 16
+        },
+        "airYards": {
+          "mean": 8.541434798270892,
+          "weight": 24
+        },
+        "cushion": {
+          "mean": 5.688330845835448,
+          "weight": 24
+        }
+      }
+    },
+    "00-0033110": {
+      "name": "Tyler Higbee",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.182784334005492,
+          "weight": 37
+        },
+        "yac": {
+          "mean": 4.9738747480217835,
+          "weight": 22
+        },
+        "airYards": {
+          "mean": 7.647242523214857,
+          "weight": 37
+        },
+        "cushion": {
+          "mean": 5.940980536769624,
+          "weight": 37
+        }
+      }
+    },
+    "00-0033908": {
+      "name": "Cooper Kupp",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.9349010516485805,
+          "weight": 20
+        },
+        "yac": {
+          "mean": 4.805787946069439,
+          "weight": 13
+        },
+        "airYards": {
+          "mean": 8.557278584392018,
+          "weight": 20
+        },
+        "cushion": {
+          "mean": 6.238617525628771,
+          "weight": 20
+        }
+      }
+    },
+    "00-0034960": {
+      "name": "Jakobi Meyers",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.977411143924289,
+          "weight": 75
+        },
+        "yac": {
+          "mean": 3.2169678173813265,
+          "weight": 47
+        },
+        "airYards": {
+          "mean": 10.653419281481646,
+          "weight": 75
+        },
+        "cushion": {
+          "mean": 6.943313274126893,
+          "weight": 75
+        }
+      }
+    },
+    "00-0036252": {
+      "name": "Michael Pittman",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8223282845896964,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 4.501778163915435,
+          "weight": 2
+        },
+        "airYards": {
+          "mean": 9.654138489459728,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 6.199591515570195,
+          "weight": 5
+        }
+      }
+    },
+    "00-0037252": {
+      "name": "Greg Dulcich",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.1028674926289574,
+          "weight": 43
+        },
+        "yac": {
+          "mean": 5.064273593542482,
+          "weight": 31
+        },
+        "airYards": {
+          "mean": 6.709723794993502,
+          "weight": 43
+        },
+        "cushion": {
+          "mean": 5.641679075440476,
+          "weight": 43
+        }
+      }
+    },
+    "00-0037614": {
+      "name": "John Metchie III",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8392531202895492,
+          "weight": 10
+        },
+        "yac": {
+          "mean": 4.530823177652021,
+          "weight": 5
+        },
+        "airYards": {
+          "mean": 9.70021113127647,
+          "weight": 10
+        },
+        "cushion": {
+          "mean": 6.10721501138287,
+          "weight": 10
+        }
+      }
+    },
+    "00-0037805": {
+      "name": "Jeremy Ruckert",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.485148722093676,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 5.0821415241399,
+          "weight": 5
+        },
+        "airYards": {
+          "mean": 5.365839503436046,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 5.917190139601414,
+          "weight": 5
+        }
+      }
+    },
+    "00-0038041": {
+      "name": "Jake Ferguson",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.419980728649607,
+          "weight": 11
+        },
+        "yac": {
+          "mean": 4.976032536662535,
+          "weight": 6
+        },
+        "airYards": {
+          "mean": 4.852942818140452,
+          "weight": 11
+        },
+        "cushion": {
+          "mean": 5.628732291848835,
+          "weight": 11
+        }
+      }
+    },
+    "00-0038090": {
+      "name": "Skyy Moore",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.1318290704591805,
+          "weight": 7
+        },
+        "yac": {
+          "mean": 4.942013073517851,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 7.629586690865097,
+          "weight": 7
+        },
+        "cushion": {
+          "mean": 6.288012382006193,
+          "weight": 7
+        }
+      }
+    },
+    "00-0038840": {
+      "name": "Brycen Tremayne",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.825627036578818,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 4.612790488142355,
+          "weight": 4
+        },
+        "airYards": {
+          "mean": 14.275271454498318,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 6.0616094893345975,
+          "weight": 6
+        }
+      }
+    },
+    "00-0038935": {
+      "name": "Brenton Strange",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.353090728268887,
+          "weight": 33
+        },
+        "yac": {
+          "mean": 4.8757497693758705,
+          "weight": 27
+        },
+        "airYards": {
+          "mean": 7.144778379138259,
+          "weight": 33
+        },
+        "cushion": {
+          "mean": 6.026693303728704,
+          "weight": 33
+        }
+      }
+    },
+    "00-0039338": {
+      "name": "Brock Bowers",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 2.6281670007681255,
+          "weight": 77
+        },
+        "yac": {
+          "mean": 5.04613537823104,
+          "weight": 51
+        },
+        "airYards": {
+          "mean": 9.784657806407868,
+          "weight": 77
+        },
+        "cushion": {
+          "mean": 5.782169825404945,
+          "weight": 77
+        }
+      }
+    },
+    "00-0039793": {
+      "name": "AJ Barner",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.527708685184759,
+          "weight": 30
+        },
+        "yac": {
+          "mean": 6.263584727863527,
+          "weight": 18
+        },
+        "airYards": {
+          "mean": 3.390681935386016,
+          "weight": 30
+        },
+        "cushion": {
+          "mean": 5.987736455668098,
+          "weight": 30
+        }
+      }
+    },
+    "00-0039849": {
+      "name": "Marvin Harrison Jr.",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.769947187180294,
+          "weight": 19
+        },
+        "yac": {
+          "mean": 4.0225103993891995,
+          "weight": 12
+        },
+        "airYards": {
+          "mean": 11.313103717147278,
+          "weight": 19
+        },
+        "cushion": {
+          "mean": 6.373712051502285,
+          "weight": 19
+        }
+      }
+    },
+    "00-0039919": {
+      "name": "Rome Odunze",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.723448867214986,
+          "weight": 62
+        },
+        "yac": {
+          "mean": 4.53733038835387,
+          "weight": 39
+        },
+        "airYards": {
+          "mean": 15.537911433756806,
+          "weight": 62
+        },
+        "cushion": {
+          "mean": 6.153398271425452,
+          "weight": 62
+        }
+      }
+    },
+    "00-0040590": {
+      "name": "Konata Mumpfield",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8127600646322555,
+          "weight": 20
+        },
+        "yac": {
+          "mean": 4.371787946069439,
+          "weight": 13
+        },
+        "airYards": {
+          "mean": 12.739421441534875,
+          "weight": 20
+        },
+        "cushion": {
+          "mean": 6.091840123226369,
+          "weight": 20
+        }
+      }
+    },
+    "00-0040785": {
+      "name": "Dohnte Meyers",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.3416509525444265,
+          "weight": 14
+        },
+        "yac": {
+          "mean": 4.911439466026781,
+          "weight": 10
+        },
+        "airYards": {
+          "mean": 7.770172743771656,
+          "weight": 14
+        },
+        "cushion": {
+          "mean": 6.253393813879127,
+          "weight": 14
+        }
+      }
+    },
+    "00-0041032": {
+      "name": "Kenyon Sadiq",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.56666409725892,
+          "weight": 8
+        },
+        "yac": {
+          "mean": 5.467416317773752,
+          "weight": 7
+        },
+        "airYards": {
+          "mean": 7.866619596541788,
+          "weight": 8
+        },
+        "cushion": {
+          "mean": 5.81085138652197,
+          "weight": 8
+        }
+      }
+    },
+    "00-0041525": {
+      "name": "Chris Bell",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.5869079214679647,
+          "weight": 27
+        },
+        "yac": {
+          "mean": 5.2365316863722775,
+          "weight": 14
+        },
+        "airYards": {
+          "mean": 11.289537153227899,
+          "weight": 27
+        },
+        "cushion": {
+          "mean": 6.084165623037652,
+          "weight": 27
+        }
+      }
+    },
+    "00-0032951": {
+      "name": "Laquon Treadwell",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.7653947128547682,
+          "weight": 26
+        },
+        "yac": {
+          "mean": 4.153922990720104,
+          "weight": 14
+        },
+        "airYards": {
+          "mean": 12.048935304793424,
+          "weight": 26
+        },
+        "cushion": {
+          "mean": 6.399062802408026,
+          "weight": 26
+        }
+      }
+    },
+    "00-0033921": {
+      "name": "Chris Godwin Jr.",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.4241694268546685,
+          "weight": 33
+        },
+        "yac": {
+          "mean": 4.691826501329541,
+          "weight": 23
+        },
+        "airYards": {
+          "mean": 5.945214642999426,
+          "weight": 33
+        },
+        "cushion": {
+          "mean": 6.5589793265269325,
+          "weight": 33
+        }
+      }
+    },
+    "00-0035021": {
+      "name": "Ashton Dulin",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.9576312154303643,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 4.5805845020892795,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 9.183128597355461,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 6.248505011722657,
+          "weight": 6
+        }
+      }
+    },
+    "00-0037816": {
+      "name": "Romeo Doubs",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.710419417584713,
+          "weight": 16
+        },
+        "yac": {
+          "mean": 4.186201370788685,
+          "weight": 10
+        },
+        "airYards": {
+          "mean": 12.336408348457354,
+          "weight": 16
+        },
+        "cushion": {
+          "mean": 5.95309494146414,
+          "weight": 16
+        }
+      }
+    },
+    "00-0038104": {
+      "name": "Tyquan Thornton",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8078885162685063,
+          "weight": 8
+        },
+        "yac": {
+          "mean": 5.332174529003373,
+          "weight": 5
+        },
+        "airYards": {
+          "mean": 13.625237522686028,
+          "weight": 8
+        },
+        "cushion": {
+          "mean": 6.114085820373795,
+          "weight": 8
+        }
+      }
+    },
+    "00-0038558": {
+      "name": "Darnell Washington",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.1994719969654692,
+          "weight": 16
+        },
+        "yac": {
+          "mean": 5.807124676028008,
+          "weight": 10
+        },
+        "airYards": {
+          "mean": 6.740246397694526,
+          "weight": 16
+        },
+        "cushion": {
+          "mean": 5.769961494678157,
+          "weight": 16
+        }
+      }
+    },
+    "00-0038839": {
+      "name": "Mitchell Tinsley",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.6410284034283134,
+          "weight": 7
+        },
+        "yac": {
+          "mean": 4.42458450208928,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 12.924253357531764,
+          "weight": 7
+        },
+        "cushion": {
+          "mean": 6.121671641265452,
+          "weight": 7
+        }
+      }
+    },
+    "00-0040024": {
+      "name": "Darius Cooper",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.7599184597983357,
+          "weight": 31
+        },
+        "yac": {
+          "mean": 3.814899057180551,
+          "weight": 13
+        },
+        "airYards": {
+          "mean": 14.325994881101959,
+          "weight": 31
+        },
+        "cushion": {
+          "mean": 6.019312399816578,
+          "weight": 31
+        }
+      }
+    },
+    "00-0040126": {
+      "name": "Colston Loveland",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.197344058251886,
+          "weight": 48
+        },
+        "yac": {
+          "mean": 4.98686306864338,
+          "weight": 32
+        },
+        "airYards": {
+          "mean": 6.654391313297653,
+          "weight": 48
+        },
+        "cushion": {
+          "mean": 5.866498798676068,
+          "weight": 48
+        }
+      }
+    },
+    "00-0040189": {
+      "name": "Oronde Gadsden II",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.2388481037933627,
+          "weight": 18
+        },
+        "yac": {
+          "mean": 4.696649697626141,
+          "weight": 13
+        },
+        "airYards": {
+          "mean": 5.6648428286411,
+          "weight": 18
+        },
+        "cushion": {
+          "mean": 5.691860587053735,
+          "weight": 18
+        }
+      }
+    },
+    "00-0040867": {
+      "name": "Makai Lemon",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.9288149948962077,
+          "weight": 56
+        },
+        "yac": {
+          "mean": 3.6518374306073906,
+          "weight": 39
+        },
+        "airYards": {
+          "mean": 7.305996880671508,
+          "weight": 56
+        },
+        "cushion": {
+          "mean": 6.454639519406719,
+          "weight": 56
+        }
+      }
+    },
+    "00-0041040": {
+      "name": "Antonio Williams",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.9072492406868458,
+          "weight": 32
+        },
+        "yac": {
+          "mean": 4.527316491790861,
+          "weight": 20
+        },
+        "airYards": {
+          "mean": 10.455595009074411,
+          "weight": 32
+        },
+        "cushion": {
+          "mean": 6.091235447317725,
+          "weight": 32
+        }
+      }
+    },
+    "00-0041067": {
+      "name": "Bryce Lance",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.7155811311393876,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 4.516377502215903,
+          "weight": 1
+        },
+        "airYards": {
+          "mean": 14.744907720228959,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 6.117561440382226,
+          "weight": 5
+        }
+      }
+    },
+    "00-0036309": {
+      "name": "Darnell Mooney",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.918641543918081,
+          "weight": 22
+        },
+        "yac": {
+          "mean": 4.815652758285251,
+          "weight": 7
+        },
+        "airYards": {
+          "mean": 18.66479334543255,
+          "weight": 22
+        },
+        "cushion": {
+          "mean": 6.262648921583351,
+          "weight": 22
+        }
+      }
+    },
+    "00-0036407": {
+      "name": "Jerry Jeudy",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.710396830104035,
+          "weight": 15
+        },
+        "yac": {
+          "mean": 3.8167614393281193,
+          "weight": 8
+        },
+        "airYards": {
+          "mean": 13.429730450564193,
+          "weight": 15
+        },
+        "cushion": {
+          "mean": 6.01213756343242,
+          "weight": 15
+        }
+      }
+    },
+    "00-0036970": {
+      "name": "Kyle Pitts",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.282359023804761,
+          "weight": 51
+        },
+        "yac": {
+          "mean": 4.787564187775399,
+          "weight": 34
+        },
+        "airYards": {
+          "mean": 6.115693449909636,
+          "weight": 51
+        },
+        "cushion": {
+          "mean": 5.536203660523211,
+          "weight": 51
+        }
+      }
+    },
+    "00-0037742": {
+      "name": "Treylon Burks",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.840058728393854,
+          "weight": 16
+        },
+        "yac": {
+          "mean": 4.5114745749542635,
+          "weight": 9
+        },
+        "airYards": {
+          "mean": 13.344325015124019,
+          "weight": 16
+        },
+        "cushion": {
+          "mean": 6.209206052575251,
+          "weight": 16
+        }
+      }
+    },
+    "00-0037809": {
+      "name": "Chig Okonkwo",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.423673233103228,
+          "weight": 52
+        },
+        "yac": {
+          "mean": 5.381200551411763,
+          "weight": 34
+        },
+        "airYards": {
+          "mean": 6.1857652257444755,
+          "weight": 52
+        },
+        "cushion": {
+          "mean": 6.012576603149933,
+          "weight": 52
+        }
+      }
+    },
+    "00-0038640": {
+      "name": "Jalen Brooks",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.4831752921956283,
+          "weight": 13
+        },
+        "yac": {
+          "mean": 4.92458450208928,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 14.695419064903641,
+          "weight": 13
+        },
+        "cushion": {
+          "mean": 6.032238805466922,
+          "weight": 13
+        }
+      }
+    },
+    "00-0040215": {
+      "name": "Gavin Bartholomew",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.37379029664209,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 5.339979361977739,
+          "weight": 5
+        },
+        "airYards": {
+          "mean": 5.406136681762042,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 5.664505884828269,
+          "weight": 6
+        }
+      }
+    },
+    "00-0040563": {
+      "name": "Efton Chism III",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.089518108460403,
+          "weight": 16
+        },
+        "yac": {
+          "mean": 3.738945905811166,
+          "weight": 15
+        },
+        "airYards": {
+          "mean": 9.333075015124018,
+          "weight": 16
+        },
+        "cushion": {
+          "mean": 6.190803274797472,
+          "weight": 16
+        }
+      }
+    },
+    "00-0040782": {
+      "name": "Isaiah Bond",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.2630580295560305,
+          "weight": 7
+        },
+        "yac": {
+          "mean": 4.748298787803565,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 13.55892002419843,
+          "weight": 7
+        },
+        "cushion": {
+          "mean": 6.231424727685205,
+          "weight": 7
+        }
+      }
+    },
+    "00-0041070": {
+      "name": "Reggie Virgil",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.4626470001253984,
+          "weight": 10
+        },
+        "yac": {
+          "mean": 6.873901599253466,
+          "weight": 4
+        },
+        "airYards": {
+          "mean": 13.307433353498691,
+          "weight": 10
+        },
+        "cushion": {
+          "mean": 6.067432402687217,
+          "weight": 10
+        }
+      }
+    },
+    "00-0041100": {
+      "name": "Josh Cameron",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.740037086385209,
+          "weight": 31
+        },
+        "yac": {
+          "mean": 5.025209151462496,
+          "weight": 18
+        },
+        "airYards": {
+          "mean": 8.017789752896832,
+          "weight": 31
+        },
+        "cushion": {
+          "mean": 6.174400450131044,
+          "weight": 31
+        }
+      }
+    },
+    "00-0041395": {
+      "name": "Eli Raridon",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.2078256213530802,
+          "weight": 11
+        },
+        "yac": {
+          "mean": 5.248480909829408,
+          "weight": 8
+        },
+        "airYards": {
+          "mean": 7.23820597603519,
+          "weight": 11
+        },
+        "cushion": {
+          "mean": 5.69494092494236,
+          "weight": 11
+        }
+      }
+    },
+    "00-0041529": {
+      "name": "Kevin Coleman Jr.",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.5367547398569474,
+          "weight": 13
+        },
+        "yac": {
+          "mean": 4.347234932586799,
+          "weight": 4
+        },
+        "airYards": {
+          "mean": 13.080657160141739,
+          "weight": 13
+        },
+        "cushion": {
+          "mean": 6.131430294828625,
+          "weight": 13
+        }
+      }
+    },
+    "00-0035676": {
+      "name": "A.J. Brown",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.5815605259628263,
+          "weight": 22
+        },
+        "yac": {
+          "mean": 4.25726143932812,
+          "weight": 8
+        },
+        "airYards": {
+          "mean": 14.045126678765882,
+          "weight": 22
+        },
+        "cushion": {
+          "mean": 6.1587711438055734,
+          "weight": 22
+        }
+      }
+    },
+    "00-0036244": {
+      "name": "Colby Parkinson",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.72411392824797,
+          "weight": 18
+        },
+        "yac": {
+          "mean": 5.721287747677747,
+          "weight": 14
+        },
+        "airYards": {
+          "mean": 3.704458213256485,
+          "weight": 18
+        },
+        "cushion": {
+          "mean": 5.883943757308137,
+          "weight": 18
+        }
+      }
+    },
+    "00-0037741": {
+      "name": "Jahan Dotson",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.5299086489291778,
+          "weight": 16
+        },
+        "yac": {
+          "mean": 6.29476143932812,
+          "weight": 8
+        },
+        "airYards": {
+          "mean": 13.652241681790684,
+          "weight": 16
+        },
+        "cushion": {
+          "mean": 5.942035913686361,
+          "weight": 16
+        }
+      }
+    },
+    "00-0038046": {
+      "name": "Charlie Kolar",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.2362982871517203,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 4.801978182662181,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 5.6754223960477574,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 5.847908869902896,
+          "weight": 6
+        }
+      }
+    },
+    "00-0038394": {
+      "name": "Will Mallory",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.2380491687866075,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 4.945565776269892,
+          "weight": 2
+        },
+        "airYards": {
+          "mean": 10.446850967476328,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 5.898595437067074,
+          "weight": 6
+        }
+      }
+    },
+    "00-0039530": {
+      "name": "Brevyn Spann-Ford",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.394627005761897,
+          "weight": 10
+        },
+        "yac": {
+          "mean": 4.998480909829408,
+          "weight": 8
+        },
+        "airYards": {
+          "mean": 5.836995196926034,
+          "weight": 10
+        },
+        "cushion": {
+          "mean": 5.637563685268029,
+          "weight": 10
+        }
+      }
+    },
+    "00-0040184": {
+      "name": "KeAndre Lambert-Smith",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8567556691648934,
+          "weight": 9
+        },
+        "yac": {
+          "mean": 4.272174529003372,
+          "weight": 5
+        },
+        "airYards": {
+          "mean": 9.290811786057438,
+          "weight": 9
+        },
+        "cushion": {
+          "mean": 6.203882639203183,
+          "weight": 9
+        }
+      }
+    },
+    "00-0040648": {
+      "name": "Tory Horton",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.7242377023971627,
+          "weight": 11
+        },
+        "yac": {
+          "mean": 4.502234932586799,
+          "weight": 4
+        },
+        "airYards": {
+          "mean": 9.220726334893497,
+          "weight": 11
+        },
+        "cushion": {
+          "mean": 6.216155910581554,
+          "weight": 11
+        }
+      }
+    },
+    "00-0040736": {
+      "name": "Mason Taylor",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 2.9277416573071013,
+          "weight": 22
+        },
+        "yac": {
+          "mean": 4.695400758191173,
+          "weight": 16
+        },
+        "airYards": {
+          "mean": 8.622863784822284,
+          "weight": 22
+        },
+        "cushion": {
+          "mean": 5.683398590446587,
+          "weight": 22
+        }
+      }
+    },
+    "00-0040870": {
+      "name": "Ja'Kobi Lane",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.6367377902981124,
+          "weight": 21
+        },
+        "yac": {
+          "mean": 4.210725180312495,
+          "weight": 10
+        },
+        "airYards": {
+          "mean": 14.75323449527505,
+          "weight": 21
+        },
+        "cushion": {
+          "mean": 6.048561554166685,
+          "weight": 21
+        }
+      }
+    },
+    "00-0040887": {
+      "name": "Josh Cuevas",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.4199526277671377,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 5.198589899810454,
+          "weight": 4
+        },
+        "airYards": {
+          "mean": 7.357377964974509,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 5.835329237345775,
+          "weight": 5
+        }
+      }
+    },
+    "00-0041511": {
+      "name": "Omar Cooper Jr.",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.1585055995340516,
+          "weight": 28
+        },
+        "yac": {
+          "mean": 5.568712177280089,
+          "weight": 22
+        },
+        "airYards": {
+          "mean": 7.745105565638236,
+          "weight": 28
+        },
+        "cushion": {
+          "mean": 6.260536356223308,
+          "weight": 28
+        }
+      }
+    },
+    "00-0035662": {
+      "name": "Marquise Brown",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.860199296130434,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 4.794719340386023,
+          "weight": 2
+        },
+        "airYards": {
+          "mean": 13.726446181767418,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 6.1246291095551575,
+          "weight": 5
+        }
+      }
+    },
+    "00-0039074": {
+      "name": "Davis Allen",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.2878915088315694,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 4.733312122032675,
+          "weight": 4
+        },
+        "airYards": {
+          "mean": 6.461993349589893,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 5.873111192232992,
+          "weight": 5
+        }
+      }
+    },
+    "00-0039365": {
+      "name": "Jacob Cowing",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8997191718677655,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 4.336870216374994,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 10.924907720228958,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 6.310418583239368,
+          "weight": 5
+        }
+      }
+    },
+    "00-0040170": {
+      "name": "Elic Ayomanor",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.9703707567643707,
+          "weight": 22
+        },
+        "yac": {
+          "mean": 4.770708315654065,
+          "weight": 11
+        },
+        "airYards": {
+          "mean": 10.008460012099215,
+          "weight": 22
+        },
+        "cushion": {
+          "mean": 6.007771143805574,
+          "weight": 22
+        }
+      }
+    },
+    "00-0040172": {
+      "name": "Jordan Watkins",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.706784139449946,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 4.388298787803565,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 13.508128597355462,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 6.212355757991314,
+          "weight": 6
+        }
+      }
+    },
+    "00-0040705": {
+      "name": "Chimere Dike",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.2294886066049515,
+          "weight": 21
+        },
+        "yac": {
+          "mean": 5.053886889247445,
+          "weight": 17
+        },
+        "airYards": {
+          "mean": 8.763924150447464,
+          "weight": 21
+        },
+        "cushion": {
+          "mean": 6.375378428567451,
+          "weight": 21
+        }
+      }
+    },
+    "00-0035689": {
+      "name": "Dawson Knox",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.396705134819983,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 5.1974787886993425,
+          "weight": 4
+        },
+        "airYards": {
+          "mean": 6.235070272666814,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 5.759652545616452,
+          "weight": 5
+        }
+      }
+    },
+    "00-0036415": {
+      "name": "Van Jefferson",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.6508709137079,
+          "weight": 7
+        },
+        "yac": {
+          "mean": 4.530012366841211,
+          "weight": 5
+        },
+        "airYards": {
+          "mean": 11.65692002419843,
+          "weight": 7
+        },
+        "cushion": {
+          "mean": 6.082856826450637,
+          "weight": 7
+        }
+      }
+    },
+    "00-0036849": {
+      "name": "Tutu Atwell",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.178617321697901,
+          "weight": 10
+        },
+        "yac": {
+          "mean": 4.48947182630067,
+          "weight": 5
+        },
+        "airYards": {
+          "mean": 14.023544464609804,
+          "weight": 10
+        },
+        "cushion": {
+          "mean": 6.197649793991565,
+          "weight": 10
+        }
+      }
+    },
+    "00-0038977": {
+      "name": "Tank Dell",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8958678436082748,
+          "weight": 20
+        },
+        "yac": {
+          "mean": 5.117737672116473,
+          "weight": 12
+        },
+        "airYards": {
+          "mean": 12.263707155820587,
+          "weight": 20
+        },
+        "cushion": {
+          "mean": 6.465781564667811,
+          "weight": 20
+        }
+      }
+    },
+    "00-0040237": {
+      "name": "Tez Johnson",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.7624797984372336,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 4.567072281562494,
+          "weight": 2
+        },
+        "airYards": {
+          "mean": 14.473369258690497,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 6.259215575720571,
+          "weight": 5
+        }
+      }
+    },
+    "00-0041029": {
+      "name": "Jordyn Tyson",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.7293020911048864,
+          "weight": 30
+        },
+        "yac": {
+          "mean": 4.558310520247637,
+          "weight": 21
+        },
+        "airYards": {
+          "mean": 8.210889483236222,
+          "weight": 30
+        },
+        "cushion": {
+          "mean": 6.433073870701493,
+          "weight": 30
+        }
+      }
+    },
+    "00-0040154": {
+      "name": "Tai Felton",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.1653035949652235,
+          "weight": 17
+        },
+        "yac": {
+          "mean": 4.732694087149385,
+          "weight": 9
+        },
+        "airYards": {
+          "mean": 9.283352014519059,
+          "weight": 17
+        },
+        "cushion": {
+          "mean": 6.279448205190718,
+          "weight": 17
+        }
+      }
+    },
+    "00-0040729": {
+      "name": "Jack Bech",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.6227892924101774,
+          "weight": 16
+        },
+        "yac": {
+          "mean": 3.9814394660267802,
+          "weight": 10
+        },
+        "airYards": {
+          "mean": 9.724325015124018,
+          "weight": 16
+        },
+        "cushion": {
+          "mean": 6.2211504970196945,
+          "weight": 16
+        }
+      }
+    },
+    "00-0034837": {
+      "name": "Calvin Ridley",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.0023063830218013,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 4.23001236684121,
+          "weight": 5
+        },
+        "airYards": {
+          "mean": 12.233842883069746,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 6.251236355006239,
+          "weight": 6
+        }
+      }
+    },
+    "00-0036259": {
+      "name": "Jauan Jennings",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.766495102095107,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 4.373155930660708,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 10.623842883069747,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 6.27444531023012,
+          "weight": 6
+        }
+      }
+    },
+    "00-0036637": {
+      "name": "Noah Gray",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.1728313870186646,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 5.142263896947895,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 5.641993349589892,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 5.751807934087629,
+          "weight": 5
+        }
+      }
+    },
+    "00-0036646": {
+      "name": "Simi Fehoko",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.8220848927318296,
+          "weight": 12
+        },
+        "yac": {
+          "mean": 4.556228583057427,
+          "weight": 5
+        },
+        "airYards": {
+          "mean": 11.013190018148823,
+          "weight": 12
+        },
+        "cushion": {
+          "mean": 6.132540511220257,
+          "weight": 12
+        }
+      }
+    },
+    "00-0040187": {
+      "name": "Mitchell Evans",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.118312414212869,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 4.909168551166928,
+          "weight": 5
+        },
+        "airYards": {
+          "mean": 6.154301041897584,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 5.7320397636615645,
+          "weight": 5
+        }
+      }
+    },
+    "00-0040618": {
+      "name": "Max Hurleman",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.851286957285261,
+          "weight": 7
+        },
+        "yac": {
+          "mean": 4.207117304555915,
+          "weight": 6
+        },
+        "airYards": {
+          "mean": 10.852253357531763,
+          "weight": 7
+        },
+        "cushion": {
+          "mean": 6.2391531227469335,
+          "weight": 7
+        }
+      }
+    },
+    "00-0041116": {
+      "name": "Jack Endries",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.5334740523923642,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 5.254423233143786,
+          "weight": 4
+        },
+        "airYards": {
+          "mean": 4.721993349589893,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 5.701081117045022,
+          "weight": 5
+        }
+      }
+    },
+    "00-0041368": {
+      "name": "Harrison Wallace III",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.219471614879754,
+          "weight": 22
+        },
+        "yac": {
+          "mean": 5.877356277002547,
+          "weight": 17
+        },
+        "airYards": {
+          "mean": 6.353793345432548,
+          "weight": 22
+        },
+        "cushion": {
+          "mean": 6.285771143805573,
+          "weight": 22
+        }
+      }
+    },
+    "00-0036630": {
+      "name": "Tylan Wallace",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.077227969577726,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 4.312298787803566,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 12.368128597355462,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 6.089967698289821,
+          "weight": 6
+        }
+      }
+    },
+    "00-0036980": {
+      "name": "Elijah Moore",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.003326067607521,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 4.588870216374994,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 16.50721541253665,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 6.1861328689536546,
+          "weight": 5
+        }
+      }
+    },
+    "00-0041558": {
+      "name": "Sam Roush",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.3414990029061546,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 4.986465848464225,
+          "weight": 5
+        },
+        "airYards": {
+          "mean": 4.9343010418975854,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 5.894539763661564,
+          "weight": 5
+        }
+      }
+    },
+    "00-0038619": {
+      "name": "Andrei Iosivas",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.7518248260318017,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 4.412013073517851,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 12.10455716878403,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 6.077654265454,
+          "weight": 6
+        }
+      }
+    },
+    "00-0040522": {
+      "name": "Xavier Restrepo",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.2791718294234116,
+          "weight": 12
+        },
+        "yac": {
+          "mean": 4.412568780770344,
+          "weight": 11
+        },
+        "airYards": {
+          "mean": 5.915690018148823,
+          "weight": 12
+        },
+        "cushion": {
+          "mean": 6.192219082648829,
+          "weight": 12
+        }
+      }
+    },
+    "00-0041044": {
+      "name": "Zachariah Branch",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.1428865637318792,
+          "weight": 10
+        },
+        "yac": {
+          "mean": 4.592985339814183,
+          "weight": 5
+        },
+        "airYards": {
+          "mean": 9.856877797943136,
+          "weight": 10
+        },
+        "cushion": {
+          "mean": 6.289099069353885,
+          "weight": 10
+        }
+      }
+    },
+    "00-0030061": {
+      "name": "Zach Ertz",
+      "role": "TE",
+      "metrics": {
+        "separation": {
+          "mean": 3.353836281451998,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 4.704573956572332,
+          "weight": 5
+        },
+        "airYards": {
+          "mean": 5.5139938246191855,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 5.786222302738716,
+          "weight": 6
+        }
+      }
+    },
+    "00-0037666": {
+      "name": "Jalen Tolbert",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 2.7155371362972183,
+          "weight": 6
+        },
+        "yac": {
+          "mean": 4.298298787803565,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 13.41955716878403,
+          "weight": 6
+        },
+        "cushion": {
+          "mean": 6.230490086349523,
+          "weight": 6
+        }
+      }
+    },
+    "00-0039816": {
+      "name": "Anthony Gould",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.179589982520109,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 4.590298787803565,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 10.353369258690496,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 6.194854673464932,
+          "weight": 5
+        }
+      }
+    },
+    "00-0040009": {
+      "name": "Savion Williams",
+      "role": "WR",
+      "metrics": {
+        "separation": {
+          "mean": 3.0491018281090208,
+          "weight": 5
+        },
+        "yac": {
+          "mean": 4.6437273592321375,
+          "weight": 3
+        },
+        "airYards": {
+          "mean": 11.922600027921266,
+          "weight": 5
+        },
+        "cushion": {
+          "mean": 6.157805801284481,
+          "weight": 5
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Weekly qualified-player NGS aggregates, not individual routes or tracking frames.",
+    "Validation predictions use only weeks 1–12. Published player priors are refit through week 14 for future games, not for replaying validation weeks.",
+    "Observed separation reflects receiver, defense, route, and scheme jointly; it is not a pure receiver attribute or CB grade.",
+    "Shadow-only; does not alter live movement or outcomes."
+  ],
+  "sourceCommit": "cd984d8eec082680b826d5b5262d7c21eb6ed701338379b1d9732f04969937bf",
+  "sources": [
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_1.json",
+      "blobSha": "4c36a7d38d618b8199699e0a85df47cdc23b8f04"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_2.json",
+      "blobSha": "f46f35577ed9657a57fecf47b926d076b3abbec2"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_3.json",
+      "blobSha": "b7f0ff33311ac5a3cb0388e98affb717d3ca164f"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_4.json",
+      "blobSha": "32c54498fce6667b9cd658af710205541439a8a3"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_5.json",
+      "blobSha": "6b2c802676d799dc8b02eabccbe78ecac2998613"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_6.json",
+      "blobSha": "b64662cdaa38955c44fce6aebd59e79645d4e74f"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_7.json",
+      "blobSha": "2f4da583fd67ed2a0773af5b07af31f56d7a3280"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_8.json",
+      "blobSha": "e9c15ac5348f10b192ba3cb1b848a13b82758444"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_9.json",
+      "blobSha": "56ed6f4ee4fb962c8f208a78e252f8dd3bbde7e0"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_10.json",
+      "blobSha": "cbcc542a250cec5e4514ace86cbba262e92b39c1"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_11.json",
+      "blobSha": "5933ef3cb46cc17bd85e6ef1c1a248ee05a84ae1"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_12.json",
+      "blobSha": "325bbb42692ed118b415dfdf5235f8ffd1d27c0f"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_13.json",
+      "blobSha": "66fcaf760653d10ffffe9128ed54669cad8eb549"
+    },
+    {
+      "url": "https://github.com/sportsdataverse/nfl-ngs-raw/blob/main/ngs/statboard/receiving/2026/REG_14.json",
+      "blobSha": "1c26fcaa4a418993cab4d85cccdab5bb7abd02de"
+    }
+  ]
+}
