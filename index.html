@@ -1669,13 +1669,13 @@ function rosterQB(c,base){let p=rosterStarters(c,'QB')[0],a=p?.attrs||{},out=bas
 function positionalPolicySnapshot(p){
  const contexts=p?.positionalPolicy?.contexts||{},out={};
  for(const [key,actions] of Object.entries(contexts)){
-  if(!['run-open','run-congested','scramble-open','scramble-congested','gap-open','gap-congested','yac-open','yac-congested'].includes(key))continue;
+  if(!['run-open','run-congested','scramble-open','scramble-congested','gap-open','gap-congested','yac-open','yac-congested','option-tight','option-space'].includes(key))continue;
   out[key]={};for(const action of ['inside','outside','hold']){const r=actions[action];out[key][action]=r&&r.n>=8?Math.max(-.45,Math.min(.45,(r.mean-.5)*.9*Math.min(1,r.n/24))):0;}
  }
  return out;
 }
 function observePositionalPolicy(p,sample,snapId){
- if(!p||!['WR','TE','RB'].includes(p.pos)||!sample||!['run-open','run-congested','scramble-open','scramble-congested','gap-open','gap-congested','yac-open','yac-congested'].includes(sample.context)||!['inside','outside','hold'].includes(sample.action)||!Number.isFinite(sample.reward)||typeof snapId!=='string'||(/^(run|gap)-/.test(sample.context)&&p.pos!=='RB'))return false;
+ if(!p||!['WR','TE','RB'].includes(p.pos)||!sample||!['run-open','run-congested','scramble-open','scramble-congested','gap-open','gap-congested','yac-open','yac-congested','option-tight','option-space'].includes(sample.context)||!['inside','outside','hold'].includes(sample.action)||!Number.isFinite(sample.reward)||typeof snapId!=='string'||(/^(run|gap)-/.test(sample.context)&&p.pos!=='RB'))return false;
  const d=p.positionalPolicy??={schema:1,contexts:{},lastSnap:null};d.recentSnaps??=d.lastSnap===null?[]:[d.lastSnap];if(d.recentSnaps.includes(snapId))return false;d.recentSnaps.push(snapId);if(d.recentSnaps.length>256)d.recentSnaps.shift();d.lastSnap=snapId;
  const a=d.contexts[sample.context]??={},r=a[sample.action]??={n:0,mean:.5};r.n++;r.mean+=(Math.max(0,Math.min(1,sample.reward))-r.mean)/Math.min(35,r.n+4);return true;
 }
@@ -1852,15 +1852,27 @@ function observedCutSample(e){
   const reward=Math.max(0,Math.min(1,.40+(b.z-a.z)*.12+(end-start)*.10));return {i,context:cut.context,action:cut.action,reward};
  }return null;
 }
+function observedOptionSample(frames,i,stem,mirror,stop,step){
+ if(!Array.isArray(frames)||!Number.isInteger(i)||i<0||i>4||!Array.isArray(stem)||!Number.isFinite(stop)||!Number.isFinite(step)||step<=0)return null;
+ const end=Math.min(frames.length-1,Math.floor(stop/step)),duration=Math.ceil(.45/step);
+ for(let j=1;j+duration<=end;j++){
+  const p=frames[j]?.rx?.[i];if(!p||Math.hypot(p.x-stem[0]*mirror,p.z-stem[1])>1.0)continue;
+  const f=frames[j+duration],q=f?.rx?.[i],seen=frames[Math.max(0,j-Math.round(.12/step))];if(!q||!seen?.cv?.length||!f?.cv?.length)return null;
+  const initial=Math.min(...seen.cv.map(d=>Math.hypot(d.x-p.x,d.z-p.z))),final=Math.min(...f.cv.map(d=>Math.hypot(d.x-q.x,d.z-q.z))),dx=Math.abs(q.x)-Math.abs(p.x);
+  if(!Number.isFinite(initial)||!Number.isFinite(final))return null;
+  return {i,context:initial<3.5?'option-tight':'option-space',action:dx>.8?'outside':dx<-.8?'inside':'hold',reward:Math.max(0,Math.min(1,.5+(final-initial)*.15))};
+ }return null;
+}
 function capturePositionalExperience(e){
  const out=[];const cut=observedCutSample(e);if(cut)out.push(cut);
+ if(!scenarioInfo?.tracking&&['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','THROW AWAY','SCRAMBLE'].includes(e.result)){const stop=Math.min(e.i>=0?e.release:e.end,extended&&side!==0?ex+.24:Infinity);for(let i=0;i<5;i++){if(hot[i]!=='OPTION'||isBlocker(i)||cut?.i===i)continue;const a=plan(i),sample=observedOptionSample(sim,i,a[Math.max(1,a.length-2)],mir,stop,DT);if(sample)out.push(sample);}}
  // Train on one observed movement interval per eligible player, never on reference/forecast plays.
  if(e.result==='HANDOFF'&&Array.isArray(e.runFrames)){
   const start=e.runFrames.findIndex(f=>f.runner?.z>=0);
   if(start>=0&&e.runFrames.length>start+Math.ceil(.4/DT)){const sample=positionalMotionSample(e.runFrames.slice(start,start+Math.ceil(.6/DT)+1),4,'run');if(sample&&!cut)out.push({i:4,...sample});}
  }else if(extended&&side!==0&&!scenarioInfo?.tracking){
   const start=Math.ceil((ex+.4)/DT),end=Math.min(sim.length-1,Math.floor((e.i>=0?e.release:e.end)/DT),start+Math.ceil(.6/DT));
-  if(end-start>=Math.ceil(.4/DT))for(let i=0;i<5;i++){if(isBlocker(i)||cut?.i===i)continue;const sample=positionalMotionSample(sim.slice(start,end+1),i,'scramble');if(sample)out.push({i,...sample});}
+  if(end-start>=Math.ceil(.4/DT))for(let i=0;i<5;i++){if(isBlocker(i)||out.some(r=>r.i===i))continue;const sample=positionalMotionSample(sim.slice(start,end+1),i,'scramble');if(sample)out.push({i,...sample});}
  }
  return out;
 }
@@ -2248,7 +2260,7 @@ function requestOpponentPhysics(e,done){
  phase='opponent';actions([]);msg('<b>Opponent possession</b> · simulating the drive.');
  let worker=null,timer=null,settled=false;
  const finish=result=>{if(settled)return;settled=true;clearTimeout(timer);worker?.terminate();if(camp!==original||record!==e||phase!=='opponent')return;phase='post';if(validOpponentPhysics(result,input))e.opponentResolver=(c,spot,key,available)=>{if(spot===input.spot&&key===input.seed&&available===input.available&&c.quarter===input.quarter&&c.seconds===input.seconds)return result;e.opponentPhysicsFallback=true;return opponentPossession(c,spot,key,available);};else e.opponentPhysicsFallback=true;try{done();}catch(err){recoverGameplay(err);}};
- try{worker=new Worker('./engine/simulation-worker.js?v=684');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input,job:{kind:'opponent-drive'}});}catch{finish(null);}
+ try{worker=new Worker('./engine/simulation-worker.js?v=685');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input,job:{kind:'opponent-drive'}});}catch{finish(null);}
  return true;
 }
 function campaignAfterSnap(e){if(!camp)return;let state={spot:s[3],down:['','1st','2nd','3rd','4th'].indexOf(s[1]),need:s[2]},end=driveDone||['PUNT','FIELD GOAL'].includes(e.result);defenseLearningUpdate(camp,{...state,coverage:s[5],team:opponent(camp),result:e.result,gain:e.gain,depth:e.i>=0?(e.intendedTarget||e.target)?.z:null});e.clockPolicy=clockPolicy;let next=transitionGame(camp,e,state,end,hash32(camp.year+':'+camp.week+':'+n));delete e.opponentResolver;earnDefense(camp,e);if(camp.pending){advanceInjuryWeek(camp);simulateGameInjuries(camp);}if(e.clockDetail?.periodBreak==='HALFTIME')recoverFranchise(camp,.62);camp.next={...next,n:n+1,seconds:camp.seconds};e.clockDetail.toQuarter=Math.min(5,camp.quarter);e.clockDetail.toSeconds=camp.seconds;driveDone=end||camp.pending||['HALFTIME','OVERTIME'].includes(e.clockDetail.periodBreak);saveCamp()}
@@ -2356,7 +2368,7 @@ let trajectoryWorker=null,trajectorySerial=0,trajectoryPending=new Map();
 function requestTrajectory(input,accept,fail=()=>{},job=null){
  if(typeof Worker==='undefined')return false;
  try{
-  if(!trajectoryWorker){trajectoryWorker=new Worker('./engine/simulation-worker.js?v=684');trajectoryWorker.onmessage=e=>{let m=e.data||{},pending=trajectoryPending.get(m.id);if(!pending)return;trajectoryPending.delete(m.id);if(m.ok)pending.accept(m.result,m.computeMs);else pending.fail();};trajectoryWorker.onerror=()=>{let requests=[...trajectoryPending.values()];trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;for(const p of requests)p.fail();};}
+  if(!trajectoryWorker){trajectoryWorker=new Worker('./engine/simulation-worker.js?v=685');trajectoryWorker.onmessage=e=>{let m=e.data||{},pending=trajectoryPending.get(m.id);if(!pending)return;trajectoryPending.delete(m.id);if(m.ok)pending.accept(m.result,m.computeMs);else pending.fail();};trajectoryWorker.onerror=()=>{let requests=[...trajectoryPending.values()];trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;for(const p of requests)p.fail();};}
   let id=++trajectorySerial;trajectoryPending.clear();trajectoryPending.set(id,{accept,fail});trajectoryWorker.postMessage({id,input,job},job?[job.timeline.frames.buffer]:[]);return true;
  }catch{trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;return false;}
 }
@@ -2604,7 +2616,23 @@ function routeStep(p,i,time,q){
  if(modeledCompetitive&&time<.55&&i!==4&&man()&&defenseVariant(scenarioInfo).name==='PRESS / INSIDE'){let initial=sim[0],factor=pressReleaseFactor(time,initial.rx[i],initial.cv[i],skill);max*=factor;acc*=factor;}
  if(extended&&side!==0&&time>=ex+.24+(i%3)*.045){target=scrambleTarget(p,i,time);if(dist(p,target)<.25&&Math.hypot(p.vx,p.vz)<.65){p.vx=0;p.vz=0;return;}move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;}
  // Route stems are followed until the break point; advance on crossing its plane as well as proximity.
- if(hot[i]==='OPTION'&&j>=a.length-1){if(!p.optionTarget){let closest=sim.at(-1).cv.slice().sort((a,b)=>dist(p,a)-dist(p,b))[0];let stem=a[Math.max(1,a.length-2)];if(closest&&dist(p,closest)<3.5){let side=closest.x>=p.x?-1:1;p.optionTarget=P(cl(p.x+side*8,-25.6,25.6),Math.min(goal()+6,stem[1]+.8))}else p.optionTarget=P(stem[0]*mir,Math.max(.5,stem[1]-.8));}target=p.optionTarget;move(p,target,max,acc,0);return}
+ if(hot[i]==='OPTION'&&j>=a.length-1&&!scenarioInfo?.tracking){
+  if(!p.optionTarget){
+   // Commit once at the called stem using observed defender motion; no future frames or actual coverage label.
+   const stem=a[Math.max(1,a.length-2)],anchor=P(stem[0]*mir,stem[1]),seen=sim[Math.max(0,sim.length-1-Math.round(.12/DT))],prior=sim[Math.max(0,sim.length-1-Math.round(.24/DT))];
+   const defenders=seen.cv.map((d,k)=>P(d.x+cl((d.x-prior.cv[k].x)*1.5,-1.4,1.4),d.z+cl((d.z-prior.cv[k].z)*1.5,-1.4,1.4)));
+   const nearest=Math.min(...seen.cv.map(d=>dist(d,p))),context=nearest<3.5?'option-tight':'option-space',candidates=[];
+   for(const dx of [0,-4.5,4.5]){
+    const t=P(cl(anchor.x+dx,-25.4,25.4),cl(anchor.z+(dx===0?-.8:.5),.5,goal()+5));
+    if(dx!==0&&Math.abs(t.x-anchor.x)<2)continue;
+    const clearance=Math.min(7,...defenders.map(d=>dist(d,t))),spacing=Math.min(7,...seen.rx.filter((_,k)=>k!==i&&!isBlocker(k)).map(r=>dist(r,t)));
+    const score=clearance+Math.min(5,spacing)*.30-.22*dist(p,t)+(dx===0&&nearest>=3.5?.70:0)+positionalActionBias(RECEIVERS[i][6],context,p.x,t.x);
+    candidates.push({t,score});
+   }
+   p.optionTarget=candidates.sort((a,b)=>b.score-a.score)[0].t;
+  }
+  target=p.optionTarget;move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;
+ }
  let through=0;
  if(j<a.length-1){let next=a[j+1],prev=a[j-1],ux=(w[0]-prev[0])*mir,uz=w[1]-prev[1],vx=(next[0]-w[0])*mir,vz=next[1]-w[1],angle=Math.acos(cl((ux*vx+uz*vz)/(Math.hypot(ux,uz)*Math.hypot(vx,vz)||1),-1,1)),d=dist(p,target),along=(p.x-target.x)*ux+(p.z-target.z)*uz,corner=modeledCompetitive?routeCornerSpeed(max,angle,skill):cl(max*(1-angle/Math.PI*.86),1.5,max);
  if(d<.30||(along>=0&&d<1.4)||(d<1.0&&angle<.25)){p.wp++;w=a[p.wp];target=P(w[0]*mir,w[1]);}
@@ -3724,7 +3752,7 @@ function startReferenceRequest(){
  cancelReferenceRequest();if(calledRun||!benchmarkSnapshot||typeof Worker==='undefined')return;
  const snapshot=benchmarkSnapshot,request={snapshot,worker:null,ready:false,result:null,computeMs:0};
  try{
-  const worker=request.worker=new Worker('./engine/simulation-worker.js?v=684');referenceRequest=request;
+  const worker=request.worker=new Worker('./engine/simulation-worker.js?v=685');referenceRequest=request;
   worker.onmessage=event=>{if(referenceRequest!==request||benchmarkSnapshot!==snapshot)return;let m=event.data||{};worker.terminate();request.worker=null;if(m.id===1&&m.ok&&validReferenceResult(m.result,snapshot.limit)){request.ready=true;request.result=m.result;request.computeMs=m.computeMs;}};
   worker.onerror=()=>{worker.terminate();if(referenceRequest===request)referenceRequest=null;};
   const input={...simulationInput(),reviewEP:snapEPTable?[...snapEPTable]:null,reviewClock:gameBoard?{...gameBoard}:null,reviewClockPolicy:clockPolicy},timeline=packLiveTimeline();
