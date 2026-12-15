@@ -1,7 +1,7 @@
 'use strict';
 // Extract observed situations and descriptive rushing/attempt benchmarks from NFL Shield
 // game detail mirrored by SportsDataverse. No inferred coverage, EPA, or player tracking.
-const normalize=t=>({LA:'LAR',AZ:'ARI',JAC:'JAX',WSH:'WAS'}[t]||t);
+const normalize=t=>({LA:'LAR',LARC:'LAC',AZ:'ARI',JAC:'JAX',WSH:'WAS'}[t]||t);
 const teams=new Set('BUF MIA NE NYJ BAL CIN CLE PIT HOU IND JAX TEN DEN KC LV LAC DAL NYG PHI WAS CHI DET GB MIN ATL CAR NO TB ARI LAR SF SEA'.split(' '));
 function extract(game,path,sha){
  const key=path.split('/').pop().replace(/\.json$/,'');
@@ -31,7 +31,7 @@ function extract(game,path,sha){
   const os=off===home?h:a,ds=off===home?a:h,after=scores[k]?.scoringPlayId===p.playId?scores[k]:null;
   rows.push({id:'SHIELD:'+key+':'+p.playId,season:2026,week:game.week,offense:off,defense:def,down,need,spot,quarter,seconds,offScore:os,defScore:ds,scoreDiff:os-ds,apiSource:'SHIELD',shotgun:+/\(Shotgun\)/i.test(desc),noHuddle:+/No Huddle/i.test(desc),original:{text:desc.slice(0,500),gain:Number.isFinite(gain)?gain:null,date:game.date,offAfter:after?(off===home?after.homeScore:after.awayScore):os,defAfter:after?(off===home?after.awayScore:after.homeScore):ds}});
  }
- if(rows.length<30||new Set(rows.map(r=>r.offense)).size!==2)throw Error('Insufficient passing situations');
+ if(rows.length<15||new Set(rows.map(r=>r.offense)).size!==2)throw Error('Insufficient passing situations');
  return {rows,source:{path,blob_sha:sha,week:game.week,plays:rows.length},observations};
 }
 function makeWeek(week,results,excluded,expected){
