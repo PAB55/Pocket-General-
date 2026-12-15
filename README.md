@@ -119,3 +119,7 @@ Redesigned cached player bodies with shaded matching team uniforms, shoulder acc
 ### V6.36 — Film Room timing windows
 
 Receiver separation traces and release-frame comparisons are available in post-play review and advanced film. Dashed lines are projected no-throw continuation, not observed after release. The baseline frame is the saved original pre-snap branch; marker omitted after look-off/extension. Alternative reads include modeled conversion probability. The new separation review regression passes; mobile rendering remains unverified.
+
+### V6.37 — Optional Elite Daily Five
+
+Game Settings → Daily Five Rules → Elite. Explicitly start each snap’s pre-snap clock, then memorize routes in three seconds and snap within ten. One timeout per challenge; timeout does not restore preview. After timeout is used, clock expiry auto-snaps with up to 25 challenge points deducted (score floor zero). Receiver selection remains live until trajectory is chosen. Route hints, scouting, read numbers and adjustments are disabled; standard mode remains unchanged. Fifth snap is a modeled fourth-and-seven trailing by four. Elite uses competitive defense; physics-based weather, decoy routes and additional disguise tuning remain unimplemented. Tests exercise clock rules, receiver-selection behavior, ordinary playback and season reporting. Browser/mobile testing remains outstanding.
