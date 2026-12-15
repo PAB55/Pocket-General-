@@ -9,7 +9,7 @@
   const markSnap=now=>{pause();snapAt=now;};
   const rendered=(now,phase)=>{if(phase==='live'&&snapAt!==null){record('snapToFirstDraw',now-snapAt);snapAt=null;}};
   const stats=name=>{let b=samples.get(name);if(!b?.count)return null;let a=Array.from(b.values.subarray(0,b.count)).sort((x,y)=>x-y),p=q=>a[Math.max(0,Math.ceil(q*a.length)-1)];return {n:a.length,p50:p(.5),p95:p(.95),max:a.at(-1),mean:a.reduce((n,x)=>n+x,0)/a.length,over20:a.filter(x=>x>20).length,over50:a.filter(x=>x>50).length};};
-  const snapshot=()=>({frameInterval:stats('frameInterval'),draw:stats('draw'),simulation:stats('simulation'),workerCommit:stats('workerCommit'),snapToFirstDraw:stats('snapToFirstDraw'),workerUses});
+  const snapshot=()=>({frameInterval:stats('frameInterval'),draw:stats('draw'),simulation:stats('simulation'),workerCommit:stats('workerCommit'),physicsWait:stats('physicsWait'),snapToFirstDraw:stats('snapToFirstDraw'),workerUses});
   const reset=()=>{samples.clear();workerUses=0;pause();};
   return {record,frame,pause,markSnap,rendered,snapshot,reset};
  }
