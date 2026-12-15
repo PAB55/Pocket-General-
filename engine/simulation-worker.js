@@ -5,6 +5,7 @@ function calculateSimulation(input,job=null){
  const {s,scenarioInfo,seedPlay,hot,eyes,extended,ex,side,mir,preState,motionLog,difficulty,selectedQB,PROFILES,RECEIVERS,protection,passStyle,calledRun,aud,protectionChanged,blockRatings,opponentPressure}=input;
  const P=(x,z)=>({x,z}),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,u)=>a+(b-a)*u,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),ids=['X','H','Y','Z','RB'],goal=()=>100-Math.round(s[3]),man=()=>manScheme(s[5]);
  const coverageModel=job?.kind==='agent-snap'?job.coverageModel??null:null;
+ const contactModel=job?.kind==='agent-snap'?job.contactModel??null:null;if(contactModel!==null&&contactModel!=='reachable-v1')throw Error('Invalid contact model');
  if(coverageModel!==null&&!['intercept-v1','flat-v1','leverage-v1'].includes(coverageModel))throw Error('Invalid coverage model');
  const DT=1/60,MAX_LIVE=8,CHIP_TIME=.75,camp=input.campaign?{roster:true}:null,isCampaign=()=>!!camp,rosterBlock=(_,k)=>blockRatings[k]||0,opponentIdentity=()=>({pressure:opponentPressure}),opponent=()=>null;
  const snapCalibration=input.calibrationLeague?{league:input.calibrationLeague}:null,calibrationTeam=()=>input.calibrationDefense||null;
@@ -430,6 +431,7 @@ function resolvePassFlight(e,forecast=false){
     let engaged=d.rusher&&players.ol.concat(players.rx.filter((_,i)=>isBlocker(i))).some(p=>dist(p,d.p)<1.65);
     let odds=passContactOdds({rusher:d.rusher,nearLine,engaged,distance:d.d,height:z,elapsed,speed,receiverReach:wrReach,receiverDistance:reach});
     if(!odds.pick&&!odds.tip)continue;
+    if(contactModel==='reachable-v1'&&!d.rusher&&d.d>.75&&elapsed<e.travel-.06)continue; // Wait for an actionable catch window, not first fringe contact.
     contacted.add(d.i);
     if(forecast){
      let p=survival*odds.pick;forecastRisk+=p;forecastTip+=survival*odds.tip;survival*=Math.max(0,1-odds.pick-odds.tip);
@@ -753,7 +755,7 @@ function flightSample(e,at){
   }
   if(!e)e={i:-1,result:contactTime!==null?'SACK':'PLAY DEAD',gain:contactTime!==null?Math.round(qb(contactTime).z):0,end:contactTime??MAX_LIVE};
   const state=decisionState(),ep=calculateEPA(e,state,null),gain=Math.round(e.gain||0);
-  return {policy,...(learningTrace?{learningTrace:{i:e.i,result:e.result,release:e.release??null,end:e.end,sim:sim.slice(0,Math.ceil((e.release??e.end)/DT)+1),runFrames:e.runFrames??null,learnedCuts:e.learnedCuts??null}}:{}),...(diagnostics?{targetSeparation:e.targetSeparation??null,intendedAir:e.intendedAir??null,completedAir:e.result==='COMPLETE'?e.catchGain:null,yac:e.result==='COMPLETE'?e.yac:null}:{}),pocketLimit:limit,contactTime,result:e.result,gain,epa:ep?.value??0,epaMethod:ep?.method??null,release:e.release??null,target:e.i,passType:e.type??null,pressure:e.pressure??null,separation:e.actualSeparation??null,decisionSeparation:e.i>=0?chosen?.sep??null:null,end:e.end,conversion:e.result==='COMPLETE'&&gain>=state.need,td:e.result==='COMPLETE'&&gain+state.spot>=100,playerRoleEvidence:physicalDefenseEvidence(e),returnTD:!!e.returnTD,returnEndZ:e.returnEnd?.z??null,deadReason:e.deadReason??null};
+  return {policy,...(learningTrace?{learningTrace:{i:e.i,result:e.result,release:e.release??null,end:e.end,sim:sim.slice(0,Math.ceil((e.release??e.end)/DT)+1),runFrames:e.runFrames??null,learnedCuts:e.learnedCuts??null}}:{}),...(diagnostics?{passContact:e.passContact??null,targetSeparation:e.targetSeparation??null,intendedAir:e.intendedAir??null,completedAir:e.result==='COMPLETE'?e.catchGain:null,yac:e.result==='COMPLETE'?e.yac:null}:{}),pocketLimit:limit,contactTime,result:e.result,gain,epa:ep?.value??0,epaMethod:ep?.method??null,release:e.release??null,target:e.i,passType:e.type??null,pressure:e.pressure??null,separation:e.actualSeparation??null,decisionSeparation:e.i>=0?chosen?.sep??null:null,end:e.end,conversion:e.result==='COMPLETE'&&gain>=state.need,td:e.result==='COMPLETE'&&gain+state.spot>=100,playerRoleEvidence:physicalDefenseEvidence(e),returnTD:!!e.returnTD,returnEndZ:e.returnEnd?.z??null,deadReason:e.deadReason??null};
  }
  if(job?.kind==='agent-snap')return agentSnap(job.policy,job.timing??null,job.readModel??null,job.diagnostics===true,job.learningTrace===true);
  if(job?.kind==='agent-run'){
