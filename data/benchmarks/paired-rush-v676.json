@@ -1,0 +1,124 @@
+{
+  "baseline": {
+    "scope": "paired synthetic physics run benchmark; actual RPO route setup; not NFL calibration",
+    "pairedSituations": 24,
+    "snaps": 144,
+    "carries": 144,
+    "failedMesh": 0,
+    "yardsPerCarry": 0.9097222222222222,
+    "epaPerSnap": -0.37099316289807005,
+    "blockObservations": 687,
+    "concepts": {
+      "INSIDE ZONE": {
+        "snaps": 24,
+        "carries": 24,
+        "ypc": 3.5416666666666665,
+        "epa": -0.14999797990318145,
+        "negativeRate": 0,
+        "explosiveRate": 0
+      },
+      "OUTSIDE ZONE": {
+        "snaps": 24,
+        "carries": 24,
+        "ypc": -0.125,
+        "epa": -0.4981422704224036,
+        "negativeRate": 0.5416666666666666,
+        "explosiveRate": 0
+      },
+      "POWER": {
+        "snaps": 24,
+        "carries": 24,
+        "ypc": 0.4583333333333333,
+        "epa": -0.39519390162616636,
+        "negativeRate": 0.16666666666666666,
+        "explosiveRate": 0
+      },
+      "COUNTER": {
+        "snaps": 24,
+        "carries": 24,
+        "ypc": -0.7916666666666666,
+        "epa": -0.5165784895140487,
+        "negativeRate": 0.5416666666666666,
+        "explosiveRate": 0
+      },
+      "DUO": {
+        "snaps": 24,
+        "carries": 24,
+        "ypc": 3.375,
+        "epa": -0.09561974698051594,
+        "negativeRate": 0,
+        "explosiveRate": 0
+      },
+      "TOSS": {
+        "snaps": 24,
+        "carries": 24,
+        "ypc": -1,
+        "epa": -0.5704265889421064,
+        "negativeRate": 0.5416666666666666,
+        "explosiveRate": 0
+      }
+    }
+  },
+  "candidate": {
+    "scope": "paired synthetic physics run benchmark; actual RPO route setup; not NFL calibration",
+    "pairedSituations": 24,
+    "snaps": 144,
+    "carries": 144,
+    "failedMesh": 0,
+    "yardsPerCarry": 0.9305555555555556,
+    "epaPerSnap": -0.37305227759396103,
+    "blockObservations": 689,
+    "concepts": {
+      "INSIDE ZONE": {
+        "snaps": 24,
+        "carries": 24,
+        "ypc": 3.5833333333333335,
+        "epa": -0.14689656493296757,
+        "negativeRate": 0,
+        "explosiveRate": 0
+      },
+      "OUTSIDE ZONE": {
+        "snaps": 24,
+        "carries": 24,
+        "ypc": -0.7916666666666666,
+        "epa": -0.5767318316842579,
+        "negativeRate": 0.4583333333333333,
+        "explosiveRate": 0
+      },
+      "POWER": {
+        "snaps": 24,
+        "carries": 24,
+        "ypc": 0.625,
+        "epa": -0.39267659229067825,
+        "negativeRate": 0.125,
+        "explosiveRate": 0
+      },
+      "COUNTER": {
+        "snaps": 24,
+        "carries": 24,
+        "ypc": -0.7916666666666666,
+        "epa": -0.5165072346665055,
+        "negativeRate": 0.5416666666666666,
+        "explosiveRate": 0
+      },
+      "DUO": {
+        "snaps": 24,
+        "carries": 24,
+        "ypc": 3.5,
+        "epa": -0.08771391852424548,
+        "negativeRate": 0,
+        "explosiveRate": 0
+      },
+      "TOSS": {
+        "snaps": 24,
+        "carries": 24,
+        "ypc": -0.5416666666666666,
+        "epa": -0.5177875234651147,
+        "negativeRate": 0.4583333333333333,
+        "explosiveRate": 0
+      }
+    }
+  },
+  "oldSpread": 4.541666666666666,
+  "newSpread": 4.375
+}
