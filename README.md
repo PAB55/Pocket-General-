@@ -172,3 +172,8 @@ Based on review of the supplied Dimes recording: original compact football-playe
 ### V6.47 — Larger players and team visual identity
 
 Default All-22 player scale increased from 6.4 to 10 logical units (56.25%); default live camera depth is 44–46 yards with eight yards behind the initial QB; film retains the existing wider tactical view. 32 NFL team palettes supply light offensive jerseys with team trim, primary-color defensive jerseys, helmet and pants colors in both cameras. These are approximated alternate-style uniforms, not verified exact weekly uniforms. Scoreboard uses ESPN CDN team logo URLs with abbreviation fallback; external loading unverified. Mobile canvas density cap rises from 1.5 to 2.25 (desktop 2.5), detailed helmet body assets from 96×104 to 144×156. No simulation changes. Mock WebGL, projection, team mapping and final-only comparison checks passed; iPhone frame rate and live deployment not verified.
+
+
+### V6.48 — HD illustrated player sprites
+
+Replaces oval-based player torsos with cached 120×120 antialiased, team-specific illustrated body textures (shaded jersey and shoulder pads, helmet shell and facemask, trim) plus animated legs/arms. Near-constant on-screen scale reduces distant shrinkage; default radius at k=1 rises from 10 to 12.2, at k=.78 from 7.8 to 11.26. Default depth 40–42 yards, wider film depth retained; labels and hit centers adjusted for taller bodies. Mobile/desktop density caps 2.5/3. GPU atlas reuses slots between frames to support multiple matchups without exhaustion. Mock GPU, atlas rollover, projection and final-only QB tests passed. No actual device or visual reference parity verification; original assets, not Dimes assets.
