@@ -2,8 +2,8 @@
 const fs=require('node:fs'),path=require('node:path');
 function verifyField(source,renderer){
  const check=(ok,m)=>{if(!ok)throw Error(m);},lib=new Function('module',renderer+'\nreturn module.exports;')({exports:{}});
- const line=source.split('\n').find(x=>x.startsWith('function project(')),cl=(x,a,b)=>Math.max(a,Math.min(b,x));let cases=0,maxError=0;
- for(let depth of [42,50,58,68])for(let los of [1,25,50,80,99])for(let low of [-18,-10,0,7]){
+ const line=source.split('\n').filter(x=>x.startsWith('function all22Project(')||x.startsWith('function project(')).join('\n'),cl=(x,a,b)=>Math.max(a,Math.min(b,x));let cases=0,maxError=0;
+ for(let depth of [28,42,58,68])for(let los of [1,25,50,80,99])for(let low of [-18,-10,0,7]){
   const W=420,H=378,sx=(W-16)/(160/3),top=low+depth,project=new Function('W','H','sx','VIEW_YARDS','viewTop','cl','helmet',line+'\nreturn project;')(W,H,sx,depth,()=>top,cl,false);
   for(let x of [-26.666, -13.3,0,13.3,26.666])for(let u of [0,.1,.5,.9,1]){let p={x,z:top-u*depth},q=project(p),world=lib.fieldWorldAt(q.x,q.y,W,H,los+top,depth),err=Math.max(Math.abs(world.x-p.x),Math.abs(world.yard-(p.z+los)));maxError=Math.max(err,maxError);check(err<1e-9,'Projection mismatch');cases++;}
  }

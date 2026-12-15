@@ -12,8 +12,8 @@
  function multiply(a,b){return [a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];}
  // Inverse of the game's All-22 project(): exact world-space yard coordinate at each pixel.
  function fieldWorldAt(x,y,width,height,top,depth){
-  const v=y/height,u=v/(.52+.48*v),den=1-.48*u;
-  return {x:(x-width/2)*den/(((width-4)/(160/3))*.58),yard:top-depth*u};
+  const v=y/height,u=v/(.90+.10*v),den=1-.10*u;
+  return {x:(x-width/2)*den/(((width-4)/(160/3))*.90),yard:top-depth*u};
  }
  const FIELD_VS='attribute vec2 aPoint;varying vec2 vPoint;void main(){vPoint=aPoint;gl_Position=vec4(aPoint,0.0,1.0);}';
  const FIELD_FS=`
@@ -30,12 +30,12 @@
  float mark(float d,float w,float aa){return 1.0-smoothstep(w,w+aa,d);}
  void main(){
   float v=(1.0-vPoint.y)*0.5;
-  float u=v/(0.52+0.48*v),den=1.0-0.48*u;
+  float u=v/(0.90+0.10*v),den=1.0-0.10*u;
   float sx=(uSize.x-4.0)/(160.0/3.0);
-  float x=vPoint.x*uSize.x*0.5*den/(sx*0.58),ax=abs(x);
+  float x=vPoint.x*uSize.x*0.5*den/(sx*0.90),ax=abs(x);
   float yard=uField.x-uField.y*u;
-  float px=den/(sx*0.58);
-  float py=uField.y*0.52/pow(0.52+0.48*v,2.0)/uSize.y;
+  float px=den/(sx*0.90);
+  float py=uField.y*0.90/pow(0.90+0.10*v,2.0)/uSize.y;
   vec3 turf=mix(vec3(.169,.447,.318),vec3(.180,.463,.333),mod(floor(yard/5.0),2.0));
   vec2 ground=vec2(x,yard);
   float grain=hash(floor(ground*vec2(15.0,24.0)))-.5;
@@ -63,8 +63,10 @@
    if(uField.w<=100.0)col=mix(col,vec3(.95,.83,.47),mark(abs(yard-uField.w),1.05*py,.45*py));
   }else if(yard>=-10.0 && yard<=110.0 && ax>26.666667){
    float off=ax-26.666667;
-   if(off<4.1){col=vec3(.94,.96,.97);if(off<.34)col=vec3(.65,.73,.78);else if(off<.88)col=vec3(.98,.99,1.0);else if(off<2.35)col=vec3(.89,.92,.94);else if(off<2.94)col=vec3(.98,.99,1.0);else if(off<3.26)col=vec3(.51,.60,.67);else if(off<3.88)col=vec3(.92,.95,.97);else col=vec3(.10,.15,.23);if(mod(yard,5.0)<.07&&off>.88&&off<2.35)col*=.88;}
-   else{float tier=floor((off-4.1)/1.85);col=mix(vec3(.18,.22,.29),vec3(.23,.27,.35),mod(tier,2.0));if(fract((off-4.1)/1.85)<.12)col*=.65;vec2 seats=vec2(floor((off-4.1)*2.0),floor(yard*1.6));float seat=hash(seats);vec2 f=fract(vec2((off-4.1)*2.0,yard*1.6));if(f.x>.20&&f.x<.67&&f.y>.14&&f.y<.73)col=mix(col,seat>.69?vec3(.83,.70,.42):vec3(.57,.64,.71),.66);}
+   col=vec3(.188,.286,.263);
+   if(off<.75)col=vec3(.729,.788,.741);
+   else if(off<1.15)col=vec3(.325,.412,.357);
+   col=mix(col,vec3(.145,.243,.212),mark(abs(off-1.15),.45*px,.45*px));
   }else{float rear=max(yard-110.0,-10.0-yard),row=rear*1.15;float tier=floor(row);col=mix(vec3(.105,.145,.22),vec3(.19,.24,.32),mod(tier,2.0));vec2 seat=vec2((x+40.0)*1.65,row);vec2 sf=fract(seat);float h=hash(floor(seat));if(sf.x>.18&&sf.x<.72&&sf.y>.18&&sf.y<.70)col=mix(col,h>.77?vec3(.89,.73,.39):vec3(.68,.74,.80),.65);if(fract(row)<.13)col*=.65;if(rear<.42)col=vec3(.77,.82,.84);}
   gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
  }`;
