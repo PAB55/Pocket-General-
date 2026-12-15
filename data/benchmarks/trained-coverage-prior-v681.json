@@ -1,0 +1,92 @@
+{
+  "benchmark": {
+    "scope": "Optional bounded coverage prior vs six-call modeled baseline; 240 paired synthetic scenarios; not full greedy policy or empirical calibration",
+    "n": 240,
+    "changedCalls": 24,
+    "epaPrevented": -0.01685265057655212,
+    "lower95": -0.052499694459037224,
+    "upper95": 0.01879439330593299,
+    "defaultEnabled": false
+  },
+  "tests": {
+    "coveragePrior": {
+      "passed": true,
+      "defaultOff": true,
+      "rollback": true,
+      "bounded": true,
+      "contextual": true,
+      "chartedCallsPreserved": true
+    },
+    "adaptive": {
+      "warmup": true,
+      "outcomeLearning": true,
+      "boundedHistory": true,
+      "deterministic": true,
+      "weightLimits": true,
+      "postSnapOnly": true,
+      "example": [
+        [
+          "Cover 3",
+          19.200000000000003
+        ],
+        [
+          "Cover 4",
+          32.400000000000006
+        ],
+        [
+          "Cover 1 Robber",
+          10
+        ]
+      ]
+    },
+    "parity": {
+      "parityCases": 24,
+      "framesPerCase": 721,
+      "kernelFunctions": 70,
+      "passCases": 72,
+      "runCases": 72,
+      "continuations": 30,
+      "outcomes": {
+        "COMPLETE": 25,
+        "INCOMPLETE": 42,
+        "INTERCEPTION": 5
+      },
+      "workerProtocol": true,
+      "telemetry": true
+    },
+    "qb": {
+      "passed": true,
+      "references": 38,
+      "high": {
+        "name": "Brock Purdy",
+        "rating": 158.3,
+        "reference": 120.3243
+      },
+      "low": {
+        "name": "Daniel Jones",
+        "rating": 0,
+        "reference": 65.4024
+      },
+      "style": "Michael Penix Jr.",
+      "deterministic": true
+    },
+    "games": [
+      {
+        "score": 27,
+        "opp": 30,
+        "offSnaps": 60,
+        "oppSnaps": 68,
+        "clock": 3600
+      },
+      {
+        "score": 43,
+        "opp": 10,
+        "offSnaps": 76,
+        "oppSnaps": 52,
+        "clock": 3600
+      }
+    ]
+  },
+  "trainingSeed": 53,
+  "validationSeed": 8047
+}
