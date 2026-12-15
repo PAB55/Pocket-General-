@@ -147,3 +147,8 @@ Competitive difficulty now holds disguised two-high alignments for 0.16–0.30 s
 ### V6.42 — Pattern handoffs and progressive route preview
 
 Competitive zone assignments use per-layer lateral landmarks, separate carry/release boundaries and explicit eligibility to avoid man or specialty defenders consuming ordinary zone assignments. Delayed receiver observations drive crossing handoffs and vertical releases; no future waypoints. Elite Daily Five displays full routes for 1.5 seconds, then only up to five yards of the actual initial stem for 1.5 seconds, then hides routes and concept. No false offensive play art or change to actual routes; standard and film previews unchanged. Worker/main parity, 10 focused match/preview checks and ballistic tests passed. Device and deployment verification outstanding; this is a heuristic pattern model, not a complete NFL match-coverage playbook.
+
+
+### V6.43 — Competitive receiver release and change of direction
+
+Modeled competitive snaps now apply a bounded initial press-release penalty only to aligned eligible non-RB man-coverage receivers in the press-inside variant; it dissipates within 0.55 seconds and depends on receiver skill. Route corner speeds depend on turn angle and receiver skill. Man defenders have reduced acceleration during sharp redirections at speed, modeling hip recovery without teleports. Standard difficulty and recorded tracking scenarios are excluded from these changes. Nine movement checks, worker/main parity, ballistic and scouting/weather regressions passed. Heuristic parameters, not tracking-calibrated; no new route concepts, animation assets or device verification.
