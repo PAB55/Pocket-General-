@@ -97,16 +97,20 @@ function scrambleAnchor(role,rollSide,depth){
  let end=depth+6,scale=Math.min(1,end/30),z=v=>cl(v*scale,1.2,end-.7);
  return role==='outlet'?P(rollSide*19,z(5)):role==='deep'?P(rollSide*15,z(27)):role==='comeback'?P(rollSide*23,z(17)):role==='cross'?P(rollSide*7,z(12)):P(-rollSide*12,z(21));
 }
+function positionalActionBias(profile,context,fromX,toX){
+ const delta=Math.abs(toX)-Math.abs(fromX),action=delta>.8?'outside':delta<-.8?'inside':'hold',v=profile?.[context]?.[action];
+ return Number.isFinite(v)?cl(v,-.45,.45):0;
+}
 function scrambleTarget(p,i,time){
  let origin=sim[Math.min(sim.length-1,Math.floor(ex/DT))],eligible=ids.map((_,j)=>j).filter(j=>!isBlocker(j)),roles=scrambleRoles(origin.rx,eligible,side),role=roles[i]||'cross';
  // Receivers recognize the rollout after a short delay and re-evaluate spaced windows at intervals.
  if(p.drill&&time<p.drill.until)return p.drill.target;
- let delayed=sim[Math.max(0,Math.floor((time-.20)/DT))],anchor=scrambleAnchor(role,side,goal()),best=null;let start=origin.rx[i],q=qpos(Math.max(ex,time-.20));if(role==='deep')anchor.z=cl(Math.max(anchor.z,start.z+6),1,goal()+5.5);if(role==='comeback')anchor.z=cl(Math.min(anchor.z,Math.max(5,start.z-3)),1,goal()+5.5);if(role==='outlet')anchor.x=cl(q.x+side*7,-23,23);
+ let delayed=sim[Math.max(0,Math.floor((time-.20)/DT))],policyContext='scramble'+(Math.min(...sim[Math.max(0,Math.floor((time-.20)/DT))].cv.concat(sim[Math.max(0,Math.floor((time-.20)/DT))].ru).map(d=>dist(d,p)))<3.5?'-congested':'-open'),anchor=scrambleAnchor(role,side,goal()),best=null;let start=origin.rx[i],q=qpos(Math.max(ex,time-.20));if(role==='deep')anchor.z=cl(Math.max(anchor.z,start.z+6),1,goal()+5.5);if(role==='comeback')anchor.z=cl(Math.min(anchor.z,Math.max(5,start.z-3)),1,goal()+5.5);if(role==='outlet')anchor.x=cl(q.x+side*7,-23,23);
  for(let dx of [-3,0,3])for(let dz of [-2,0,2]){
   let target=P(cl(anchor.x+dx,-24.5,24.5),cl(anchor.z+dz,1,goal()+5.5));
   let clearance=Math.min(...delayed.cv.map(d=>dist(d,target)),...delayed.ru.map(d=>dist(d,target)+1));
   let spacing=Math.min(...delayed.rx.filter((_,j)=>j!==i&&!isBlocker(j)).map(d=>dist(d,target)),8);
-  let laneRisk=Math.min(...delayed.cv.concat(delayed.ru).map(d=>lane(d,q,target))),score=Math.min(7,clearance)*1.15+Math.min(5,spacing)*.65+Math.min(3,laneRisk)*.45-.27*dist(p,target)-.32*(Math.abs(dx)+Math.abs(dz));
+  let laneRisk=Math.min(...delayed.cv.concat(delayed.ru).map(d=>lane(d,q,target))),score=Math.min(7,clearance)*1.15+Math.min(5,spacing)*.65+Math.min(3,laneRisk)*.45-.27*dist(p,target)-.32*(Math.abs(dx)+Math.abs(dz))+positionalActionBias(RECEIVERS[i][6],policyContext,p.x,target.x);
   if(!best||score>best.score)best={score,target};
  }
  p.drill={target:best.target,until:time+.70+(i%3)*.09,role};return best.target;
@@ -497,7 +501,7 @@ function runAfterCatch(e){
    if(i>=5)r.pullDistance=Math.max(r.pullDistance,concept?Math.max(0,(b.x-base.ol[i-5].x)*concept.dir):0);
    runBlockSamples.set(key,r);
   }
-  let choices=[-1,-.6,-.25,0,.25,.6,1].map(dx=>{if(!runContext){let x=p.x+dx*6,z=p.z+6,clear=Math.min(...ds.map((d,i)=>Math.hypot(x-(d.x+d.vx*.32),z-(d.z+d.vz*.32))+(engaged.has(i)?1.5:0)));return {x,z,v:Math.min(clear,8)-Math.abs(dx)*.9-(Math.abs(x)>26.5?2:0)-(p.vx*dx<0?.35:0)}}let x=cl(p.x+dx*6,-25.4,25.4),z=p.z+(isQB?9:7),clear=Infinity;for(let u of [.3,.6,1]){let a=P(mix(p.x,x,u),mix(p.z,z,u));for(let [i,d] of ds.entries()){if(runContext&&(runContext.cooldown[i]||0)>k*DT)continue;clear=Math.min(clear,dist(a,P(d.x+d.vx*u*.42,d.z+d.vz*u*.42))+(engaged.has(i)?2.0:0));}}return {x,z,v:Math.min(clear,10)-Math.abs(dx)*(isQB?.95:.75)-(Math.abs(x)>25?1.0:0)-(p.vx*dx<-.5?.85:0)}});
+  let choices=[-1,-.6,-.25,0,.25,.6,1].map(dx=>{if(!runContext){let x=p.x+dx*6,z=p.z+6,clear=Math.min(...ds.map((d,i)=>Math.hypot(x-(d.x+d.vx*.32),z-(d.z+d.vz*.32))+(engaged.has(i)?1.5:0)));return {x,z,v:Math.min(clear,8)-Math.abs(dx)*.9-(Math.abs(x)>26.5?2:0)-(p.vx*dx<0?.35:0)}}let x=cl(p.x+dx*6,-25.4,25.4),z=p.z+(isQB?9:7),clear=Infinity;for(let u of [.3,.6,1]){let a=P(mix(p.x,x,u),mix(p.z,z,u));for(let [i,d] of ds.entries()){if(runContext&&(runContext.cooldown[i]||0)>k*DT)continue;clear=Math.min(clear,dist(a,P(d.x+d.vx*u*.42,d.z+d.vz*u*.42))+(engaged.has(i)?2.0:0));}}return {x,z,v:Math.min(clear,10)-Math.abs(dx)*(isQB?.95:.75)-(Math.abs(x)>25?1.0:0)-(p.vx*dx<-.5?.85:0)+(hand&&p.z>=0?positionalActionBias(RECEIVERS[carrier][6],'run'+(dist(near,p)<3.5?'-congested':'-open'),p.x,x):0)}});
   let target=choices.sort((a,b)=>b.v-a.v)[0];if((hand||designed)&&p.z<0){let gaps=[...new Set([-7.5,-5.3,-2.65,0,2.65,5.3,7.5,...(concept?[concept.dir*concept.gap,-concept.dir*1.8]:[])])].map(x=>{let clear=Infinity;for(let u of [.25,.5,.75,1]){let at=P(mix(p.x,x,u),mix(p.z,2.2,u));for(let [i,d] of ds.entries())clear=Math.min(clear,dist(at,P(d.x+d.vx*u*.20,d.z+d.vz*u*.20))+(engaged.has(i)?3.5:0));}return {x,z:2.2,score:clear-Math.abs(x-p.x)*.22};}).sort((a,b)=>b.score-a.score);if(concept){let desired=concept.dir*concept.gap,elapsed=k*DT;if(concept.name==='COUNTER'&&elapsed<.24)desired=-concept.dir*1.8;let reads=gaps.map(g=>({...g,score:g.score-Math.abs(g.x-desired)*(elapsed<concept.read?cl(3.1/(concept.width||2.5),.85,2.4):.23)})).sort((a,b)=>b.score-a.score);target=reads[0];if(concept.stretch&&elapsed<.45)target=P(concept.dir*(concept.edge||8.6),Math.min(2.2,p.z+3.0));if(concept.delay&&elapsed<concept.delay)target=P(p.x,Math.min(0,p.z+.5));}else target=gaps[0]}if(isQB&&!designed&&p.z<0){
    let paths=[-1,-.65,-.3,0,.3,.65,1].map(dx=>{
     let x=cl(p.x+dx*5,-25,25),z=p.z+(Math.abs(dx)>.6?3.5:5.8),clear=Infinity;
