@@ -1,0 +1,121 @@
+{
+  "scope": "48 synthetic drives per arm; aggregate NFL comparison not matched real drives; timing experiment not enabled",
+  "baseline": {
+    "drives": 48,
+    "snaps": 283,
+    "points": 128,
+    "pointsPerDrive": 2.6666666666666665,
+    "runRate": 0.33568904593639576,
+    "completion": 0.675531914893617,
+    "sack": 0,
+    "interception": 0.026595744680851064,
+    "rush_gain": 3.2736842105263158,
+    "complete_gain": 13.05511811023622,
+    "evidence": 83,
+    "players": 11,
+    "methods": {
+      "physics-run-tackle": 75,
+      "physics-ball-contact": 8
+    }
+  },
+  "candidate": {
+    "drives": 48,
+    "snaps": 230,
+    "points": 111,
+    "pointsPerDrive": 2.3125,
+    "runRate": 0.28695652173913044,
+    "completion": 0.6644295302013423,
+    "sack": 0.09146341463414634,
+    "interception": 0.053691275167785234,
+    "rush_gain": 4.090909090909091,
+    "complete_gain": 14.676767676767676,
+    "evidence": 79,
+    "players": 11,
+    "methods": {
+      "physics-run-tackle": 54,
+      "physics-ball-contact": 10,
+      "physics-pocket-contact": 15
+    }
+  },
+  "reference": {
+    "n": 25305,
+    "dropbacks": 14436,
+    "attempts": 13440,
+    "runs": 10869,
+    "run_rate": 0.42952,
+    "completion": 0.64122,
+    "interception": 0.02292,
+    "sack": 0.06899,
+    "complete_gain": 11.267,
+    "rush_gain": 4.347,
+    "cpoe": 0.043
+  },
+  "tests": {
+    "evidence": {
+      "passed": true,
+      "observations": 21,
+      "unique": true,
+      "unknownIdRejected": true
+    },
+    "parity": {
+      "parityCases": 24,
+      "framesPerCase": 721,
+      "kernelFunctions": 70,
+      "passCases": 72,
+      "runCases": 72,
+      "continuations": 30,
+      "outcomes": {
+        "COMPLETE": 25,
+        "INCOMPLETE": 42,
+        "INTERCEPTION": 5
+      },
+      "workerProtocol": true,
+      "telemetry": true
+    },
+    "drives": {
+      "passed": true,
+      "drives": 16,
+      "snaps": 94,
+      "points": 7,
+      "outcomes": {
+        "HANDOFF": 45,
+        "INCOMPLETE": 15,
+        "COMPLETE": 32,
+        "INTERCEPTION": 2
+      },
+      "deterministic": true,
+      "clockBounds": true
+    },
+    "transaction": {
+      "passed": true,
+      "scenarios": 6,
+      "exactBoundary": true,
+      "singleCommit": true,
+      "timeoutFallback": true,
+      "staleReplyRejected": true
+    },
+    "momentum": {
+      "passed": true,
+      "physicalDeceleration": true,
+      "turnAccelerationBound": true,
+      "pointerCases": 6,
+      "workerCacheVersion": 683
+    },
+    "games": [
+      {
+        "score": 27,
+        "opp": 30,
+        "offSnaps": 60,
+        "oppSnaps": 68,
+        "clock": 3600
+      },
+      {
+        "score": 43,
+        "opp": 10,
+        "offSnaps": 76,
+        "oppSnaps": 52,
+        "clock": 3600
+      }
+    ]
+  }
+}

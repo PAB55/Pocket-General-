@@ -10,7 +10,7 @@ function verify(source){
  `+get('validOpponentPhysics')+'\n'+get('requestOpponentPhysics')+`
  const e=record,run=()=>requestOpponentPhysics(e,()=>{doneCalls++;}),reply=result=>worker.onmessage({data:{ok:true,result}}),timeout=()=>timer(),error=()=>worker.onerror(),stale=()=>{camp={...camp}},resolve=(mismatch=false)=>e.opponentResolver?.({quarter:2,seconds:mismatch?294:295},20,17,295);
  return {e,run,reply,timeout,error,stale,resolve,status:()=>({phase,doneCalls,fallbacks,terminations,posted,errors,seconds:camp.seconds})};`);
- const good={source:'physics',duration:40,points:0,defensivePoints:0,extraPossessions:0,snaps:1,nextSpot:30,kind:'punt',playLog:[{}],qbAgentEvidence:[]};
+ const good={source:'physics',duration:40,points:0,defensivePoints:0,extraPossessions:0,snaps:1,nextSpot:30,kind:'punt',playLog:[{}],playerRoleEvidence:[],qbAgentEvidence:[]};
  let a=make(true);assert(a.run());assert.equal(a.status().phase,'opponent');assert.equal(a.status().seconds,300);assert.equal(a.status().posted.input.seconds,295);a.reply(good);assert.equal(a.status().doneCalls,1);assert.equal(a.status().phase,'post');assert.equal(a.resolve(),good);assert.equal(a.resolve(true).source,'statistical');assert(a.e.opponentPhysicsFallback);a.timeout();assert.equal(a.status().doneCalls,1);assert.equal(a.status().terminations,1);
  a=make(true);assert(a.run());a.timeout();assert(a.e.opponentPhysicsFallback);assert.equal(a.status().doneCalls,1);a.reply(good);assert.equal(a.status().doneCalls,1);
  a=make(true);assert(a.run());a.reply({...good,duration:999});assert(a.e.opponentPhysicsFallback);assert.equal(a.status().doneCalls,1);
