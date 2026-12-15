@@ -41,5 +41,15 @@ function selfTest(){
  assert(same(hybridCoverage(weights,state,ledger,'BUF',secondary),b),'Determinism');
  return {neutral:true,rosterFit:true,localHistory:true,callSupport:true,fallback:true,immutability:true,determinism:true};
 }
-const api=Object.freeze({hybridCoverage,selfTest});if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PGHybridDefense=api;
+function tendencySnapshot(ledger,state,team){
+ const out={deep:0,middle:0,short:0,n:0},cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+ if(!state||![state.down,state.need,state.spot].every(Number.isFinite)||typeof team!=='string'||!team)return out;
+ const bucket=(state.down>=3?'late':'early')+':'+(state.need<=4?'short':state.need>=9?'long':'medium')+':'+(state.spot>=80?'red':'field'),seen=new Set();
+ const rows=(Array.isArray(ledger?.rows)?ledger.rows:[]).slice(-120).filter(x=>x&&x.team===team&&x.kind==='pass'&&typeof x.snapId==='string'&&x.snapId.length>0&&['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','SCRAMBLE','QB RUN','HANDOFF','THROW AWAY'].includes(x.result??'COMPLETE')).reverse().filter(x=>{if(seen.has(x.snapId))return false;seen.add(x.snapId);return true;});
+ let depth=0,deep=0,short=0,loc=0,mid=0;
+ for(let i=0;i<rows.length;i++){const x=rows[i],w=Math.pow(.97,i)*(x.bucket===bucket?1:.35);if(Number.isFinite(x.depth)){depth+=w;deep+=w*Number(x.depth>=20);short+=w*Number(x.depth<9);}if(['middle','outside'].includes(x.location)){loc+=w;mid+=w*Number(x.location==='middle');}}
+ const signal=(hits,n,prior)=>n<6?0:cl((hits+8*prior)/(n+8)-prior,-.4,.4)*Math.min(1,n/20);
+ return {deep:signal(deep,depth,.20),middle:signal(mid,loc,.50),short:signal(short,depth,.50),n:rows.length};
+}
+const api=Object.freeze({hybridCoverage,selfTest,tendencySnapshot});if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PGHybridDefense=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
