@@ -152,3 +152,8 @@ Competitive zone assignments use per-layer lateral landmarks, separate carry/rel
 ### V6.43 — Competitive receiver release and change of direction
 
 Modeled competitive snaps now apply a bounded initial press-release penalty only to aligned eligible non-RB man-coverage receivers in the press-inside variant; it dissipates within 0.55 seconds and depends on receiver skill. Route corner speeds depend on turn angle and receiver skill. Man defenders have reduced acceleration during sharp redirections at speed, modeling hip recovery without teleports. Standard difficulty and recorded tracking scenarios are excluded from these changes. Nine movement checks, worker/main parity, ballistic and scouting/weather regressions passed. Heuristic parameters, not tracking-calibrated; no new route concepts, animation assets or device verification.
+
+
+### V6.44 — Wide tactical field and final QB reveal
+
+Daily Five hides provisional comparisons on snaps 1–4 and shows the style report first after snap five, including the existing automatic final field overlay. All-22 uses a 420×340 logical canvas, flatter wide-field projection shared by Canvas and GPU, compact color-coded team markers with heading accents, and refreshed turf. Helmet mode retains detailed sprites. No physical field dimensions or simulation changes. Projection and QB gate assertions plus existing GPU and season report tests run; real-device rendering remains unverified.
