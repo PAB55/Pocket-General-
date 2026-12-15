@@ -1,0 +1,35 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+function verifyWorker(source,worker,perf){
+ const lines=source.split('\n'),get=n=>{const i=lines.findIndex(s=>s.startsWith('function '+n+'('));if(i<0)throw Error(n);if(n==='buildSim'){const j=lines.findIndex((x,k)=>k>i&&x.startsWith('function frameAt('));return lines.slice(i,j).join('\n').trim()}if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((x,k)=>k>i&&x==='}');if(j<0)throw Error(n);return lines.slice(i,j+1).join('\n')};
+ const check=(ok,m)=>{if(!ok)throw Error(m)};
+ const names=['manScheme','deepCount','deepRole','modeledRole','initialCoverageDepth','noise','plan','bdbPoint','bdbDuration','bdbFrame','bdbUnchanged','bdbLiveAt','routeStep','move','baseQB','rolloutDistance','qpos','scrambleRoles','scrambleAnchor','scrambleTarget','isBlocker','protectionAssignments','defenseVariant','shellAlignment','adjustedZoneTarget','defenseIQ','zoneAssignments','zoneTarget','competitiveZoneAssignments','competitiveZoneTarget','specialtyTarget','pressureAlignment','rushProfiles','rushBattleTarget','rushPursuitTarget','buildSim','refreshPocket','frameAt','samplePosition','lane'];
+ for(const name of names)check(worker.includes(get(name)),'Worker kernel diverged: '+name);
+ const variantStart=lines.findIndex(s=>s.startsWith('const defensiveVariants=')),variantEnd=lines.findIndex((s,i)=>i>variantStart&&s==='];');check(worker.includes(lines.slice(variantStart,variantEnd+1).join('\n')),'Defensive variants drifted');
+ const run=new Function(worker+'\nreturn {calculateSimulation,packSimulation};')();
+ const begin=worker.indexOf('function calculateSimulation(input)'),headerEnd=worker.indexOf('function manScheme(');
+ const reference=new Function(worker.slice(begin,headerEnd)+names.map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime};}\nreturn calculateSimulation;')();
+ const unpack=new Function('const P=(x,z)=>({x,z}),MAX_LIVE=8;'+get('unpackTrajectory')+';return unpackTrajectory;')();
+ const base={s:['TEST','1st',10,25,3.4,'Cover 3',[[[-23,0],[-23,20]],[[-10,-1.5],[-10,8],[1,8]],[[8,-1.5],[8,10]],[[23,0],[23,12]],[[4,-5],[4,0],[10,2]]],[[-18,5],[-8,5],[0,5],[8,5],[-18,15],[0,15],[18,15]]],scenarioInfo:{variant:3,rush:4},seedPlay:123,hot:{},eyes:[],extended:false,ex:0,side:1,mir:1,preState:null,motionLog:[],difficulty:1.13,selectedQB:'Generic',PROFILES:{Generic:[2.8,15,8,0,90,1,7.2]},RECEIVERS:Array.from({length:5},()=>['WR',3,65,8,0,9.2]),protection:{slide:0,extra:0},passStyle:'standard',calledRun:null,aud:0,protectionChanged:false,blockRatings:[0,0,0,0,0],opponentPressure:1,campaign:false};
+ let cases=0;
+ for(const scheme of ['Cover 1','Cover 3','Cover 0 blitz','Tampa 2'])for(const style of ['standard','chip','rpo'])for(const campaign of [false,true]){
+  let input=JSON.parse(JSON.stringify(base));input.s[5]=scheme;input.scenarioInfo.variant=cases%6;input.seedPlay+=cases;input.passStyle=style;input.campaign=campaign;input.blockRatings=[.1,-.1,.4,0,-.4];input.opponentPressure=1.15;input.extended=cases%3===0;input.ex=1.05;input.side=cases%2?1:-1;input.eyes=cases%4===0?[{at:.4,side:1}]:[];input.mir=cases%2?1:-1;
+  if(scheme==='Cover 0 blitz'){input.scenarioInfo.rush=6;input.s[7]=input.s[7].slice(0,5);}
+  if(style==='rpo')input.calledRun={name:'ZONE READ',dir:1,option:true};
+  if(cases%2){input.preState=reference(input).sim[0];input.preState.cv[0].x+=1.2;}
+  const main=reference(input),packed=run.packSimulation(run.calculateSimulation(input)),result=unpack(packed);
+  check(result&&JSON.stringify(result)===JSON.stringify(main),'Trajectory parity failed '+scheme+' '+style+' '+campaign);
+  cases++;
+ }
+ check(unpack({frames:new Float64Array(5),counts:[5,7,4,5],length:721,limit:8,contactTime:null})===null,'Invalid worker response accepted');
+ const scope={postMessage(m,transfer){this.message=m;this.transfer=transfer;}};
+ new Function('self','performance',worker)(scope,{now:()=>0});scope.onmessage({data:{id:42,input:base}});check(scope.message.ok&&scope.message.id===42&&scope.transfer[0]===scope.message.result.frames.buffer,'Worker protocol failed: '+JSON.stringify(scope.message?.error));
+ scope.onmessage({data:{id:43,input:null}});check(!scope.message.ok&&scope.message.id===43,'Worker failure response missing');
+ const create=new Function('module',perf+'\nreturn module.exports.createPerformanceMonitor;')({exports:{}}),monitor=create(3);
+ monitor.markSnap(100);monitor.frame(110,'live');monitor.rendered(117,'live');monitor.frame(126,'live');monitor.frame(176,'live');monitor.frame(192,'live');monitor.frame(208,'live');monitor.pause();monitor.frame(9999,'live');monitor.record('workerCommit',10);
+ let m=monitor.snapshot();check(m.frameInterval.n===3&&m.frameInterval.p95===50&&m.snapToFirstDraw.p50===17&&m.workerUses===1,'Performance metrics incorrect');
+ monitor.reset();check(monitor.snapshot().frameInterval===null&&monitor.snapshot().workerUses===0,'Reset failed');
+ return {parityCases:cases,framesPerCase:721,kernelFunctions:names.length,workerProtocol:true,telemetry:true};
+}
+module.exports=verifyWorker;
+if(require.main===module){const root=path.join(__dirname,'..');console.log(verifyWorker(...['index.html','engine/simulation-worker.js','engine/performance.js'].map(p=>fs.readFileSync(path.join(root,p),'utf8'))));}
