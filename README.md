@@ -192,3 +192,8 @@ Based on the supplied post-snap Dimes screenshot, default All-22 perspective now
 ### V6.51 — Clean gameplay field / film-only analysis
 
 Defensive coverage zones, assignment lines, and optimal-read overlays are exclusive to Teach Tape coverage chapter or advanced film at the release frame; no overlays in gameplay, ordinary post-snap or challenge result. Post-snap retains the actual resolved end frame, ball/possession art and normal gameplay camera; no automatic rewind. Quick Review opens the film coverage chapter via Review coverage. Field art, football simulation and fifth-snap QB reveal retained. 45 non-film phase/stage combinations and five film/integration assertions plus existing mock rendering tests pass. Browser/device validation outstanding.
+
+
+### V6.52 — Clean turf and vertically stretched field
+
+Removed circular turf patches completely from Canvas and WebGL; replaced them with fine world-anchored grass grain, very subtle mowing stripes, and gentle illumination. All-22 logical canvas changes from 420×378 to 420×440 (+16.4% vertical space at equal CSS width); field occupies 416/420 pixels at foreground versus 404/420, far/near width ratio .65. Updated responsive ratios, GPU inverse projection and cache busting. White rails and quieter crowd texture retained; no changes to physical field dimensions, camera yard depth, player scale or gameplay physics. Film-only defensive analysis and final QB reveal retained. JS/mock GPU tests pass, including tall projection and no-circle checks. Real browser/iPhone appearance, performance and deployment unverified.
