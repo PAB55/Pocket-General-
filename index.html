@@ -2319,12 +2319,27 @@ function preShiftView(now=performance.now()){let a=preShift;if(!a)return frameAt
 // Map actual active opponent starters to the simulated defensive responsibilities.
 function opponentDefensiveTraits(club,scheme,rush,count){
  if(!club?.roster||!Array.isArray(club.depth)||!Number.isInteger(rush)||!Number.isInteger(count)||rush+count!==11)return null;
- const available=club.depth.map(id=>club.roster.find(p=>p.id===id)).filter(p=>p&&['EDGE','DT','LB','CB','S'].includes(p.pos)&&!p.injury?.weeks),used=new Set();
- const select=positions=>{let p=positions.flatMap(pos=>available.filter(x=>x.pos===pos&&!used.has(x.id)))[0]||available.find(x=>!used.has(x.id));if(!p)return {id:null,position:null,rating:75};used.add(p.id);const rating=Number(p.attrs?.rush??p.attrs?.defense);return {id:p.id,position:p.pos,rating:Number.isFinite(rating)?cl(rating-(p.fatigue||0)*.045,55,99):75};};
- const ru=Array.from({length:rush},(_,i)=>select(i===0||i===rush-1?['EDGE','LB','DT']:i===1||i===rush-2?['DT','EDGE','LB']:['LB','EDGE','DT']));
- const cv=Array(count),deep=deepCount(scheme);
- for(let i=count-1;i>=count-deep;i--)cv[i]=select(['S','CB','LB']);
- for(let i=0;i<count-deep;i++)cv[i]=select(manScheme(scheme)||i===0||i===count-deep-1?['CB','LB','S']:['LB','CB','S']);
+ const available=club.depth.map(id=>club.roster.find(p=>p.id===id)).filter(p=>p&&['EDGE','DT','LB','CB','S'].includes(p.pos)&&!p.injury?.weeks),used=new Set(),deep=deepCount(scheme);
+ // Role-specific experience affects effective performance, never base attributes.
+ // Center on the neutral modeled duel win rate; cap the adjustment and shrink small samples.
+ const fit=(p,role)=>{
+  const r=p.assignmentDevelopment?.roles?.[role];
+  if(!r||!Number.isSafeInteger(r.n)||r.n<25||!Number.isSafeInteger(r.wins)||r.wins<0||r.wins>r.n)return 0;
+  return cl((r.wins/r.n-.68)*12*r.n/(r.n+25),-3,3);
+ };
+ const select=(positions,assignment)=>{
+  let p=positions.flatMap(pos=>available.filter(x=>x.pos===pos&&!used.has(x.id)))[0]||available.find(x=>!used.has(x.id));
+  if(!p)return {id:null,position:null,rating:75};
+  used.add(p.id);const raw=Number(p.attrs?.rush??p.attrs?.defense),base=Number.isFinite(raw)?cl(raw-(p.fatigue||0)*.045,55,99):75;
+  const role=assignment==='rush'?({EDGE:'Speed rusher',DT:'Interior pass rusher',LB:'Blitz specialist'})[p.pos]:
+   p.pos==='CB'?(assignment==='man'?'Press-man corner':'Zone corner'):p.pos==='LB'?'Coverage linebacker':p.pos==='S'?(assignment==='deep'&&deep===1?'Single-high safety':'Coverage safety'):null;
+  const adjustment=role?fit(p,role):0;
+  return {id:p.id,position:p.pos,rating:cl(base+adjustment,55,99)};
+ };
+ const ru=Array.from({length:rush},(_,i)=>select(i===0||i===rush-1?['EDGE','LB','DT']:i===1||i===rush-2?['DT','EDGE','LB']:['LB','EDGE','DT'],'rush'));
+ const cv=Array(count);
+ for(let i=count-1;i>=count-deep;i--)cv[i]=select(['S','CB','LB'],'deep');
+ for(let i=0;i<count-deep;i++)cv[i]=select(manScheme(scheme)||i===0||i===count-deep-1?['CB','LB','S']:['LB','CB','S'],manScheme(scheme)&&i<5?'man':'zone');
  return {ru,cv};
 }
 function simulationInput(state=preState){let campaign=!!(isCampaign()&&camp?.roster);return {s,scenarioInfo,seedPlay,hot,eyes,extended,ex,side,mir,preState:state,motionLog,difficulty,selectedQB,PROFILES:{[selectedQB]:PROFILES[selectedQB]},RECEIVERS,protection,passStyle,calledRun,aud,protectionChanged,blockRatings:campaign?Array.from({length:7},(_,k)=>rosterBlock(camp,k)):[],opponentPressure:campaign?opponentIdentity(camp,opponent(camp)).pressure:1,campaign,calibrationLeague:snapCalibration?.league||null,calibrationDefense:calibrationTeam(isCampaign()&&camp?opponent(camp):scenarioInfo?.defense,'defense')};}
