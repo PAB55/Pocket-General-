@@ -13,3 +13,12 @@ Motion, audible, hot routes before snap. Select a receiver to freeze the play; c
 
 ## Local play
 `python3 -m http.server 8765 --bind 0.0.0.0` from this directory, on trusted Wi-Fi only. Open the computer's LAN IP on port 8765 on your phone. Stop with Ctrl+C. Do not expose the local server to the internet.
+
+## Franchise and rushing
+Choose a club in the season/career hub before starting a new franchise. Directional run calls include 15 concepts grouped into zone, gap, perimeter and changeup families, with left/right choices. The carrier follows modeled gap reads and pursuit; these are not verified NFL tracking or fully calibrated run-blocking schemes. New franchises have a seven-round fictional draft and expanded roster depth. Existing drafts retain their prior format. Seasonal player stats roll into career totals. In-game fatigue affects ratings; players recover at halftime and between games, and older players can regress. The offseason has a fictional salary cap, reserve releases, free-agent signings and extensions, with a transaction log. No real contract data, trades or dead money. New 2026 franchises use all 272 real NFLverse regular-season fixtures and 32 last-observed starter QB identities through week 14; simulated outcomes and modeled ratings remain separate. The full active roster, NGS and PBP snapshots must still be published. Existing played schedules are preserved.
+
+## Preload 2026 identities without Actions
+From a clean main checkout, run `python scripts/publish_rosters_2026.py --publish` to download, validate and publish the roster-only snapshot and its manifest. This does not depend on PBP or NGS availability. For the full 2026 package run `python scripts/publish_2026.py --publish` from a clean checkout. Published snapshots are served as static JSON by Pages. Real identities do not imply official ratings or confirmed depth order; established franchise saves are not silently replaced. 
+
+### Local regression checks
+Run `node scripts/called_run_concepts_test.cjs`, `node scripts/full_game_smoke_test.cjs --adaptive --franchise` and `node scripts/franchise_progression_test.cjs`. Synthetic checks do not establish NFL calibration or mobile browser correctness.

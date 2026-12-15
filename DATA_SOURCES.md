@@ -13,3 +13,6 @@ python -m pip install nflreadpy
 python sync_scenarios.py --coverage --split --output data/scenarios --require-all
 ```
 The game loads the selected season's JSON on demand. No API key is required. The workflow must successfully complete before any real historical data is available on the site. The GitHub Pages branch deployment may require a regular push after a workflow-generated commit (commits made by GITHUB_TOKEN do not trigger a branch-based Pages build).
+
+## 2026 franchise fixture preload
+`data/schedules/2026.js` is a compact extract of [NFLverse nfldata games.csv](https://github.com/nflverse/nfldata/blob/master/data/games.csv), with the source Git blob SHA stored in the pack. It contains 272 regular-season fixtures (18 weeks, 17 games per team) and each club’s last recorded starter QB identity through week 14. No actual scores are included. This does not establish active roster status or player ratings. The full active roster and Next Gen Stats remain separate imports.
