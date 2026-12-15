@@ -369,8 +369,13 @@ function passContactOdds({rusher,nearLine,engaged,distance,height,elapsed,speed,
 }
 function releaseAccuracy(depth,pressure,accuracy,offPlatform,type,level){let deep=Math.max(0,depth-12),stress=Math.max(0,2.2-pressure),longBullet=type==='bullet'?Math.max(0,depth-28)*.002:0;return cl((level>1.05?.945:.985)+cl(accuracy,-10,10)*.0025-deep*(level>1.05?.0050:.0030)-stress*(level>1.05?.085:.045)-(offPlatform?.060:0)-longBullet,.45,.995);}
 function receiverCatchChance(separation,reach,pressure,hands,accuracy,offPlatform,depth=0){
- let contest=cl((separation-.65)/2.5,0,1),league=snapCalibration?.league,def=calibrationTeam(isCampaign()&&camp?opponent(camp):scenarioInfo?.defense,'defense'),adjust=league?cl(((def?.completion??league.completion)-.65)*.35,-.035,.035):0,clean=(difficulty>1.05?.91:.965)+cl((hands-75)*.001,-.04,.023),tight=(difficulty>1.05?.47:.54)+cl((hands-75)*.004,-.10,.12)+adjust;
- let competitive=difficulty>1.05;return cl(mix(tight,clean,contest)-Math.max(0,reach-.55)*.09-(competitive?(1-contest)*.055:0),.12,.98);
+ const competitive=difficulty>1.05,rookie=difficulty<.95,contest=cl((separation-.55)/(competitive?3.05:rookie?2.1:2.65),0,1);
+ const league=snapCalibration?.league,def=calibrationTeam(isCampaign()&&camp?opponent(camp):scenarioInfo?.defense,'defense'),adjust=league?cl(((def?.completion??league.completion)-.65)*.35,-.035,.035):0;
+ const clean=(competitive?.92:rookie?.98:.96)+cl((hands-75)*.0015,-.045,.035)+adjust*.5;
+ const tight=(competitive?.37:rookie?.64:.51)+cl((hands-75)*.005,-.12,.10)+adjust;
+ // Separation and physical reach drive the catch; QB pressure/accuracy are already priced at release.
+ const reachPenalty=Math.max(0,reach-.40)*(competitive?.16:rookie?.07:.11);
+ return cl(mix(tight,clean,contest)-reachPenalty,.10,.985);
 }
 function resolvePassFlight(e,forecast=false){
  const execution=releaseAccuracy(Math.max(0,e.target.z),e.pressure,PROFILES[selectedQB][3],extended&&side!==0,e.type,difficulty);e.executionChance=execution;
