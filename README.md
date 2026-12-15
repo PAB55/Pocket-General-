@@ -111,3 +111,7 @@ Focus mode now displays neutral route-break landmarks and the remaining pocket-t
 ### V6.34 — Quick-read Daily Five loop
 
 In Daily Five focus mode only, presentation advances at 1.12× during the live read, 1.32× during flight and 1.65× during run/return playback. Fixed-step physics, simulated elapsed time, actual outcome, freeze-on-selection, and full-speed film replay are unchanged. Full-controls mode and franchise retain their existing presentation rate. Focus post-play review puts result and concise model-supported coaching before Teach Tape/Next Snap controls; the detailed grading card is expandable (final five-snap report stays expanded). No invented community perfect-score percentages. Existing grade weights remain unchanged. Playback, season reporting and quick-read regression tests passed; actual iPhone performance and realism remain unverified.
+
+### V6.35 — Stadium and player readability pass
+
+Redesigned cached player bodies with shaded matching team uniforms, shoulder accents identifying eligible receivers, helmets with facemasks and highlights, and stronger ground shadows. Receiver tags show both progression number and position during a live read. Turf and stadium-side lighting were refreshed in both WebGL and Canvas renderers without changing field projection or gameplay. Cached sprite sizes and atlas reuse are preserved. The GPU field and sprite mock regressions and the new `scripts/stadium_art_test.cjs` pass. These are code-level checks, not real GPU/device visual approval; no Dimes assets were used.

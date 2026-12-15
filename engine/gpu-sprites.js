@@ -35,9 +35,9 @@
   float yard=uField.x-uField.y*u;
   float px=den/(sx*0.61);
   float py=uField.y*0.55/pow(0.55+0.45*v,2.0)/uSize.y;
-  vec3 turf=mix(vec3(0.188,0.435,0.314),vec3(0.212,0.478,0.337),mod(floor(yard/5.0),2.0));
+  vec3 turf=mix(vec3(0.212,0.486,0.333),vec3(0.251,0.529,0.369),mod(floor(yard/5.0),2.0));
   turf+=vec3((hash(floor(vec2(x,yard)*9.0))-.5)*.025);
-  turf*=mix(1.12,.95,v);
+  turf*=mix(1.13,.94,v);turf+=vec3(.014,.018,.006)*(1.0-v);
   vec3 col=mix(vec3(.32,.38,.46),vec3(.15,.21,.29),v);
   if(ax<=26.666667 && yard>=-10.0 && yard<=110.0){
    col=turf;
@@ -58,7 +58,7 @@
    if(uField.w<=100.0)col=mix(col,vec3(.95,.83,.47),mark(abs(yard-uField.w),1.05*py,.45*py));
   }else if(yard>=-10.0 && yard<=110.0 && ax>26.666667){
    float off=ax-26.666667;
-   if(off<4.1){col=vec3(.68,.74,.79);if(off>.18&&off<3.94)col=vec3(.88,.91,.93);if(mod(yard,5.0)<.12)col*=.77;if(off>3.94)col=vec3(.12,.20,.27);}
+   if(off<4.1){col=vec3(.68,.74,.79);if(off>.18&&off<3.94)col=mix(vec3(.94,.96,.96),vec3(.73,.80,.82),clamp(off/4.1,0.0,1.0));if(mod(yard,5.0)<.12)col*=.77;if(off>3.94)col=vec3(.12,.20,.27);}
    else{float tier=floor((off-4.1)/1.85);col=mix(vec3(.22,.29,.37),vec3(.27,.33,.41),mod(tier,2.0));if(fract((off-4.1)/1.85)<.12)col*=.65;vec2 seats=vec2(floor((off-4.1)*2.0),floor(yard*1.6));float seat=hash(seats);vec2 f=fract(vec2((off-4.1)*2.0,yard*1.6));if(f.x>.2&&f.x<.67&&f.y>.12&&f.y<.68)col=mix(col,seat>.8?vec3(.87,.74,.48):vec3(.64,.70,.77),.65);}
   }else{float row=fract(v*35.0);if(row>.2&&row<.72)col=mix(col,vec3(.65,.70,.74),hash(vec2(floor(vPoint.x*92.0),floor(v*35.0)))*.35);}
   gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
