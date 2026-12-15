@@ -8,7 +8,7 @@ function validateTrajectories(source){
   const e=['bullet','touch','lob'].map(type=>lead({x:0,z:-5},type,1,()=>({x:0,z:depth}),arm,100));
   if(!(e[0].travel<e[1].travel&&e[1].travel<e[2].travel))throw Error('Trajectory timing order');
   if(!(e[0].height(e[0].travel/2)<e[1].height(e[1].travel/2)&&e[1].height(e[1].travel/2)<e[2].height(e[2].travel/2)))throw Error('Trajectory arc order');
-  for(const v of e){if(Math.abs(v.height(v.travel)-1.85)>1e-8||Math.abs(v.height(v.ground))>1e-8||v.ground<=v.travel)throw Error('Invalid ballistic endpoints');cases++;}
+  if(e[2].height(e[2].travel*.5)<3.5)throw Error('Lob cannot clear ordinary reach');for(const v of e){if(Math.abs(v.height(v.travel)-1.85)>1e-8||Math.abs(v.height(v.ground))>1e-8||v.ground<=v.travel)throw Error('Invalid ballistic endpoints');cases++;}
  }
  return {cases,passed:true};
 }

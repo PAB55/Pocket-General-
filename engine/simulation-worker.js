@@ -345,7 +345,7 @@ function pocketEscapeDirection(q,frame,rollOnly=false,previous=null){
 function decisionState(){return {down:['','1st','2nd','3rd','4th'].indexOf(s[1]),need:s[2],spot:s[3]}}
 function ballAt(e,elapsed){let u=elapsed/e.travel;return P(mix(e.from.x,e.target.x,u),mix(e.from.z,e.target.z,u))}
 function passReactions(at,travel,target){
- let releaseFrame=frameAt(at),prior=frameAt(Math.max(0,at-.12)),q=qb(at);return releaseFrame.cv.map((d,i)=>{let vx=(d.x-prior.cv[i].x)/.12,vz=(d.z-prior.cv[i].z)/.12,dx=target.x-d.x,dz=target.z-d.z,range=Math.hypot(dx,dz),toward=(vx*dx+vz*dz)/Math.max(1,range),turn=Math.max(0,-toward)/10,deep=deepRole(s[5],i,releaseFrame.cv.length),manLocked=man()&&i<5&&!isBlocker(i),assignment=manLocked?releaseFrame.rx[i]:null;let eyesAway=manLocked?cl((vz*(d.z-q.z)+vx*(d.x-q.x))/(Math.max(1,Math.hypot(vx,vz))*Math.max(1,dist(d,q))),0,1):0;let delay=defenseIQ(difficulty).breakDelay+.075+turn*.20+noise(1113+i*19)*.055+eyesAway*.16;let speed=(i%2?9.7:10.3)*(.94+.12*noise(1117+i*17));let assignmentPenalty=manLocked&&dist(assignment,d)<2.5&&dist(assignment,target)>9?.28:0,depthPenalty=deep&&target.z<d.z-9?.12:0;delay+=assignmentPenalty+depthPenalty;return {i,d:range,delay,speed,weight:range<6?1:.8,eta:range/Math.max(1,speed)+delay-.04*Math.max(0,toward)};}).filter(x=>x.eta<travel+.65).sort((a,b)=>a.eta-b.eta).slice(0,difficulty>1.05?3:2);
+ let releaseFrame=frameAt(at),prior=frameAt(Math.max(0,at-.12)),q=qb(at);return releaseFrame.cv.map((d,i)=>{let vx=(d.x-prior.cv[i].x)/.12,vz=(d.z-prior.cv[i].z)/.12,dx=target.x-d.x,dz=target.z-d.z,range=Math.hypot(dx,dz),toward=(vx*dx+vz*dz)/Math.max(1,range),turn=Math.max(0,-toward)/10,deep=deepRole(s[5],i,releaseFrame.cv.length),manLocked=man()&&i<5&&!isBlocker(i),assignment=manLocked?releaseFrame.rx[i]:null;let eyesAway=manLocked?cl((vz*(d.z-q.z)+vx*(d.x-q.x))/(Math.max(1,Math.hypot(vx,vz))*Math.max(1,dist(d,q))),0,1):0;let delay=defenseIQ(difficulty).breakDelay+.075+turn*.25+noise(1113+i*19)*.055+eyesAway*.22;let speed=(i%2?9.7:10.3)*(.94+.12*noise(1117+i*17));let assignmentPenalty=manLocked&&dist(assignment,d)<2.5&&dist(assignment,target)>9?.28:0,depthPenalty=deep&&target.z<d.z-9?.12:0;delay+=assignmentPenalty+depthPenalty;return {i,d:range,delay,speed,weight:range<6?1:.8,eta:range/Math.max(1,speed)+delay-.04*Math.max(0,toward)};}).filter(x=>x.eta<travel+.65).sort((a,b)=>a.eta-b.eta).slice(0,difficulty>1.05?3:2);
 }
 function capturePlayers(at){
  let f=frameAt(at),prev=frameAt(Math.max(0,at-DT));
@@ -416,10 +416,10 @@ function resolvePassFlight(e,forecast=false){
   for(const key of ['rx','cv','ru','ol'])players[key].forEach((p,i)=>{
    let target=baseline[key][i],v=key==='rx'?RECEIVERS[i][5]:key==='cv'?10.2:key==='ru'?7.6:4.4,acc=key==='rx'?18:key==='cv'?19:14,through=2.5;
    if(key==='rx'&&i===e.i&&elapsed>=.09){let remaining=e.travel-elapsed;
-    if(remaining<Math.max(.42,e.travel*.7)){target=e.target;v=speed;acc=23;let future=frameAt(e.release+e.travel+.10).rx[i],past=frameAt(e.release+e.travel-.10).rx[i];through=remaining<.20?0:cl(dist(future,past)/.20,1.0,speed*.70);}
+    if(remaining<Math.max(.42,e.travel*.7)){target=e.target;v=speed;acc=23;let future=frameAt(e.release+e.travel+.10).rx[i],past=frameAt(e.release+e.travel-.10).rx[i],routeSpeed=dist(future,past)/.20;through=cl(routeSpeed,0,speed*.85);if(remaining<.20&&routeSpeed>3){let dx=future.x-past.x,dz=future.z-past.z,len=Math.hypot(dx,dz)||1,carry=Math.min(.65,routeSpeed*.075);target=P(cl(e.target.x+dx/len*carry,-26.3,26.3),cl(e.target.z+dz/len*carry,-s[3]-9.8,goal()+8));}}
     else target=frameAt(at+Math.min(.24,Math.max(DT,remaining))).rx[i];
    }else if(key==='cv'&&reactionMap.has(i)&&elapsed>=reactionMap.get(i).delay){
-    let remaining=Math.max(0,e.travel-elapsed),react=reactionMap.get(i),lead=cl(.24+elapsed*.72,.24,remaining);target=remaining>.32?ballAt(e,elapsed+lead):ballAt(e,elapsed+remaining);v=react.speed;acc=18;
+    let remaining=Math.max(0,e.travel-elapsed),react=reactionMap.get(i),seen=Math.max(0,elapsed-.09),lead=Math.min(remaining+.09,.24+elapsed*.72);target=ballAt(e,Math.min(e.travel,seen+lead));v=react.speed;acc=18*defenderTurnFactor(p,target);
    }
    move(p,target,v,acc,through,key==='rx'?26.65:26.4);
   });
@@ -532,7 +532,7 @@ function availableReceiver(i,at){return !isBlocker(i)&&!(passStyle==='chip'&&i==
 function pocketSpace(at){let q=qb(at),min=Infinity;for(let i=0;i<sim[0].ru.length;i++)min=Math.min(min,dist(samplePosition('ru',i,at),q));return min}
 function leadThrow(from,type,at,routeAt,arm,maxZ,weather='clear'){
  const multiplier=weather==='rain'?({bullet:.91,touch:.95,lob:.98}[type]):weather==='headwind'?({bullet:.97,touch:.92,lob:.86}[type]):1;
- const speed=({bullet:33,touch:26,lob:23}[type])*arm*multiplier,minT={bullet:.22,touch:.37,lob:.58}[type],limit={bullet:2.05,touch:2.65,lob:2.95}[type],leadSeconds={bullet:.035,touch:.075,lob:.105}[type],gravity=10.72;
+ const speed=({bullet:33,touch:26,lob:23}[type])*arm*multiplier,minT={bullet:.22,touch:.65,lob:1.08}[type],limit={bullet:2.05,touch:2.65,lob:2.95}[type],leadSeconds={bullet:.035,touch:.075,lob:.105}[type],gravity=10.72;
  const desired=t=>{let p=routeAt(at+t+leadSeconds);return P(cl(p.x,-26.4,26.4),cl(p.z,-15,maxZ))};
  let lo=minT,hi=minT,found=false;
  for(let t=minT;t<=limit+.00001;t+=.035){hi=Math.min(t,limit);if(dist(from,desired(hi))<=speed*hi){found=true;break}lo=hi}
@@ -544,7 +544,7 @@ function leadThrow(from,type,at,routeAt,arm,maxZ,weather='clear'){
  return {travel,target,receiver,height,ground,miss:dist(target,receiver),lead:dist(routeAt(at),target),speed:dist(from,target)/travel};
 }
 function breakToward(p,target,elapsed,react){
- let d=dist(p,target),step=Math.min(Math.max(0,d-.35),Math.max(0,elapsed-react.delay)*react.speed*react.weight,3.4);
+ let d=dist(p,target),u=Math.max(0,elapsed-react.delay),ramp=react.speed/18,run=u<ramp?9*u*u:react.speed*(u-ramp/2),step=Math.min(Math.max(0,d-.35),run*react.weight,3.4);
  return d?P(p.x+(target.x-p.x)*step/d,p.z+(target.z-p.z)*step/d):P(p.x,p.z);
 }
 function passFrame(at,e){
