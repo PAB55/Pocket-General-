@@ -105,6 +105,10 @@ def main():
     if args.publish:
         require(inputs is None,"Offline inputs cannot be automatically published as verified official downloads. Review source provenance and commit manually.")
         subprocess.check_call(["git","pull","--ff-only","origin","main"],cwd=ROOT)
+        require(not (ROOT / "data/scenarios/2026-manifest.json").exists()
+                and not (ROOT / "data/preloaded-2026.js").exists(),
+                "Automatic publication would overwrite the live 2026 archive or preloaded data. "
+                "Build without --publish and review the snapshots separately.")
     cal.self_test()
     with tempfile.TemporaryDirectory(prefix="pocket-general-2026-") as tmp:
         stage=Path(tmp)

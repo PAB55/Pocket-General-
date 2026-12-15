@@ -42,6 +42,7 @@ def scenarios():
         if None in (down,need,distance,week,quarter,seconds) or not (1 <= down <= 4 and 1 <= need <= distance <= 99 and 1 <= week <= 18):
             continue
         off, de, game, play = [a.get(k) for k in ("posteam","defteam","game_id","play_id")]
+        off, de = ("LAR" if team == "LA" else team for team in (off, de))
         if not all((off,de,game,play)):
             continue
         off_score, def_score = integer(a.get("posteam_score")), integer(a.get("defteam_score"))
@@ -70,7 +71,7 @@ def scenarios():
 def profiles():
     out = {"qbs": {}, "qbTeams": {}, "receivers": {}, "last_week": 0}
     fields = {"passing":["avg_time_to_throw","aggressiveness","avg_intended_air_yards","completion_percentage_above_expectation","passer_rating"],
-              "receiving":["avg_separation","catch_percentage","avg_air_distance","avg_yac_above_expectation"]}
+              "receiving":["avg_separation","catch_percentage","avg_intended_air_yards","avg_yac_above_expectation"]}
     for kind, keys in fields.items():
         groups = defaultdict(list)
         try:
@@ -126,6 +127,8 @@ def rosters():
         if integer(a.get("season")) != YEAR:
             continue
         team, pid, name = a.get("team"), a.get("gsis_id"), a.get("full_name")
+        # NFLverse labels the Rams LA; Pocket General uses LAR.
+        team = "LAR" if team == "LA" else team
         raw = (a.get("position") or "").upper()
         depth = (a.get("depth_chart_position") or "").upper()
         pos = depth if depth in valid_pos else aliases.get(raw, raw)

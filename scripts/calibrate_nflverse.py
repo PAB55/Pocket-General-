@@ -53,6 +53,7 @@ def ingest(db,year):
         kind="pass" if n(a,"qb_dropback")==1 and not n(a,"qb_scramble") else "run" if a.get("play_type")=="run" or n(a,"qb_scramble") else ""
         if not kind:continue
         game,play,off,de=a.get("game_id"),n(a,"play_id"),a.get("posteam"),a.get("defteam")
+        off,de=("LAR" if team=="LA" else team for team in (off,de))
         if not all((game,play,off,de)) or (game,play) in seen:continue
         seen.add((game,play));week=int(n(a,"week"));last=max(last,week)
         # pass_attempt can include sacks in some data definitions; explicitly exclude sacks.
