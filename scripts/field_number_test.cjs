@@ -8,7 +8,7 @@ const doc={createElement:()=>({getContext:()=>ctx})};
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 const api=new Function('document','cl',line+';const P=(x,z)=>({x,z}),project=p=>all22Project(p,420,378,50,58);'+block+';return {yardNumberLayout,yardNumberStamp,drawYardNumber};')(doc,cl);
 for(let y=10;y<100;y+=10)for(const side of [-1,1]){
- const n=api.yardNumberLayout(y,side);assert.equal(n.value,String(Math.min(y,100-y)));assert.equal(n.arrow,y===50?0:y<50?-1:1);assert(Math.abs(Math.abs(n.centerX)+n.height/2-(80/3-12))<1e-9);assert.equal(n.angle,side*Math.PI/2);
+ const n=api.yardNumberLayout(y,side);assert.equal(n.value,String(Math.min(y,100-y)));assert.equal(n.arrow,y===50?0:y<50?-1:1);assert(Math.abs(Math.abs(n.centerX)+n.height/2-(80/3-12))<1e-9);assert.equal(n.angle,-side*Math.PI/2);assert.equal(Math.sign(-Math.sin(n.angle)),side);
  api.drawYardNumber(ctx,y,side,25);
 }
 assert.equal(calls.length,18);assert(calls.every(a=>a[3]>0&&a[4]>0));assert.equal(api.yardNumberStamp('40'),api.yardNumberStamp('40'));

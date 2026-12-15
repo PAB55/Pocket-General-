@@ -2727,7 +2727,7 @@ function drawStadiumSides(){
 const yardStencilCache=new Map();
 function yardNumberLayout(yard,side){
  const half=80/3,base=side*(half-12),inward=-side;
- return {value:String(Math.min(yard,100-yard)),centerX:base+inward*1.25,centerZ:yard,angle:side<0?-Math.PI/2:Math.PI/2,width:3.65,height:2.5,arrow:yard===50?0:(yard<50?-1:1)};
+ return {value:String(Math.min(yard,100-yard)),centerX:base+inward*1.25,centerZ:yard,angle:-side*Math.PI/2,width:3.65,height:2.5,arrow:yard===50?0:(yard<50?-1:1)};
 }
 function yardNumberStamp(value){
  if(yardStencilCache.has(value))return yardStencilCache.get(value);
