@@ -1,0 +1,45 @@
+'use strict';
+// Descriptive, policy-conditioned audit. Historical outcomes are never given to the simulator.
+const fs=require('node:fs'),path=require('node:path');
+function audit(source,workerSource,calibration,packs){
+ const lines=source.split('\n'),get=n=>{let i=lines.findIndex(x=>x.startsWith('function '+n+'('));if(i<0)throw Error(n);if(lines[i].endsWith('}'))return lines[i];return lines.slice(i,lines.findIndex((l,j)=>j>i&&l==='}')+1).join('\n')};
+ const {routeFor,coverageLayout,redZoneDepth,hash32,rng}=new Function('const cl=(x,a,b)=>Math.max(a,Math.min(b,x));'+['routeFor','coverageLayout','redZoneDepth','hash32','rng'].map(get).join('\n')+';return {routeFor,coverageLayout,redZoneDepth,hash32,rng}')();
+ // Inject an offline-only entry point into the exact production kernel. No change to live jobs.
+ const hook=`if(job.kind==='audit'){
+  const planned=job.release;
+  if(job.pocket<=planned&&job.contactTime!=null)return {result:'SACK',release:null,gain:0,end:job.contactTime};
+  const at=Math.min(planned,job.pocket-.025),f=frameAt(at),q=qb(at);
+  const candidates=f.rx.map((p,i)=>{let sep=Math.min(...f.cv.map(d=>dist(p,d))),depth=p.z,range=dist(q,p),laneClear=Math.min(...f.cv.concat(f.ru).filter(d=>d.z>q.z+1&&d.z<p.z-2).map(d=>{let u=((d.x-q.x)*(p.x-q.x)+(d.z-q.z)*(p.z-q.z))/(range*range||1);return u>0&&u<1?dist(d,P(mix(q.x,p.x,u),mix(q.z,p.z,u))):99;}),99);return {i,sep,depth,laneClear,score:Math.min(5,sep)*1.5+Math.min(18,depth)*.16+Math.min(laneClear,3)*.4-(range>35?1.5:0)};}).sort((a,b)=>b.score-a.score||a.i-b.i);
+  const target=candidates[0],type=target.depth>=22&&target.sep>=2?'lob':target.laneClear<1.1&&target.depth>6?'touch':'bullet';
+  let e=resolvePassFlight(evaluate(target.i,type,at));if(e.result==='COMPLETE')e=runAfterCatch(e);
+  return {result:e.result,release:at,gain:e.gain,yac:e.yac??null,sep:e.actualSeparation??null,type,offTarget:!!e.offTarget};
+ }`;
+ const marker="if(job.kind==='reference')";
+ if(!workerSource.includes(marker))throw Error('Worker entry point missing');
+ const worker=new Function(workerSource.replace(marker,hook+'\n  '+marker)+';return {calculateSimulation,packSimulation}')();
+ const eligible=packs.flatMap(p=>p.plays).filter(p=>/\bpass (?:short|deep|incomplete|complete)|\bsacked\b/i.test(p.original?.text||'')&&p.down>=1&&p.down<=4&&p.spot>=1&&p.spot<=99&&p.need>=1&&p.need<=100-p.spot);
+ const rows=[...new Map(eligible.map(p=>[p.id,p])).values()].sort((a,b)=>hash32('audit-v1:'+a.id)-hash32('audit-v1:'+b.id)).slice(0,120);
+ if(rows.length!==120)throw Error('Insufficient source situations');
+ const schemes=['Cover 1','Cover 2','Cover 3','Cover 4','Cover 2 Man','Cover 0 blitz'],concepts=[['go','dig','cross','hitch','flat'],['slant','out','cross','hitch','flat'],['post','seam','dig','curl','check'],['hitch','corner','seam','go','check'],['go','out','hitch','slant','flat']];
+ const round=x=>Number.isFinite(x)?+x.toFixed(5):null,mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ const results=[];
+ for(const difficulty of [1,1.13]){
+  const outcomes=[];
+  for(let k=0;k<rows.length;k++){
+   const row=rows[k],seed=hash32(row.id),r=rng(seed),scheme=schemes[k%schemes.length],rush=scheme==='Cover 0 blitz'?6:4,room=100-row.spot,types=concepts[Math.floor(k/6)%concepts.length];
+   const routes=types.map((name,i)=>routeFor(name,[-23,-10,8,23,4][i],i===4?-5:i===1||i===2?-1.5:0,i===4?1:i<2?1:-1,row.need,room,i));
+   const cv=coverageLayout(scheme,rush).map(([x,z])=>[x,Math.max(.8,Math.min(room+6,redZoneDepth(z,room,z>20)))]);
+   const input={s:['AUDIT',['','1st','2nd','3rd','4th'][row.down],row.need,row.spot,(rush===6?1.6:2.5)+r()*(rush===6?.7:1.9),scheme,routes,cv],scenarioInfo:{variant:Math.floor(r()*6),rush,defense:row.defense},seedPlay:seed,hot:{},eyes:[],extended:false,ex:0,side:1,mir:k%2?1:-1,preState:null,motionLog:[],difficulty,selectedQB:'Generic',PROFILES:{Generic:[2.8,15,8,0,90,1,7.2]},RECEIVERS:Array.from({length:5},(_,i)=>['WR',3,75,8,0,i===2?8.7:9.2]),protection:{slide:0,extra:0},passStyle:'standard',calledRun:null,aud:0,protectionChanged:false,blockRatings:[],opponentPressure:1,campaign:false,calibrationLeague:calibration.league,calibrationDefense:calibration.teams[row.defense]?.defense||null};
+   const sim=worker.calculateSimulation(input),timeline=worker.packSimulation(sim),result=worker.calculateSimulation(input,{kind:'audit',timeline,pocket:sim.limit,contactTime:sim.contactTime,release:[1.75,2.35,2.95][Math.floor(k/6)%3]});
+   if(!['SACK','COMPLETE','INCOMPLETE','INTERCEPTION'].includes(result.result))throw Error('Unexpected outcome');
+   outcomes.push({...result,id:row.id});
+  }
+  const count=x=>outcomes.filter(y=>y.result===x).length,completed=outcomes.filter(y=>y.result==='COMPLETE'),attempts=outcomes.length-count('SACK');
+  const metrics={completion:round(count('COMPLETE')/attempts),interception:round(count('INTERCEPTION')/attempts),sack:round(count('SACK')/outcomes.length),complete_gain:round(mean(completed.map(x=>x.gain))),yac:round(mean(completed.map(x=>x.yac).filter(Number.isFinite))),release_seconds:round(mean(outcomes.map(x=>x.release).filter(Number.isFinite)))};
+  const reference=calibration.league,gaps=Object.fromEntries(['completion','interception','sack','complete_gain'].map(k=>[k,metrics[k]==null?null:round(metrics[k]-reference[k])]));
+  results.push({difficulty,n:outcomes.length,attempts,counts:{complete:count('COMPLETE'),incomplete:count('INCOMPLETE'),interception:count('INTERCEPTION'),sack:count('SACK')},metrics,gaps});
+ }
+ return {schema:1,sourceWeeks:[13,14],sample:rows.length,reference:{source:calibration.sources[0],plays:calibration.meta.plays,throughWeek:calibration.meta.last_week,league:calibration.league},policy:'Fixed 1.75/2.35/2.95s release schedule; visible separation/depth/lane read; modeled routes and coverage, generic players; no historical outcome used in play resolution.',limitations:['Descriptive baseline, not held-out validation; reference pack overlaps source weeks.','Historical situation sample is pass-family only; source description used solely for inclusion.','No tracking, observed target, observed release time, or empirical YAC/separation reference.','Sack and pass results depend on the scripted QB policy; not human-player rates.'],results};
+}
+module.exports=audit;
+if(require.main===module){const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');console.log(JSON.stringify(audit(read('index.html'),read('engine/simulation-worker.js'),JSON.parse(read('data/calibration/2026.json')),['2026-week13.json','2026-week14-a.json','2026-week14-b.json'].map(p=>JSON.parse(read('data/scenarios/'+p)))),null,2));}

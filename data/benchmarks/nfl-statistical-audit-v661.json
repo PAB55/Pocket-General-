@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "sourceWeeks": [
+    13,
+    14
+  ],
+  "sample": 120,
+  "reference": {
+    "source": "NFLverse play-by-play: https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",
+    "plays": 25305,
+    "throughWeek": 14,
+    "league": {
+      "n": 25305,
+      "dropbacks": 14436,
+      "attempts": 13440,
+      "runs": 10869,
+      "run_rate": 0.42952,
+      "completion": 0.64122,
+      "interception": 0.02292,
+      "sack": 0.06899,
+      "complete_gain": 11.267,
+      "rush_gain": 4.347,
+      "cpoe": 0.043
+    }
+  },
+  "policy": "Fixed 1.75/2.35/2.95s release schedule; visible separation/depth/lane read; modeled routes and coverage, generic players; no historical outcome used in play resolution.",
+  "limitations": [
+    "Descriptive baseline, not held-out validation; reference pack overlaps source weeks.",
+    "Historical situation sample is pass-family only; source description used solely for inclusion.",
+    "No tracking, observed target, observed release time, or empirical YAC/separation reference.",
+    "Sack and pass results depend on the scripted QB policy; not human-player rates."
+  ],
+  "results": [
+    {
+      "difficulty": 1,
+      "n": 120,
+      "attempts": 102,
+      "counts": {
+        "complete": 77,
+        "incomplete": 23,
+        "interception": 2,
+        "sack": 18
+      },
+      "metrics": {
+        "completion": 0.7549,
+        "interception": 0.01961,
+        "sack": 0.15,
+        "complete_gain": 25.01299,
+        "yac": 5.85714,
+        "release_seconds": 2.30874
+      },
+      "gaps": {
+        "completion": 0.11368,
+        "interception": -0.00331,
+        "sack": 0.08101,
+        "complete_gain": 13.74599
+      }
+    },
+    {
+      "difficulty": 1.13,
+      "n": 120,
+      "attempts": 92,
+      "counts": {
+        "complete": 50,
+        "incomplete": 37,
+        "interception": 5,
+        "sack": 28
+      },
+      "metrics": {
+        "completion": 0.54348,
+        "interception": 0.05435,
+        "sack": 0.23333,
+        "complete_gain": 15.42,
+        "yac": 3.18,
+        "release_seconds": 2.26522
+      },
+      "gaps": {
+        "completion": -0.09774,
+        "interception": 0.03143,
+        "sack": 0.16434,
+        "complete_gain": 4.153
+      }
+    }
+  ],
+  "engineCommit": "099a296da7179a09454eab4f0a25094f95002eae958db556d32d12a2c4ee6226"
+}
