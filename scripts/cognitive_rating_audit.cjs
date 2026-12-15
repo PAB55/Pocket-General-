@@ -22,7 +22,17 @@ function audit(source,worker,lab){
   rbChanged+=Number(JSON.stringify(run(55,75).learningTrace)!==JSON.stringify(run(95,75).learningTrace));lbChanged+=Number(JSON.stringify(run(75,55).learningTrace)!==JSON.stringify(run(75,95).learningTrace));
  }
  check(rbChanged>0&&lbChanged>0,'No cognitive sensitivity');
- return {roster,migration,upgrade,neutral,rbChanged,lbChanged,scope:'Modeled cognitive sensitivity, not a demonstration that high ratings improve real NFL outcomes'};
+ let drives=0,driveRepeat=0,driveChanged=0,adaptiveHandoffs=0,baselineYards=0,adaptiveYards=0;
+ for(let i=0;i<8;i++){
+  const q=lab.scenario('cpu-run-cognition:478:'+i,true),v=lab.input(q,'Cover 3'),d={};
+  for(const scheme of ['Cover 1','Cover 2','Cover 3','Cover 4','Cover 0 blitz','Cover 2 Man']){const x=lab.input(q,scheme);x.scenarioInfo.defensiveTraits.cv.forEach((t,j)=>{t.position=j<2?'LB':'S';t.id='cv'+j;t.runRecognition=75;});x.scenarioInfo.defensiveTraits.ru.forEach((t,j)=>{t.position='DT';t.id='ru'+j});d[scheme]=x.scenarioInfo.defensiveTraits;}
+  const input={team:'CPU',qb:{id:'QB1'},qbProfile:v.PROFILES.Generic,receivers:v.RECEIVERS,blockRatings:v.blockRatings,defensiveTraits:d,spot:25,seed:i+570,available:100,quarter:2,seconds:500,lead:0,runRate:.65,neutralPace:28};input.receivers[4][7]=82;
+  const a=worker.simulateOpponentDrive(input),b=worker.simulateOpponentDrive({...input,hybridRunReads:true}),c=worker.simulateOpponentDrive({...input,hybridRunReads:true});
+  check(JSON.stringify(b)===JSON.stringify(c),'CPU drive determinism');driveRepeat++;
+  for(const x of [a,b])check(x.playLog.length===x.snaps&&x.duration<=input.available&&x.nextSpot>=1&&x.nextSpot<=99,'CPU drive invariant');
+  const aa=a.playLog.filter(t=>t.result==='HANDOFF'),bb=b.playLog.filter(t=>t.result==='HANDOFF');adaptiveHandoffs+=bb.length;baselineYards+=aa.reduce((s,t)=>s+t.gain,0);adaptiveYards+=bb.reduce((s,t)=>s+t.gain,0);driveChanged+=Number(JSON.stringify(a.playLog)!==JSON.stringify(b.playLog));drives++;
+ }
+ return {roster,migration,upgrade,neutral,rbChanged,lbChanged,drives,driveRepeat,driveChanged,adaptiveHandoffs,baselineYards,adaptiveYards,scope:'Modeled cognitive sensitivity, not a demonstration that high ratings improve real NFL outcomes'};
 }
 module.exports={audit};
 if(require.main===module){const fs=require('node:fs'),path=require('node:path'),worker=require('../engine/simulation-worker.js'),{createLab}=require('./physics_self_play.cjs'),{createDiverseLab}=require('./diverse_physics_lab.cjs');const source=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');console.log(JSON.stringify(audit(source,worker,createDiverseLab(source,worker,createLab)),null,2));}
