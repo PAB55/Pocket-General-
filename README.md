@@ -162,3 +162,8 @@ Daily Five hides provisional comparisons on snaps 1–4 and shows the style repo
 ### V6.45 — Tactical visual polish
 
 All-22 now uses compact high-contrast receiver labels, trajectory-dependent ball trails and a contrasting ball halo. Tactical players show catch, carry and tackle cues from existing event poses. No physics or simulation timing changes; no new stadium assets. GPU geometry and visual helper checks plus projection and season reporting passed in a mocked/JS harness. Real browser and phone tests are still required.
+
+
+### V6.46 — Reference-driven stadium art direction
+
+Based on review of the supplied Dimes recording: original compact football-player silhouettes with animated limbs and helmets, light offensive uniforms and navy defense, colored receiver pills, gold route art and a deeper but still wide field projection. Both Canvas and WebGL use the revised projection. The 420×378 logical field and dark navy/gold controls restore the reference's proportions without copying its logos or assets. No snow added, no simulation changes. Final five-snap QB report preserved. Mock WebGL and coordinate regressions passed; actual iPhone visual fidelity and frame rate are unverified.
