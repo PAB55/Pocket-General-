@@ -20,4 +20,25 @@ function validateSource(source, adaptive=false, franchise=false) {
 
 
 
-console.log(JSON.stringify(validateSource(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),false,false),null,2));
+function verifyScrambles(rows){
+ const assert=require('node:assert/strict');
+ assert.equal(rows.length,360,'Expected all 180 scenarios at both mobility levels');
+ assert.equal(new Set(rows.map(x=>x.g+':'+x.mobile)).size,360);
+ for(const x of rows){
+  assert(Number.isInteger(x.gain)&&x.gain>=-99&&x.gain<=100,'Invalid yardage');
+  assert(Number.isInteger(x.broken)&&x.broken>=0,'Invalid broken-tackle count');
+  assert.equal(typeof x.td,'boolean');
+ }
+ const groups=[];
+ for(const mobile of [7.2,8.5])for(const rollout of [false,true]){
+  const subset=rows.filter(x=>x.mobile===mobile&&x.rollout===rollout);
+  assert.equal(subset.length,90);
+  groups.push({mobile,rollout,n:subset.length,ypc:subset.reduce((a,x)=>a+x.gain,0)/subset.length,negative:subset.filter(x=>x.gain<0).length,explosive:subset.filter(x=>x.gain>=20).length});
+ }
+ // Preserve the mobility distinction; this is a synthetic regression, not an NFL target.
+ assert(groups[2].ypc>groups[0].ypc&&groups[3].ypc>groups[1].ypc,'Mobile QB must retain an escape advantage');
+ return groups;
+}
+const rows=validateSource(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),false,false);
+const groups=verifyScrambles(rows);
+console.log(JSON.stringify(process.argv.includes('--summary')?{cases:rows.length,groups}:rows,null,2));
