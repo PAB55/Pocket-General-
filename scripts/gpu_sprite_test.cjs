@@ -28,22 +28,26 @@ function verifySprites(source,renderer){
  check(source.includes("pointer-events:none!important")&&source.includes("cv.after(canvas,overlay)"),'Layer input or stacking risk');
  const project=new Function('const cl=(x,a,b)=>Math.max(a,Math.min(b,x));'+lines.find(x=>x.startsWith('function all22Project('))+';return all22Project;')();
  let projectionCases=0;for(let z of [0,10,20,30,40,50])for(let x of [-80/3,-12,0,12,80/3]){let p=project({x,z},420,340,50,50),w=lib.fieldWorldAt(p.x,p.y,420,340,50,50);check(Math.abs(w.x-x)<1e-8&&Math.abs(w.yard-z)<1e-8,'Projection inverse mismatch');check(p.x>=0&&p.x<=420,'Sideline clipped');projectionCases++;}
- check(project({x:80/3,z:50},420,340,50,50).x-project({x:-80/3,z:50},420,340,50,50).x>280,'Far field remains too narrow');
+ check(project({x:80/3,z:50},420,340,50,50).x-project({x:-80/3,z:50},420,340,50,50).x>250,'Far field remains too narrow');
  const art=new Function(lines.find(x=>x.startsWith('const TEAM_ART='))+'\n'+lines.slice(lines.findIndex(x=>x.startsWith('function teamVisual(')),lines.findIndex(x=>x.startsWith('function syncTeamArt('))).join('\n')+';return {teamVisual,uniformVisual,teams:Object.keys(TEAM_ART)};')();
  check(art.teams.length===32&&art.teams.every(k=>art.teamVisual(k).logo&&art.uniformVisual(k,true).jersey&&art.uniformVisual(k,false).helmet),'All teams mapped');
  check(art.uniformVisual('CAR',false).trim==='#0085ca'&&art.uniformVisual('NO',true).helmet==='#d3bc8d'&&art.uniformVisual('CAR',false).jersey!==art.uniformVisual('NO',true).jersey,'CAR NO uniform distinction');
  check(art.teamVisual('WSH').key==='WAS'&&art.teamVisual('unknown').logo==='','Logo alias / fallback');
  check(source.includes("syncTeamArt('vteamofflogo',b.off)")&&source.includes("syncTeamArt('vteamdeflogo',b.def)"),'Score logo binding');
  const camera=new Function(lines.find(x=>x.startsWith('function tacticalDepth('))+'\n'+lines.find(x=>x.startsWith('function readCameraDepth('))+';return readCameraDepth;')();
- check(camera(26,-5,false)===42&&camera(26,-5,true)===40&&camera(26,-5,false,true)>42,'Camera depth');
+ check(camera(26,-5,false)===50&&camera(26,-5,true)===48&&camera(26,-5,false,true)>=60,'Camera depth');
  check(camera(54,-5,false)>=68&&camera(87,-5,false)>=40,'End zone framing');
  const windowAt=new Function('const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),END_ZONE=10,FIELD_YARDS=100,BACKFIELD_YARDS=7,VIEW_YARDS=42,qb=()=>({z:-5});'+lines.find(x=>x.startsWith('function cameraWindow('))+';return cameraWindow;')();check(87+windowAt(87,-5)+42>110&&87+windowAt(87,-5)===75,'Rear stands cannot enter view');
  check(project({x:80/3,z:0},420,378,50,50).x-project({x:-80/3,z:0},420,378,50,50).x>390,'Near field narrowed');
+ const far=project({x:80/3,z:50},420,378,50,50).x-project({x:-80/3,z:50},420,378,50,50).x,near=project({x:80/3,z:0},420,378,50,50).x-project({x:-80/3,z:0},420,378,50,50).x;
+ check(Math.abs(far/near-.64)<1e-9&&near>400,'Reference field taper');
+ check(source.includes("phase==='film'||phase==='post'&&coverageVisible&&!helmet")&&source.includes("g.clip();drawStadiumSides();g.restore()"),'Review depth and rear seating integration');
+ check(source.includes("64*q.k,29*q.k")&&renderer.includes("patchRadius")&&renderer.includes("off<2.94"),'Missing field paint, turf or rails');
  const radius=new Function('const helmet=false,cl=(x,a,b)=>Math.max(a,Math.min(b,x));'+lines.find(x=>x.startsWith('function playerRadius('))+';return playerRadius;')();
  check(radius({k:1})===12.2&&radius({k:.78})>11&&radius({k:1})/10>1.2,'Player scale');
  const ready=new Function(lines.find(x=>x.startsWith('function dailyStyleReady('))+';return dailyStyleReady;')();for(let n=0;n<5;n++)check(!ready('daily',n),'Premature QB report');check(ready('daily',5)&&ready('season',1),'QB report suppressed');
  check(source.includes("if(!dailyStyleReady(mode,sessionStats.snaps))")&&source.includes("mode==='daily'?'':comparison(sessionHistory"),'Final-only gating missing');
- return {frames:6,playersPerFrame:22,drawCalls:calls.draws,atlasUploads:calls.uploads,tacticalPlayers:22,tacticalQuads,eventQuads,visualChecks:5,contextLoss:true,fallback:true,projectionCases,teamCount:art.teams.length,teamAndCameraChecks:9,atlasRollover:true,finalStyleGate:true};
+ return {frames:6,playersPerFrame:22,drawCalls:calls.draws,atlasUploads:calls.uploads,tacticalPlayers:22,tacticalQuads,eventQuads,visualChecks:5,contextLoss:true,fallback:true,projectionCases,teamCount:art.teams.length,teamAndCameraChecks:12,fieldTaper:far/near,atlasRollover:true,finalStyleGate:true};
 }
 module.exports=verifySprites;
 if(require.main===module){let root=path.join(__dirname,'..');console.log(verifySprites(...['index.html','engine/gpu-sprites.js'].map(p=>fs.readFileSync(path.join(root,p),'utf8'))));}
