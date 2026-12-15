@@ -23,6 +23,7 @@ function verifyWorker(source,worker,perf){
  const past={x:8,z:10},prev={x:8,z:9},variant={name:'BASE'},withHelp=defensive.competitiveManTarget(past,prev,{x:3,z:15},variant,1,70),without=defensive.competitiveManTarget(past,prev,null,variant,1,70);
  check(withHelp.x>past.x&&without.x<past.x,'Safety leverage incorrect');
  const mirror=defensive.competitiveManTarget({x:-8,z:10},{x:-8,z:9},{x:-3,z:15},variant,-1,70);check(mirror.x===-withHelp.x&&mirror.z===withHelp.z,'Man leverage mirror incorrect');
+ const cut={x:9,z:10},stem={x:8,z:10},older={x:8,z:9};const readCut=defensive.competitiveManTarget(cut,stem,null,variant,1,70,older),instant=defensive.competitiveManTarget(cut,stem,null,variant,1,70);check(readCut.x<instant.x&&readCut.z>instant.z,'Defender must retain momentum on observed cut');const mirroredCut=defensive.competitiveManTarget({x:-9,z:10},{x:-8,z:10},null,variant,-1,70,{x:-8,z:9});check(mirroredCut.x===-readCut.x&&mirroredCut.z===readCut.z,'Cut response must mirror');
  const read=defensive.competitiveReadPoint({x:4,z:8},{x:0,z:7});check(read.x===5.1&&read.z===8.75,'Read projection not bounded');
  check(defensive.competitiveReadPoint(undefined,undefined)===undefined,'Unassigned zone changed');
  const pattern=new Function(get('patternZoneAssignments')+';return patternZoneAssignments;')();
