@@ -1,0 +1,7929 @@
+{
+  "schema": 1,
+  "seed": 20261142,
+  "perCell": 4,
+  "uniqueSituations": 16,
+  "physicalEvaluations": 1056,
+  "cells": {
+    "normal|INSIDE ZONE|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|INSIDE ZONE|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|INSIDE ZONE|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|INSIDE ZONE|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|INSIDE ZONE|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 43,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|INSIDE ZONE|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|OUTSIDE ZONE|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|OUTSIDE ZONE|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|OUTSIDE ZONE|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|OUTSIDE ZONE|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|OUTSIDE ZONE|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 42,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|OUTSIDE ZONE|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|POWER|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 15,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|POWER|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|POWER|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|POWER|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|POWER|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 41,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|POWER|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|COUNTER|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|COUNTER|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|COUNTER|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|COUNTER|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|COUNTER|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|COUNTER|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|DUO|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|DUO|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 15,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|DUO|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|DUO|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|DUO|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 43,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 40,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|DUO|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 17,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 16,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|TOSS|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|TOSS|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|TOSS|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|TOSS|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 18,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|TOSS|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|TOSS|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|balanced|Cover 1": [
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      }
+    ],
+    "normal|balanced|Cover 2": [
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "normal|balanced|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "BATTED AT LINE"
+      }
+    ],
+    "normal|balanced|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "normal|balanced|Cover 0 blitz": [
+      {
+        "result": "COMPLETE",
+        "gain": 22,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OUT OF BOUNDS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 15,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|balanced|Cover 2 Man": [
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "normal|quick|Cover 1": [
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 19,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 24,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "normal|quick|Cover 2": [
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|quick|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|quick|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|quick|Cover 0 blitz": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 19,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 16,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 24,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "normal|quick|Cover 2 Man": [
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 22,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 23,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OUT OF BOUNDS"
+      }
+    ],
+    "normal|vertical|Cover 1": [
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": 3.4878244834956686,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": -4.59504170508021,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|vertical|Cover 2": [
+      {
+        "result": "COMPLETE",
+        "gain": 38,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 47,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 45,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 24,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "normal|vertical|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OUT OF BOUNDS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 69,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 45,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 24,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "normal|vertical|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 17,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|vertical|Cover 0 blitz": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 15,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|vertical|Cover 2 Man": [
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OUT OF BOUNDS"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": 3.4878244834956686,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": -5.212908402558838,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|patient|Cover 1": [
+      {
+        "result": "COMPLETE",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 24,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "normal|patient|Cover 2": [
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 45,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|patient|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|patient|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OFF TARGET · INCOMPLETE"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|patient|Cover 0 blitz": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 15,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|patient|Cover 2 Man": [
+      {
+        "result": "COMPLETE",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 24,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "normal|late|Cover 1": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "normal|late|Cover 2": [
+      {
+        "result": "COMPLETE",
+        "gain": 38,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 24,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "normal|late|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 24,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "normal|late|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 45,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "normal|late|Cover 0 blitz": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 15,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "normal|late|Cover 2 Man": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "short|INSIDE ZONE|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|INSIDE ZONE|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|INSIDE ZONE|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|INSIDE ZONE|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|INSIDE ZONE|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|INSIDE ZONE|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|OUTSIDE ZONE|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|OUTSIDE ZONE|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|OUTSIDE ZONE|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|OUTSIDE ZONE|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|OUTSIDE ZONE|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|OUTSIDE ZONE|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|POWER|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|POWER|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|POWER|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|POWER|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|POWER|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|POWER|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|COUNTER|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|COUNTER|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|COUNTER|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|COUNTER|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|COUNTER|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|COUNTER|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|DUO|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 16,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|DUO|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|DUO|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|DUO|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|DUO|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 28,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|DUO|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|TOSS|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|TOSS|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|TOSS|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|TOSS|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|TOSS|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|TOSS|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|balanced|Cover 1": [
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": 1.4110910387182167,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 19,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 16,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|balanced|Cover 2": [
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 19,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|balanced|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|balanced|Cover 4": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 16,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 20,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 16,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|balanced|Cover 0 blitz": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 36,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|balanced|Cover 2 Man": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 29,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|quick|Cover 1": [
+      {
+        "result": "COMPLETE",
+        "gain": 22,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 19,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|quick|Cover 2": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|quick|Cover 3": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|quick|Cover 4": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|quick|Cover 0 blitz": [
+      {
+        "result": "COMPLETE",
+        "gain": 19,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 16,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      }
+    ],
+    "short|quick|Cover 2 Man": [
+      {
+        "result": "COMPLETE",
+        "gain": 18,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 15,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 23,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OUT OF BOUNDS"
+      }
+    ],
+    "short|vertical|Cover 1": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 21,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": 2.2981012058218546,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 42,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|vertical|Cover 2": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OFF TARGET · INCOMPLETE"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 65,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 59,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "short|vertical|Cover 3": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OFF TARGET · INCOMPLETE"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 48,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 59,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "short|vertical|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 21,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "short|vertical|Cover 0 blitz": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": -2.2276261895390976,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 36,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|vertical|Cover 2 Man": [
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": 23.100630095431146,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 21,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": 2.450659469746382,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "short|patient|Cover 1": [
+      {
+        "result": "COMPLETE",
+        "gain": 25,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "short|patient|Cover 2": [
+      {
+        "result": "COMPLETE",
+        "gain": 25,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 59,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "short|patient|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 25,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      }
+    ],
+    "short|patient|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 23,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|patient|Cover 0 blitz": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": -2.2276261895390976,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 36,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|patient|Cover 2 Man": [
+      {
+        "result": "COMPLETE",
+        "gain": 25,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 22,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "short|late|Cover 1": [
+      {
+        "result": "COMPLETE",
+        "gain": 25,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": 43.26675867387224,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|late|Cover 2": [
+      {
+        "result": "COMPLETE",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 65,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 70,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 59,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "short|late|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 24,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 23,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|late|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 23,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 23,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|late|Cover 0 blitz": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": -2.2276261895390976,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 36,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "short|late|Cover 2 Man": [
+      {
+        "result": "COMPLETE",
+        "gain": 25,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "long|INSIDE ZONE|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|INSIDE ZONE|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|INSIDE ZONE|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 16,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|INSIDE ZONE|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|INSIDE ZONE|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 28,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|INSIDE ZONE|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 15,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|OUTSIDE ZONE|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|OUTSIDE ZONE|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|OUTSIDE ZONE|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|OUTSIDE ZONE|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 16,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|OUTSIDE ZONE|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|OUTSIDE ZONE|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|POWER|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|POWER|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|POWER|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|POWER|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|POWER|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|POWER|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|COUNTER|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 24,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|COUNTER|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|COUNTER|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|COUNTER|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|COUNTER|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|COUNTER|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|DUO|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|DUO|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|DUO|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|DUO|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|DUO|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 31,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 40,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|DUO|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 15,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|TOSS|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|TOSS|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|TOSS|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|TOSS|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 18,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|TOSS|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|TOSS|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|balanced|Cover 1": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 24,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 52,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": -3.8006111169515298,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|balanced|Cover 2": [
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": -3.438231024968863,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|balanced|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|balanced|Cover 4": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 17,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 16,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 20,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|balanced|Cover 0 blitz": [
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 30,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 52,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|balanced|Cover 2 Man": [
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 19,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 29,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": -4.778162949492359,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|quick|Cover 1": [
+      {
+        "result": "COMPLETE",
+        "gain": 22,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 46,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|quick|Cover 2": [
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OFF TARGET · INCOMPLETE"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|quick|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OFF TARGET · INCOMPLETE"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|quick|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|quick|Cover 0 blitz": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 25,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 42,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 19,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|quick|Cover 2 Man": [
+      {
+        "result": "COMPLETE",
+        "gain": 23,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 18,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 21,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OUT OF BOUNDS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      }
+    ],
+    "long|vertical|Cover 1": [
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 45,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 63,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 26,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|vertical|Cover 2": [
+      {
+        "result": "COMPLETE",
+        "gain": 32,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 30,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 47,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 83,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "long|vertical|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 32,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 29,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 68,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 78,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|vertical|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OUT OF BOUNDS"
+      }
+    ],
+    "long|vertical|Cover 0 blitz": [
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 30,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 53,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 22,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|vertical|Cover 2 Man": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 43,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 47,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 26,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|patient|Cover 1": [
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 48,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 49,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|patient|Cover 2": [
+      {
+        "result": "COMPLETE",
+        "gain": 32,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 83,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "long|patient|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OUT OF BOUNDS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 32,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OUT OF BOUNDS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|patient|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 19,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 16,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|patient|Cover 0 blitz": [
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 30,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 53,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 22,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|patient|Cover 2 Man": [
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 48,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 49,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|late|Cover 1": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 48,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 80,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": 28.03175786584726,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|late|Cover 2": [
+      {
+        "result": "COMPLETE",
+        "gain": 32,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 48,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      }
+    ],
+    "long|late|Cover 3": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 48,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "long|late|Cover 4": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "long|late|Cover 0 blitz": [
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 30,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 53,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 22,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "long|late|Cover 2 Man": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 48,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "redzone|INSIDE ZONE|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|INSIDE ZONE|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|INSIDE ZONE|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|INSIDE ZONE|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|INSIDE ZONE|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|INSIDE ZONE|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|OUTSIDE ZONE|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|OUTSIDE ZONE|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|OUTSIDE ZONE|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|OUTSIDE ZONE|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|OUTSIDE ZONE|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|OUTSIDE ZONE|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|POWER|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|POWER|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|POWER|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|POWER|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|POWER|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|POWER|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|COUNTER|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|COUNTER|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|COUNTER|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|COUNTER|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|COUNTER|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|COUNTER|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|DUO|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|DUO|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|DUO|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|DUO|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|DUO|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|DUO|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|TOSS|Cover 1": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|TOSS|Cover 2": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|TOSS|Cover 3": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|TOSS|Cover 4": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -1,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|TOSS|Cover 0 blitz": [
+      {
+        "result": "HANDOFF",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": 2,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|TOSS|Cover 2 Man": [
+      {
+        "result": "HANDOFF",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "HANDOFF",
+        "gain": -4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|balanced|Cover 1": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      }
+    ],
+    "redzone|balanced|Cover 2": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|balanced|Cover 3": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|balanced|Cover 4": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|balanced|Cover 0 blitz": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 4,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|balanced|Cover 2 Man": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      }
+    ],
+    "redzone|quick|Cover 1": [
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|quick|Cover 2": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|quick|Cover 3": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|quick|Cover 4": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 6,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 5,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|quick|Cover 0 blitz": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|quick|Cover 2 Man": [
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|vertical|Cover 1": [
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|vertical|Cover 2": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": 14.978379886472755,
+        "returnTD": false,
+        "deadReason": "TOUCHBACK"
+      }
+    ],
+    "redzone|vertical|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|vertical|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 12,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|vertical|Cover 0 blitz": [
+      {
+        "result": "COMPLETE",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      }
+    ],
+    "redzone|vertical|Cover 2 Man": [
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": 15.44718256147199,
+        "returnTD": false,
+        "deadReason": "TOUCHBACK"
+      }
+    ],
+    "redzone|patient|Cover 1": [
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|patient|Cover 2": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "redzone|patient|Cover 3": [
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 13,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|patient|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|patient|Cover 0 blitz": [
+      {
+        "result": "COMPLETE",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      }
+    ],
+    "redzone|patient|Cover 2 Man": [
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      }
+    ],
+    "redzone|late|Cover 1": [
+      {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "returnEndZ": 16.99101747591348,
+        "returnTD": false,
+        "deadReason": "TOUCHBACK"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|late|Cover 2": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 19,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|late|Cover 3": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "DROPPED PASS"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "OFF TARGET · INCOMPLETE"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 11,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ],
+    "redzone|late|Cover 4": [
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 19,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 7,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 8,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      }
+    ],
+    "redzone|late|Cover 0 blitz": [
+      {
+        "result": "COMPLETE",
+        "gain": 10,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 3,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TACKLED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 14,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      }
+    ],
+    "redzone|late|Cover 2 Man": [
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "PASS DEFLECTED"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 19,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      },
+      {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "CONTESTED PASS BREAKUP"
+      },
+      {
+        "result": "COMPLETE",
+        "gain": 9,
+        "returnEndZ": null,
+        "returnTD": false,
+        "deadReason": "TOUCHDOWN"
+      }
+    ]
+  }
+}
