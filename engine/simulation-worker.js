@@ -663,6 +663,35 @@ function flightSample(e,at){
  return interpolateFrame(e.airFrames[j],e.airFrames[Math.min(j+1,e.airFrames.length-1)],n-j)
 }
  function calculateReference(){const scan=benchmarkPasses(limit,evaluate,pocketSpace);return scan?{scan,frame:copyFrame(frameAt(scan.best.release))}:null;}
+ // Offline self-play uses the same physical outcome kernel. The policy observes only the current frame.
+ function agentSnap(policy){
+  const styles={balanced:{wait:1.50,depth:.065,risk:.70},quick:{wait:.95,depth:.025,risk:.95},vertical:{wait:2.05,depth:.125,risk:.55},patient:{wait:2.30,depth:.075,risk:1.0}};
+  const style=styles[policy];if(!style)throw Error('Invalid agent policy');
+  buildSim();let chosen=null,e=null;
+  for(let step=30;step<=210;step+=6){
+   const at=step*DT;
+   if(contactTime!==null&&contactTime<=at){e={i:-1,result:'SACK',gain:Math.round(qb(contactTime).z),end:contactTime};break;}
+   const f=frameAt(at),from=qb(at),pressure=pocketSpace(at);
+   if(at<style.wait&&pressure>1.65)continue;
+   const choices=f.rx.map((p,i)=>{
+    if(!availableReceiver(i,at))return null;
+    const sep=Math.min(...f.cv.map(d=>dist(d,p))),laneSpace=Math.min(...f.cv.concat(f.ru).filter(d=>dist(d,from)>1.1).map(d=>lane(d,from,p)),5);
+    const score=Math.min(5,sep)+style.depth*Math.min(28,p.z)-style.risk*Math.max(0,1.8-laneSpace)-.05*Math.max(0,-p.z);
+    return {i,score,sep,depth:p.z};
+   }).filter(Boolean).sort((a,b)=>b.score-a.score||a.i-b.i);
+   chosen=choices[0];if(!chosen)continue;
+   if(chosen.sep<1.1&&pressure>2&&at<Math.min(3.1,style.wait+.65))continue;
+   if(chosen.sep<.65&&pressure<1.35){e={i:-1,result:'THROW AWAY',gain:0,end:at};break;}
+   const type=chosen.depth>18?'lob':chosen.depth>9?'touch':'bullet',aim=leadThrow(from,type,at,time=>route(chosen.i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);
+   e=resolvePassFlight({i:chosen.i,type,release:at,from,...aim,pressure,reactions:passReactions(at,aim.travel,aim.target),gain:0});
+   if(e.result==='COMPLETE')runAfterCatch(e);else if(e.result==='INTERCEPTION')runInterception(e);
+   break;
+  }
+  if(!e)e={i:-1,result:contactTime!==null&&contactTime<=3.6?'SACK':'THROW AWAY',gain:contactTime!==null&&contactTime<=3.6?Math.round(qb(contactTime).z):0,end:Math.min(contactTime??3.6,3.6)};
+  const state=decisionState(),ep=calculateEPA(e,state,null),gain=Math.round(e.gain||0);
+  return {policy,result:e.result,gain,epa:ep?.value??0,epaMethod:ep?.method??null,release:e.release??null,target:e.i,passType:e.type??null,pressure:e.pressure??null,separation:e.actualSeparation??null,decisionSeparation:e.i>=0?chosen?.sep??null:null,end:e.end,conversion:e.result==='COMPLETE'&&gain>=state.need,td:e.result==='COMPLETE'&&gain+state.spot>=100,returnTD:!!e.returnTD};
+ }
+ if(job?.kind==='agent-snap')return agentSnap(job.policy);
  if(job){
   sim=unpackSimulation(job.timeline);
   if(job.kind==='reference'){if(!Number.isFinite(job.pocket)||job.pocket<=0||job.pocket>MAX_LIVE)throw Error('Invalid reference pocket');limit=job.pocket;return calculateReference();}
