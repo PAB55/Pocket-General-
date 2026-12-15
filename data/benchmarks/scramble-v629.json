@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "scope": "Synthetic imperfect-policy franchise games; filtered Shield historical benchmark, not official NFLverse or human telemetry.",
+  "cohorts": [
+    {
+      "seed": 124,
+      "games": 12,
+      "baseline": {
+        "scrambles": 44,
+        "yards": 259,
+        "designedYPC": 4.045296167247387,
+        "completion": 0.6802168021680217,
+        "sack": 0.05384615384615385
+      },
+      "revised": {
+        "scrambles": 51,
+        "yards": 423,
+        "designedYPC": 4.09811320754717,
+        "completion": 0.6932989690721649,
+        "sack": 0.04668304668304668
+      }
+    },
+    {
+      "seed": 140,
+      "games": 12,
+      "baseline": {
+        "scrambles": 46,
+        "yards": 197,
+        "designedYPC": 3.625,
+        "completion": 0.6726726726726727,
+        "sack": 0.06460674157303371
+      },
+      "revised": {
+        "scrambles": 46,
+        "yards": 244,
+        "designedYPC": 3.6733067729083664,
+        "completion": 0.7047353760445683,
+        "sack": 0.06510416666666667
+      }
+    }
+  ],
+  "isolated": {
+    "baseline": {
+      "n": 360,
+      "ypc": 6.844444444444444,
+      "negative": 76,
+      "explosive": 23
+    },
+    "revised": {
+      "n": 360,
+      "ypc": 8.380555555555556,
+      "negative": 72,
+      "explosive": 32
+    }
+  },
+  "historical": {
+    "games": 161,
+    "scrambles": 529,
+    "yards": 3991
+  }
+}
