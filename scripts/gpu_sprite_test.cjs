@@ -6,11 +6,11 @@ function verifySprites(source,renderer){
  const canvas={width:420,height:378,getContext:()=>gl,addEventListener(k,f){events[k]=f;}},doc={createElement(){return {width:0,height:0,getContext:()=>({fillRect:noop,beginPath:noop,arc:noop,fill:noop})};}};
  check(lib.rgba('#0a251b70').every(Number.isFinite),'RGBA conversion');
  check(JSON.stringify(lib.transformPoint(lib.multiply([1,0,0,1,5,6],[2,0,0,2,0,0]),2,3))==='[9,12]','Affine transform');
- const batch=lib.createSpriteBatch(canvas,doc),lines=source.split('\n'),i=lines.findIndex(x=>x.startsWith('function footballSprite(')),j=lines.findIndex((x,k)=>k>i&&x.startsWith('let coverageVisible'));
+ const batch=lib.createSpriteBatch(canvas,doc),lines=source.split('\n'),i=lines.findIndex(x=>x.startsWith('function footballSprite(')),j=lines.findIndex((x,k)=>k>i&&x.startsWith('let receiverTags'));
  const bodies=new Map(),draw=new Function('gpuLayers','spriteBody','const gpuFrameActive=true,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);'+lines.slice(i,j).join('\n')+'\nreturn footballSprite;')({batch},(def,col,role)=>{let key=[def,col,role].join(':');if(!bodies.has(key))bodies.set(key,{width:96,height:104});return bodies.get(key);});
  for(let frame=0;frame<6;frame++){check(batch.begin(630,567,420,378),'begin');for(let p=0;p<22;p++){let pose={run:.7,plant:.2,cycle:frame*.4+p*.9,engaged:p%3===0,heading:{x:.6,z:.8},accel:.2,turn:.1};draw(40+p*12,100+p*3,8.7,p<11,p%2?'#8d68cb':null,p%3?'WR':'QB',pose,null);}check(batch.flush(),'flush');check(calls.data.every(Number.isFinite)&&calls.vertices===batch.stats.quads*6&&batch.stats.drawCalls===1,'Invalid batched geometry');}
  check(calls.draws===6&&calls.uploads===bodies.size+2,'Atlas not reused or batching failed');
- const tactical=new Function('gpuLayers','document','const gpuFrameActive=true;'+lines.slice(lines.findIndex(x=>x.startsWith('function tacticalEventVisual(')),lines.findIndex(x=>x.startsWith('let coverageVisible'))).join('\n')+';return tacticalSprite;')({batch},{createElement(){return {width:0,height:0,getContext:()=>new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>k in o?o[k]:noop})};}});
+ const tactical=new Function('gpuLayers','document','const gpuFrameActive=true;'+lines.slice(lines.findIndex(x=>x.startsWith('function tacticalEventVisual(')),lines.findIndex(x=>x.startsWith('let receiverTags'))).join('\n')+';return tacticalSprite;')({batch},{createElement(){return {width:0,height:0,getContext:()=>new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>k in o?o[k]:noop})};}});
  check(batch.begin(630,510,420,340),'Tactical batch begin');for(let p=0;p<22;p++)tactical(20+p*16,100,6.4,p<11,p===15?'#8d68cb':null,p===21?'QB':'WR',{heading:{x:.6,z:.8},run:.8,plant:.2});check(batch.flush()&&calls.data.every(Number.isFinite)&&batch.stats.quads>=250&&batch.stats.quads<1000&&batch.stats.drawCalls===1,'Tactical sprite geometry: '+batch.stats.quads);const tacticalQuads=batch.stats.quads;check(true,'sprite count');
  const eventVisual=new Function(lines.slice(lines.findIndex(x=>x.startsWith('function tacticalEventVisual(')),lines.findIndex(x=>x.startsWith('function tacticalSprite('))).join('\n')+';return tacticalEventVisual;')();
  check(eventVisual({catchBlend:1,carry:true,tackle:1}).bodyScale===.76&&eventVisual({}).catchRing===0,'Event pose envelope');
@@ -41,13 +41,20 @@ function verifySprites(source,renderer){
  check(project({x:80/3,z:0},420,378,50,50).x-project({x:-80/3,z:0},420,378,50,50).x>390,'Near field narrowed');
  const far=project({x:80/3,z:50},420,378,50,50).x-project({x:-80/3,z:50},420,378,50,50).x,near=project({x:80/3,z:0},420,378,50,50).x-project({x:-80/3,z:0},420,378,50,50).x;
  check(Math.abs(far/near-.64)<1e-9&&near>400,'Reference field taper');
- check(source.includes("phase==='film'||phase==='post'&&coverageVisible&&!helmet")&&source.includes("g.clip();drawStadiumSides();g.restore()"),'Review depth and rear seating integration');
+ check(source.includes("mode==='daily'&&(focusPlay()||eliteMode()),phase==='film');")&&source.includes("g.clip();drawStadiumSides();g.restore()"),'Review-only depth and rear seating integration');
+ const overlay=new Function(lines.find(x=>x.startsWith('function filmOverlayState('))+';return filmOverlayState;')();
+ let overlayCases=0;for(let phase of ['pre','motion','live','choose','flight','yac','scramble','post','done'])for(let stage of [-1,0,1,2,3]){const a=overlay(phase,false,stage,2,2);check(!a.coverage&&!a.read,'Analysis leaked into '+phase);overlayCases++;}
+ check(overlay('film',false,1,1,2).coverage&&!overlay('film',false,1,1,2).read,'Teach Tape coverage chapter');
+ check(overlay('film',false,-1,2,2).coverage&&overlay('film',false,-1,2,2).read,'Advanced release frame');
+ check(!overlay('film',false,-1,2,2,true).coverage&&!overlay('film',false,-1,2,2,false,true).coverage&&!overlay('film',true,1,2,2).coverage,'Benchmark replay and helmet exclusions');
+ check(!source.includes('coverageVisible')&&!source.includes('drawPostRead')&&source.includes('if(analysisArt.coverage)drawCoverageAreas()')&&source.includes('if(analysisArt.read)drawFilmRead()')&&source.includes("if(phase!=='film'||helmet)return;let f=visualFrame(t)"),'Film-only guard and no post release rewind');
+ check(source.includes("toggle.textContent='Review coverage'")&&source.includes('()=>film(1)')&&source.includes('t=e.end;quickReview(e);'),'Coverage navigation and actual end frame');
  check(source.includes("64*q.k,29*q.k")&&renderer.includes("patchRadius")&&renderer.includes("off<2.94"),'Missing field paint, turf or rails');
  const radius=new Function('const helmet=false,cl=(x,a,b)=>Math.max(a,Math.min(b,x));'+lines.find(x=>x.startsWith('function playerRadius('))+';return playerRadius;')();
  check(radius({k:1})===12.2&&radius({k:.78})>11&&radius({k:1})/10>1.2,'Player scale');
  const ready=new Function(lines.find(x=>x.startsWith('function dailyStyleReady('))+';return dailyStyleReady;')();for(let n=0;n<5;n++)check(!ready('daily',n),'Premature QB report');check(ready('daily',5)&&ready('season',1),'QB report suppressed');
  check(source.includes("if(!dailyStyleReady(mode,sessionStats.snaps))")&&source.includes("mode==='daily'?'':comparison(sessionHistory"),'Final-only gating missing');
- return {frames:6,playersPerFrame:22,drawCalls:calls.draws,atlasUploads:calls.uploads,tacticalPlayers:22,tacticalQuads,eventQuads,visualChecks:5,contextLoss:true,fallback:true,projectionCases,teamCount:art.teams.length,teamAndCameraChecks:12,fieldTaper:far/near,atlasRollover:true,finalStyleGate:true};
+ return {frames:6,playersPerFrame:22,drawCalls:calls.draws,atlasUploads:calls.uploads,tacticalPlayers:22,tacticalQuads,eventQuads,visualChecks:5,contextLoss:true,fallback:true,projectionCases,teamCount:art.teams.length,teamAndCameraChecks:12,filmOverlayCases:overlayCases+5,fieldTaper:far/near,atlasRollover:true,finalStyleGate:true};
 }
 module.exports=verifySprites;
 if(require.main===module){let root=path.join(__dirname,'..');console.log(verifySprites(...['index.html','engine/gpu-sprites.js'].map(p=>fs.readFileSync(path.join(root,p),'utf8'))));}
