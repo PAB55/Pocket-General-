@@ -56,11 +56,17 @@ function verifySprites(source,renderer){
  if(los>=5){let qb=project({x:0,z:-5},420,378,top,82),line=project({x:0,z:0},420,378,top,82);check(qb.y/378>.88&&qb.y/378<.92&&line.y/378>.78&&line.y/378<.83,'QB/LOS reference framing');}}
  let low=windowAt(31,-5),top=low+82,referenceLines=[90,80,70,60,50,40,30].map(y=>project({x:0,z:y-31},420,378,top,82).y/378);
  check(referenceLines.every((v,i)=>Math.abs(v-[.082,.160,.253,.360,.486,.634,.814][i])<.04),'Reference screenshot yardline spacing');
+ const pointer=new Function(lines.find(x=>x.startsWith('function fieldPointer('))+';return fieldPointer;')();
+ let edgeInputCases=0;for(let width of [320,375,390,393,430,600,759]){let h=width*378/420;for(let left of [0,17])for(let x of [0,15,210,405,420]){let y=300,p=pointer(left+x*width/420,40+y*h/378,{left,top:40,width,height:h},420,378);check(Math.abs(p.x-x)<1e-8&&Math.abs(p.y-y)<1e-8,'Full bleed pointer mapping');edgeInputCases++;}}
+ let letterbox=pointer(110,200,{left:10,top:20,width:200,height:360},420,378);check(Math.abs(letterbox.x-210)<1e-8&&Math.abs(letterbox.y-189)<1e-8,'Letterbox mapping');
+ let fill=pointer(110,200,{left:10,top:20,width:200,height:360},420,378,true);check(fill.x===210&&fill.y===189,'Fill mapping');
+ check(source.includes('width:calc(100% + var(--field-gutter-left) + var(--field-gutter-right))')&&source.includes('margin-inline-start:calc(-1 * var(--field-gutter-left))')&&source.includes('margin-inline-end:calc(-1 * var(--field-gutter-right))'),'Full bleed breakout missing');
+ check(source.includes('.broadcast .arena #vfield{display:block;width:100%;max-width:none')&&source.includes('gpuLayoutDirty=true;H=nextH')&&source.split('fieldPointer(e.clientX,e.clientY,cv.getBoundingClientRect()').length===3,'Canvas alignment and input paths');
  const radius=new Function('const helmet=false,cl=(x,a,b)=>Math.max(a,Math.min(b,x));'+lines.find(x=>x.startsWith('function playerRadius('))+';return playerRadius;')();
  check(radius({k:1})===12.2&&radius({k:.78})>11&&radius({k:1})/10>1.2,'Player scale');
  const ready=new Function(lines.find(x=>x.startsWith('function dailyStyleReady('))+';return dailyStyleReady;')();for(let n=0;n<5;n++)check(!ready('daily',n),'Premature QB report');check(ready('daily',5)&&ready('season',1),'QB report suppressed');
  check(source.includes("if(!dailyStyleReady(mode,sessionStats.snaps))")&&source.includes("mode==='daily'?'':comparison(sessionHistory"),'Final-only gating missing');
- return {frames:6,playersPerFrame:22,drawCalls:calls.draws,atlasUploads:calls.uploads,tacticalPlayers:22,tacticalQuads,eventQuads,visualChecks:5,contextLoss:true,fallback:true,projectionCases,teamCount:art.teams.length,teamAndCameraChecks:12,filmOverlayCases:overlayCases+5,tallProjectionCases:tallCases,fieldTaper:far/near,atlasRollover:true,finalStyleGate:true};
+ return {frames:6,playersPerFrame:22,drawCalls:calls.draws,atlasUploads:calls.uploads,tacticalPlayers:22,tacticalQuads,eventQuads,visualChecks:5,contextLoss:true,fallback:true,projectionCases,teamCount:art.teams.length,teamAndCameraChecks:12,filmOverlayCases:overlayCases+5,tallProjectionCases:tallCases,edgeInputCases:edgeInputCases+2,fieldTaper:far/near,atlasRollover:true,finalStyleGate:true};
 }
 module.exports=verifySprites;
 if(require.main===module){let root=path.join(__dirname,'..');console.log(verifySprites(...['index.html','engine/gpu-sprites.js'].map(p=>fs.readFileSync(path.join(root,p),'utf8'))));}
