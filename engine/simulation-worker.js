@@ -57,7 +57,23 @@ function routeStep(p,i,time,q){
  if(modeledCompetitive&&time<.55&&i!==4&&man()&&defenseVariant(scenarioInfo).name==='PRESS / INSIDE'){let initial=sim[0],factor=pressReleaseFactor(time,initial.rx[i],initial.cv[i],skill);max*=factor;acc*=factor;}
  if(extended&&side!==0&&time>=ex+.24+(i%3)*.045){target=scrambleTarget(p,i,time);if(dist(p,target)<.25&&Math.hypot(p.vx,p.vz)<.65){p.vx=0;p.vz=0;return;}move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;}
  // Route stems are followed until the break point; advance on crossing its plane as well as proximity.
- if(hot[i]==='OPTION'&&j>=a.length-1){if(!p.optionTarget){let closest=sim.at(-1).cv.slice().sort((a,b)=>dist(p,a)-dist(p,b))[0];let stem=a[Math.max(1,a.length-2)];if(closest&&dist(p,closest)<3.5){let side=closest.x>=p.x?-1:1;p.optionTarget=P(cl(p.x+side*8,-25.6,25.6),Math.min(goal()+6,stem[1]+.8))}else p.optionTarget=P(stem[0]*mir,Math.max(.5,stem[1]-.8));}target=p.optionTarget;move(p,target,max,acc,0);return}
+ if(hot[i]==='OPTION'&&j>=a.length-1&&!scenarioInfo?.tracking){
+  if(!p.optionTarget){
+   // Commit once at the called stem using observed defender motion; no future frames or actual coverage label.
+   const stem=a[Math.max(1,a.length-2)],anchor=P(stem[0]*mir,stem[1]),seen=sim[Math.max(0,sim.length-1-Math.round(.12/DT))],prior=sim[Math.max(0,sim.length-1-Math.round(.24/DT))];
+   const defenders=seen.cv.map((d,k)=>P(d.x+cl((d.x-prior.cv[k].x)*1.5,-1.4,1.4),d.z+cl((d.z-prior.cv[k].z)*1.5,-1.4,1.4)));
+   const nearest=Math.min(...seen.cv.map(d=>dist(d,p))),context=nearest<3.5?'option-tight':'option-space',candidates=[];
+   for(const dx of [0,-4.5,4.5]){
+    const t=P(cl(anchor.x+dx,-25.4,25.4),cl(anchor.z+(dx===0?-.8:.5),.5,goal()+5));
+    if(dx!==0&&Math.abs(t.x-anchor.x)<2)continue;
+    const clearance=Math.min(7,...defenders.map(d=>dist(d,t))),spacing=Math.min(7,...seen.rx.filter((_,k)=>k!==i&&!isBlocker(k)).map(r=>dist(r,t)));
+    const score=clearance+Math.min(5,spacing)*.30-.22*dist(p,t)+(dx===0&&nearest>=3.5?.70:0)+positionalActionBias(RECEIVERS[i][6],context,p.x,t.x);
+    candidates.push({t,score});
+   }
+   p.optionTarget=candidates.sort((a,b)=>b.score-a.score)[0].t;
+  }
+  target=p.optionTarget;move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;
+ }
  let through=0;
  if(j<a.length-1){let next=a[j+1],prev=a[j-1],ux=(w[0]-prev[0])*mir,uz=w[1]-prev[1],vx=(next[0]-w[0])*mir,vz=next[1]-w[1],angle=Math.acos(cl((ux*vx+uz*vz)/(Math.hypot(ux,uz)*Math.hypot(vx,vz)||1),-1,1)),d=dist(p,target),along=(p.x-target.x)*ux+(p.z-target.z)*uz,corner=modeledCompetitive?routeCornerSpeed(max,angle,skill):cl(max*(1-angle/Math.PI*.86),1.5,max);
  if(d<.30||(along>=0&&d<1.4)||(d<1.0&&angle<.25)){p.wp++;w=a[p.wp];target=P(w[0]*mir,w[1]);}
