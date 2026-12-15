@@ -689,7 +689,7 @@ function flightSample(e,at){
   }
   if(!e)e={i:-1,result:contactTime!==null?'SACK':'PLAY DEAD',gain:contactTime!==null?Math.round(qb(contactTime).z):0,end:contactTime??MAX_LIVE};
   const state=decisionState(),ep=calculateEPA(e,state,null),gain=Math.round(e.gain||0);
-  return {policy,pocketLimit:limit,contactTime,result:e.result,gain,epa:ep?.value??0,epaMethod:ep?.method??null,release:e.release??null,target:e.i,passType:e.type??null,pressure:e.pressure??null,separation:e.actualSeparation??null,decisionSeparation:e.i>=0?chosen?.sep??null:null,end:e.end,conversion:e.result==='COMPLETE'&&gain>=state.need,td:e.result==='COMPLETE'&&gain+state.spot>=100,returnTD:!!e.returnTD};
+  return {policy,pocketLimit:limit,contactTime,result:e.result,gain,epa:ep?.value??0,epaMethod:ep?.method??null,release:e.release??null,target:e.i,passType:e.type??null,pressure:e.pressure??null,separation:e.actualSeparation??null,decisionSeparation:e.i>=0?chosen?.sep??null:null,end:e.end,conversion:e.result==='COMPLETE'&&gain>=state.need,td:e.result==='COMPLETE'&&gain+state.spot>=100,returnTD:!!e.returnTD,returnEndZ:e.returnEnd?.z??null,deadReason:e.deadReason??null};
  }
  if(job?.kind==='agent-snap')return agentSnap(job.policy);
  if(job?.kind==='agent-run'){
@@ -697,7 +697,7 @@ function flightSample(e,at){
   buildSim();let at=null;for(let j=Math.ceil(.35/DT);j*DT<=Math.min(.85,limit);j++){if(dist(frameAt(j*DT).rx[4],qb(j*DT))<=1.25){at=j*DT;break;}}
   let e=at===null?{i:-1,result:'SACK',gain:Math.round(qb(Math.min(.85,limit)).z),end:Math.min(.85,limit),failedMesh:true}:runAfterCatch({i:-1,result:'HANDOFF',gain:0,score:0,end:at});
   const state=decisionState(),ep=calculateEPA(e,state,null);
-  return {policy:calledRun.name,result:e.result,gain:e.gain,epa:ep?.value??0,epaMethod:ep?.method??null,conversion:e.result==='HANDOFF'&&e.gain>=state.need,td:e.result==='HANDOFF'&&e.gain+state.spot>=100,failedMesh:!!e.failedMesh,blocks:e.runBlockSamples?.length||0};
+  return {policy:calledRun.name,result:e.result,gain:e.gain,epa:ep?.value??0,epaMethod:ep?.method??null,conversion:e.result==='HANDOFF'&&e.gain>=state.need,td:e.result==='HANDOFF'&&e.gain+state.spot>=100,failedMesh:!!e.failedMesh,blocks:e.runBlockSamples?.length||0,end:e.end,deadReason:e.deadReason??null};
  }
  if(job){
   sim=unpackSimulation(job.timeline);
@@ -717,6 +717,111 @@ function flightSample(e,at){
  buildSim();
  return {sim,limit,contactTime};
 }
+// Autonomous opposing offense; all scrimmage snaps use the production worker kernel.
+function simulateOpponentDrive(input){
+ const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),snapCalibration=input.calibration||null;
+ function hash32(str){let x=2166136261;for(let c of String(str)){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0}
+function rng(seed){let x=seed>>>0||1;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}}
+function routeFor(name,x,z,dir,need,room,i=0){
+ const edge=25.6, end=room+8, depth=cl(need+1,6,16), stem=Math.min(depth,Math.max(2,room+.5)), deep=Math.min(end,Math.max(23,depth+15)),side=x<0?-1:1;
+ const p=(a,b)=>[cl(a,-edge,edge),cl(b,-8,end)], shallow=i===2?5:3.1, flatDir=i===4?dir:side;
+ let paths={
+ go:[[x,Math.min(6,deep)],[x,deep],[x,Math.min(end,deep+24)]],
+ seam:[[x+dir*1.0,Math.min(5,deep)],[x+dir,deep],[x+dir,Math.min(end,deep+24)]],
+ slant:[[x,Math.min(3,stem)],[x+dir*5.5,Math.min(end,8)],[x+dir*16,Math.min(end,17)]],
+ out:[[x,stem],[side*edge,stem]],dig:[[x,stem],[x+dir*11,stem],[x+dir*26,stem]],
+ post:[[x,stem],[x+dir*9,Math.min(end,stem+10)],[x+dir*23,Math.min(end,stem+26)]],
+ corner:[[x,stem],[x-dir*7,Math.min(end,stem+8)],[side*edge,Math.min(end,stem+16)]],
+ hitch:[[x,stem],[x,Math.max(.5,stem-1.1)]],
+ cross:[[x,Math.min(shallow,room+1)],[x+dir*8,Math.min(shallow+.5,room+1.5)],[x+dir*30,Math.min(shallow+2,room+3)]],
+ flat:[[x+flatDir*3,Math.max(z,-2)],[x+flatDir*9,Math.min(1.5,room)],[flatDir*edge,Math.min(3,room+1)]],
+ check:[[x+dir*2,Math.max(z,-2)],[x+dir*3,0],[x+dir*7,Math.min(3,room+.5)]],
+ wheel:[[x+flatDir*5,-1],[x+flatDir*10,3],[x+flatDir*12,deep],[x+flatDir*12,Math.min(end,deep+20)]],
+ curl:[[x,stem],[x+dir*1.0,Math.max(.5,stem-2)]],option:[[x,Math.min(7,stem)],[x,Math.max(1,Math.min(7,stem)-.8)]],
+ snag:[[x,Math.min(3,stem)],[x+dir*5,Math.min(5,room+.5)],[x+dir*4,Math.min(4.5,room+.5)]],
+ pivot:[[x,Math.min(3,stem)],[x+dir*3.5,Math.min(5,room+.5)],[side*25.6,Math.min(5,room+.5)]],
+ over:[[x,Math.min(12,stem+3)],[x+dir*12,Math.min(end,18)],[x+dir*30,Math.min(end,23)]],
+ comeback:[[x,Math.min(end,Math.max(11,stem+4))],[x-dir*3.5,Math.max(1,Math.min(end,Math.max(11,stem+4))-4)]],
+ quickout:[[x,Math.min(3,stem)],[side*edge,Math.min(3,stem)]],
+ angle:[[x+flatDir*4,-1],[x+flatDir*5,1],[x-flatDir*6,Math.min(8,room+2)]],
+ screen:[[x+flatDir*2,Math.max(-5,z)],[x+flatDir*7,-3.5],[x+flatDir*13,-1.5]],
+ swing:[[x+flatDir*4,z+.7],[x+flatDir*10,-1],[flatDir*edge,Math.min(2,room+1)]]
+ };
+ if(name==='wheel'&&i!==4)paths.wheel=[[x+side*3,Math.max(z,-.5)],[x+side*5,3],[x+side*5,deep],[x+side*5,Math.min(end,deep+20)]];let points=[[x,z]];for(let w of paths[name]||paths.hitch){let next=p(...w),last=points.at(-1);if(Math.hypot(next[0]-last[0],next[1]-last[1])>.15)points.push(next)}if(points.length===1)points.push(p(x,z+.5));return points
+}
+function coverageLayout(name,rush){
+ if(name==='Tampa 2')return [[-23,5],[-11,10],[0,19],[11,10],[23,5],[-14,27],[14,27]];
+ if(name==='Cover 1 Robber')return [[-22,4],[-10,4],[10,4],[22,4],[0,3],[0,12],[0,28]];
+ if(name==='Cover 3 Sim Pressure')return [[-21,6],[-7,10],[7,10],[21,6],[-20,27],[0,30],[20,27]];
+ let deep={'Cover 0 blitz':[],'Cover 1':[[0,27]],'Cover 2 Man':[[-14,27],[14,27]],'Cover 2':[[-14,27],[14,27]],'Cover 3':[[-20,27],[0,30],[20,27]],'Cover 4':[[-20,28],[-7,28],[7,28],[20,28]],'Cover 6':[[-15,27],[7,28],[21,28]],'Cover 9':[[-21,28],[-7,28],[15,27]]}[name]||[];
+ let under=11-rush-deep.length,low=Array.from({length:Math.max(0,under)},(_,i)=>[under===1?0:-22+44*i/(under-1),i===0||i===under-1?6:10]);return low.concat(deep);
+}
+function chooseAgentAction(p,context,actions,random,priors={}){
+ if(!actions.length)return null;const stats=p?.decisionAgent?.contexts?.[context]||{};
+ if(random()<.20)return actions[Math.min(actions.length-1,Math.floor(random()*actions.length))];
+ let best=null;for(const action of actions){const r=stats[action],confidence=Math.min(1,(r?.n||0)/20),learned=(r?.n||0)>=6?(r.mean-.5)*confidence:0,score=(priors[action]||0)+learned*.8+random()*.075;if(!best||score>best.score)best={action,score};}return best.action;
+}
+function opponentQBContext(down,need,spot,late,lead){
+ return late&&lead<0?'qb-late':spot>=80?'qb-redzone':need<=3?'qb-short':need>=8&&down>=2?'qb-long':'qb-normal';
+}
+function opponentQBDecision(p,context,random){
+ const priors=({ 'qb-short':{quick:.18,intermediate:.04,deep:-.12},'qb-long':{quick:-.08,intermediate:.15,deep:.08},'qb-normal':{quick:.08,intermediate:.10,deep:0},'qb-late':{quick:0,intermediate:.10,deep:.13},'qb-redzone':{quick:.14,intermediate:.07,deep:-.12}})[context]||{};
+ return chooseAgentAction(p,context,['quick','intermediate','deep'],random,priors);
+}
+function receivingSpot(kickSpot,net){return kickSpot+net>=100?20:cl(100-kickSpot-net,1,99);}
+function runningClockAfter(e,quarter,seconds){return ['COMPLETE','SCRAMBLE','QB RUN','HANDOFF','SACK'].includes(e.result)&&!(e.deadReason==='OUT OF BOUNDS'&&(quarter===2&&seconds<=120||quarter===4&&seconds<=300));}
+function betweenPlayBurn(e,q,sec,lead,timeouts,seed,observedPace=null){
+ if(!runningClockAfter(e,q,sec))return {burn:0,timeout:false};
+ let policy=e.clockPolicy||'normal',r=rng(seed);
+ if(policy==='timeout'&&timeouts>0)return {burn:0,timeout:true};
+ let median=snapCalibration?.pacing?.n>=200?snapCalibration.pacing.runoff_median:null,normal=Number.isFinite(median)?cl(median,25,37):Number.isFinite(observedPace)?cl(observedPace-5,25,37):33.5;let burn=policy==='hurry'?Math.round(7+r()*5):q===4&&sec<360&&lead>0?Math.round(36+r()*3):Math.round(cl(normal-3.5+r()*7,18,39));
+ if(e.deadReason==='OUT OF BOUNDS')burn=Math.max(0,burn-5);
+ if([2,4].includes(q)&&sec>120)burn=Math.min(burn,sec-120);
+ return {burn:Math.min(burn,sec),timeout:false};
+}
+ const runConcepts={
+ 'INSIDE ZONE':{gap:2.65,width:2.65,read:.68,stretch:0},
+ 'OUTSIDE ZONE':{gap:6.5,width:3.5,read:.78,stretch:1},
+ 'POWER':{gap:3.8,width:1.8,read:.85,stretch:0},
+ 'COUNTER':{gap:4.8,width:2.4,read:.92,stretch:0},
+ 'DRAW':{gap:1.8,width:2.1,read:.85,stretch:0,delay:.20},
+ 'DUO':{gap:1.3,width:1.5,read:.70,stretch:0,scheme:'double'},
+ 'MID ZONE':{gap:4.0,width:2.8,read:.72,stretch:0,scheme:'zone'},
+ 'SPLIT ZONE':{gap:2.1,width:2.7,read:.75,stretch:0,scheme:'split'},
+ 'ISO':{gap:2.65,width:1.25,read:.82,stretch:0,scheme:'lead'},
+ 'TRAP':{gap:1.5,width:1.6,read:.75,stretch:0,scheme:'pull'},
+ 'WHAM':{gap:1.0,width:1.5,read:.74,stretch:0,scheme:'split'},
+ 'TOSS':{gap:9.0,width:4.0,read:.85,stretch:1,edge:11,scheme:'reach'},
+ 'PIN & PULL':{gap:7.0,width:3.0,read:.86,stretch:1,edge:9.5,scheme:'pull'},
+ 'SWEEP':{gap:8.2,width:3.5,read:.87,stretch:1,edge:10,scheme:'reach'},
+ 'LEAD OUTSIDE':{gap:5.3,width:2.2,read:.83,stretch:0,scheme:'lead'},
+ 'QB POWER':{gap:3.8,width:1.9,read:.85,stretch:0,scheme:'pull',qb:true},
+ 'QB DRAW':{gap:1.8,width:2.1,read:.8,stretch:0,delay:.2,qb:true},
+ 'QB SNEAK':{gap:.5,width:1,read:.65,stretch:0,scheme:'double',qb:true,sneak:true},
+ 'QB SWEEP':{gap:7.5,width:3,read:.85,stretch:1,edge:9,scheme:'reach',qb:true},
+ 'ZONE READ':{gap:2.65,width:2.65,read:.75,stretch:0,option:true},
+ 'POWER READ':{gap:4.1,width:2,read:.85,stretch:0,scheme:'pull',option:true}
+};
+ if(!Number.isInteger(input.seed)||!Number.isFinite(input.available)||input.available<0||input.available>3600||!Array.isArray(input.receivers)||input.receivers.length!==5)throw Error('Invalid opponent drive');
+ const r=rng(input.seed),team=input.team,qb=input.qb,schemes=['Cover 1','Cover 2','Cover 3','Cover 4','Cover 0 blitz','Cover 2 Man'],calls=['INSIDE ZONE','OUTSIDE ZONE','POWER','COUNTER','DUO','TOSS'],passRoutes=[['go','dig','cross','hitch','flat'],['slant','quickout','cross','hitch','check'],['post','seam','dig','curl','swing'],['go','corner','cross','out','flat']];
+ let pos=cl(input.spot,1,99),down=1,need=Math.min(10,100-pos),duration=0,points=0,defensivePoints=0,extraPossessions=0,kind='period expired',nextSpot=25,snaps=0;const qbAgentEvidence=[],playLog=[];
+ const period=()=>{let q=input.quarter,sec=input.seconds-duration;while(sec<=0&&q<4){q++;sec+=900;}return {q,sec:Math.max(0,sec)};};
+ const spend=v=>{duration+=Math.min(Math.max(0,input.available-duration),Math.ceil(v));};
+ while(duration<input.available&&snaps<65){
+  const {q,sec}=period(),lead=input.lead-defensivePoints,late=q===4&&sec<300,runRate=late&&lead>0?.73:late&&lead<0?.22:need<=2?cl(input.runRate+.15,.4,.72):need>=8?cl(input.runRate-.15,.16,.48):input.runRate;
+  if(down===4){const go=need<=2&&pos>=45&&pos<75&&r()<.31||late&&lead<0&&r()<.65;if(!go){spend(5);if(pos>=58){points=r()<cl(.96-Math.max(0,82-pos)*.015,.15,.96)?3:0;kind=points?'score / kickoff':'missed field goal';nextSpot=points?25:cl(100-pos+7,20,99);}else{kind='punt';nextSpot=receivingSpot(pos,Math.round(35+r()*15));}break;}}
+  const rushing=r()<runRate,context=opponentQBContext(down,need,pos,late,lead),action=rushing?null:opponentQBDecision(qb,context,r),policy=action==='quick'?'quick':action==='deep'?'vertical':'balanced',scheme=schemes[Math.floor(r()*schemes.length)],nr=scheme==='Cover 0 blitz'?6:4,dir=r()<.5?-1:1,runName=calls[Math.floor(r()*calls.length)],routes=rushing?['slant','quickout','hitch','slant','check']:passRoutes[Math.floor(r()*passRoutes.length)],room=100-pos;
+  const v={s:['CPU',['','1st','2nd','3rd','4th'][down],need,pos,scheme==='Cover 0 blitz'?2:3.4,scheme,routes.map((name,i)=>routeFor(name,[-23,-10,8,23,4][i],i===4?-5:i===1||i===2?-1.5:0,i===4?1:i<2?1:-1,need,room,i)),coverageLayout(scheme,nr)],scenarioInfo:{variant:Math.floor(r()*6),rush:nr,defensiveTraits:input.defensiveTraits?.[scheme]||null},seedPlay:hash32(input.seed+':physics:'+snaps),hot:{},eyes:[],extended:false,ex:0,side:0,mir:1,preState:null,motionLog:[],difficulty:1.13,selectedQB:'CPU',PROFILES:{CPU:input.qbProfile},RECEIVERS:input.receivers,protection:{slide:0,extra:0},passStyle:rushing?'rpo':'standard',calledRun:rushing?{name:runName,...runConcepts[runName],dir}:null,aud:0,protectionChanged:false,blockRatings:input.blockRatings,opponentPressure:1,campaign:true,calibrationLeague:input.calibration?.league||null};
+  const e=calculateSimulation(v,rushing?{kind:'agent-run'}:{kind:'agent-snap',policy});if(!Number.isFinite(e.gain)||!Number.isFinite(e.end))throw Error('Invalid physical snap');
+  const result=e.result,gain=result==='INTERCEPTION'?0:Math.round(e.gain),deadReason=e.deadReason||'TACKLED';playLog.push({spot:pos,down,need,scheme,call:rushing?runName:policy,result,gain,end:e.end,deadReason});snaps++;
+  if(action&&qb?.id){const success=gain>=need||(down===1&&gain>=need*.4)||(down===2&&gain>=need*.6),reward=result==='INTERCEPTION'?0:result==='SACK'?.12:result==='COMPLETE'?cl(.30+.30*Number(success)+.025*Math.min(gain,16)+.12*Number(pos+gain>=100),0,1):.25;qbAgentEvidence.push({team,playerId:qb.id,context,action,reward,result,gain,snapId:input.seed+':'+(snaps-1)});}
+  spend(Math.max(1,e.end));if(result==='INTERCEPTION'){if(e.returnTD){defensivePoints+=7;extraPossessions++;pos=25;down=1;need=10;spend(5);continue;}kind='turnover';nextSpot=deadReason==='TOUCHBACK'?20:cl(100-pos-Math.round(e.returnEndZ||0),1,99);break;}
+  if(pos+gain>=100){points=7;kind='score / kickoff';nextSpot=25;break;}if(pos+gain<=0){kind='safety';nextSpot=35;break;}
+  pos=cl(pos+gain,1,99);if(gain>=need){down=1;need=Math.min(10,100-pos);}else{down++;need=Math.min(100-pos,Math.max(1,need-gain));}if(down>4){kind='turnover on downs';nextSpot=100-pos;break;}
+  const after=period();if(after.q===q&&!([2,4].includes(q)&&sec>120&&after.sec<=120))spend(betweenPlayBurn({result,deadReason,clockPolicy:late&&lead<0?'hurry':'normal'},q,after.sec,lead,0,hash32(input.seed+':opp:'+snaps),input.neutralPace).burn);
+ }
+ return {duration,points,defensivePoints,extraPossessions,nextSpot,kind,snaps,end:pos,playerRoleEvidence:[],qbAgentEvidence,playLog,source:'physics'};
+}
 function packSimulation(result){
  const keys=['rx','cv','ru','ol'],counts=keys.map(k=>result.sim[0][k].length),stride=counts.reduce((n,x)=>n+x*2,0),frames=new Float64Array(result.sim.length*stride);
  let at=0;for(const f of result.sim)for(const key of keys)for(const p of f[key]){frames[at++]=p.x;frames[at++]=p.z;}
@@ -729,6 +834,6 @@ function unpackSimulation(timeline){
 }
 if(typeof self!=='undefined'&&typeof self.postMessage==='function'&&typeof document==='undefined')self.onmessage=event=>{
  const {id,input,job}=event.data||{};
- try{const started=performance.now(),computed=calculateSimulation(input,job),result=job?computed:packSimulation(computed);self.postMessage({id,ok:true,result,computeMs:performance.now()-started},job?[]:[result.frames.buffer]);}catch(error){self.postMessage({id,ok:false,error:String(error?.message||error)});}
+ try{const started=performance.now(),computed=job?.kind==='opponent-drive'?simulateOpponentDrive(input):calculateSimulation(input,job),result=job?computed:packSimulation(computed);self.postMessage({id,ok:true,result,computeMs:performance.now()-started},job?[]:[result.frames.buffer]);}catch(error){self.postMessage({id,ok:false,error:String(error?.message||error)});}
 };
-if(typeof module!=='undefined')module.exports={calculateSimulation,packSimulation};
+if(typeof module!=='undefined')module.exports={calculateSimulation,packSimulation,simulateOpponentDrive};

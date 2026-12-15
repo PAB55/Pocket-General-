@@ -1,0 +1,63 @@
+{
+  "scope": "Synthetic physical opponent possession, opt-in, no NFL calibration",
+  "tests": {
+    "opponent": {
+      "passed": true,
+      "drives": 16,
+      "snaps": 94,
+      "points": 7,
+      "outcomes": {
+        "HANDOFF": 45,
+        "INCOMPLETE": 15,
+        "COMPLETE": 32,
+        "INTERCEPTION": 2
+      },
+      "deterministic": true,
+      "clockBounds": true
+    },
+    "parity": {
+      "parityCases": 24,
+      "framesPerCase": 721,
+      "kernelFunctions": 70,
+      "passCases": 72,
+      "runCases": 72,
+      "continuations": 30,
+      "outcomes": {
+        "COMPLETE": 25,
+        "INCOMPLETE": 42,
+        "INTERCEPTION": 5
+      },
+      "workerProtocol": true,
+      "telemetry": true
+    },
+    "games": [
+      {
+        "score": 27,
+        "opp": 30,
+        "offSnaps": 60,
+        "oppSnaps": 68,
+        "clock": 3600
+      },
+      {
+        "score": 43,
+        "opp": 10,
+        "offSnaps": 76,
+        "oppSnaps": 52,
+        "clock": 3600
+      }
+    ],
+    "physics": {
+      "passed": true,
+      "deterministic": true,
+      "gateChecks": true,
+      "heldOut": 8
+    },
+    "momentum": {
+      "passed": true,
+      "physicalDeceleration": true,
+      "turnAccelerationBound": true,
+      "pointerCases": 6,
+      "workerCacheVersion": 682
+    }
+  }
+}
