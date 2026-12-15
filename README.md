@@ -187,3 +187,8 @@ Reference-driven field presentation: stronger trapezoidal perspective with nearl
 ### V6.50 — Reference field composition and review overlay
 
 Based on the supplied post-snap Dimes screenshot, default All-22 perspective now has a far-to-near width ratio of .64 with 404/420 logical pixels of near field width. Live depth 48–50 yards; coverage review/film 60–68 yards at midfield with existing end-zone extension. Broader continuous white/silver rails, higher-contrast crowd details, static pale mottled turf patches (not snow), larger italic painted numbers farther apart, more visible orange dashed zones with outlined labels and a gold recommended-read line. Both renderers updated; Canvas side cache clipped at rear stadium. Larger V6.48 player scale, team uniforms, football dimensions, decision logic and final QB comparison retained. JS/mock GPU tests pass; actual live Safari visual fidelity, deployment and frame rate remain unverified.
+
+
+### V6.51 — Clean gameplay field / film-only analysis
+
+Defensive coverage zones, assignment lines, and optimal-read overlays are exclusive to Teach Tape coverage chapter or advanced film at the release frame; no overlays in gameplay, ordinary post-snap or challenge result. Post-snap retains the actual resolved end frame, ball/possession art and normal gameplay camera; no automatic rewind. Quick Review opens the film coverage chapter via Review coverage. Field art, football simulation and fifth-snap QB reveal retained. 45 non-film phase/stage combinations and five film/integration assertions plus existing mock rendering tests pass. Browser/device validation outstanding.
