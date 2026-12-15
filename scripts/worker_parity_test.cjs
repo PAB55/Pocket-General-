@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 function verifyWorker(source,worker,perf){
  const lines=source.split('\n'),get=n=>{const i=lines.findIndex(s=>s.startsWith('function '+n+'('));if(i<0)throw Error(n);if(n==='buildSim'){const j=lines.findIndex((x,k)=>k>i&&x.startsWith('function frameAt('));return lines.slice(i,j).join('\n').trim()}if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((x,k)=>k>i&&x==='}');if(j<0)throw Error(n);return lines.slice(i,j+1).join('\n')};
  const check=(ok,m)=>{if(!ok)throw Error(m)};
- const names=['manScheme','deepCount','deepRole','modeledRole','initialCoverageDepth','noise','plan','bdbPoint','bdbDuration','bdbFrame','bdbUnchanged','bdbLiveAt','routeStep','move','baseQB','rolloutDistance','qpos','scrambleRoles','scrambleAnchor','scrambleTarget','isBlocker','protectionAssignments','defenseVariant','shellAlignment','adjustedZoneTarget','defenseIQ','zoneAssignments','zoneTarget','competitiveZoneAssignments','competitiveZoneTarget','specialtyTarget','pressureAlignment','rushProfiles','rushBattleTarget','rushPursuitTarget','buildSim','refreshPocket','frameAt','samplePosition','lane'];
+ const names=['manScheme','deepCount','deepRole','modeledRole','initialCoverageDepth','noise','plan','bdbPoint','bdbDuration','bdbFrame','bdbUnchanged','bdbLiveAt','routeStep','move','baseQB','rolloutDistance','qpos','scrambleRoles','scrambleAnchor','scrambleTarget','isBlocker','protectionAssignments','defenseVariant','shellAlignment','adjustedZoneTarget','defenseIQ','zoneAssignments','zoneTarget','competitiveZoneAssignments','competitiveManTarget','competitiveReadPoint','disguiseTarget','competitiveZoneTarget','specialtyTarget','pressureAlignment','rushProfiles','rushBattleTarget','rushPursuitTarget','buildSim','refreshPocket','frameAt','samplePosition','lane'];
  for(const name of names)check(worker.includes(get(name)),'Worker kernel diverged: '+name);
  const variantStart=lines.findIndex(s=>s.startsWith('const defensiveVariants=')),variantEnd=lines.findIndex((s,i)=>i>variantStart&&s==='];');check(worker.includes(lines.slice(variantStart,variantEnd+1).join('\n')),'Defensive variants drifted');
  const run=new Function(worker+'\nreturn {calculateSimulation,packSimulation};')();
@@ -15,6 +15,16 @@ function verifyWorker(source,worker,perf){
  let passCases=0,runCases=0,continuations=0,outcomes={COMPLETE:0,INCOMPLETE:0,INTERCEPTION:0};
  const unpack=new Function('const P=(x,z)=>({x,z}),MAX_LIVE=8;'+get('unpackTrajectory')+';return unpackTrajectory;')();
  const base={s:['TEST','1st',10,25,3.4,'Cover 3',[[[-23,0],[-23,20]],[[-10,-1.5],[-10,8],[1,8]],[[8,-1.5],[8,10]],[[23,0],[23,12]],[[4,-5],[4,0],[10,2]]],[[-18,5],[-8,5],[0,5],[8,5],[-18,15],[0,15],[18,15]]],scenarioInfo:{variant:3,rush:4},seedPlay:123,hot:{},eyes:[],extended:false,ex:0,side:1,mir:1,preState:null,motionLog:[],difficulty:1.13,selectedQB:'Generic',PROFILES:{Generic:[2.8,15,8,0,90,1,7.2]},RECEIVERS:Array.from({length:5},()=>['WR',3,65,8,0,9.2]),protection:{slide:0,extra:0},passStyle:'standard',calledRun:null,aud:0,protectionChanged:false,blockRatings:[0,0,0,0,0],opponentPressure:1,campaign:false};
+ const defensive=new Function('const P=(x,z)=>({x,z}),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,u)=>a+(b-a)*u;'+['competitiveManTarget','competitiveReadPoint','disguiseTarget'].map(get).join('\n')+';return {competitiveManTarget,competitiveReadPoint,disguiseTarget};')();
+ const initial={x:-13,z:12},assignment={x:0,z:18},same=(a,b)=>a.x===b.x&&a.z===b.z;
+ check(same(defensive.disguiseTarget(initial,assignment,.12,.5),initial),'Shell revealed before reaction');
+ check(same(defensive.disguiseTarget(initial,assignment,1,.5),assignment),'Shell never rotated');
+ let between=defensive.disguiseTarget(initial,assignment,.5,.5);check(between.x>initial.x&&between.x<assignment.x&&between.z>initial.z&&between.z<assignment.z,'Rotation not bounded');
+ const past={x:8,z:10},prev={x:8,z:9},variant={name:'BASE'},withHelp=defensive.competitiveManTarget(past,prev,{x:3,z:15},variant,1,70),without=defensive.competitiveManTarget(past,prev,null,variant,1,70);
+ check(withHelp.x>past.x&&without.x<past.x,'Safety leverage incorrect');
+ const mirror=defensive.competitiveManTarget({x:-8,z:10},{x:-8,z:9},{x:-3,z:15},variant,-1,70);check(mirror.x===-withHelp.x&&mirror.z===withHelp.z,'Man leverage mirror incorrect');
+ const read=defensive.competitiveReadPoint({x:4,z:8},{x:0,z:7});check(read.x===5.1&&read.z===8.75,'Read projection not bounded');
+ check(defensive.competitiveReadPoint(undefined,undefined)===undefined,'Unassigned zone changed');
  let cases=0;
  for(const scheme of ['Cover 1','Cover 3','Cover 0 blitz','Tampa 2'])for(const style of ['standard','chip','rpo'])for(const campaign of [false,true]){
   let input=JSON.parse(JSON.stringify(base));input.s[5]=scheme;input.scenarioInfo.variant=cases%6;input.seedPlay+=cases;input.passStyle=style;input.campaign=campaign;input.blockRatings=[.1,-.1,.4,0,-.4];input.opponentPressure=1.15;input.extended=cases%3===0;input.ex=1.05;input.side=cases%2?1:-1;input.eyes=cases%4===0?[{at:.4,side:1}]:[];input.mir=cases%2?1:-1;
