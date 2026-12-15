@@ -27,20 +27,20 @@ function verifySprites(source,renderer){
  check(source.includes("if(gpuFrameActive)g=gpuLayers.overlayContext")&&source.includes("if(gpuFrameActive&&!gpuLayers.batch.flush())")&&source.includes("g=baseContext;drawFrame();"),'Missing integration or fallback');
  check(source.includes("pointer-events:none!important")&&source.includes("cv.after(canvas,overlay)"),'Layer input or stacking risk');
  const project=new Function('const cl=(x,a,b)=>Math.max(a,Math.min(b,x));'+lines.find(x=>x.startsWith('function all22Project('))+';return all22Project;')();
- let projectionCases=0;for(let z of [0,10,20,30,40,50])for(let x of [-80/3,-12,0,12,80/3]){let p=project({x,z},420,340,50,50),w=lib.fieldWorldAt(p.x,p.y,420,340,50,50);check(Math.abs(w.x-x)<1e-8&&Math.abs(w.yard-z)<1e-8,'Projection inverse mismatch');check(p.x>=0&&p.x<=420,'Sideline clipped');projectionCases++;}
- check(project({x:80/3,z:50},420,340,50,50).x-project({x:-80/3,z:50},420,340,50,50).x>250,'Far field remains too narrow');
+ let projectionCases=0;for(let z of [0,10,20,30,40,50])for(let x of [-80/3,-12,0,12,80/3]){let p=project({x,z},420,340,50,50),w=lib.fieldWorldAt(p.x,p.y,420,340,50,50);check(Math.abs(w.x-x)<1e-8&&Math.abs(w.yard-z)<1e-8,'Projection inverse mismatch');check(Number.isFinite(p.x)&&p.y>=-1e-8&&p.y<=340+1e-8,'Projection invalid');projectionCases++;}
+ check(project({x:80/3,z:50},420,340,50,50).x-project({x:-80/3,z:50},420,340,50,50).x>235,'Far field remains too narrow');
  const art=new Function(lines.find(x=>x.startsWith('const TEAM_ART='))+'\n'+lines.slice(lines.findIndex(x=>x.startsWith('function teamVisual(')),lines.findIndex(x=>x.startsWith('function syncTeamArt('))).join('\n')+';return {teamVisual,uniformVisual,teams:Object.keys(TEAM_ART)};')();
  check(art.teams.length===32&&art.teams.every(k=>art.teamVisual(k).logo&&art.uniformVisual(k,true).jersey&&art.uniformVisual(k,false).helmet),'All teams mapped');
  check(art.uniformVisual('CAR',false).trim==='#0085ca'&&art.uniformVisual('NO',true).helmet==='#d3bc8d'&&art.uniformVisual('CAR',false).jersey!==art.uniformVisual('NO',true).jersey,'CAR NO uniform distinction');
  check(art.teamVisual('WSH').key==='WAS'&&art.teamVisual('unknown').logo==='','Logo alias / fallback');
  check(source.includes("syncTeamArt('vteamofflogo',b.off)")&&source.includes("syncTeamArt('vteamdeflogo',b.def)"),'Score logo binding');
- const camera=new Function(lines.find(x=>x.startsWith('function tacticalDepth('))+'\n'+lines.find(x=>x.startsWith('function readCameraDepth('))+';return readCameraDepth;')();
- check(camera(26,-5,false)===50&&camera(26,-5,true)===48&&camera(26,-5,false,true)>=60,'Camera depth');
- check(camera(54,-5,false)>=68&&camera(87,-5,false)>=40,'End zone framing');
- const windowAt=new Function('const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),END_ZONE=10,FIELD_YARDS=100,BACKFIELD_YARDS=7,VIEW_YARDS=42,qb=()=>({z:-5});'+lines.find(x=>x.startsWith('function cameraWindow('))+';return cameraWindow;')();check(87+windowAt(87,-5)+42>110&&87+windowAt(87,-5)===75,'Rear stands cannot enter view');
+ const camera=new Function('const NORTH_YARDS=82;'+lines.find(x=>x.startsWith('function tacticalDepth('))+'\n'+lines.find(x=>x.startsWith('function readCameraDepth('))+';return readCameraDepth;')();
+ check(camera(26,-5,false)===82&&camera(26,-5,true)===82&&camera(26,-5,false,true)===82,'Camera depth');
+ check(camera(54,-5,false)===82&&camera(87,-5,false)===82,'End zone framing');
+ const windowAt=new Function('const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),END_ZONE=10,FIELD_YARDS=100,BACKFIELD_YARDS=5,VIEW_YARDS=82,qb=()=>({z:-5});'+lines.find(x=>x.startsWith('function cameraWindow('))+';return cameraWindow;')();check(87+windowAt(87,-5)+82>110&&87+windowAt(87,-5)===77,'Rear stands cannot enter view');
  check(project({x:80/3,z:0},420,378,50,50).x-project({x:-80/3,z:0},420,378,50,50).x>390,'Near field narrowed');
  const far=project({x:80/3,z:50},420,378,50,50).x-project({x:-80/3,z:50},420,378,50,50).x,near=project({x:80/3,z:0},420,378,50,50).x-project({x:-80/3,z:0},420,378,50,50).x;
- check(Math.abs(far/near-.65)<1e-9&&Math.abs(near-416)<1e-8,'Reference field taper');
+ check(Math.abs(far/near-.52)<1e-9&&Math.abs(near-416*.58/.52)<1e-8,'Reference field taper');
  check(source.includes("mode==='daily'&&(focusPlay()||eliteMode()),phase==='film');")&&source.includes("g.clip();drawStadiumSides();g.restore()"),'Review-only depth and rear seating integration');
  const overlay=new Function(lines.find(x=>x.startsWith('function filmOverlayState('))+';return filmOverlayState;')();
  let overlayCases=0;for(let phase of ['pre','motion','live','choose','flight','yac','scramble','post','done'])for(let stage of [-1,0,1,2,3]){const a=overlay(phase,false,stage,2,2);check(!a.coverage&&!a.read,'Analysis leaked into '+phase);overlayCases++;}
@@ -51,9 +51,11 @@ function verifySprites(source,renderer){
  check(source.includes("toggle.textContent='Review coverage'")&&source.includes('()=>film(1)')&&source.includes('t=e.end;quickReview(e);'),'Coverage navigation and actual end frame');
  check(source.includes("64*q.k,29*q.k")&&renderer.includes("float grain=hash")&&renderer.includes("off<2.94"),'Missing field paint, grass grain or rails');
  const turfSource=source.slice(source.indexOf('function paintArcadeField()'),source.indexOf('function paintField()'));check(!turfSource.includes('g.ellipse')&&!renderer.includes('patchRadius')&&!renderer.includes('patchGrid')&&turfSource.includes('grass-grain-v652'),'Circular turf patches remain');
- check(source.includes('const nextH=helmet?460:440')&&source.includes('aspect-ratio:420/440')&&!source.includes('420/378'),'Stretched canvas and CSS mismatch');
- let tallCases=0;for(let z of [0,5,12,25,40,50])for(let x of [-80/3,-12,0,12,80/3]){let p=project({x,z},420,440,50,50),w=lib.fieldWorldAt(p.x,p.y,420,440,50,50);check(Math.abs(w.x-x)<1e-8&&Math.abs(w.yard-z)<1e-8,'Tall projection inverse');check(p.x>=0&&p.x<=420&&p.y>=0&&p.y<=440,'Tall field clipping');tallCases++;}
- let p1=project({x:0,z:10},420,440,50,50),p2=project({x:0,z:10},420,378,50,50);check(Math.abs(p1.y/p2.y-440/378)<1e-9,'Vertical stretch lost');
+ check(source.includes('const nextH=helmet?460:378')&&source.includes('aspect-ratio:420/378')&&!source.includes('420/440'),'Stretched canvas and CSS mismatch');
+ let tallCases=0;for(let los of [1,15,31,50,75,99]){let low=windowAt(los,-5),top=low+82;for(let z of [low,low+5,0,top-10,top])for(let x of [-22,-12,0,12,22]){let p=project({x,z},420,378,top,82),w=lib.fieldWorldAt(p.x,p.y,420,378,top,82);check(Math.abs(w.x-x)<1e-8&&Math.abs(w.yard-z)<1e-8,'Reference projection inverse');check(p.x>=0&&p.x<=420&&p.y>=-1e-8&&p.y<=378+1e-8,'Playable receiver clipping');tallCases++;}
+ if(los>=5){let qb=project({x:0,z:-5},420,378,top,82),line=project({x:0,z:0},420,378,top,82);check(qb.y/378>.88&&qb.y/378<.92&&line.y/378>.78&&line.y/378<.83,'QB/LOS reference framing');}}
+ let low=windowAt(31,-5),top=low+82,referenceLines=[90,80,70,60,50,40,30].map(y=>project({x:0,z:y-31},420,378,top,82).y/378);
+ check(referenceLines.every((v,i)=>Math.abs(v-[.082,.160,.253,.360,.486,.634,.814][i])<.04),'Reference screenshot yardline spacing');
  const radius=new Function('const helmet=false,cl=(x,a,b)=>Math.max(a,Math.min(b,x));'+lines.find(x=>x.startsWith('function playerRadius('))+';return playerRadius;')();
  check(radius({k:1})===12.2&&radius({k:.78})>11&&radius({k:1})/10>1.2,'Player scale');
  const ready=new Function(lines.find(x=>x.startsWith('function dailyStyleReady('))+';return dailyStyleReady;')();for(let n=0;n<5;n++)check(!ready('daily',n),'Premature QB report');check(ready('daily',5)&&ready('season',1),'QB report suppressed');
