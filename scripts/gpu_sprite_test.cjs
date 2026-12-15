@@ -10,6 +10,8 @@ function verifySprites(source,renderer){
  const bodies=new Map(),draw=new Function('gpuLayers','spriteBody','const gpuFrameActive=true,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);'+lines.slice(i,j).join('\n')+'\nreturn footballSprite;')({batch},(def,col,role)=>{let key=[def,col,role].join(':');if(!bodies.has(key))bodies.set(key,{width:96,height:104});return bodies.get(key);});
  for(let frame=0;frame<6;frame++){check(batch.begin(630,567,420,378),'begin');for(let p=0;p<22;p++){let pose={run:.7,plant:.2,cycle:frame*.4+p*.9,engaged:p%3===0,heading:{x:.6,z:.8},accel:.2,turn:.1};draw(40+p*12,100+p*3,8.7,p<11,p%2?'#8d68cb':null,p%3?'WR':'QB',pose,null);}check(batch.flush(),'flush');check(calls.data.every(Number.isFinite)&&calls.vertices===batch.stats.quads*6&&batch.stats.drawCalls===1,'Invalid batched geometry');}
  check(calls.draws===6&&calls.uploads===bodies.size+2,'Atlas not reused or batching failed');
+ const tactical=new Function('gpuLayers','const gpuFrameActive=true;'+lines.slice(lines.findIndex(x=>x.startsWith('function tacticalSprite(')),lines.findIndex(x=>x.startsWith('let coverageVisible'))).join('\n')+';return tacticalSprite;')({batch});
+ check(batch.begin(630,510,420,340),'Tactical batch begin');for(let p=0;p<22;p++)tactical(20+p*16,100,6.4,p<11,p===15?'#8d68cb':null,p===21?'QB':'WR',{heading:{x:.6,z:.8},run:.8,plant:.2});check(batch.flush()&&calls.data.every(Number.isFinite)&&batch.stats.quads===111,'Tactical token geometry');
  events.webglcontextlost({preventDefault:noop});check(!batch.available&&!batch.begin(630,567,420,378),'Lost context must fallback');
  check(lib.createSpriteBatch({getContext:()=>null},doc)===null,'Unsupported GPU');
  check(source.includes("if(gpuFrameActive)g=gpuLayers.overlayContext")&&source.includes("if(gpuFrameActive&&!gpuLayers.batch.flush())")&&source.includes("g=baseContext;drawFrame();"),'Missing integration or fallback');
@@ -19,7 +21,7 @@ function verifySprites(source,renderer){
  check(project({x:80/3,z:50},420,340,50,50).x-project({x:-80/3,z:50},420,340,50,50).x>350,'Far field remains too narrow');
  const ready=new Function(lines.find(x=>x.startsWith('function dailyStyleReady('))+';return dailyStyleReady;')();for(let n=0;n<5;n++)check(!ready('daily',n),'Premature QB report');check(ready('daily',5)&&ready('season',1),'QB report suppressed');
  check(source.includes("if(!dailyStyleReady(mode,sessionStats.snaps))")&&source.includes("mode==='daily'?'':comparison(sessionHistory"),'Final-only gating missing');
- return {frames:6,playersPerFrame:22,drawCalls:calls.draws,atlasUploads:calls.uploads,quadsPerFrame:batch.stats.quads,contextLoss:true,fallback:true,projectionCases,finalStyleGate:true};
+ return {frames:6,playersPerFrame:22,drawCalls:calls.draws,atlasUploads:calls.uploads,tacticalPlayers:22,tacticalQuads:batch.stats.quads,contextLoss:true,fallback:true,projectionCases,finalStyleGate:true};
 }
 module.exports=verifySprites;
 if(require.main===module){let root=path.join(__dirname,'..');console.log(verifySprites(...['index.html','engine/gpu-sprites.js'].map(p=>fs.readFileSync(path.join(root,p),'utf8'))));}
