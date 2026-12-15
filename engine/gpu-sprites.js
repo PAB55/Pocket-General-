@@ -10,6 +10,59 @@
  }
  function transformPoint(m,x,y){return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];}
  function multiply(a,b){return [a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];}
+ // Inverse of the game's All-22 project(): exact world-space yard coordinate at each pixel.
+ function fieldWorldAt(x,y,width,height,top,depth){
+  const v=y/height,u=v/(.55+.45*v),den=1-.45*u;
+  return {x:(x-width/2)*den/(((width-16)/(160/3))*.61),yard:top-depth*u};
+ }
+ const FIELD_VS='attribute vec2 aPoint;varying vec2 vPoint;void main(){vPoint=aPoint;gl_Position=vec4(aPoint,0.0,1.0);}';
+ const FIELD_FS=`
+ #ifdef GL_FRAGMENT_PRECISION_HIGH
+ precision highp float;
+ #else
+ precision mediump float;
+ #endif
+ varying vec2 vPoint;
+ uniform vec2 uSize;
+ uniform vec4 uField;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ float mark(float d,float w,float aa){return 1.0-smoothstep(w,w+aa,d);}
+ void main(){
+  float v=(1.0-vPoint.y)*0.5;
+  float u=v/(0.55+0.45*v),den=1.0-0.45*u;
+  float sx=(uSize.x-16.0)/(160.0/3.0);
+  float x=vPoint.x*uSize.x*0.5*den/(sx*0.61),ax=abs(x);
+  float yard=uField.x-uField.y*u;
+  float px=den/(sx*0.61);
+  float py=uField.y*0.55/pow(0.55+0.45*v,2.0)/uSize.y;
+  vec3 turf=mix(vec3(0.188,0.435,0.314),vec3(0.212,0.478,0.337),mod(floor(yard/5.0),2.0));
+  turf+=vec3((hash(floor(vec2(x,yard)*9.0))-.5)*.025);
+  turf*=mix(1.12,.95,v);
+  vec3 col=mix(vec3(.32,.38,.46),vec3(.15,.21,.29),v);
+  if(ax<=26.666667 && yard>=-10.0 && yard<=110.0){
+   col=turf;
+   if(yard<0.0 || yard>100.0)col=vec3(.157,.357,.275)*mix(1.1,.96,v);
+   float yardMark=abs(yard-floor(yard+.5)),five=abs(yard-5.0*floor(yard/5.0+.5));
+   float boundary=mark(abs(ax-26.666667),.85*px,.55*px);
+   float endline=max(mark(abs(yard+10.0),.65*py,.4*py),mark(abs(yard-110.0),.65*py,.4*py));
+   float paint=max(boundary,endline);
+   if(yard>=0.0 && yard<=100.0){
+    float goal=max(mark(abs(yard),1.1*py,.4*py),mark(abs(yard-100.0),1.1*py,.4*py));
+    float stripe=mark(five,.40*py,.45*py);
+    float hashX=min(abs(ax-3.083),abs(ax-26.066667));
+    float hashes=mark(yardMark,.30*py,.35*py)*mark(hashX,.40,.35*px);
+    paint=max(paint,max(goal,max(stripe,hashes*.72)));
+   }
+   col=mix(col,vec3(.95,.97,.92),paint*.92);
+   col=mix(col,vec3(.51,.80,.96),mark(abs(yard-uField.z),1.05*py,.45*py));
+   if(uField.w<=100.0)col=mix(col,vec3(.95,.83,.47),mark(abs(yard-uField.w),1.05*py,.45*py));
+  }else if(yard>=-10.0 && yard<=110.0 && ax>26.666667){
+   float off=ax-26.666667;
+   if(off<4.1){col=vec3(.68,.74,.79);if(off>.18&&off<3.94)col=vec3(.88,.91,.93);if(mod(yard,5.0)<.12)col*=.77;if(off>3.94)col=vec3(.12,.20,.27);}
+   else{float tier=floor((off-4.1)/1.85);col=mix(vec3(.22,.29,.37),vec3(.27,.33,.41),mod(tier,2.0));if(fract((off-4.1)/1.85)<.12)col*=.65;vec2 seats=vec2(floor((off-4.1)*2.0),floor(yard*1.6));float seat=hash(seats);vec2 f=fract(vec2((off-4.1)*2.0,yard*1.6));if(f.x>.2&&f.x<.67&&f.y>.12&&f.y<.68)col=mix(col,seat>.8?vec3(.87,.74,.48):vec3(.64,.70,.77),.65);}
+  }else{float row=fract(v*35.0);if(row>.2&&row<.72)col=mix(col,vec3(.65,.70,.74),hash(vec2(floor(vPoint.x*92.0),floor(v*35.0)))*.35);}
+  gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
+ }`;
  function createSpriteBatch(canvas,doc){
   const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:false});if(!gl)return null;
   const compile=(type,src)=>{let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;};
@@ -18,7 +71,12 @@
   const atlasSize=1024,cell=128,texture=gl.createTexture(),buffer=gl.createBuffer(),slots=new WeakMap();
   gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,atlasSize,atlasSize,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-  let next=0,vertices=new Float32Array(8*6*2048),used=0,quads=0,lost=false,width=420,height=378;
+  let next=0,vertices=new Float32Array(8*6*2048),used=0,quads=0,lost=false,width=420,height=378,field=null,fieldPass=null,fieldFailed=false,fieldDraws=0;
+  function prepareField(){
+   if(fieldFailed)return false;if(fieldPass)return true;
+   try{let p=gl.createProgram(),a=compile(gl.VERTEX_SHADER,FIELD_VS),b=compile(gl.FRAGMENT_SHADER,FIELD_FS);gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));let bfr=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bfr);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);fieldPass={program:p,buffer:bfr,point:gl.getAttribLocation(p,'aPoint'),size:gl.getUniformLocation(p,'uSize'),params:gl.getUniformLocation(p,'uField')};return fieldPass.point>=0;}catch{fieldFailed=true;fieldPass=null;return false;}
+  }
+  function drawField(){let p=fieldPass;gl.disable(gl.BLEND);gl.useProgram(p.program);gl.bindBuffer(gl.ARRAY_BUFFER,p.buffer);gl.enableVertexAttribArray(p.point);gl.vertexAttribPointer(p.point,2,gl.FLOAT,false,0,0);gl.uniform2f(p.size,width,height);gl.uniform4f(p.params,field.top,field.depth,field.los,field.first);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);fieldDraws=1;}
   function imageSlot(img){
    let existing=slots.get(img);if(existing)return existing;
    if(next>=64||img.width>cell-4||img.height>cell-4)throw Error('Sprite atlas capacity');
@@ -28,6 +86,7 @@
   }
   const stamp=(size,draw)=>{let c=doc.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'));return imageSlot(c);};
   const white=stamp(4,c=>{c.fillStyle='#fff';c.fillRect(0,0,4,4);}),disk=stamp(64,c=>{c.fillStyle='#fff';c.beginPath();c.arc(32,32,30,0,Math.PI*2);c.fill();});
+  const glyphs=new Map();function textSprite(value){let key=String(value);if(!glyphs.has(key)){let c=doc.createElement('canvas');c.width=120;c.height=48;let g=c.getContext('2d');g.font='800 '+(key.length>3?15:39)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle=key.length>3?'#d5bc79':'#f3f7ed';g.fillText(key,60,24);glyphs.set(key,c);}return glyphs.get(key);}
   let m=[1,0,0,1,0,0],stack=[],shape=null,pen=null;
   const ctx={fillStyle:'#fff',strokeStyle:'#fff',lineWidth:1,lineCap:'butt',
    save(){stack.push([m.slice(),this.fillStyle,this.strokeStyle,this.lineWidth,this.lineCap]);},
@@ -52,11 +111,11 @@
   }
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;});canvas.addEventListener('webglcontextrestored',()=>{lost=true;}); // recreate via page reload; game falls back immediately
   const attr=(name,size,offset)=>{let loc=gl.getAttribLocation(program,name);if(loc<0)throw Error('Missing sprite attribute '+name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,32,offset);};
-  return {ctx,get available(){return !lost&&!gl.isContextLost();},begin(w,h,W,H){
-    if(lost||gl.isContextLost())return false;if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;width=W;height=H;used=quads=0;m=[1,0,0,1,0,0];stack=[];ctx.fillStyle=ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.lineCap='butt';return true;
+  return {ctx,setField(params){if(!params||![params.top,params.depth,params.los,params.first].every(Number.isFinite)||params.depth<=0||!prepareField())return false;field={...params};return true;},fieldText(value,x,y,w,h){ctx.drawImage(textSprite(value),x-w/2,y-h/2,w,h);},get available(){return !lost&&!gl.isContextLost();},begin(w,h,W,H){
+    if(lost||gl.isContextLost())return false;if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;width=W;height=H;used=quads=0;field=null;fieldDraws=0;m=[1,0,0,1,0,0];stack=[];ctx.fillStyle=ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.lineCap='butt';return true;
    },flush(){
-    if(lost||gl.isContextLost())return false;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(gl.getUniformLocation(program,'uAtlas'),0);gl.uniform2f(gl.getUniformLocation(program,'uSize'),width,height);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,vertices.subarray(0,used),gl.STREAM_DRAW);attr('aPos',2,0);attr('aUV',2,8);attr('aColor',4,16);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,used/8);return !gl.isContextLost();
-   },get stats(){return {quads,drawCalls:quads?1:0,atlasEntries:next};}};
+    if(lost||gl.isContextLost())return false;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(field)drawField();gl.useProgram(program);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(gl.getUniformLocation(program,'uAtlas'),0);gl.uniform2f(gl.getUniformLocation(program,'uSize'),width,height);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,vertices.subarray(0,used),gl.STREAM_DRAW);attr('aPos',2,0);attr('aUV',2,8);attr('aColor',4,16);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,used/8);return !gl.isContextLost();
+   },get stats(){return {quads,drawCalls:quads?1:0,fieldDraws,atlasEntries:next};}};
  }
- if(typeof module!=='undefined')module.exports={createSpriteBatch,rgba,transformPoint,multiply};else scope.PGSpriteBatch={createSpriteBatch};
+ if(typeof module!=='undefined')module.exports={createSpriteBatch,rgba,transformPoint,multiply,fieldWorldAt};else scope.PGSpriteBatch={createSpriteBatch};
 })(typeof window!=='undefined'?window:globalThis);
