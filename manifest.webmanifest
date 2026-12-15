@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Pocket General",
+  "short_name": "Pocket General",
+  "description": "Command the pocket. Football quarterback simulation.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1020",
+  "theme_color": "#0c1020",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
