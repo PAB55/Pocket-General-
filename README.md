@@ -167,3 +167,8 @@ All-22 now uses compact high-contrast receiver labels, trajectory-dependent ball
 ### V6.46 — Reference-driven stadium art direction
 
 Based on review of the supplied Dimes recording: original compact football-player silhouettes with animated limbs and helmets, light offensive uniforms and navy defense, colored receiver pills, gold route art and a deeper but still wide field projection. Both Canvas and WebGL use the revised projection. The 420×378 logical field and dark navy/gold controls restore the reference's proportions without copying its logos or assets. No snow added, no simulation changes. Final five-snap QB report preserved. Mock WebGL and coordinate regressions passed; actual iPhone visual fidelity and frame rate are unverified.
+
+
+### V6.47 — Larger players and team visual identity
+
+Default All-22 player scale increased from 6.4 to 10 logical units (56.25%); default live camera depth is 44–46 yards with eight yards behind the initial QB; film retains the existing wider tactical view. 32 NFL team palettes supply light offensive jerseys with team trim, primary-color defensive jerseys, helmet and pants colors in both cameras. These are approximated alternate-style uniforms, not verified exact weekly uniforms. Scoreboard uses ESPN CDN team logo URLs with abbreviation fallback; external loading unverified. Mobile canvas density cap rises from 1.5 to 2.25 (desktop 2.5), detailed helmet body assets from 96×104 to 144×156. No simulation changes. Mock WebGL, projection, team mapping and final-only comparison checks passed; iPhone frame rate and live deployment not verified.
