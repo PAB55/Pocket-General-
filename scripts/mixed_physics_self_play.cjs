@@ -28,6 +28,11 @@ function createMixedLab(source,worker,createLab){
    const q=lab.scenario('mixed-train:'+seed+':'+i),defaultO=baseline(q,r),o=chooseOffense(q,op,r,true,defaultO),d=decide(dp,q.context,defense,r,true,'Cover 3'),e=play(q,o,d),ref=d==='Cover 3'?e:play(q,o,'Cover 3');
    counts[e.family]++;outcomes[e.result]=(outcomes[e.result]||0)+1;observe(op,q.context,o,e.epa);observe(dp,q.context,d,ref.epa-e.epa);const alternative=defense.filter(x=>x!==d)[i%(defense.length-1)],alt=alternative==='Cover 3'?ref:play(q,o,alternative);observe(dp,q.context,alternative,ref.epa-alt.epa);
   }
+  return {...evaluateFrozen({offense:op,defense:dp},seed,evaluate),training:{snaps:train,...counts,outcomes}};
+ }
+ function evaluateFrozen(policies,seed,evaluate=220){
+  if(!Number.isInteger(seed)||!Number.isInteger(evaluate)||evaluate<1||evaluate>2000||!policies?.offense||!policies?.defense)throw Error('Invalid frozen evaluation');
+  const {offense:op,defense:dp}=policies;
   const frozen=JSON.stringify([op,dp]),ob=[],ot=[],db=[],dt=[];
   for(let i=0;i<evaluate;i++){const q=lab.scenario('mixed-eval:'+seed+':'+i,true),random=rng(hash32(q.key)),base=baseline(q,random),heldD=defense[Math.floor(random()*defense.length)],trainedO=chooseOffense(q,op,random,false,base),trainedD=decide(dp,q.context,defense,random,false,'Cover 3');
    ob.push(play(q,base,heldD));ot.push(trainedO===base?ob.at(-1):play(q,trainedO,heldD));db.push(play(q,base,'Cover 3'));dt.push(trainedD==='Cover 3'?db.at(-1):play(q,base,trainedD));
@@ -36,9 +41,9 @@ function createMixedLab(source,worker,createLab){
   const offenseBaseline=metric(ob),offenseTrained=metric(ot),defenseBaseline=metric(db),defenseTrained=metric(dt),offenseComparison=compare(ob,ot,1),defenseComparison=compare(db,dt,-1);
   const off=lab.gate(offenseComparison,offenseBaseline,offenseTrained,'offense'),def=lab.gate(defenseComparison,defenseBaseline,defenseTrained,'defense');
   off.checks.playBalance=offenseTrained.runRate>=.20&&offenseTrained.runRate<=.65;off.checks.mesh=offenseTrained.failedMesh<=offenseBaseline.failedMesh;off.eligible=Object.values(off.checks).every(Boolean);
-  return {scope:'mixed synthetic physics; frozen holdout; call-level agents; no automatic deployment',seed,training:{snaps:train,...counts,outcomes},evaluation:{pairedScenarios:evaluate,policyEvaluations:evaluate*4,offenseBaseline,offenseTrained,defenseBaseline,defenseTrained,offenseComparison,defenseComparison},promotion:{offense:off,defense:def},policies:{offense:op,defense:dp}};
+  return {scope:'mixed synthetic physics; frozen holdout; call-level agents; no automatic deployment',seed,evaluation:{pairedScenarios:evaluate,policyEvaluations:evaluate*4,offenseBaseline,offenseTrained,defenseBaseline,defenseTrained,offenseComparison,defenseComparison},promotion:{offense:off,defense:def},policies:{offense:op,defense:dp}};
  }
- return {run,play,scenario:lab.scenario,familyRate};
+ return {run,play,scenario:lab.scenario,familyRate,evaluateFrozen};
 }
 module.exports={createMixedLab};
 if(require.main===module){const root=path.join(__dirname,'..');console.log(JSON.stringify(createMixedLab(fs.readFileSync(path.join(root,'index.html'),'utf8'),require('../engine/simulation-worker.js'),require('./physics_self_play.cjs').createLab).run(Number(process.argv[2]||1),Number(process.argv[3]||240),Number(process.argv[4]||200)),null,2));}
