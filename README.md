@@ -13,3 +13,9 @@ Motion, audible, hot routes before snap. Select a receiver to freeze the play; c
 
 ## Local play
 `python3 -m http.server 8765 --bind 0.0.0.0` from this directory, on trusted Wi-Fi only. Open the computer's LAN IP on port 8765 on your phone. Stop with Ctrl+C. Do not expose the local server to the internet.
+
+## Franchise and rushing
+Choose a club in the season/career hub before starting a new franchise. Directional run calls include inside zone, outside zone, power, counter and draw. The carrier follows modeled gap reads and pursuit; these are not verified NFL tracking or fully calibrated run-blocking schemes. New franchises have a seven-round fictional draft and expanded roster depth. Existing drafts retain their prior format. Seasonal player stats roll into career totals.
+
+## Preload 2026 identities without Actions
+From a clean main checkout, run `python scripts/publish_rosters_2026.py --publish` to download, validate and publish the roster-only snapshot and its manifest. This does not depend on PBP or NGS availability. For the full 2026 package run `python scripts/publish_2026.py --publish` from a clean checkout. Published snapshots are served as static JSON by Pages. Real identities do not imply official ratings or confirmed depth order; established franchise saves are not silently replaced. 
