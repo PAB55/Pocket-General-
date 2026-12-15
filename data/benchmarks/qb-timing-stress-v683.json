@@ -1,0 +1,547 @@
+{
+  "schema": 1,
+  "scope": "held-out synthetic physical QB timing stress; equal coverage sampling, not representative NFL frequencies; shadow only",
+  "seed": 86101,
+  "uniqueSituations": 48,
+  "physicalEvaluations": 288,
+  "reference": {
+    "sack": 0.06899,
+    "completion": 0.64122,
+    "interception": 0.02292,
+    "completeGain": 11.267
+  },
+  "profiles": {
+    "quick": {
+      "n": 48,
+      "attempts": 48,
+      "sack": 0,
+      "completion": 0.6875,
+      "interception": 0,
+      "completeGain": 12.151515151515152,
+      "epa": 0.5703406808080296,
+      "release": 1,
+      "contact": 3.1958333333333324,
+      "dead": 0
+    },
+    "balanced": {
+      "n": 48,
+      "attempts": 48,
+      "sack": 0,
+      "completion": 0.6458333333333334,
+      "interception": 0,
+      "completeGain": 14,
+      "epa": 0.6461028195811446,
+      "release": 1.5,
+      "contact": 3.1958333333333324,
+      "dead": 0
+    },
+    "vertical": {
+      "n": 48,
+      "attempts": 48,
+      "sack": 0,
+      "completion": 0.6041666666666666,
+      "interception": 0,
+      "completeGain": 26.275862068965516,
+      "epa": 1.2615796499437828,
+      "release": 2.014583333333333,
+      "contact": 3.1958333333333324,
+      "dead": 0
+    },
+    "patient": {
+      "n": 48,
+      "attempts": 48,
+      "sack": 0,
+      "completion": 0.7083333333333334,
+      "interception": 0.020833333333333332,
+      "completeGain": 21.5,
+      "epa": 1.222109220087244,
+      "release": 2.1854166666666655,
+      "contact": 3.1958333333333324,
+      "dead": 0
+    },
+    "late": {
+      "n": 48,
+      "attempts": 48,
+      "sack": 0,
+      "completion": 0.5833333333333334,
+      "interception": 0.10416666666666667,
+      "completeGain": 27.964285714285715,
+      "epa": 1.0103644628202277,
+      "release": 2.827083333333334,
+      "contact": 3.1958333333333324,
+      "dead": 0
+    },
+    "hold": {
+      "n": 48,
+      "attempts": 5,
+      "sack": 0.8958333333333334,
+      "completion": 0.8,
+      "interception": 0,
+      "completeGain": 28,
+      "epa": -1.1620159832233952,
+      "release": 4.2,
+      "contact": 3.1958333333333324,
+      "dead": 0
+    }
+  },
+  "groups": {
+    "Cover 1": {
+      "quick": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.625,
+        "interception": 0,
+        "completeGain": 12.8,
+        "epa": 0.7375675487821051,
+        "release": 1,
+        "contact": 3.345833333333333,
+        "dead": 0
+      },
+      "balanced": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.5,
+        "interception": 0,
+        "completeGain": 20.25,
+        "epa": 0.727343121841509,
+        "release": 1.5,
+        "contact": 3.345833333333333,
+        "dead": 0
+      },
+      "vertical": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.5,
+        "interception": 0,
+        "completeGain": 23.5,
+        "epa": 0.9462424142806926,
+        "release": 2.1,
+        "contact": 3.345833333333333,
+        "dead": 0
+      },
+      "patient": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.75,
+        "interception": 0,
+        "completeGain": 26.5,
+        "epa": 1.9619398345987278,
+        "release": 2.325,
+        "contact": 3.345833333333333,
+        "dead": 0
+      },
+      "late": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.625,
+        "interception": 0.125,
+        "completeGain": 33.2,
+        "epa": 1.4594910513034158,
+        "release": 3.05,
+        "contact": 3.345833333333333,
+        "dead": 0
+      },
+      "hold": {
+        "n": 8,
+        "attempts": 0,
+        "sack": 1,
+        "completion": null,
+        "interception": null,
+        "completeGain": null,
+        "epa": -1.6387749006287415,
+        "release": null,
+        "contact": 3.345833333333333,
+        "dead": 0
+      }
+    },
+    "Cover 2": {
+      "quick": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.75,
+        "interception": 0,
+        "completeGain": 7.5,
+        "epa": 0.1276391085821928,
+        "release": 1,
+        "contact": 3.75,
+        "dead": 0
+      },
+      "balanced": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.75,
+        "interception": 0,
+        "completeGain": 8.333333333333334,
+        "epa": 0.118566465256558,
+        "release": 1.5,
+        "contact": 3.75,
+        "dead": 0
+      },
+      "vertical": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.625,
+        "interception": 0,
+        "completeGain": 45.8,
+        "epa": 2.137972455593231,
+        "release": 2.1,
+        "contact": 3.75,
+        "dead": 0
+      },
+      "patient": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.75,
+        "interception": 0,
+        "completeGain": 20.333333333333332,
+        "epa": 1.270570080816493,
+        "release": 2.3000000000000003,
+        "contact": 3.75,
+        "dead": 0
+      },
+      "late": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.75,
+        "interception": 0.125,
+        "completeGain": 31.166666666666668,
+        "epa": 1.301569409230162,
+        "release": 3.125,
+        "contact": 3.75,
+        "dead": 0
+      },
+      "hold": {
+        "n": 8,
+        "attempts": 2,
+        "sack": 0.75,
+        "completion": 0.5,
+        "interception": 0,
+        "completeGain": 15,
+        "epa": -0.9659802973328826,
+        "release": 4.2,
+        "contact": 3.75,
+        "dead": 0
+      }
+    },
+    "Cover 3": {
+      "quick": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.5,
+        "interception": 0,
+        "completeGain": 8,
+        "epa": -0.041193651701214584,
+        "release": 1,
+        "contact": 3.127083333333333,
+        "dead": 0
+      },
+      "balanced": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.875,
+        "interception": 0,
+        "completeGain": 9.285714285714286,
+        "epa": 0.5031354185137226,
+        "release": 1.5,
+        "contact": 3.127083333333333,
+        "dead": 0
+      },
+      "vertical": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.75,
+        "interception": 0,
+        "completeGain": 22.5,
+        "epa": 1.577275698021116,
+        "release": 2.1,
+        "contact": 3.127083333333333,
+        "dead": 0
+      },
+      "patient": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.5,
+        "interception": 0,
+        "completeGain": 23.25,
+        "epa": 0.5983333076924203,
+        "release": 2.3000000000000003,
+        "contact": 3.127083333333333,
+        "dead": 0
+      },
+      "late": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.375,
+        "interception": 0,
+        "completeGain": 34.333333333333336,
+        "epa": 0.793920948776155,
+        "release": 2.9375,
+        "contact": 3.127083333333333,
+        "dead": 0
+      },
+      "hold": {
+        "n": 8,
+        "attempts": 0,
+        "sack": 1,
+        "completion": null,
+        "interception": null,
+        "completeGain": null,
+        "epa": -1.556507116495512,
+        "release": null,
+        "contact": 3.127083333333333,
+        "dead": 0
+      }
+    },
+    "Cover 4": {
+      "quick": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.875,
+        "interception": 0,
+        "completeGain": 9.857142857142858,
+        "epa": 0.6028889819328342,
+        "release": 1,
+        "contact": 3.658333333333333,
+        "dead": 0
+      },
+      "balanced": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.5,
+        "interception": 0,
+        "completeGain": 14,
+        "epa": 0.5123489071374896,
+        "release": 1.5,
+        "contact": 3.658333333333333,
+        "dead": 0
+      },
+      "vertical": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.375,
+        "interception": 0,
+        "completeGain": 8,
+        "epa": -0.14234280027454665,
+        "release": 2.1,
+        "contact": 3.658333333333333,
+        "dead": 0
+      },
+      "patient": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.75,
+        "interception": 0,
+        "completeGain": 7.5,
+        "epa": 0.24671463544730676,
+        "release": 2.3000000000000003,
+        "contact": 3.658333333333333,
+        "dead": 0
+      },
+      "late": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.5,
+        "interception": 0.125,
+        "completeGain": 13.75,
+        "epa": 0.15454835429497907,
+        "release": 3.1249999999999996,
+        "contact": 3.658333333333333,
+        "dead": 0
+      },
+      "hold": {
+        "n": 8,
+        "attempts": 2,
+        "sack": 0.75,
+        "completion": 1,
+        "interception": 0,
+        "completeGain": 23.5,
+        "epa": -0.3297651378098944,
+        "release": 4.2,
+        "contact": 3.658333333333333,
+        "dead": 0
+      }
+    },
+    "Cover 0 blitz": {
+      "quick": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.625,
+        "interception": 0,
+        "completeGain": 18.8,
+        "epa": 0.8977614774295086,
+        "release": 1,
+        "contact": 1.7041666666666666,
+        "dead": 0
+      },
+      "balanced": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.875,
+        "interception": 0,
+        "completeGain": 22.714285714285715,
+        "epa": 2.195145471143402,
+        "release": 1.5,
+        "contact": 1.7041666666666666,
+        "dead": 0
+      },
+      "vertical": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.875,
+        "interception": 0,
+        "completeGain": 22.857142857142858,
+        "epa": 1.9602702751084151,
+        "release": 1.5875,
+        "contact": 1.7041666666666666,
+        "dead": 0
+      },
+      "patient": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.875,
+        "interception": 0,
+        "completeGain": 22.428571428571427,
+        "epa": 1.82675483806161,
+        "release": 1.5875,
+        "contact": 1.7041666666666666,
+        "dead": 0
+      },
+      "late": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.875,
+        "interception": 0,
+        "completeGain": 22.428571428571427,
+        "epa": 1.82675483806161,
+        "release": 1.5875,
+        "contact": 1.7041666666666666,
+        "dead": 0
+      },
+      "hold": {
+        "n": 8,
+        "attempts": 0,
+        "sack": 1,
+        "completion": null,
+        "interception": null,
+        "completeGain": null,
+        "epa": -1.618539522980504,
+        "release": null,
+        "contact": 1.7041666666666666,
+        "dead": 0
+      }
+    },
+    "Cover 2 Man": {
+      "quick": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.75,
+        "interception": 0,
+        "completeGain": 16.166666666666668,
+        "epa": 1.097380619822752,
+        "release": 1,
+        "contact": 3.5895833333333336,
+        "dead": 0
+      },
+      "balanced": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.375,
+        "interception": 0,
+        "completeGain": 7.666666666666667,
+        "epa": -0.17992246640581464,
+        "release": 1.5,
+        "contact": 3.5895833333333336,
+        "dead": 0
+      },
+      "vertical": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.5,
+        "interception": 0,
+        "completeGain": 30,
+        "epa": 1.0900598569337874,
+        "release": 2.1,
+        "contact": 3.5895833333333336,
+        "dead": 0
+      },
+      "patient": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.625,
+        "interception": 0.125,
+        "completeGain": 31,
+        "epa": 1.4283426239069064,
+        "release": 2.3000000000000003,
+        "contact": 3.5895833333333336,
+        "dead": 0
+      },
+      "late": {
+        "n": 8,
+        "attempts": 8,
+        "sack": 0,
+        "completion": 0.375,
+        "interception": 0.25,
+        "completeGain": 38.333333333333336,
+        "epa": 0.5259021752550439,
+        "release": 3.1374999999999997,
+        "contact": 3.5895833333333336,
+        "dead": 0
+      },
+      "hold": {
+        "n": 8,
+        "attempts": 1,
+        "sack": 0.875,
+        "completion": 1,
+        "interception": 0,
+        "completeGain": 50,
+        "epa": -0.8625289240928349,
+        "release": 4.2,
+        "contact": 3.5895833333333336,
+        "dead": 0
+      }
+    }
+  },
+  "contactPairs": 48,
+  "identicalContact": 48,
+  "checks": {
+    "samePocket": true,
+    "stressProducesSacks": true,
+    "baselineSackExposure": false,
+    "allSchemes": true
+  },
+  "deploy": false,
+  "sourceCommit": "b0489d990c842515918d0ccc586f2c17ab1393b32055cfb2cfe698219e17b98f",
+  "verification": {
+    "mockDenominatorAndSackNegativeControl": true,
+    "realPhysicalExecution": true
+  }
+}
