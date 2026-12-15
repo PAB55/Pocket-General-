@@ -7,8 +7,12 @@ function verifyWorker(source,worker,perf){
  for(const name of names)check(worker.includes(get(name)),'Worker kernel diverged: '+name);
  const variantStart=lines.findIndex(s=>s.startsWith('const defensiveVariants=')),variantEnd=lines.findIndex((s,i)=>i>variantStart&&s==='];');check(worker.includes(lines.slice(variantStart,variantEnd+1).join('\n')),'Defensive variants drifted');
  const run=new Function(worker+'\nreturn {calculateSimulation,packSimulation};')();
- const begin=worker.indexOf('function calculateSimulation(input)'),headerEnd=worker.indexOf('function manScheme(');
+ const begin=worker.indexOf('function calculateSimulation(input,job=null)'),headerEnd=worker.indexOf('function manScheme(');
  const reference=new Function(worker.slice(begin,headerEnd)+names.map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime};}\nreturn calculateSimulation;')();
+ const liveNames=['copyFrame','pocketEscapeDirection','decisionState','ballAt','passReactions','capturePlayers','passContactOdds','releaseAccuracy','receiverCatchChance','resolvePassFlight','visibleBall','tackleContact','runPlayGrade','runAfterCatch','runInterception','flightSample','interpolateFrame'];
+ for(const name of liveNames)check(worker.includes(get(name)),'Worker live kernel diverged: '+name);
+ const liveReference=new Function(worker.slice(begin,headerEnd)+names.concat(liveNames).map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime,resolvePassFlight,runAfterCatch,runInterception,route,qb,passReactions};}\nreturn calculateSimulation;')();
+ let passCases=0,runCases=0,continuations=0,outcomes={COMPLETE:0,INCOMPLETE:0,INTERCEPTION:0};
  const unpack=new Function('const P=(x,z)=>({x,z}),MAX_LIVE=8;'+get('unpackTrajectory')+';return unpackTrajectory;')();
  const base={s:['TEST','1st',10,25,3.4,'Cover 3',[[[-23,0],[-23,20]],[[-10,-1.5],[-10,8],[1,8]],[[8,-1.5],[8,10]],[[23,0],[23,12]],[[4,-5],[4,0],[10,2]]],[[-18,5],[-8,5],[0,5],[8,5],[-18,15],[0,15],[18,15]]],scenarioInfo:{variant:3,rush:4},seedPlay:123,hot:{},eyes:[],extended:false,ex:0,side:1,mir:1,preState:null,motionLog:[],difficulty:1.13,selectedQB:'Generic',PROFILES:{Generic:[2.8,15,8,0,90,1,7.2]},RECEIVERS:Array.from({length:5},()=>['WR',3,65,8,0,9.2]),protection:{slide:0,extra:0},passStyle:'standard',calledRun:null,aud:0,protectionChanged:false,blockRatings:[0,0,0,0,0],opponentPressure:1,campaign:false};
  let cases=0;
@@ -19,6 +23,23 @@ function verifyWorker(source,worker,perf){
   if(cases%2){input.preState=reference(input).sim[0];input.preState.cv[0].x+=1.2;}
   const main=reference(input),packed=run.packSimulation(run.calculateSimulation(input)),result=unpack(packed);
   check(result&&JSON.stringify(result)===JSON.stringify(main),'Trajectory parity failed '+scheme+' '+style+' '+campaign);
+  const ref=liveReference(input),timeline=run.packSimulation(main);
+  for(const [type,i,release] of [['bullet',1,.85],['touch',2,1.25],['lob',0,1.6]]){
+   const from=ref.qb(release),target=ref.route(i,release+1.1),travel=1.1,gravity=10.72,vz=(1.85-2.15+.5*gravity*travel*travel)/travel;
+   const height=u=>Math.max(0,2.15+vz*u-.5*gravity*u*u),ground=(vz+Math.sqrt(vz*vz+2*gravity*2.15))/gravity;
+   const event={i,type,release,from,target,travel,ground,pressure:2.5,reactions:ref.passReactions(release,travel,target),gain:0};
+   const expected=ref.resolvePassFlight({...event,height});delete expected.height;
+   const actual=run.calculateSimulation(input,{kind:'pass',timeline,event});
+   check(JSON.stringify(expected)===JSON.stringify(actual),'Pass parity failed '+scheme+' '+type);passCases++;outcomes[actual.result]++;
+   if(['COMPLETE','INTERCEPTION'].includes(actual.result)){
+    const kind=actual.result==='COMPLETE'?'run':'return',wanted=(kind==='run'?ref.runAfterCatch:ref.runInterception)({...actual}),got=run.calculateSimulation(input,{kind,timeline,event:{...actual}});
+    check(JSON.stringify(wanted)===JSON.stringify(got),'Continuation parity failed '+kind);continuations++;
+   }
+  }
+  for(const result of ['SCRAMBLE','HANDOFF','QB RUN']){
+   const event={i:-1,result,gain:0,score:0,end:.65};
+   check(JSON.stringify(ref.runAfterCatch({...event}))===JSON.stringify(run.calculateSimulation(input,{kind:'run',timeline,event})),'Run parity failed '+result);runCases++;
+  }
   cases++;
  }
  check(unpack({frames:new Float64Array(5),counts:[5,7,4,5],length:721,limit:8,contactTime:null})===null,'Invalid worker response accepted');
@@ -29,7 +50,7 @@ function verifyWorker(source,worker,perf){
  monitor.markSnap(100);monitor.frame(110,'live');monitor.rendered(117,'live');monitor.frame(126,'live');monitor.frame(176,'live');monitor.frame(192,'live');monitor.frame(208,'live');monitor.pause();monitor.frame(9999,'live');monitor.record('workerCommit',10);
  let m=monitor.snapshot();check(m.frameInterval.n===3&&m.frameInterval.p95===50&&m.snapToFirstDraw.p50===17&&m.workerUses===1,'Performance metrics incorrect');
  monitor.reset();check(monitor.snapshot().frameInterval===null&&monitor.snapshot().workerUses===0,'Reset failed');
- return {parityCases:cases,framesPerCase:721,kernelFunctions:names.length,workerProtocol:true,telemetry:true};
+ return {parityCases:cases,framesPerCase:721,kernelFunctions:names.length+liveNames.length,passCases,runCases,continuations,outcomes,workerProtocol:true,telemetry:true};
 }
 module.exports=verifyWorker;
 if(require.main===module){const root=path.join(__dirname,'..');console.log(verifyWorker(...['index.html','engine/simulation-worker.js','engine/performance.js'].map(p=>fs.readFileSync(path.join(root,p),'utf8'))));}
