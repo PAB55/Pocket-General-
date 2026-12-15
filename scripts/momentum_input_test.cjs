@@ -12,7 +12,7 @@ function verify(s){
  k=build('live',true);k.listeners.pointerdown(k.event());k.listeners.pointerup(k.event());k.b.onclick(k.event());assert.equal(k.log.length,1);
  k=build('post',false);k.listeners.pointerdown(k.event());k.listeners.pointercancel();k.b.onclick(k.event());assert.equal(k.log.length,0);
  k=build('pre',false);k.listeners.pointerdown(k.event());k.setPhase('post');k.listeners.pointerup(k.event());assert.equal(k.log.length,0);
- assert.equal((s.match(/simulation-worker\.js\?v=678/g)||[]).length,2);
- return {passed:true,physicalDeceleration:true,turnAccelerationBound:true,pointerCases:6,workerCacheVersion:678};
+ assert.equal((s.match(/simulation-worker\.js\?v=679/g)||[]).length,2);
+ return {passed:true,physicalDeceleration:true,turnAccelerationBound:true,pointerCases:6,workerCacheVersion:679};
 }
 module.exports=verify;if(require.main===module)console.log(verify(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')));

@@ -1,0 +1,398 @@
+{
+  "scope": "Synthetic paired development and held-out scenarios. No NFL calibration claim.",
+  "rushing": {
+    "baseline": {
+      "scope": "paired synthetic physics run benchmark; actual RPO route setup; not NFL calibration",
+      "seed": "v679-development",
+      "pairedSituations": 24,
+      "snaps": 144,
+      "carries": 144,
+      "failedMesh": 0,
+      "yardsPerCarry": 1.4652777777777777,
+      "epaPerSnap": -0.3183847822322431,
+      "blockObservations": 680,
+      "concepts": {
+        "INSIDE ZONE": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 3.1666666666666665,
+          "epa": -0.2356400338883995,
+          "negativeRate": 0.25,
+          "explosiveRate": 0.041666666666666664
+        },
+        "OUTSIDE ZONE": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 0.625,
+          "epa": -0.37401763155648937,
+          "negativeRate": 0.375,
+          "explosiveRate": 0.041666666666666664
+        },
+        "POWER": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 1.625,
+          "epa": -0.2760407186010785,
+          "negativeRate": 0.25,
+          "explosiveRate": 0
+        },
+        "COUNTER": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": -1.1666666666666667,
+          "epa": -0.5708139826516131,
+          "negativeRate": 0.7083333333333334,
+          "explosiveRate": 0
+        },
+        "DUO": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 4.375,
+          "epa": -0.05640946277371025,
+          "negativeRate": 0,
+          "explosiveRate": 0.041666666666666664
+        },
+        "TOSS": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 0.16666666666666666,
+          "epa": -0.39738686392216754,
+          "negativeRate": 0.3333333333333333,
+          "explosiveRate": 0
+        }
+      }
+    },
+    "candidates": [
+      {
+        "name": "read-and-fit",
+        "result": {
+          "scope": "paired synthetic physics run benchmark; actual RPO route setup; not NFL calibration",
+          "seed": "v679-development",
+          "pairedSituations": 24,
+          "snaps": 144,
+          "carries": 144,
+          "failedMesh": 0,
+          "yardsPerCarry": 4.694444444444445,
+          "epaPerSnap": -0.06394432415244428,
+          "blockObservations": 698,
+          "concepts": {
+            "INSIDE ZONE": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 6.541666666666667,
+              "epa": 0.04294241600663786,
+              "negativeRate": 0.25,
+              "explosiveRate": 0.16666666666666666
+            },
+            "OUTSIDE ZONE": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 3.2083333333333335,
+              "epa": -0.16539101406197065,
+              "negativeRate": 0.16666666666666666,
+              "explosiveRate": 0
+            },
+            "POWER": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 5.25,
+              "epa": 0.008030958926871655,
+              "negativeRate": 0.08333333333333333,
+              "explosiveRate": 0.08333333333333333
+            },
+            "COUNTER": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 3.0833333333333335,
+              "epa": -0.16453190064933346,
+              "negativeRate": 0.4166666666666667,
+              "explosiveRate": 0.041666666666666664
+            },
+            "DUO": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 7.25,
+              "epa": 0.12474613810910806,
+              "negativeRate": 0.041666666666666664,
+              "explosiveRate": 0.041666666666666664
+            },
+            "TOSS": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 2.8333333333333335,
+              "epa": -0.22946254324597914,
+              "negativeRate": 0.3333333333333333,
+              "explosiveRate": 0.041666666666666664
+            }
+          }
+        }
+      },
+      {
+        "name": "read",
+        "result": {
+          "scope": "paired synthetic physics run benchmark; actual RPO route setup; not NFL calibration",
+          "seed": "v679-development",
+          "pairedSituations": 24,
+          "snaps": 144,
+          "carries": 144,
+          "failedMesh": 0,
+          "yardsPerCarry": 3.3541666666666665,
+          "epaPerSnap": -0.16794655122937285,
+          "blockObservations": 694,
+          "concepts": {
+            "INSIDE ZONE": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 4.958333333333333,
+              "epa": -0.03411065720299171,
+              "negativeRate": 0.25,
+              "explosiveRate": 0.041666666666666664
+            },
+            "OUTSIDE ZONE": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 2.4583333333333335,
+              "epa": -0.21814393197139068,
+              "negativeRate": 0.25,
+              "explosiveRate": 0
+            },
+            "POWER": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 4.875,
+              "epa": -0.002148070358967205,
+              "negativeRate": 0.16666666666666666,
+              "explosiveRate": 0.041666666666666664
+            },
+            "COUNTER": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 0.75,
+              "epa": -0.43618468222802065,
+              "negativeRate": 0.625,
+              "explosiveRate": 0.041666666666666664
+            },
+            "DUO": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 4.75,
+              "epa": -0.05016013980992417,
+              "negativeRate": 0.125,
+              "explosiveRate": 0.041666666666666664
+            },
+            "TOSS": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 2.3333333333333335,
+              "epa": -0.26693182580494346,
+              "negativeRate": 0.2916666666666667,
+              "explosiveRate": 0.041666666666666664
+            }
+          }
+        }
+      },
+      {
+        "name": "fit",
+        "result": {
+          "scope": "paired synthetic physics run benchmark; actual RPO route setup; not NFL calibration",
+          "seed": "v679-development",
+          "pairedSituations": 24,
+          "snaps": 144,
+          "carries": 144,
+          "failedMesh": 0,
+          "yardsPerCarry": 1.7222222222222223,
+          "epaPerSnap": -0.29165315717531115,
+          "blockObservations": 681,
+          "concepts": {
+            "INSIDE ZONE": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 3.1666666666666665,
+              "epa": -0.24436956756799436,
+              "negativeRate": 0.25,
+              "explosiveRate": 0
+            },
+            "OUTSIDE ZONE": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 0.75,
+              "epa": -0.3557629974949514,
+              "negativeRate": 0.3333333333333333,
+              "explosiveRate": 0.041666666666666664
+            },
+            "POWER": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 1.875,
+              "epa": -0.24619624016680006,
+              "negativeRate": 0.08333333333333333,
+              "explosiveRate": 0
+            },
+            "COUNTER": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": -0.9583333333333334,
+              "epa": -0.5402956679959158,
+              "negativeRate": 0.5416666666666666,
+              "explosiveRate": 0
+            },
+            "DUO": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 5.375,
+              "epa": 0.017673671334879435,
+              "negativeRate": 0,
+              "explosiveRate": 0
+            },
+            "TOSS": {
+              "snaps": 24,
+              "carries": 24,
+              "ypc": 0.125,
+              "epa": -0.3809681411610862,
+              "negativeRate": 0.2916666666666667,
+              "explosiveRate": 0
+            }
+          }
+        }
+      }
+    ],
+    "chosen": "read-and-fit",
+    "heldOutBaseline": {
+      "scope": "paired synthetic physics run benchmark; actual RPO route setup; not NFL calibration",
+      "seed": "v679-held-out",
+      "pairedSituations": 24,
+      "snaps": 144,
+      "carries": 144,
+      "failedMesh": 0,
+      "yardsPerCarry": 1.25,
+      "epaPerSnap": -0.30965045734819163,
+      "blockObservations": 690,
+      "concepts": {
+        "INSIDE ZONE": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 3.0416666666666665,
+          "epa": -0.16102103186574138,
+          "negativeRate": 0.16666666666666666,
+          "explosiveRate": 0
+        },
+        "OUTSIDE ZONE": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 1.0416666666666667,
+          "epa": -0.31795726919418965,
+          "negativeRate": 0.375,
+          "explosiveRate": 0
+        },
+        "POWER": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 0.75,
+          "epa": -0.3445426449100742,
+          "negativeRate": 0.125,
+          "explosiveRate": 0
+        },
+        "COUNTER": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": -0.75,
+          "epa": -0.5106208630177226,
+          "negativeRate": 0.625,
+          "explosiveRate": 0
+        },
+        "DUO": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 2.9583333333333335,
+          "epa": -0.19011183859974892,
+          "negativeRate": 0.125,
+          "explosiveRate": 0
+        },
+        "TOSS": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 0.4583333333333333,
+          "epa": -0.33364909650167496,
+          "negativeRate": 0.3333333333333333,
+          "explosiveRate": 0
+        }
+      }
+    },
+    "heldOutCandidate": {
+      "scope": "paired synthetic physics run benchmark; actual RPO route setup; not NFL calibration",
+      "seed": "v679-held-out",
+      "pairedSituations": 24,
+      "snaps": 144,
+      "carries": 144,
+      "failedMesh": 0,
+      "yardsPerCarry": 4.673611111111111,
+      "epaPerSnap": -0.005163603571150465,
+      "blockObservations": 715,
+      "concepts": {
+        "INSIDE ZONE": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 6.166666666666667,
+          "epa": 0.15849772225338446,
+          "negativeRate": 0,
+          "explosiveRate": 0
+        },
+        "OUTSIDE ZONE": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 3,
+          "epa": -0.1467387281292838,
+          "negativeRate": 0.16666666666666666,
+          "explosiveRate": 0
+        },
+        "POWER": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 5.208333333333333,
+          "epa": 0.05437996769700176,
+          "negativeRate": 0.041666666666666664,
+          "explosiveRate": 0
+        },
+        "COUNTER": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 3.5416666666666665,
+          "epa": -0.14110149669998742,
+          "negativeRate": 0.20833333333333334,
+          "explosiveRate": 0.041666666666666664
+        },
+        "DUO": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 7.291666666666667,
+          "epa": 0.21236476174730137,
+          "negativeRate": 0.041666666666666664,
+          "explosiveRate": 0.08333333333333333
+        },
+        "TOSS": {
+          "snaps": 24,
+          "carries": 24,
+          "ypc": 2.8333333333333335,
+          "epa": -0.1683838482953192,
+          "negativeRate": 0.25,
+          "explosiveRate": 0
+        }
+      }
+    },
+    "adopted": true
+  },
+  "pressureReport": {
+    "balanced": {
+      "n": 60,
+      "sacks": 0,
+      "meanPocket": 3.2899999999999987,
+      "completions": 43
+    },
+    "heldBall": {
+      "n": 60,
+      "sacks": 55,
+      "meanPocket": 3.2899999999999987,
+      "completions": 1
+    }
+  }
+}
