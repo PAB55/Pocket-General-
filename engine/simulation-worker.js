@@ -453,8 +453,128 @@ function flightSample(e,at){
  return interpolateFrame(e.airFrames[j],e.airFrames[Math.min(j+1,e.airFrames.length-1)],n-j)
 }
 function interpolateFrame(a,b,u){return Object.fromEntries(['rx','cv','ru','ol'].map(k=>[k,a[k].map((p,i)=>P(mix(p.x,b[k][i].x,u),mix(p.z,b[k][i].z,u)))]))}
+ // Review-only inputs are provided by an independent worker transaction.
+ const CONTACT=.85,GRADE_TOLERANCE=.03,TRAJECTORY_TOLERANCE=.08,EYES_TOLERANCE=.10;
+ const snapEPTable=input.reviewEP?new Map(input.reviewEP):null,gameBoard=input.reviewClock||null,clockPolicy=input.reviewClockPolicy||'normal';
+function benchmarkPasses(pocket,evaluator,pressureAt,count=5){
+ const types=['bullet','touch','lob'],step=.15,first=.35,shortlist=new Map();let tested=0;
+ for(let k=0,at=first;at<pocket-.04;k++,at=first+k*step){
+  if(pressureAt(at)<=CONTACT)break;
+  for(let i=0;i<count;i++)if(availableReceiver(i,at))for(let type of types){
+   let e=evaluator(i,type,at);if(!Number.isFinite(e.decisionEPA))continue;tested++;
+   let key=i+':'+type,prior=shortlist.get(key);if(!prior||footballReadOrder(e,prior)<0)shortlist.set(key,e);
+  }
+ }
+ if(!shortlist.size)return null;
+ let refined=[...shortlist.values()].map(refineRead).sort(footballReadOrder),best=refined[0],atBest=readOptions(best.release);
+ best=atBest[0]||best;
+ let perReceiver=refined.filter((e,i,all)=>all.findIndex(x=>x.i===e.i)===i);
+ let freeze=e=>Object.freeze({i:e.i,type:e.type,release:e.release,score:e.score,prob:e.prob,risk:e.risk,sep:e.sep,space:e.space,pressure:e.pressure,expectedGain:e.expectedGain,decisionEPA:e.decisionEPA,decisionValue:e.decisionValue,tdProbability:e.tdProbability,conversionProbability:e.conversionProbability,forecastCatchYards:e.forecastCatchYards,forecastYAC:e.forecastYAC,forecastWhistle:e.forecastWhistle,forecastClock:e.forecastClock,refined:true,target:Object.freeze({...e.target}),from:Object.freeze({...e.from})});
+ return Object.freeze({best:freeze(best),tested,refined:refined.length+atBest.length,step,byReceiver:Object.freeze(perReceiver.map(freeze))});
+}
+function availableReceiver(i,at){return !isBlocker(i)&&!(passStyle==='chip'&&i===4&&at<CHIP_TIME)&&!(passStyle==='screen'&&i===4&&at<.55)&&!(passStyle==='rpo'&&i===4&&at<.85)}
+function pocketSpace(at){let q=qb(at),min=Infinity;for(let i=0;i<sim[0].ru.length;i++)min=Math.min(min,dist(samplePosition('ru',i,at),q));return min}
+function leadThrow(from,type,at,routeAt,arm,maxZ){
+ const speed=({bullet:33,touch:26,lob:23}[type])*arm,minT={bullet:.22,touch:.37,lob:.58}[type],limit={bullet:2.05,touch:2.65,lob:2.95}[type],leadSeconds={bullet:.035,touch:.075,lob:.105}[type],gravity=10.72;
+ const desired=t=>{let p=routeAt(at+t+leadSeconds);return P(cl(p.x,-26.4,26.4),cl(p.z,-15,maxZ))};
+ let lo=minT,hi=minT,found=false;
+ for(let t=minT;t<=limit+.00001;t+=.035){hi=Math.min(t,limit);if(dist(from,desired(hi))<=speed*hi){found=true;break}lo=hi}
+ if(!found){hi=limit;if(dist(from,desired(hi))<=speed*hi)found=true}
+ if(found)for(let k=0;k<12;k++){let m=(lo+hi)/2;if(dist(from,desired(m))<=speed*m)hi=m;else lo=m}
+ let travel=found?hi:limit,target=desired(travel),d=dist(from,target),range=speed*travel;
+ if(d>range)target=P(from.x+(target.x-from.x)*range/d,from.z+(target.z-from.z)*range/d);
+ let receiver=routeAt(at+travel),vz=(1.85-2.15+.5*gravity*travel*travel)/travel,height=u=>Math.max(0,2.15+vz*u-.5*gravity*u*u),ground=(vz+Math.sqrt(vz*vz+2*gravity*2.15))/gravity;
+ return {travel,target,receiver,height,ground,miss:dist(target,receiver),lead:dist(routeAt(at),target),speed:dist(from,target)/travel};
+}
+function breakToward(p,target,elapsed,react){
+ let d=dist(p,target),step=Math.min(Math.max(0,d-.35),Math.max(0,elapsed-react.delay)*react.speed*react.weight,3.4);
+ return d?P(p.x+(target.x-p.x)*step/d,p.z+(target.z-p.z)*step/d):P(p.x,p.z);
+}
+function passFrame(at,e){
+ let f=frameAt(at);if(!e?.reactions||at<=e.release)return f;
+ let elapsed=cl(at-e.release,0,e.travel);for(let rx of e.reactions)if(f.cv[rx.i])f.cv[rx.i]=breakToward(f.cv[rx.i],e.target,elapsed,rx);return f;
+}
+function epKey(d,n,p){return d+':'+(n<=2?0:n<=5?1:n<=10?2:3)+':'+Math.min(9,Math.floor(p/10))}
+function arcadeEP(d,n,p){return cl(-1.4+6.25*Math.pow(cl(p,0,100)/100,.95)-([0,0,.40,.94,1.65][d]||0)-.085*(Math.min(n,25)-10),-3.8,5.8)}
+function lookupEP(d,n,p,table){let a=table?.get(epKey(d,n,p));return a&&a.n>=25?a.sum/a.n:null}
+function calculateEPA(e,{down,need,spot},table){if(['PLAY DEAD','PUNT','FIELD GOAL'].includes(e.result)||down<1||down>4)return null;let gain=e.result==='INTERCEPTION'?0:e.gain||0,p=spot+gain,td=(e.result==='COMPLETE'||e.result==='SCRAMBLE'||e.result==='QB RUN'||e.result==='HANDOFF')&&p>=100,turn=e.result==='INTERCEPTION'||(!td&&down===4&&gain<need),safety=e.result==='SACK'&&p<=0,after=null,terminal=null;
+if(td)terminal=7;else if(safety||e.deadReason==='SAFETY')terminal=-2-arcadeEP(1,10,30);else if(turn){let pos=e.result==='INTERCEPTION'?cl(spot+(e.returnEnd?.z??e.target?.z??0),0,100):cl(p,1,99),opp=pos>=100?20:cl(100-pos,1,99);after={d:1,n:Math.min(10,100-opp),p:opp,sign:-1};if(e.returnTD)terminal=-7;}else{p=cl(p,1,99);after={d:gain>=need?1:down+1,n:gain>=need?Math.min(10,100-p):cl(need-gain,1,100-p),p,sign:1}}
+let before=lookupEP(down,need,spot,table),next=after?lookupEP(after.d,after.n,after.p,table):null,empirical=before!=null&&(terminal!==null||next!=null)&&!safety;if(!empirical){before=arcadeEP(down,need,spot);if(after)next=arcadeEP(after.d,after.n,after.p)}let end=terminal!==null?terminal:after.sign*next;return {value:end-before,before,after:end,method:empirical?'historical':'arcade'}}
+function expectedPassEPA(prob,risk,expectedGain,target,state,table){
+ let c=calculateEPA({result:'COMPLETE',gain:expectedGain},state,table),m=calculateEPA({result:'INCOMPLETE',gain:0},state,table),p=calculateEPA({result:'INTERCEPTION',gain:0,target},state,table);
+ // Avoid mixing models inside a single decision.
+ if(!c||!m||!p)return 0;if(new Set([c.method,m.method,p.method]).size>1)return expectedPassEPA(prob,risk,expectedGain,target,state,null);
+ return prob*c.value+(1-prob-risk)*m.value+risk*p.value;
+}
+function gradeParts(v){
+ const pct=x=>cl(x,0,1),pts=(x,m)=>Math.round(pct(x)*m),safe=Math.max(0,v.prob-v.risk*1.15),
+ window=pct((v.sep-.55)/3.0),lane=pct((v.space-.65)/2.4),reach=pct(1-v.catchReach/1.65),pocket=pct((v.pressure-.85)/2.5),
+ // Reward passing into a window that remains viable at arrival, not a currently open receiver.
+ anticipation=pct(.5+(v.sep-v.releaseSep)/3),timingWindow=pct((v.sep-.6)/2.8),
+ conversion=v.need<=0?1:pct(v.expectedGain/v.need),late=v.down>=3,
+ value=pct((v.decisionEPA+.65)/2.15),conversionValue=late?pct(v.prob*conversion-v.risk*.75):pct(.55+v.prob*conversion*.5-v.risk);
+ let read=pts(safe/.88,40)+pts(window,20),
+ timing=pts(pocket,20)+pts(timingWindow,20)+pts(anticipation,10),
+ pass=pts(lane,18)+pts(reach,12)+pts(v.trajectoryQuality,10),
+ eyeScore=v.eyeBenefit>=.6?30:v.eyeBenefit>=.25?26:v.eyeBenefit<=-.35?9:v.eyeBenefit<=-.1?14:20,
+ chains=pts(value,12)+pts(conversionValue,8);
+ return {read,timing,pass,eyeScore,chains,score:read+timing+pass+eyeScore+chains,components:{safe:pts(safe/.88,40),window:pts(window,20),pocket:pts(pocket,20),timingWindow:pts(timingWindow,20),anticipation:pts(anticipation,10),lane:pts(lane,18),reach:pts(reach,12),trajectory:pts(v.trajectoryQuality,10),value:pts(value,12),conversion:pts(conversionValue,8)}};
+}
+function lateClockValue(e,state,table,clock){
+ let ep=calculateEPA(e,state,table);if(!ep)return 0;
+ if(!clock||![2,4].includes(clock.quarter)||clock.seconds>25)return ep.value;
+ if(e.returnTD||e.deadReason==='SAFETY'||(e.result==='COMPLETE'&&e.gain+state.spot>=100))return ep.value;
+ let left=clock.seconds-e.end;
+ if(left<=0)return -ep.before;
+ if(['COMPLETE','SCRAMBLE','QB RUN','HANDOFF','SACK'].includes(e.result)&&e.deadReason!=='OUT OF BOUNDS'&&left<10&&!(clock.timeouts>0&&clockPolicy==='timeout'))return ep.after*cl((left-2)/8,0,1)-ep.before;
+ return ep.value;
+}
+function forecastValue(prob,risk,caught,miss,pick,state,table,clock){
+ let events=[caught,miss,pick],outcomes=events.map(e=>calculateEPA(e,state,table));
+ if(outcomes.some(e=>!e))return {epa:0,value:0};
+ if(new Set(outcomes.map(e=>e.method)).size>1)return forecastValue(prob,risk,caught,miss,pick,state,null,clock);
+ let weights=[prob,Math.max(0,1-prob-risk),risk];
+ return {epa:outcomes.reduce((n,e,i)=>n+weights[i]*e.value,0),value:events.reduce((n,e,i)=>n+weights[i]*lateClockValue(e,state,table,clock),0)};
+}
+function refineRead(e){
+ let f=resolvePassFlight({...e},true),canCatch=f.result==='COMPLETE',risk=cl(f.forecastRisk||0,0,1),prob=canCatch?cl(f.forecastCatch,0,1-risk):0;
+ let caught=canCatch?runAfterCatch(f):{result:'COMPLETE',gain:0,end:f.end,deadReason:'TACKLED'},state=decisionState(),miss={result:'INCOMPLETE',gain:0,end:e.release+e.ground},pick={result:'INTERCEPTION',gain:0,target:f.forecastPickPoint||e.target,end:e.release+e.travel};
+ let clock=typeof gameBoard==='undefined'?null:gameBoard,values=forecastValue(prob,risk,caught,miss,pick,state,snapEPTable,clock),sep=canCatch?f.actualSeparation:e.sep,expectedGain=canCatch?caught.gain:0,td=canCatch&&caught.deadReason==='TOUCHDOWN',reach=canCatch?dist(f.catchPoint,f.catchPosition):Math.max(1.65,e.catchReach);
+ let parts=gradeParts({prob,risk,sep,space:e.space,catchReach:reach,pressure:e.pressure,releaseSep:e.releaseSep,eyeBenefit:e.eyeBenefit,trajectoryQuality:e.trajectoryQuality??.5,decisionEPA:values.value,expectedGain,down:state.down,need:state.need});
+ return {...e,...parts,gradeParts:parts.components,prob,risk,sep,catchReach:reach,expectedGain,decisionEPA:values.epa,decisionValue:values.value,tdProbability:td?prob:0,conversionProbability:canCatch&&expectedGain>=state.need?prob:0,forecastTip:f.forecastTip||0,forecastCatchYards:canCatch?caught.catchGain:null,forecastYAC:canCatch?caught.yac:null,forecastWhistle:canCatch?caught.deadReason:f.deadReason,forecastEnd:canCatch?caught.end:f.end,forecastClock:clock&&[2,4].includes(clock.quarter)?Math.max(0,clock.seconds-(canCatch?caught.end:f.end)):null,refined:true};
+}
+function footballReadValue(e){return Number.isFinite(e.decisionValue)?e.decisionValue:e.decisionEPA}
+function footballReadOrder(a,b){let delta=footballReadValue(b)-footballReadValue(a);return Math.abs(delta)>1e-6?delta:(b.tdProbability||0)-(a.tdProbability||0)||a.risk-b.risk||b.score-a.score||a.release-b.release}
+function decisionDeduction(gap,max,rate){return cl(Math.round(Math.max(0,gap-GRADE_TOLERANCE)*rate),0,max)}
+function rankReads(options,context={}){
+ let valid=options.filter(e=>Number.isFinite(footballReadValue(e)));if(!valid.length)return options;
+ let best=Math.max(...valid.map(footballReadValue)),targets=new Map(),viable=new Map();
+ for(let e of valid){targets.set(e.i,Math.max(targets.get(e.i)??-Infinity,footballReadValue(e)));if(e.prob>0&&(!viable.has(e.i)||footballReadOrder(e,viable.get(e.i))<0))viable.set(e.i,e);}
+ let overall=Math.max(best,Number.isFinite(context.escapeValue)?context.escapeValue:-Infinity),window=Math.max(overall,Number.isFinite(context.timingValue)?context.timingValue:-Infinity);
+ for(let e of valid){
+ let value=footballReadValue(e),targetGap=Math.max(0,best-targets.get(e.i)),trajectoryGap=Math.max(0,targets.get(e.i)-value),timingGap=Math.max(0,window-overall),situationGap=Math.max(0,overall-value),eyeBase=context.eyeBaselines?.[e.i+':'+e.type],eyeGap=Number.isFinite(eyeBase)?Math.max(0,eyeBase-value):0;
+ let bestFlight=viable.get(e.i),flightGap=bestFlight?Math.max(0,footballReadValue(bestFlight)-value):0;
+ let readLoss=decisionDeduction(targetGap,60,36),timingLoss=decisionDeduction(timingGap,50,30),passLoss=!bestFlight?0:e.prob<=0?40:cl(Math.round(Math.max(0,flightGap-TRAJECTORY_TOLERANCE)*40),0,40),eyeLoss=cl(Math.round(Math.max(0,eyeGap-EYES_TOLERANCE)*24),0,30),situationLoss=e.prob<=0?20:decisionDeduction(situationGap,20,12);
+ e.read=60-readLoss;e.timing=50-timingLoss;e.pass=40-passLoss;e.eyeScore=30-eyeLoss;e.chains=20-situationLoss;
+ e.rawOpportunity??=e.gradeParts;e.gradeParts={version:3,targetGap,trajectoryGap:flightGap,timingGap,eyeGap,situationGap,timingCompared:Number.isFinite(context.timingValue),timingRelease:Number.isFinite(context.timingRelease)?context.timingRelease:null,eyesCompared:Number.isFinite(eyeBase),eyeDelta:Number.isFinite(eyeBase)?value-eyeBase:null,eyeAction:context.eyeAction||'neutral',bestTrajectory:bestFlight?.type??null,bestTrajectoryValue:bestFlight?footballReadValue(bestFlight):null,trajectoryComparable:!!bestFlight};
+ e.readLoss=readLoss;e.situationLoss=situationLoss;e.opportunityCost=readLoss+passLoss+situationLoss;e.valueGap=Math.max(0,best-value);e.score=e.read+e.timing+e.pass+e.eyeScore+e.chains;
+ }return options.sort(footballReadOrder)
+}
+function readOptions(at){let choices=[];for(let i=0;i<ids.length;i++)if(availableReceiver(i,at))for(let type of ['bullet','touch','lob'])choices.push(refineRead(evaluate(i,type,at)));return rankReads(choices)}
+function evaluate(i,type,at){let from=qb(at),prof=PROFILES[selectedQB],rec=RECEIVERS[i],aim=leadThrow(from,type,at,time=>route(i,time),prof[5],goal()+8),{travel,target,height}=aim,reactions=passReactions(at,travel,target),flightPlan={release:at,travel,target,reactions},arrival=passFrame(at+travel,flightPlan),sep=Math.min(...arrival.cv.map(d=>dist(d,target))),space=99,intercept=null;
+for(let u=.08;u<=travel;u+=.025){let b=P(mix(from.x,target.x,u/travel),mix(from.z,target.z,u/travel)),h=height(u),ds=passFrame(at+u,flightPlan);for(let [j,d] of ds.cv.concat(ds.ru).entries()){let dd=dist(d,b);if(h<3.15){space=Math.min(space,dd);if(dd<.85&&u>.13&&u<travel-.1&&!intercept&&j<ds.cv.length)intercept={u,b,j};}}}
+let pressure=Math.min(...frameAt(at).ru.map(d=>dist(d,from))),risk=intercept||sep<=2.15?cl(.025+(2.4-sep)*.055+(1.9-Math.min(space,1.9))*.12+(intercept?.48:0),.008,.85):0,prob=cl(.58+(rec[2]-65)*.006+(sep-2)*.085+(prof[3]/100)-(extended&&side!==0?.10:0)-Math.max(0,2-pressure)*.12-(intercept?.56:0)-Math.max(0,aim.miss-.85)*.18,.025,.93);prob=Math.min(prob,1-risk);let roll=noise(i*17+Math.round(at*60)+({bullet:0,touch:100,lob:200}[type])),result=roll<risk?'INTERCEPTION':roll<risk+prob?'COMPLETE':'INCOMPLETE';let expectedGain=Math.min(goal(),Math.max(0,Math.round(target.z+Math.max(0,sep-1.5)*.55+rec[4]*.6))),gain=result==='COMPLETE'?expectedGain:0;let decisionEPA=expectedPassEPA(prob,risk,expectedGain,target,{down:['','1st','2nd','3rd','4th'].indexOf(s[1]),need:s[2],spot:s[3]},snapEPTable),releaseSep=Math.min(...cover(at).map(d=>dist(d,route(i,at)))),eye=eyes.filter(e=>e.at<=at-.2).at(-1),deep=s[7].map((d,j)=>({d,j})).filter(x=>deepRole(s[5],x.j,s[7].length)),nearestDeep=deep.sort((a,b)=>dist(arrival.cv[a.j],target)-dist(arrival.cv[b.j],target))[0],eyeBenefit=eye&&nearestDeep?cl((arrival.cv[nearestDeep.j].x-target.x)*eye.side/Math.max(3,Math.abs(arrival.cv[nearestDeep.j].x-target.x)),-1,1)*defenseIQ(difficulty).eyePull*.65:0,trajectoryQuality=cl(.5+Math.min(space,3)/6-Math.max(0,travel-.9)*Math.max(0,2.5-sep)*.12-(intercept?.6:0),0,1),parts=gradeParts({prob,risk,sep,space,catchReach:aim.miss,pressure,releaseSep,eyeBenefit,trajectoryQuality,decisionEPA,expectedGain,down:['','1st','2nd','3rd','4th'].indexOf(s[1]),need:s[2]}),{read,timing,pass,eyeScore,chains,score}=parts;return {i,type,release:at,from,travel,target,sep,space,prob,risk,pressure,result,gain,read,timing,pass,eyeScore,chains,score,end:result==='INTERCEPTION'&&intercept?at+intercept.u:at+travel,pickPoint:result==='INTERCEPTION'&&intercept?intercept.b:target,pickDef:result==='INTERCEPTION'&&intercept?intercept.j:null,height,ground:aim.ground,expectedGain,decisionEPA,reactions,lead:aim.lead,catchReach:aim.miss,releaseSep,eyeBenefit,trajectoryQuality,gradeParts:parts.components};}
+
+
+function flightSample(e,at){
+ if(!e.airFrames||at<=e.release)return frameAt(at);
+ let n=cl((at-e.release)/DT,0,e.airFrames.length-1),j=Math.floor(n);
+ return interpolateFrame(e.airFrames[j],e.airFrames[Math.min(j+1,e.airFrames.length-1)],n-j)
+}
+ function calculateReference(){const scan=benchmarkPasses(limit,evaluate,pocketSpace);return scan?{scan,frame:copyFrame(frameAt(scan.best.release))}:null;}
  if(job){
   sim=unpackSimulation(job.timeline);
+  if(job.kind==='reference'){if(!Number.isFinite(job.pocket)||job.pocket<=0||job.pocket>MAX_LIVE)throw Error('Invalid reference pocket');limit=job.pocket;return calculateReference();}
   const e={...job.event};
   if(job.kind==='pass'){
    // Restore the non-cloneable analytic height function using the original ballistic constants.
