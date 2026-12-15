@@ -177,3 +177,8 @@ Default All-22 player scale increased from 6.4 to 10 logical units (56.25%); def
 ### V6.48 — HD illustrated player sprites
 
 Replaces oval-based player torsos with cached 120×120 antialiased, team-specific illustrated body textures (shaded jersey and shoulder pads, helmet shell and facemask, trim) plus animated legs/arms. Near-constant on-screen scale reduces distant shrinkage; default radius at k=1 rises from 10 to 12.2, at k=.78 from 7.8 to 11.26. Default depth 40–42 yards, wider film depth retained; labels and hit centers adjusted for taller bodies. Mobile/desktop density caps 2.5/3. GPU atlas reuses slots between frames to support multiple matchups without exhaustion. Mock GPU, atlas rollover, projection and final-only QB tests passed. No actual device or visual reference parity verification; original assets, not Dimes assets.
+
+
+### V6.49 — Stadium field redesign
+
+Reference-driven field presentation: stronger trapezoidal perspective with nearly full-width foreground; adaptive depth near opponent territory to show the end zone and permit the rear seating bowl beyond the back line. Textured darker emerald turf, soft field-space wear, subtle five-yard mowing stripes, italic yard numbers, layered bright sideline rails, darker tiered crowd seating and gold goalposts. Both Canvas and WebGL projections and field treatments updated; no snow added. V6.48 nominal player sizing retained, with a floor on distant shrinkage. Actual 53 1/3-yard field width, physics, team art and five-snap QB report unchanged. Tests use JS and mocked GPU, not real browser rendering. No copied Dimes assets.
