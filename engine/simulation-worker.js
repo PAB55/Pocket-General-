@@ -387,7 +387,7 @@ function pocketEscapeDirection(q,frame,rollOnly=false,previous=null){
  return {dir,score:score+(dir===0?.25:0)-Math.max(0,Math.abs(q.x+dir*12)-21)};
  });return candidates.sort((a,b)=>b.score-a.score)[0].dir;
 }
-function decisionState(){return {down:['','1st','2nd','3rd','4th'].indexOf(s[1]),need:s[2],spot:s[3]}}
+function decisionState(){return {down:['','1st','2nd','3rd','4th'].indexOf(s[1]),need:s[2],spot:s[3],clock:typeof gameBoard==='undefined'?null:gameBoard}}
 function ballAt(e,elapsed){let u=elapsed/e.travel;return P(mix(e.from.x,e.target.x,u),mix(e.from.z,e.target.z,u))}
 function passReactions(at,travel,target){
  let releaseFrame=frameAt(at),prior=frameAt(Math.max(0,at-.12)),q=qb(at);return releaseFrame.cv.map((d,i)=>{let vx=(d.x-prior.cv[i].x)/.12,vz=(d.z-prior.cv[i].z)/.12,dx=target.x-d.x,dz=target.z-d.z,range=Math.hypot(dx,dz),toward=(vx*dx+vz*dz)/Math.max(1,range),turn=Math.max(0,-toward)/10,deep=deepRole(s[5],i,releaseFrame.cv.length),manLocked=man()&&i<5&&!isBlocker(i),assignment=manLocked?releaseFrame.rx[i]:null;let eyesAway=manLocked?cl((vz*(d.z-q.z)+vx*(d.x-q.x))/(Math.max(1,Math.hypot(vx,vz))*Math.max(1,dist(d,q))),0,1):0;let delay=defenseIQ(difficulty).breakDelay+.075+turn*.25+noise(1113+i*19)*.055+eyesAway*.22;let speed=(i%2?9.7:10.3)*(.94+.12*noise(1117+i*17));let assignmentPenalty=manLocked&&dist(assignment,d)<2.5&&dist(assignment,target)>9?.28:0,depthPenalty=deep&&target.z<d.z-9?.12:0;delay+=assignmentPenalty+depthPenalty;if(coverageModel==='leverage-v1'){const rating=cl(scenarioInfo?.defensiveTraits?.cv?.[i]?.rating??75,55,99);delay=cl(delay-(rating-75)*.004-.035,.10,.95);speed*=cl(1+(rating-75)*.003,.94,1.07);}return {i,d:range,delay,speed,weight:range<6?1:.8,eta:range/Math.max(1,speed)+delay-.04*Math.max(0,toward)};}).filter(x=>x.eta<travel+.65).sort((a,b)=>a.eta-b.eta).slice(0,difficulty>1.05?3:2);
@@ -631,9 +631,46 @@ function passFrame(at,e){
 function epKey(d,n,p){return d+':'+(n<=2?0:n<=5?1:n<=10?2:3)+':'+Math.min(9,Math.floor(p/10))}
 function arcadeEP(d,n,p){return cl(-1.4+6.25*Math.pow(cl(p,0,100)/100,.95)-([0,0,.40,.94,1.65][d]||0)-.085*(Math.min(n,25)-10),-3.8,5.8)}
 function lookupEP(d,n,p,table){let a=table?.get(epKey(d,n,p));return a&&a.n>=25?a.sum/a.n:null}
-function calculateEPA(e,{down,need,spot},table){if(['PLAY DEAD','PUNT','FIELD GOAL'].includes(e.result)||down<1||down>4)return null;let gain=e.result==='INTERCEPTION'?0:e.gain||0,p=spot+gain,td=(e.result==='COMPLETE'||e.result==='SCRAMBLE'||e.result==='QB RUN'||e.result==='HANDOFF')&&p>=100,turn=e.result==='INTERCEPTION'||(!td&&down===4&&gain<need),safety=e.result==='SACK'&&p<=0,after=null,terminal=null;
-if(td)terminal=7;else if(safety||e.deadReason==='SAFETY')terminal=-2-arcadeEP(1,10,30);else if(turn){let pos=e.result==='INTERCEPTION'?cl(spot+(e.returnEnd?.z??e.target?.z??0),0,100):cl(p,1,99),opp=pos>=100?20:cl(100-pos,1,99);after={d:1,n:Math.min(10,100-opp),p:opp,sign:-1};if(e.returnTD)terminal=-7;}else{p=cl(p,1,99);after={d:gain>=need?1:down+1,n:gain>=need?Math.min(10,100-p):cl(need-gain,1,100-p),p,sign:1}}
-let before=lookupEP(down,need,spot,table),next=after?lookupEP(after.d,after.n,after.p,table):null,empirical=before!=null&&(terminal!==null||next!=null)&&!safety;if(!empirical){before=arcadeEP(down,need,spot);if(after)next=arcadeEP(after.d,after.n,after.p)}let end=terminal!==null?terminal:after.sign*next;return {value:end-before,before,after:end,method:empirical?'historical':'arcade'}}
+// EP is measured from the team in possession; EPA stays in the original offense's perspective.
+// Game-specific kickoff/punt rules are intentionally consistent with the franchise simulator.
+function interceptionSpot(e,spot){
+ if(e.deadReason==='TOUCHBACK')return 20;
+ const z=e.returnEnd?.z??e.returnEndZ??e.pickPoint?.z??e.target?.z;
+ if(!Number.isFinite(z))return null;
+ const p=spot+z;return p>=100?20:cl(Math.round(100-p),1,99);
+}
+function epaTransition(e,{down,need,spot,clock=null}){
+ const results=['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','SCRAMBLE','QB RUN','HANDOFF','THROW AWAY','PUNT','FIELD GOAL'];
+ if(!e||!results.includes(e.result)||!Number.isInteger(down)||down<1||down>4||!Number.isFinite(spot)||spot<1||spot>99||!Number.isFinite(need)||need<1||need>100-spot)return null;
+ const scrimmageGain=['COMPLETE','SACK','SCRAMBLE','QB RUN','HANDOFF'].includes(e.result);
+ if(scrimmageGain&&!Number.isFinite(e.gain))return null;
+ const gain=scrimmageGain?Math.round(e.gain):0,p=spot+gain,td=['COMPLETE','SCRAMBLE','QB RUN','HANDOFF'].includes(e.result)&&p>=100;
+ let points=0,next=null,kind='continue';
+ const first=(pos,sign)=>{pos=cl(Math.round(pos),1,99);return {d:1,n:Math.min(10,100-pos),p:pos,sign};};
+ if(e.result==='INTERCEPTION'&&(e.returnTD||e.deadReason==='PICK SIX')){points=-7;next=first(25,1);kind='pick-six';}
+ else if(e.deadReason==='SAFETY'||e.result==='SACK'&&p<=0){points=-2;next=first(35,-1);kind='safety';}
+ else if(td){points=7;next=first(25,-1);kind='touchdown';}
+ else if(e.result==='FIELD GOAL'){
+  if(typeof e.good!=='boolean')return null;
+  points=e.good?3:0;next=first(e.good?25:cl(100-spot+7,20,99),-1);kind=e.good?'field-goal':'missed-field-goal';
+ }else if(e.result==='PUNT'){next=first(spot+40>=100?20:100-spot-40,-1);kind='punt';}
+ else if(e.result==='INTERCEPTION'){const pos=interceptionSpot(e,spot);if(pos===null)return null;next=first(pos,-1);kind='interception';}
+ else if(down===4&&gain<need){next=first(100-p,-1);kind='downs';}
+ else if(gain>=need){next=first(p,1);kind='first-down';}
+ else {const pos=cl(p,1,99);next={d:down+1,n:cl(need-gain,1,100-pos),p:pos,sign:1};}
+ const expired=clock&&[2,4].includes(clock.quarter)&&Number.isFinite(clock.seconds)&&Number.isFinite(e.end)&&e.end>=clock.seconds;
+ if(expired)next=null;
+ return {points,next,kind,expired:!!expired};
+}
+function calculateEPA(e,state,table){
+ const t=epaTransition(e,state);if(!t)return null;
+ const {down,need,spot}=state,after=t.next;
+ let before=lookupEP(down,need,spot,table),next=after?lookupEP(after.d,after.n,after.p,table):0;
+ const empirical=before!=null&&next!=null;
+ if(!empirical){before=arcadeEP(down,need,spot);next=after?arcadeEP(after.d,after.n,after.p):0;}
+ const end=t.points+(after?after.sign*next:0);
+ return {value:end-before,before,after:end,method:empirical?'historical':'arcade',points:t.points,next:after,transition:t.kind,expired:t.expired};
+}
 function expectedPassEPA(prob,risk,expectedGain,target,state,table){
  let c=calculateEPA({result:'COMPLETE',gain:expectedGain},state,table),m=calculateEPA({result:'INCOMPLETE',gain:0},state,table),p=calculateEPA({result:'INTERCEPTION',gain:0,target},state,table);
  // Avoid mixing models inside a single decision.
@@ -655,16 +692,16 @@ function gradeParts(v){
  return {read,timing,pass,eyeScore,chains,score:read+timing+pass+eyeScore+chains,components:{safe:pts(safe/.88,54),window:pts(window,26),pocket:pts(pocket,16),timingWindow:pts(timingWindow,16),anticipation:pts(anticipation,8),lane:pts(lane,9),reach:pts(reach,6),trajectory:pts(v.trajectoryQuality,5),value:pts(value,24),conversion:pts(conversionValue,16)}};
 }
 function lateClockValue(e,state,table,clock){
- let ep=calculateEPA(e,state,table);if(!ep)return 0;
+ let ep=calculateEPA(e,{...state,clock:clock||state.clock},table);if(!ep)return 0;
  if(!clock||![2,4].includes(clock.quarter)||clock.seconds>25)return ep.value;
- if(e.returnTD||e.deadReason==='SAFETY'||(e.result==='COMPLETE'&&e.gain+state.spot>=100))return ep.value;
+ if(ep.expired||ep.points!==0||ep.next?.sign===-1)return ep.value;
  let left=clock.seconds-e.end;
- if(left<=0)return -ep.before;
+ if(left<=0)return ep.value;
  if(['COMPLETE','SCRAMBLE','QB RUN','HANDOFF','SACK'].includes(e.result)&&e.deadReason!=='OUT OF BOUNDS'&&left<10&&!(clock.timeouts>0&&clockPolicy==='timeout'))return ep.after*cl((left-2)/8,0,1)-ep.before;
  return ep.value;
 }
 function forecastValue(prob,risk,caught,miss,pick,state,table,clock){
- let events=[caught,miss,pick],outcomes=events.map(e=>calculateEPA(e,state,table));
+ let events=[caught,miss,pick],outcomes=events.map(e=>calculateEPA(e,{...state,clock:clock||state.clock},table));
  if(outcomes.some(e=>!e))return {epa:0,value:0};
  if(new Set(outcomes.map(e=>e.method)).size>1)return forecastValue(prob,risk,caught,miss,pick,state,null,clock);
  let weights=[prob,Math.max(0,1-prob-risk),risk];
