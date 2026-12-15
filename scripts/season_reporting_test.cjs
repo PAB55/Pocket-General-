@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 function verifyReporting(source,profiles,archive){
  const lines=source.split('\n'),get=n=>{let i=lines.findIndex(x=>x.startsWith('function '+n+'('));if(i<0)throw Error('Missing '+n);if(lines[i].endsWith('}'))return lines[i];let j=lines.findIndex((x,k)=>k>i&&x==='}');if(j<0)throw Error('Unterminated '+n);return lines.slice(i,j+1).join('\n');};
  const check=(ok,m)=>{if(!ok)throw Error(m)};
- const parts=['rankQBStyles','qbStyleSample','liveQBMatch','comparison','blankStats','recordStats','gameRating','aggregateGameStats','seasonEfficiencyRows','archiveCoverage'].map(get).join('\n');
+ const parts=['rankQBStyles','qbStyleSample','qbPortraitURL','portraitHTML','liveQBMatch','comparison','blankStats','recordStats','gameRating','aggregateGameStats','seasonEfficiencyRows','archiveCoverage'].map(get).join('\n');
  const pre="const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),safeHistory=String,$=()=>({value:'2026'}),window={},liveProfiles={2026:profiles},archetype=()=>['Balanced passer'],footballReadValue=e=>e.decisionValue||0;let s=['TEST','3rd',8,70],goal=()=>100-s[3],extended=false,eyes=[],motionLog=[],aud=0,hot={},protectionChanged=false,history=[];";
  const result=new Function('profiles','archive','check',pre+parts+`
  const st=blankStats();
