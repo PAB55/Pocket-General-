@@ -1,0 +1,497 @@
+{
+  "schema": 1,
+  "version": "6.62",
+  "baselineCommit": "835bf97b4fb78a08c2be4ff9e898654c888f075352a33c5dbf753e6776d6f650",
+  "scope": "Paired descriptive scenario audit. Secondary sample was inspected during candidate development; not independent validation.",
+  "changes": [
+    "Layered zone assignments and depth responsibilities for Pro",
+    "Pro deep pursuit retains leverage after catches",
+    "Competitive blocking engagement allowance +0.25 seconds",
+    "Competitive clean/contested catch chance increased modestly"
+  ],
+  "primary": {
+    "baseline": {
+      "schema": 1,
+      "sourceWeeks": [
+        13,
+        14
+      ],
+      "sample": 240,
+      "offset": 0,
+      "reference": {
+        "source": "NFLverse play-by-play: https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",
+        "plays": 25305,
+        "throughWeek": 14,
+        "league": {
+          "n": 25305,
+          "dropbacks": 14436,
+          "attempts": 13440,
+          "runs": 10869,
+          "run_rate": 0.42952,
+          "completion": 0.64122,
+          "interception": 0.02292,
+          "sack": 0.06899,
+          "complete_gain": 11.267,
+          "rush_gain": 4.347,
+          "cpoe": 0.043
+        }
+      },
+      "policy": "Fixed 1.75/2.35/2.95s release schedule; visible separation/depth/lane read; modeled routes and coverage, generic players; no historical outcome used in play resolution.",
+      "limitations": [
+        "Descriptive baseline, not held-out validation; reference pack overlaps source weeks.",
+        "Historical situation sample is pass-family only; source description used solely for inclusion.",
+        "No tracking, observed target, observed release time, or empirical YAC/separation reference.",
+        "Sack and pass results depend on the scripted QB policy; not human-player rates.",
+        "Six-man blitzes are deliberately overrepresented; aggregate sack rates are not directly league-weighted."
+      ],
+      "results": [
+        {
+          "difficulty": 1,
+          "n": 240,
+          "attempts": 205,
+          "rushBreakdown": [
+            {
+              "rush": 4,
+              "n": 200,
+              "sacks": 0,
+              "sackRate": 0
+            },
+            {
+              "rush": 6,
+              "n": 40,
+              "sacks": 35,
+              "sackRate": 0.875
+            }
+          ],
+          "counts": {
+            "complete": 152,
+            "incomplete": 50,
+            "interception": 3,
+            "sack": 35
+          },
+          "metrics": {
+            "completion": 0.74146,
+            "interception": 0.01463,
+            "sack": 0.14583,
+            "complete_gain": 26.96053,
+            "yac": 6.95395,
+            "release_seconds": 2.32065
+          },
+          "gaps": {
+            "completion": 0.10024,
+            "interception": -0.00829,
+            "sack": 0.07684,
+            "complete_gain": 15.69353
+          }
+        },
+        {
+          "difficulty": 1.13,
+          "n": 240,
+          "attempts": 185,
+          "rushBreakdown": [
+            {
+              "rush": 4,
+              "n": 200,
+              "sacks": 16,
+              "sackRate": 0.08
+            },
+            {
+              "rush": 6,
+              "n": 40,
+              "sacks": 39,
+              "sackRate": 0.975
+            }
+          ],
+          "counts": {
+            "complete": 109,
+            "incomplete": 65,
+            "interception": 11,
+            "sack": 55
+          },
+          "metrics": {
+            "completion": 0.58919,
+            "interception": 0.05946,
+            "sack": 0.22917,
+            "complete_gain": 17.00917,
+            "yac": 3.77982,
+            "release_seconds": 2.28185
+          },
+          "gaps": {
+            "completion": -0.05203,
+            "interception": 0.03654,
+            "sack": 0.16018,
+            "complete_gain": 5.74217
+          }
+        }
+      ]
+    },
+    "candidate": {
+      "schema": 1,
+      "sourceWeeks": [
+        13,
+        14
+      ],
+      "sample": 240,
+      "offset": 0,
+      "reference": {
+        "source": "NFLverse play-by-play: https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",
+        "plays": 25305,
+        "throughWeek": 14,
+        "league": {
+          "n": 25305,
+          "dropbacks": 14436,
+          "attempts": 13440,
+          "runs": 10869,
+          "run_rate": 0.42952,
+          "completion": 0.64122,
+          "interception": 0.02292,
+          "sack": 0.06899,
+          "complete_gain": 11.267,
+          "rush_gain": 4.347,
+          "cpoe": 0.043
+        }
+      },
+      "policy": "Fixed 1.75/2.35/2.95s release schedule; visible separation/depth/lane read; modeled routes and coverage, generic players; no historical outcome used in play resolution.",
+      "limitations": [
+        "Descriptive baseline, not held-out validation; reference pack overlaps source weeks.",
+        "Historical situation sample is pass-family only; source description used solely for inclusion.",
+        "No tracking, observed target, observed release time, or empirical YAC/separation reference.",
+        "Sack and pass results depend on the scripted QB policy; not human-player rates.",
+        "Six-man blitzes are deliberately overrepresented; aggregate sack rates are not directly league-weighted."
+      ],
+      "results": [
+        {
+          "difficulty": 1,
+          "n": 240,
+          "attempts": 205,
+          "rushBreakdown": [
+            {
+              "rush": 4,
+              "n": 200,
+              "sacks": 0,
+              "sackRate": 0
+            },
+            {
+              "rush": 6,
+              "n": 40,
+              "sacks": 35,
+              "sackRate": 0.875
+            }
+          ],
+          "counts": {
+            "complete": 143,
+            "incomplete": 59,
+            "interception": 3,
+            "sack": 35
+          },
+          "metrics": {
+            "completion": 0.69756,
+            "interception": 0.01463,
+            "sack": 0.14583,
+            "complete_gain": 21.58042,
+            "yac": 5.88811,
+            "release_seconds": 2.32065
+          },
+          "gaps": {
+            "completion": 0.05634,
+            "interception": -0.00829,
+            "sack": 0.07684,
+            "complete_gain": 10.31342
+          }
+        },
+        {
+          "difficulty": 1.13,
+          "n": 240,
+          "attempts": 192,
+          "rushBreakdown": [
+            {
+              "rush": 4,
+              "n": 200,
+              "sacks": 9,
+              "sackRate": 0.045
+            },
+            {
+              "rush": 6,
+              "n": 40,
+              "sacks": 39,
+              "sackRate": 0.975
+            }
+          ],
+          "counts": {
+            "complete": 113,
+            "incomplete": 68,
+            "interception": 11,
+            "sack": 48
+          },
+          "metrics": {
+            "completion": 0.58854,
+            "interception": 0.05729,
+            "sack": 0.2,
+            "complete_gain": 17.16814,
+            "yac": 3.69027,
+            "release_seconds": 2.30308
+          },
+          "gaps": {
+            "completion": -0.05268,
+            "interception": 0.03437,
+            "sack": 0.13101,
+            "complete_gain": 5.90114
+          }
+        }
+      ]
+    }
+  },
+  "secondary": {
+    "baseline": {
+      "schema": 1,
+      "sourceWeeks": [
+        13,
+        14
+      ],
+      "sample": 120,
+      "offset": 240,
+      "reference": {
+        "source": "NFLverse play-by-play: https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",
+        "plays": 25305,
+        "throughWeek": 14,
+        "league": {
+          "n": 25305,
+          "dropbacks": 14436,
+          "attempts": 13440,
+          "runs": 10869,
+          "run_rate": 0.42952,
+          "completion": 0.64122,
+          "interception": 0.02292,
+          "sack": 0.06899,
+          "complete_gain": 11.267,
+          "rush_gain": 4.347,
+          "cpoe": 0.043
+        }
+      },
+      "policy": "Fixed 1.75/2.35/2.95s release schedule; visible separation/depth/lane read; modeled routes and coverage, generic players; no historical outcome used in play resolution.",
+      "limitations": [
+        "Descriptive baseline, not held-out validation; reference pack overlaps source weeks.",
+        "Historical situation sample is pass-family only; source description used solely for inclusion.",
+        "No tracking, observed target, observed release time, or empirical YAC/separation reference.",
+        "Sack and pass results depend on the scripted QB policy; not human-player rates.",
+        "Six-man blitzes are deliberately overrepresented; aggregate sack rates are not directly league-weighted."
+      ],
+      "results": [
+        {
+          "difficulty": 1,
+          "n": 120,
+          "attempts": 103,
+          "rushBreakdown": [
+            {
+              "rush": 4,
+              "n": 100,
+              "sacks": 0,
+              "sackRate": 0
+            },
+            {
+              "rush": 6,
+              "n": 20,
+              "sacks": 17,
+              "sackRate": 0.85
+            }
+          ],
+          "counts": {
+            "complete": 75,
+            "incomplete": 27,
+            "interception": 1,
+            "sack": 17
+          },
+          "metrics": {
+            "completion": 0.72816,
+            "interception": 0.00971,
+            "sack": 0.14167,
+            "complete_gain": 26.02667,
+            "yac": 6.45333,
+            "release_seconds": 2.30332
+          },
+          "gaps": {
+            "completion": 0.08694,
+            "interception": -0.01321,
+            "sack": 0.07268,
+            "complete_gain": 14.75967
+          }
+        },
+        {
+          "difficulty": 1.13,
+          "n": 120,
+          "attempts": 94,
+          "rushBreakdown": [
+            {
+              "rush": 4,
+              "n": 100,
+              "sacks": 8,
+              "sackRate": 0.08
+            },
+            {
+              "rush": 6,
+              "n": 20,
+              "sacks": 18,
+              "sackRate": 0.9
+            }
+          ],
+          "counts": {
+            "complete": 58,
+            "incomplete": 34,
+            "interception": 2,
+            "sack": 26
+          },
+          "metrics": {
+            "completion": 0.61702,
+            "interception": 0.02128,
+            "sack": 0.21667,
+            "complete_gain": 14,
+            "yac": 3.55172,
+            "release_seconds": 2.25417
+          },
+          "gaps": {
+            "completion": -0.0242,
+            "interception": -0.00164,
+            "sack": 0.14768,
+            "complete_gain": 2.733
+          }
+        }
+      ]
+    },
+    "candidate": {
+      "schema": 1,
+      "sourceWeeks": [
+        13,
+        14
+      ],
+      "sample": 120,
+      "offset": 240,
+      "reference": {
+        "source": "NFLverse play-by-play: https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz",
+        "plays": 25305,
+        "throughWeek": 14,
+        "league": {
+          "n": 25305,
+          "dropbacks": 14436,
+          "attempts": 13440,
+          "runs": 10869,
+          "run_rate": 0.42952,
+          "completion": 0.64122,
+          "interception": 0.02292,
+          "sack": 0.06899,
+          "complete_gain": 11.267,
+          "rush_gain": 4.347,
+          "cpoe": 0.043
+        }
+      },
+      "policy": "Fixed 1.75/2.35/2.95s release schedule; visible separation/depth/lane read; modeled routes and coverage, generic players; no historical outcome used in play resolution.",
+      "limitations": [
+        "Descriptive baseline, not held-out validation; reference pack overlaps source weeks.",
+        "Historical situation sample is pass-family only; source description used solely for inclusion.",
+        "No tracking, observed target, observed release time, or empirical YAC/separation reference.",
+        "Sack and pass results depend on the scripted QB policy; not human-player rates.",
+        "Six-man blitzes are deliberately overrepresented; aggregate sack rates are not directly league-weighted."
+      ],
+      "results": [
+        {
+          "difficulty": 1,
+          "n": 120,
+          "attempts": 103,
+          "rushBreakdown": [
+            {
+              "rush": 4,
+              "n": 100,
+              "sacks": 0,
+              "sackRate": 0
+            },
+            {
+              "rush": 6,
+              "n": 20,
+              "sacks": 17,
+              "sackRate": 0.85
+            }
+          ],
+          "counts": {
+            "complete": 75,
+            "incomplete": 27,
+            "interception": 1,
+            "sack": 17
+          },
+          "metrics": {
+            "completion": 0.72816,
+            "interception": 0.00971,
+            "sack": 0.14167,
+            "complete_gain": 19.52,
+            "yac": 4.76,
+            "release_seconds": 2.30332
+          },
+          "gaps": {
+            "completion": 0.08694,
+            "interception": -0.01321,
+            "sack": 0.07268,
+            "complete_gain": 8.253
+          }
+        },
+        {
+          "difficulty": 1.13,
+          "n": 120,
+          "attempts": 98,
+          "rushBreakdown": [
+            {
+              "rush": 4,
+              "n": 100,
+              "sacks": 4,
+              "sackRate": 0.04
+            },
+            {
+              "rush": 6,
+              "n": 20,
+              "sacks": 18,
+              "sackRate": 0.9
+            }
+          ],
+          "counts": {
+            "complete": 63,
+            "incomplete": 34,
+            "interception": 1,
+            "sack": 22
+          },
+          "metrics": {
+            "completion": 0.64286,
+            "interception": 0.0102,
+            "sack": 0.18333,
+            "complete_gain": 13.60317,
+            "yac": 3.09524,
+            "release_seconds": 2.28248
+          },
+          "gaps": {
+            "completion": 0.00164,
+            "interception": -0.01272,
+            "sack": 0.11434,
+            "complete_gain": 2.33617
+          }
+        }
+      ]
+    }
+  },
+  "regression": {
+    "parityCases": 24,
+    "framesPerCase": 721,
+    "kernelFunctions": 67,
+    "passCases": 72,
+    "runCases": 72,
+    "continuations": 27,
+    "outcomes": {
+      "COMPLETE": 23,
+      "INCOMPLETE": 45,
+      "INTERCEPTION": 4
+    },
+    "workerProtocol": true,
+    "telemetry": true
+  },
+  "limitations": [
+    "No claim of league calibration or live Dimes parity.",
+    "Scripted release policy overrepresents six-man blitzes and does not call hot routes or slide protections.",
+    "The same reference season overlaps the scenario sample.",
+    "Pro completion gain and blitz sacks remain excessive."
+  ]
+}
