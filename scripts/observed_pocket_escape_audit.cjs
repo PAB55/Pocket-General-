@@ -1,0 +1,16 @@
+'use strict';
+function audit(lab,worker,prior,seed,n){
+ const schemes=["Cover 1","Cover 2","Cover 3","Cover 4","Cover 0 blitz","Cover 2 Man"],styles=["balanced","vertical","patient","late"],rows=[];let parity=0,prefix=0,deterministic=0;
+ for(let i=0;i<n;i++){const q=lab.scenario("escape:"+seed+":"+i,true),v=lab.input(q,schemes[i%6]),job={kind:"agent-snap",policy:styles[Math.floor(i/6)%4],timing:{processing:q.qbRating[1],recognition:q.qbRating[0]},readModel:"observed-risk-v1",releaseModel:"windup-traits-v1",diagnostics:true,learningTrace:true};
+ const a=worker.calculateSimulation(v,job);if(prior){if(JSON.stringify(a)!==JSON.stringify(prior.calculateSimulation(v,job)))throw Error("Default drift");parity++;}
+ const opt={...job,escapeModel:"observed-escape-v1"},b=worker.calculateSimulation(v,opt);
+ if(b.escapeAt!==null){if(![-1,0,1].includes(b.escapeSide)||b.escapeAt<1.2||b.escapeAt>3.2)throw Error("Invalid escape");const stationary=worker.calculateSimulation(v),extended=worker.calculateSimulation({...v,extended:true,ex:b.escapeAt,side:b.escapeSide});const stop=Math.floor(b.escapeAt*60+1e-7);if(JSON.stringify(stationary.sim.slice(0,stop+1))!==JSON.stringify(extended.sim.slice(0,stop+1)))throw Error("Escape changed history "+i);prefix++;if(JSON.stringify(b)!==JSON.stringify(worker.calculateSimulation(v,opt)))throw Error("Nondeterminism");deterministic++;}
+ else {const {escapeAt,escapeSide,...rest}=b;if(JSON.stringify(a)!==JSON.stringify(rest))throw Error("Nontrigger drift");}
+ for(const z of [a,b]){if(!Number.isFinite(z.gain)||!Number.isFinite(z.epa)||!Number.isFinite(z.end))throw Error("Invalid outcome");if(z.release!==null&&z.contactTime!==null&&z.release>=z.contactTime)throw Error("Release after contact");}
+ rows.push({scheme:schemes[i%6],policy:job.policy,escapeAt:b.escapeAt,escapeSide:b.escapeSide,baseline:{result:a.result,gain:a.gain,epa:a.epa,release:a.release,contact:a.contactTime},candidate:{result:b.result,gain:b.gain,epa:b.epa,release:b.release,contact:b.contactTime}});
+ }
+ const summarize=(rows,key)=>{const a=rows.map(r=>r[key]),mean=x=>x.length?x.reduce((s,v)=>s+v,0)/x.length:null;return {n:a.length,sacks:a.filter(x=>x.result==="SACK").length,completions:a.filter(x=>x.result==="COMPLETE").length,interceptions:a.filter(x=>x.result==="INTERCEPTION").length,epa:mean(a.map(x=>x.epa)),release:mean(a.map(x=>x.release).filter(Number.isFinite))};};
+ const triggered=rows.filter(r=>r.escapeAt!==null);return {seed,n,parity,prefix,deterministic,triggered:triggered.length,all:{baseline:summarize(rows,"baseline"),candidate:summarize(rows,"candidate")},triggeredOnly:{baseline:summarize(triggered,"baseline"),candidate:summarize(triggered,"candidate")},rows,deploy:false,scope:"Synthetic fixed dropbacks; no empirical calibration. Existing timing/read/release shadow models used for both arms."};
+}
+module.exports={audit};
+if(require.main===module){const fs=require('node:fs'),path=require('node:path'),worker=require('../engine/simulation-worker.js'),source=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),lab=require('./diverse_physics_lab.cjs').createDiverseLab(source,worker,require('./physics_self_play.cjs').createLab);console.log(JSON.stringify(audit(lab,worker,null,Number(process.argv[2]||99501),Number(process.argv[3]||48)),null,2));}

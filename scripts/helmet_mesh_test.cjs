@@ -1,7 +1,7 @@
 'use strict';
 function verifyMesh(source){
  const get=n=>{let a=source.split("\n"),i=a.findIndex(l=>l.startsWith("function "+n+"("));if(i<0)throw Error("Missing "+n);let j=a[i].endsWith("}")?i:a.findIndex((l,k)=>k>i&&l==="}");return a.slice(i,j+1).join("\n")};
- const {helmetCamera,helmetMesh,drawHelmetPlayer}=new Function(["helmetCamera","helmetDepth","helmetProject","helmetMesh","drawHelmetPlayer"].map(get).join("\n")+";return {helmetCamera,helmetMesh,drawHelmetPlayer}")();
+ const {helmetCamera,helmetMesh,drawHelmetPlayer}=new Function(["helmetCamera","helmetDepth","helmetProject","helmetMesh","paintHelmetFaces","drawHelmetPlayer"].map(get).join("\n")+";return {helmetCamera,helmetMesh,drawHelmetPlayer}")();
  let checks=0,faces=0,calls=0,maxFaces=0;const check=(ok,msg)=>{if(!ok)throw Error(msg);checks++;};const u={jersey:"#1133cc",pants:"#cccccc",helmet:"#ffffff",edge:"#111111",trim:"#ff0000",highlight:"#eeeeee"};const camera=helmetCamera({x:0,z:-5},0,420,460),p={x:0,z:0};
  const poses=[{pace:0},{pace:8,heading:{x:0,z:1},run:.95,cycle:1.3},{pace:8,heading:{x:1,z:0},run:1,cycle:2.8,plant:.8},{pace:2,heading:{x:0,z:1},engaged:true,contact:{x:0,z:1},run:.2},{pace:2,heading:{x:0,z:1},engaged:true,contact:p},{pace:0,catchBlend:1},{pace:5,heading:{x:0,z:-1},run:.6,carry:true},{pace:0,tackle:1}];
  let canvas=new Proxy({}, {get:(o,k)=>o[k]??((...args)=>{if(args.some(a=>typeof a==="number"&&!Number.isFinite(a)))throw Error("Nonfinite draw");calls++;})});
