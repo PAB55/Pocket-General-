@@ -1,0 +1,52 @@
+{
+  "sourceHead": "3362e5c35ad8e5569a6059ab6eb46fc3de4bba2d99d41d392730e97070abf7aa",
+  "result": {
+    "checks": 585,
+    "cohorts": {
+      "original": {
+        "drives": 24,
+        "passes": 82,
+        "escapes": 0,
+        "sacks": 0,
+        "ticks": 1037,
+        "early": 541,
+        "late": 0,
+        "hold": 0,
+        "blind": 57,
+        "immobile": 0,
+        "ineligible": 0,
+        "wideGap": 432,
+        "narrowGap": 0,
+        "window": 7,
+        "notClosing": 0,
+        "openReceiver": 7,
+        "trigger": 0,
+        "minObservedGap": 2.711221765669692,
+        "maxClosing": 8.418698356750086
+      },
+      "variedTiming": {
+        "drives": 24,
+        "passes": 81,
+        "escapes": 0,
+        "sacks": 9,
+        "ticks": 1159,
+        "early": 474,
+        "late": 0,
+        "hold": 174,
+        "blind": 71,
+        "immobile": 0,
+        "ineligible": 0,
+        "wideGap": 421,
+        "narrowGap": 0,
+        "window": 19,
+        "notClosing": 0,
+        "openReceiver": 19,
+        "trigger": 0,
+        "minObservedGap": 1.829845211474318,
+        "maxClosing": 8.418698356750086
+      }
+    },
+    "scope": "Opt-in observational diagnostics only, weak-line synthetic drives; decision policy unchanged.",
+    "deploy": false
+  }
+}
