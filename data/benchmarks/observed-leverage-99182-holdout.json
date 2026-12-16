@@ -1,0 +1,205 @@
+{
+  "sourceCommit": "4d18588cdaade7f3e647ddc86878cb32278b083ceccddb0c0146a6f6fe4262f8",
+  "workerBlob": "6b55cc9d1f5456faaf09a79adcf9f43abbdcb39f5943f5bda2f4f4bf5817f292",
+  "schema": 1,
+  "seed": 99182,
+  "scenarios": 60,
+  "defaultParity": 60,
+  "physicalChecks": 120,
+  "baseline": {
+    "dropbacks": 60,
+    "attempts": 60,
+    "picks": 0,
+    "completions": 46,
+    "sacks": 0,
+    "epa": 0.6422424840592323,
+    "catchSeparation": 4.844325020902736
+  },
+  "candidate": {
+    "dropbacks": 60,
+    "attempts": 60,
+    "picks": 0,
+    "completions": 43,
+    "sacks": 0,
+    "epa": 0.5426785022646183,
+    "catchSeparation": 4.972547353849112
+  },
+  "defensiveEPA": {
+    "delta": 0.09956398179461398,
+    "approx95": [
+      -0.042397243037625126,
+      0.2415252066268531
+    ]
+  },
+  "byCoverage": {
+    "Cover 1": {
+      "baseline": {
+        "dropbacks": 10,
+        "attempts": 10,
+        "picks": 0,
+        "completions": 8,
+        "sacks": 0,
+        "epa": 0.4897887176362878,
+        "catchSeparation": 2.6581777995527505
+      },
+      "candidate": {
+        "dropbacks": 10,
+        "attempts": 10,
+        "picks": 0,
+        "completions": 6,
+        "sacks": 0,
+        "epa": 0.223030628129254,
+        "catchSeparation": 2.590477465171752
+      },
+      "defensiveEPA": {
+        "delta": 0.2667580895070337,
+        "approx95": [
+          -0.14932023831448443,
+          0.6828364173285519
+        ]
+      }
+    },
+    "Cover 2": {
+      "baseline": {
+        "dropbacks": 10,
+        "attempts": 10,
+        "picks": 0,
+        "completions": 8,
+        "sacks": 0,
+        "epa": 1.1250696242891314,
+        "catchSeparation": 7.059678855190646
+      },
+      "candidate": {
+        "dropbacks": 10,
+        "attempts": 10,
+        "picks": 0,
+        "completions": 8,
+        "sacks": 0,
+        "epa": 1.1226969350163762,
+        "catchSeparation": 7.250706742806393
+      },
+      "defensiveEPA": {
+        "delta": 0.002372689272755313,
+        "approx95": [
+          -0.05540822639804396,
+          0.06015360494355459
+        ]
+      }
+    },
+    "Cover 3": {
+      "baseline": {
+        "dropbacks": 10,
+        "attempts": 10,
+        "picks": 0,
+        "completions": 9,
+        "sacks": 0,
+        "epa": 0.49274418791127045,
+        "catchSeparation": 5.10784339214641
+      },
+      "candidate": {
+        "dropbacks": 10,
+        "attempts": 10,
+        "picks": 0,
+        "completions": 9,
+        "sacks": 0,
+        "epa": 0.49169035758363844,
+        "catchSeparation": 4.685698793637176
+      },
+      "defensiveEPA": {
+        "delta": 0.0010538303276320493,
+        "approx95": [
+          -0.05396184374187466,
+          0.056069504397138765
+        ]
+      }
+    },
+    "Cover 4": {
+      "baseline": {
+        "dropbacks": 10,
+        "attempts": 10,
+        "picks": 0,
+        "completions": 9,
+        "sacks": 0,
+        "epa": 0.6723472253173699,
+        "catchSeparation": 6.304736798289031
+      },
+      "candidate": {
+        "dropbacks": 10,
+        "attempts": 10,
+        "picks": 0,
+        "completions": 8,
+        "sacks": 0,
+        "epa": 0.20012594536218056,
+        "catchSeparation": 6.547855627701181
+      },
+      "defensiveEPA": {
+        "delta": 0.47222127995518937,
+        "approx95": [
+          -0.18160914693951669,
+          1.1260517068498954
+        ]
+      }
+    },
+    "Cover 0 blitz": {
+      "baseline": {
+        "dropbacks": 10,
+        "attempts": 10,
+        "picks": 0,
+        "completions": 7,
+        "sacks": 0,
+        "epa": 1.029382630873021,
+        "catchSeparation": 3.8718424399723745
+      },
+      "candidate": {
+        "dropbacks": 10,
+        "attempts": 10,
+        "picks": 0,
+        "completions": 7,
+        "sacks": 0,
+        "epa": 1.1625798324552785,
+        "catchSeparation": 4.012200683321033
+      },
+      "defensiveEPA": {
+        "delta": -0.1331972015822577,
+        "approx95": [
+          -0.40791831378436383,
+          0.14152391061984845
+        ]
+      }
+    },
+    "Cover 2 Man": {
+      "baseline": {
+        "dropbacks": 10,
+        "attempts": 10,
+        "picks": 0,
+        "completions": 5,
+        "sacks": 0,
+        "epa": 0.04412251832831223,
+        "catchSeparation": 3.0559957859706306
+      },
+      "candidate": {
+        "dropbacks": 10,
+        "attempts": 10,
+        "picks": 0,
+        "completions": 5,
+        "sacks": 0,
+        "epa": 0.055947315040981015,
+        "catchSeparation": 3.526295706887793
+      },
+      "defensiveEPA": {
+        "delta": -0.011824796712668773,
+        "approx95": [
+          -0.06108637096407485,
+          0.03743677753873731
+        ]
+      }
+    }
+  },
+  "deploy": false,
+  "limitations": [
+    "Synthetic holdout, balanced QB policies and coverages, no NFL tracking validation.",
+    "Offensive read selection may adapt to new coverage.",
+    "Approximate paired interval is descriptive; no multiple-comparison correction.",
+    "No live or worker default changes."
+  ]
+}
