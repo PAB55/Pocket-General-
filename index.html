@@ -1785,9 +1785,9 @@ function upgradePlayer(c,id,key){let p=c.roster.find(x=>x.id===id);if(!p||!Objec
 function promotePlayer(c,id){let p=c.roster.find(x=>x.id===id);if(!p||p.injury?.weeks>0||c.depth.includes(id))return false;let old=rosterStarters(c,p.pos).sort((a,b)=>overall(a)-overall(b))[0];if(!old)return false;c.depth=c.depth.map(x=>x===old.id?id:x);return true;}
 // Per-QB development: learn only from completed decisions; bounded physical upgrades, no auto-reads.
 function developQuarterback(p,e,context){
- if(!p||p.pos!=='QB'||!e||!context||!['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','THROW AWAY','SCRAMBLE','QB RUN'].includes(e.result))return null;
+ if(!p||p.pos!=='QB'||!e||!context||typeof context.snapId!=='string'||!context.snapId||context.snapId.length>100||!Number.isSafeInteger(context.year)||context.year<1||!['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','THROW AWAY','SCRAMBLE','QB RUN'].includes(e.result))return null;
  const d=p.qbDevelopment?.schema===1?p.qbDevelopment:(p.qbDevelopment={schema:1,snaps:0,skills:{},style:{passes:0,deep:0,quick:0,scrambles:0,designed:0},year:context.year,credit:{accuracy:0,mobility:0},earned:{accuracy:0,mobility:0},lastSnap:null});
- if(typeof context.snapId!=='string'||!context.snapId||!Number.isSafeInteger(context.year)||context.year<1||Number.isSafeInteger(d.year)&&context.year<d.year)return null;
+ if(Number.isSafeInteger(d.year)&&context.year<d.year)return null;
  d.recentSnaps??=d.lastSnap==null?[]:[d.lastSnap];if(d.recentSnaps.includes(context.snapId))return null;d.recentSnaps.push(context.snapId);if(d.recentSnaps.length>256)d.recentSnaps.shift();d.lastSnap=context.snapId;d.snaps++;
  if(d.year!==context.year){d.year=context.year;d.credit={accuracy:0,mobility:0,processing:0};d.earned={accuracy:0,mobility:0,processing:0};}
  d.credit.processing??=0;d.earned.processing??=0;
