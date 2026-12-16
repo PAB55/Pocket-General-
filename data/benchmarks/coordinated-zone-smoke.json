@@ -1,0 +1,28 @@
+{
+  "sourceHead": "f5e87bc61cad22bcfbff127f313ce6dd997bd93d18db0d02b07560df430b31ab",
+  "result": {
+    "checks": 30,
+    "pairedDrives": 12,
+    "changedFootballReceipts": 0,
+    "arms": {
+      "baseline": {
+        "snaps": 54,
+        "completions": 31,
+        "picks": 0,
+        "sacks": 0,
+        "gain": 359,
+        "points": 7
+      },
+      "coordinated": {
+        "snaps": 54,
+        "completions": 31,
+        "picks": 0,
+        "sacks": 0,
+        "gain": 359,
+        "points": 7
+      }
+    },
+    "scope": "Synthetic joint zone matching; default offense; no calibrated efficacy claim",
+    "deploy": false
+  }
+}
