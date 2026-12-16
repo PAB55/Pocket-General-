@@ -859,6 +859,17 @@ function observedCutSample(e){
  }return null;
 }
 
+function observedOptionSample(frames,i,stem,mirror,stop,step){
+ if(!Array.isArray(frames)||!Number.isInteger(i)||i<0||i>4||!Array.isArray(stem)||!Number.isFinite(stop)||!Number.isFinite(step)||step<=0)return null;
+ const end=Math.min(frames.length-1,Math.floor(stop/step)),duration=Math.ceil(.45/step);
+ for(let j=1;j+duration<=end;j++){
+  const p=frames[j]?.rx?.[i];if(!p||Math.hypot(p.x-stem[0]*mirror,p.z-stem[1])>1.0)continue;
+  const f=frames[j+duration],q=f?.rx?.[i],seen=frames[Math.max(0,j-Math.round(.12/step))];if(!q||!seen?.cv?.length||!f?.cv?.length)return null;
+  const initial=Math.min(...seen.cv.map(d=>Math.hypot(d.x-p.x,d.z-p.z))),final=Math.min(...f.cv.map(d=>Math.hypot(d.x-q.x,d.z-q.z))),dx=Math.abs(q.x)-Math.abs(p.x);
+  if(!Number.isFinite(initial)||!Number.isFinite(final))return null;
+  return {i,context:initial<3.5?'option-tight':'option-space',action:dx>.8?'outside':dx<-.8?'inside':'hold',reward:Math.max(0,Math.min(1,.5+(final-initial)*.15))};
+ }return null;
+}
  // Compact, attributable offensive observations; no trace leaves the worker.
  function physicalOffenseEvidence(e){
   const slots=input.offensiveLearning;
@@ -872,6 +883,7 @@ function observedCutSample(e){
   }else if(['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','THROW AWAY'].includes(e.result)&&!extended&&sim[0]){
    const a=protectionAssignments(sim[0].ru,sim[0].ol,[],protection.slide);
    for(const v of passBlockObservations(ol,a,sim,e.i>=0?e.release:e.end,DT))add({...v,kind:'assignment'});
+   for(let i=0;i<4;i++){const p=rx[i];if(hot[i]!=='OPTION'||!p?.id||!['WR','TE'].includes(p.pos))continue;const a=plan(i),sample=observedOptionSample(sim,i,a[Math.max(1,a.length-2)],mir,e.i>=0?e.release:e.end,DT);if(sample)add({kind:'movement',playerId:p.id,context:sample.context,action:sample.action,reward:sample.reward});}
   }
   return out;
  }
@@ -1097,8 +1109,10 @@ function betweenPlayBurn(e,q,sec,lead,timeouts,seed,observedPace=null){
  while(duration<input.available&&snaps<65){
   const {q,sec}=period(),lead=input.lead-defensivePoints,late=q===4&&sec<300,runRate=late&&lead>0?.73:late&&lead<0?.22:need<=2?cl(input.runRate+.15,.4,.72):need>=8?cl(input.runRate-.15,.16,.48):input.runRate;
   if(down===4){const go=need<=2&&pos>=45&&pos<75&&r()<.31||late&&lead<0&&r()<.65;if(!go){spend(5);if(pos>=58){points=r()<cl(.96-Math.max(0,82-pos)*.015,.15,.96)?3:0;kind=points?'score / kickoff':'missed field goal';nextSpot=points?25:cl(100-pos+7,20,99);}else{kind='punt';nextSpot=receivingSpot(pos,Math.round(35+r()*15));}break;}}
-  const rushing=r()<runRate,context=opponentQBContext(down,need,pos,late,lead),action=rushing?null:opponentQBDecision(qb,context,r),policy=action==='quick'?'quick':action==='deep'?'vertical':'balanced',scheme=schemes[Math.floor(r()*schemes.length)],nr=scheme==='Cover 0 blitz'?6:4,dir=r()<.5?-1:1,runName=calls[Math.floor(r()*calls.length)],routes=rushing?['slant','quickout','hitch','slant','check']:passRoutes[Math.floor(r()*passRoutes.length)],room=100-pos;
-  const v={s:['CPU',['','1st','2nd','3rd','4th'][down],need,pos,scheme==='Cover 0 blitz'?2:3.4,scheme,routes.map((name,i)=>routeFor(name,[-23,-10,8,23,4][i],i===4?-5:i===1||i===2?-1.5:0,i===4?1:i<2?1:-1,need,room,i)),coverageLayout(scheme,nr)],scenarioInfo:{variant:Math.floor(r()*6),rush:nr,defensiveTraits:input.defensiveTraits?.[scheme]||null,hybridRunReads:input.hybridRunReads===true,hybridTrenches:input.hybridTrenches===true,hybridReceiverReads:input.hybridReceiverReads===true,blockRecognition:input.blockRecognition},seedPlay:hash32(input.seed+':physics:'+snaps),hot:{},eyes:[],extended:false,ex:0,side:0,mir:1,preState:null,motionLog:[],difficulty:1.13,selectedQB:'CPU',PROFILES:{CPU:input.qbProfile},RECEIVERS:input.receivers,protection:{slide:0,extra:0},passStyle:rushing?'rpo':'standard',calledRun:rushing?{name:runName,...runConcepts[runName],dir}:null,aud:0,protectionChanged:false,blockRatings:input.blockRatings,offensiveLearning:input.offensiveLearning,opponentPressure:1,campaign:true,calibrationLeague:input.calibration?.league||null};
+  const rushing=r()<runRate,context=opponentQBContext(down,need,pos,late,lead),action=rushing?null:opponentQBDecision(qb,context,r),policy=action==='quick'?'quick':action==='deep'?'vertical':'balanced',scheme=schemes[Math.floor(r()*schemes.length)],nr=scheme==='Cover 0 blitz'?6:4,dir=r()<.5?-1:1,runName=calls[Math.floor(r()*calls.length)],routes=rushing?['slant','quickout','hitch','slant','check']:passRoutes[Math.floor(r()*passRoutes.length)].slice(),room=100-pos;
+  // Explicit experiment only. One eligible option route, selected without consuming the drive RNG or observing coverage.
+  const optionSlots=!rushing&&input.cpuOptionRoutes===true&&input.offensiveLearning?input.offensiveLearning.receivers.slice(0,4).map((p,i)=>p&&['WR','TE'].includes(p.pos)?i:-1).filter(i=>i>=0):[],optionSlot=optionSlots.length?optionSlots[hash32(input.seed+':option:'+snaps)%optionSlots.length]:-1;if(optionSlot>=0)routes[optionSlot]='option';
+  const v={s:['CPU',['','1st','2nd','3rd','4th'][down],need,pos,scheme==='Cover 0 blitz'?2:3.4,scheme,routes.map((name,i)=>routeFor(name,[-23,-10,8,23,4][i],i===4?-5:i===1||i===2?-1.5:0,i===4?1:i<2?1:-1,need,room,i)),coverageLayout(scheme,nr)],scenarioInfo:{variant:Math.floor(r()*6),rush:nr,defensiveTraits:input.defensiveTraits?.[scheme]||null,hybridRunReads:input.hybridRunReads===true,hybridTrenches:input.hybridTrenches===true,hybridReceiverReads:input.hybridReceiverReads===true,blockRecognition:input.blockRecognition},seedPlay:hash32(input.seed+':physics:'+snaps),hot:optionSlot>=0?{[optionSlot]:'OPTION'}:{},eyes:[],extended:false,ex:0,side:0,mir:1,preState:null,motionLog:[],difficulty:1.13,selectedQB:'CPU',PROFILES:{CPU:input.qbProfile},RECEIVERS:input.receivers,protection:{slide:0,extra:0},passStyle:rushing?'rpo':'standard',calledRun:rushing?{name:runName,...runConcepts[runName],dir}:null,aud:0,protectionChanged:false,blockRatings:input.blockRatings,offensiveLearning:input.offensiveLearning,opponentPressure:1,campaign:true,calibrationLeague:input.calibration?.league||null};
   const delay=rng(hash32(input.seed+':read-time:'+snaps))(),selectedPolicy=!rushing&&input.timingExperiment?(delay<.07?'hold':delay<.23?'late':policy):policy;const treatment=!rushing&&qbModel?{timing:{processing:rating(qb?.processing),recognition:rating(qb?.recognition)},...(qbModel==='observed-pressure-v1'?{readModel:'observed-risk-v1',releaseModel:'windup-traits-v1'}:{}),diagnostics:true}:{};const e=calculateSimulation(v,rushing?{kind:'agent-run'}:{kind:'agent-snap',policy:selectedPolicy,...treatment});if(!Number.isFinite(e.gain)||!Number.isFinite(e.end))throw Error('Invalid physical snap');
   const result=e.result,gain=result==='INTERCEPTION'?0:Math.round(e.gain),deadReason=e.deadReason||'TACKLED';playLog.push({spot:pos,down,need,scheme,call:rushing?runName:selectedPolicy,result,gain,end:e.end,deadReason,...(input.qbDiagnostics===true&&!rushing?{qb:{release:e.release??null,decisionTime:e.decisionTime??null,sackPhase:e.sackPhase??null,target:e.target??null,passType:e.passType??null,contactTime:e.contactTime??null}}:{})});for(const v of e.playerRoleEvidence||[])playerRoleEvidence.push({...v,snapId:input.seed+':'+snaps});for(const v of e.offensiveEvidence||[])offensiveEvidence.push({...v,snapId:input.seed+':'+snaps});snaps++;
   if(action&&qb?.id){const success=gain>=need||(down===1&&gain>=need*.4)||(down===2&&gain>=need*.6),reward=result==='INTERCEPTION'?0:result==='SACK'?.12:result==='COMPLETE'?cl(.30+.30*Number(success)+.025*Math.min(gain,16)+.12*Number(pos+gain>=100),0,1):.25;qbAgentEvidence.push({team,playerId:qb.id,context,action,reward,result,gain,snapId:input.seed+':'+(snaps-1)});}
