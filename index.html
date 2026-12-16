@@ -3563,8 +3563,9 @@ function closestContact(p,opponents){
 function helmetMesh(p,pose,uniform,def,linePlayer,camera){
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,m=pose||{},run=clamp(m.run||0,0,1),plant=clamp(m.plant||0,0,1),catching=clamp(m.catchBlend||0,0,1),tackle=clamp(m.tackle||0,0,1),engaged=!!m.engaged,cycle=m.cycle||0;
  let heading=m.pace>.25?m.heading:{x:0,z:def?-1:1};
- if(m.contact&&engaged)heading={x:m.contact.x-p.x,z:m.contact.z-p.z};
- const norm=Math.hypot(heading.x,heading.z)||1,fx=heading.x/norm,fz=heading.z/norm,rx=fz,rz=-fx;
+ if(m.contact&&engaged&&Math.hypot(m.contact.x-p.x,m.contact.z-p.z)>.001)heading={x:m.contact.x-p.x,z:m.contact.z-p.z};
+ if(!heading||!Number.isFinite(heading.x)||!Number.isFinite(heading.z)||Math.hypot(heading.x,heading.z)<.001)heading={x:0,z:def?-1:1};
+ const norm=Math.hypot(heading.x,heading.z),fx=heading.x/norm,fz=heading.z/norm,rx=fz,rz=-fx;
  const size=linePlayer?1.17:1,shoulder=.315*size,hip=.165*size,step=Math.sin(cycle)*run*(1-.65*plant),crouch=(engaged?.18:0)+plant*.10+tackle*.34,bob=Math.abs(Math.cos(cycle))*run*.045;
  const lean=(engaged?.18:run*.13)+tackle*.32,tilt=tackle*.35*(fx<0?-1:1),base=1.01-crouch+bob;
  const u=uniform||{jersey:def?"#233e60":"#f2f5f4",pants:"#aeb9b8",helmet:def?"#1b2f4b":"#e9eee9",trim:"#9aaeba",edge:"#182b36",highlight:"#ffffff"};
@@ -3610,6 +3611,7 @@ function helmetMesh(p,pose,uniform,def,linePlayer,camera){
 }
 function drawHelmetPlayer(p,pose,uniform,def,linePlayer,camera,paint){
  const faces=helmetMesh(p,pose,uniform,def,linePlayer,camera);if(!faces.length)return null;
+ const ground=helmetProject(p,camera);if(ground.visible){const radius=camera.f/ground.depth;paint.beginPath();paint.ellipse(ground.x,ground.y,Math.max(.7,radius*.30),Math.max(.5,radius*.11),0,0,Math.PI*2);paint.fillStyle='#09281966';paint.fill();}
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
  for(const f of faces){paint.beginPath();for(let i=0;i<f.points.length;i++){let v=f.points[i];if(i)paint.lineTo(v.x,v.y);else paint.moveTo(v.x,v.y);minX=Math.min(minX,v.x);minY=Math.min(minY,v.y);maxX=Math.max(maxX,v.x);maxY=Math.max(maxY,v.y);}paint.closePath();paint.fillStyle=f.color;paint.fill();}
  return {x:minX,y:minY,w:maxX-minX,h:maxY-minY};
