@@ -18,6 +18,9 @@ function test(createPerformanceMonitor,assert){
  p.markSnap(7000);p.rendered(7012,'live');assert.equal(p.snapshot().snapToFirstDraw.max,12);
  p.frame(8000,'live','canvas-all22');p.frame(8008,'live','canvas-all22');
  assert.equal(p.snapshot().backends['canvas-all22'].frame.n,3);
- p.reset();s=p.snapshot();assert.equal(s.frameInterval,null);assert.equal(s.grade,null);assert.equal(s.backends['gpu-field'].draw,null);
+ p.pause();p.frame(9000,'live','gpu-helmet');p.frame(9016,'live','gpu-helmet');p.draw(6,'live','gpu-helmet');p.draw(40,'film','gpu-helmet');
+ p.frame(9500,'live','canvas-helmet');p.frame(9524,'live','canvas-helmet');p.draw(12,'live','canvas-helmet');s=p.snapshot();
+ assert.equal(s.backends['gpu-helmet'].frame.n,1);assert.equal(s.backends['gpu-helmet'].frame.max,16);assert.equal(s.backends['gpu-helmet'].draw.n,1);assert.equal(s.backends['gpu-helmet'].draw.max,6);assert.equal(s.backends['canvas-helmet'].frame.max,24);assert.equal(s.backends['canvas-helmet'].draw.max,12);
+ p.reset();s=p.snapshot();assert.equal(s.backends['gpu-helmet'].frame,null);assert.equal(s.frameInterval,null);assert.equal(s.grade,null);assert.equal(s.backends['gpu-field'].draw,null);
 }
 test(createPerformanceMonitor,assert);console.log('Performance diagnostics: renderer isolation, pauses, phase changes, bounded buffers, grading, and reset PASS');
