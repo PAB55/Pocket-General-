@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const pick=name=>src.match(new RegExp('^function '+name+'\\(repetition\\)\\{[^]*?^\\}','m'))[0];
+const make=new Function(pick('coverOnePracticeScenario')+'\n'+pick('coverThreePracticeScenario')+';return coverOnePracticeScenario')();
+const w=require('../engine/simulation-worker'),{fixture}=require('./open_pocket_audit.cjs');
+const man=make(0),zone=make(1);
+assert.deepEqual(make(2),man);assert.deepEqual(make(3),zone);
+assert.deepEqual(man.play.slice(0,5),zone.play.slice(0,5));
+assert.deepEqual(man.play[6],zone.play[6]);
+assert.equal(man.info.coverage,'Cover 1');assert.equal(zone.info.coverage,'Cover 3');
+assert.equal(man.info.rush,4);assert.equal(zone.info.rush,4);
+const solve=rep=>w.calculateSimulation({...fixture(0,914167),s:rep.play,scenarioInfo:rep.info,practiceCoverThree:rep.info.practiceCoverThree});
+const m=solve(man),z=solve(zone);
+const ungated={...fixture(0,914167),s:zone.play,scenarioInfo:zone.info};
+const plain=w.calculateSimulation({...ungated,scenarioInfo:{...zone.info,practiceCoverThree:false}});
+assert.deepEqual(w.calculateSimulation(ungated),plain,'Scenario metadata alone must not activate the comparison');
+assert.equal(plain.sim[0].cv.filter(d=>d.z>=10).length,3,'Base Cover 3 alignment remains unchanged');
+assert.equal(m.contactTime,z.contactTime);
+const gap=(f,d,r)=>Math.hypot(f.cv[d].x-f.rx[r].x,f.cv[d].z-f.rx[r].z);
+for(let i=0;i<=162;i++){
+ assert.deepEqual(m.sim[i].rx,z.sim[i].rx);
+ assert.deepEqual(m.sim[i].ol,z.sim[i].ol);
+ assert.deepEqual(m.sim[i].ru,z.sim[i].ru);
+}
+for(const f of [m.sim[0],z.sim[0]]) assert.equal(f.cv.filter(d=>d.z>=10).length,1,'Both reps show one high safety before the snap');
+const a=m.sim[162],b=z.sim[162];
+assert(gap(a,4,4)<3&&a.cv[4].x>15,'Man defender travels with the RB');
+assert(gap(b,3,4)<6&&gap(b,4,4)>10,'Zone flat defender, not the deep defender, handles the back');
+assert(a.cv[6].z>16&&b.cv[6].z>16&&b.cv[4].z>15&&b.cv[5].z>15,'One post player vs three deep drops');
+console.log({matchedFrames:163,manBackGap:gap(a,4,4),zoneFlatGap:gap(b,3,4),roomForSail:[gap(a,1,1),gap(b,3,1)],sameRush:true});
