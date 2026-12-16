@@ -121,7 +121,10 @@ function saferPocketEscapeLane(q,frame,previous,scan,top,rollDistance){
 }
 function calculateSimulation(input,job=null){
  const {s,scenarioInfo:requestedScenario,seedPlay,hot,eyes,mir,preState,motionLog,difficulty,selectedQB,PROFILES,RECEIVERS,protection,passStyle,calledRun,aud,protectionChanged,blockRatings,opponentPressure}=input;
- const scenarioInfo=requestedScenario?.practiceCoverTwo===true&&(input.practiceCoverTwo!==true||input.campaign)?{...requestedScenario,practiceCoverTwo:false}:requestedScenario;
+ let scenarioInfo=requestedScenario;
+ for(const key of ['practiceCoverTwo','practiceCoverThree']){
+  if(scenarioInfo?.[key]===true&&(input[key]!==true||input.campaign))scenarioInfo={...scenarioInfo,[key]:false};
+ }
  let {extended,ex,side}=input;
  const P=(x,z)=>({x,z}),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,u)=>a+(b-a)*u,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),ids=['X','H','Y','Z','RB'],goal=()=>100-Math.round(s[3]),man=()=>manScheme(s[5]);
  const coverageModel=['agent-snap','throw-probe'].includes(job?.kind)?job.coverageModel??null:null;
@@ -486,6 +489,12 @@ cv.forEach((p,i)=>{const cognition=scenarioInfo?.tracking?75:cl(scenarioInfo?.de
    const aim=deep?m.safety:m.corner,w=cl((time-.48)/.36,0,1)*(deep?.55:m.flat===null?.74:.88);
    target=P(mix(target.x,aim.x,w),mix(target.z,deep?Math.max(target.z,aim.z):aim.z,w));
   }
+ }if(scenarioInfo?.practiceCoverThree===true&&s[5]==='Cover 3'&&difficulty>1.05&&!deep&&Math.abs(base.x)>=16&&!scenarioInfo?.tracking&&!calledRun&&passStyle==='standard'&&!extended&&time>.55&&time<4.1&&goal()>15){
+  // A landmark Cover 3 curl/flat defender expands only to a live threat he has seen.
+  const side=base.x<0?-1:1;
+  const flat=recognized.reduce((best,r,k)=>!isBlocker(k)&&r.x*side>15.5&&r.z>=0&&r.z<=5.8&&(!best||r.x*side>best.x*side)?r:best,null);
+  const blend=cl((time-.55)/.38,0,1)*(flat?.83:.25);
+  target=P(mix(target.x,flat?cl(flat.x+side*.6,-25,25):base.x,blend),mix(target.z,flat?cl(flat.z+1.2,2.5,7):Math.max(8.8,Math.min(target.z,12)),blend));
  }if(extended&&side!==0&&time>ex+.40&&!deep&&!(man()&&i<5)&&!modeledRole(s[5],i,cv.length)){let shift=cl((qpos(Math.max(ex,time-.25)).x-qpos(ex).x)*.32,-4,4);target=P(cl(target.x+shift,-25.5,25.5),target.z);}if((passStyle==='fake'||passStyle==='rpo')&&!deep&&!man()&&time<.65)target=P(target.x,Math.min(target.z,1.5));if(difficulty>1.05&&variant.shell===2)target=disguiseTarget(sim[0].cv[i],target,time,noise(9841+i*19));else if(variant.shell&&time<.25)target=P(mix(p.x,target.x,time/.25),mix(p.z,target.z,time/.25));let rating=cl(scenarioInfo?.defensiveTraits?.cv?.[i]?.rating??75,55,99),speed=(deep?10.4:10.1)*(.94+.12*noise(991+i*17))*cl(1+(rating-75)*.003,.94,1.07),acc=(18+4*noise(993+i*29))*cl(1+(rating-75)*.006,.88,1.14);if(difficulty>1.05&&!scenarioInfo?.tracking){acc*=defenderTurnFactor(p,target);if(man()&&i<5&&!isBlocker(i)){speed*=.97+noise(11441+i*23)*.06;}}move(p,target,speed,acc*(scenarioInfo?.tracking?1:snapAcceleration(time,.55,.32)));});
 ru.forEach((p,i)=>{
  let k=assignments[i],blocker=k>=0?blockers[k]:null,gap=blocker?dist(p,blocker):Infinity,plan=rushPlans[i];
