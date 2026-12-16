@@ -1,0 +1,21 @@
+{
+  "sourceCommit": "535fcc934b0e7e8bc51ae34714620f04584e918a537ea66fcf7a73dd5f7ba692",
+  "baseline": "208a7db8eca36b2c9bb1eee52f184b3efef498fae8d79c53283e20d18cd09444",
+  "checks": 87,
+  "cases": 30,
+  "triangles": 3073,
+  "drawCount": 2,
+  "scope": "Mock WebGL protocol, real CPU mesh data, math and same-frame fallback; no hardware pixels or FPS",
+  "existingHelmetChecks": 1566,
+  "physicsParity": {
+    "parityCases": 24,
+    "framesPerCase": 721,
+    "kernelFunctions": 71,
+    "passCases": 72,
+    "runCases": 72,
+    "continuations": 29,
+    "workerProtocol": true,
+    "telemetry": true
+  },
+  "defaultGameEqual": true
+}
