@@ -2265,7 +2265,7 @@ function chooseAgentAction(p,context,actions,random,priors={}){
  if(!actions.length)return null;const stats=p?.decisionAgent?.contexts?.[context]||{};
  const raw=p?.processing??p?.attrs?.processing,processing=Number.isFinite(raw)?Math.max(55,Math.min(99,raw)):75,exploration=typeof context==='string'&&context.startsWith('qb-')?Math.max(.12,Math.min(.28,.20-(processing-75)*.003)):.20;
  if(random()<exploration)return actions[Math.min(actions.length-1,Math.floor(random()*actions.length))];
- let best=null;for(const action of actions){const r=stats[action],confidence=Math.min(1,(r?.n||0)/20),learned=(r?.n||0)>=6?(r.mean-.5)*confidence:0,score=(priors[action]||0)+learned*.8+random()*.075;if(!best||score>best.score)best={action,score};}return best.action;
+ let best=null;for(const action of actions){const r=stats[action],confidence=Math.min(1,(r?.n||0)/20),learned=(r?.n||0)>=6?(r.mean-.5)*confidence:0,m=p?.matchupContexts?.[context]?.[action],matchup=Number.isSafeInteger(m?.n)&&m.n>=12&&Number.isFinite(m.mean)&&m.mean>=0&&m.mean<=1?Math.max(-.16,Math.min(.16,(m.mean-.5)*.32*m.n/(m.n+12))):0,score=(priors[action]||0)+learned*.8+matchup+random()*.075;if(!best||score>best.score)best={action,score};}return best.action;
 }
 function observeDecisionAgent(p,context,action,reward,snapId){
  if(!p||typeof context!=='string'||typeof action!=='string'||!Number.isFinite(reward)||typeof snapId!=='string')return false;
@@ -2284,7 +2284,14 @@ function opponentQBDecision(p,context,random){
 function applyOpponentAgentEvidence(c,e){
  for(const v of e.clockDetail?.qbAgentEvidence||[]){
   const club=c.cpuLeague?.clubs?.[v.team],p=club?.roster?.find(x=>x.id===v.playerId&&x.pos==='QB');
-  if(p)observeDecisionAgent(p,v.context,v.action,v.reward,c.year+':'+c.week+':'+v.snapId);
+  if(!p)continue;
+  const key=c.year+':'+c.week+':'+v.snapId,accepted=observeDecisionAgent(p,v.context,v.action,v.reward,key);
+  // Matchup memory is only learned from accepted physical drives, never from statistical fallback.
+  if(!accepted||e.clockDetail.opponentSource!=='physics'||!(' ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LV LAC LAR MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS '.includes(' '+c.team+' '))||typeof c.team!=='string'||!/^([A-Z]{2,3})$/.test(c.team)||!Number.isFinite(v.reward)||v.reward<0||v.reward>1)continue;
+  const memory=p.matchupMemory??={schema:1,teams:{}};
+  if(memory.schema!==1)continue;
+  const team=memory.teams[c.team]??={},context=team[v.context]??={},record=context[v.action]??={n:0,mean:.5};
+  record.n=Math.min(10000,record.n+1);record.mean+=(v.reward-record.mean)/Math.min(40,record.n+5);
  }
 }
 // Resolve independently chosen techniques against actual calls; neither policy sees the other's current choice.
@@ -2430,7 +2437,7 @@ function opponentPhysicsInput(c,spot,seed,available){
  const active=club.depth.map(id=>club.roster.find(p=>p.id===id)).filter(p=>p&&!p.injury?.weeks),qb=active.find(p=>p.pos==='QB');if(!qb)return null;
  const used=new Set(),select=pos=>{const p=active.find(p=>p.pos===pos&&!used.has(p.id));if(p)used.add(p.id);return p;},receivers=['WR','WR','TE','WR','RB'].map((pos,i)=>rosterReceiver(select(pos),['CPU',3,65,8,0,i===4?9.2:i===2?8.7:9.5])),identity=opponentIdentity(c,team),rating=k=>cl((qb.attrs?.[k]??75)-(qb.fatigue||0)*.055,52,99),qbProfile=[2.8,15,8,cl((rating('accuracy')-75)*.32,-7.4,7.7),90,cl(1+(rating('arm')-75)*.0055,.88,1.14),cl(7.2+(rating('mobility')-75)*.105,5.4,9.5)],blockRatings=['LT','LG','C','RG','RT'].map(pos=>{let p=active.find(p=>p.pos===pos);return p?cl(((p.attrs?.block??75)-75-(p.fatigue||0)*.055)*.055,-.9,1.25):0;});
  const schemes=['Cover 1','Cover 2','Cover 3','Cover 4','Cover 0 blitz','Cover 2 Man'],defensiveTraits=Object.fromEntries(schemes.map(name=>{const rush=name==='Cover 0 blitz'?6:4;return [name,opponentDefensiveTraits(c,name,rush,11-rush)];}));
- return {team,qb:{id:qb.id,decisionAgent:qb.decisionAgent||null,processing:cognitiveRating(qb,'processing')},qbProfile,receivers,blockRatings,blockRecognition:['LT','LG','C','RG','RT'].map(pos=>cognitiveRating(active.find(p=>p.pos===pos),'blockRecognition')),defensiveTraits,hybridRunReads:true,hybridTrenches:true,hybridReceiverReads:true,spot,seed,available,quarter:c.quarter,seconds:c.seconds,lead:(c.defPoints||0)-(c.points||0),runRate:identity.runRate,neutralPace:identity.neutralPace,calibration:snapCalibration?{league:snapCalibration.league,pacing:snapCalibration.pacing}:null};
+ return {team,qb:{id:qb.id,decisionAgent:qb.decisionAgent||null,processing:cognitiveRating(qb,'processing'),...(qb.matchupMemory?.schema===1&&Object.hasOwn(qb.matchupMemory.teams||{},c.team)?{matchupContexts:qb.matchupMemory.teams[c.team]}:{})},qbProfile,receivers,blockRatings,blockRecognition:['LT','LG','C','RG','RT'].map(pos=>cognitiveRating(active.find(p=>p.pos===pos),'blockRecognition')),defensiveTraits,hybridRunReads:true,hybridTrenches:true,hybridReceiverReads:true,spot,seed,available,quarter:c.quarter,seconds:c.seconds,lead:(c.defPoints||0)-(c.points||0),runRate:identity.runRate,neutralPace:identity.neutralPace,calibration:snapCalibration?{league:snapCalibration.league,pacing:snapCalibration.pacing}:null};
 }
 function validOpponentPhysics(p,input){
  return !!p&&p.source==='physics'&&Number.isInteger(p.duration)&&p.duration>=0&&p.duration<=input.available&&[0,3,7].includes(p.points)&&Number.isInteger(p.defensivePoints)&&p.defensivePoints>=0&&p.defensivePoints<=7*p.snaps&&p.defensivePoints%7===0&&p.extraPossessions===p.defensivePoints/7&&Number.isInteger(p.snaps)&&p.snaps>=0&&p.snaps<=65&&Number.isInteger(p.nextSpot)&&p.nextSpot>=1&&p.nextSpot<=99&&['period expired','score / kickoff','missed field goal','punt','turnover','safety','turnover on downs'].includes(p.kind)&&Array.isArray(p.playLog)&&p.playLog.length===p.snaps&&Array.isArray(p.playerRoleEvidence)&&p.playerRoleEvidence.length<=p.snaps*11&&p.playerRoleEvidence.every(v=>v.source==='individual-assignment'&&['physics-pocket-contact','physics-ball-contact','physics-run-tackle'].includes(v.method)&&typeof v.success==='boolean'&&typeof v.snapId==='string'&&Object.values(input.defensiveTraits||{}).some(t=>t?.cv?.concat(t.ru||[]).some(x=>x.id===v.playerId)))&&Array.isArray(p.qbAgentEvidence)&&p.qbAgentEvidence.length<=p.snaps&&p.qbAgentEvidence.every(v=>v.team===input.team&&v.playerId===input.qb.id&&Number.isFinite(v.reward)&&v.reward>=0&&v.reward<=1);
