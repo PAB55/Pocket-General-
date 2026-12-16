@@ -1,11 +1,25 @@
 'use strict';
 // Fixed-step trajectory kernel. Mirrored from index.html; parity test guards drift.
 // Context is immutable per request; no UI, storage, network or random clock access.
+function contactSkillSnapshot(ledger,role){
+ const neutral={pick:1,tip:1};
+ if(!["rush","coverage"].includes(role)||ledger?.schema!==1)return neutral;
+ const r=ledger.roles?.[role];
+ if(!r||![r.opportunities,r.picks,r.tips,r.misses].every(x=>Number.isSafeInteger(x)&&x>=0)||r.picks+r.tips+r.misses!==r.opportunities||r.opportunities<25||![r.expectedPicks,r.expectedTips].every(x=>Number.isFinite(x)&&x>=0)||r.expectedPicks+r.expectedTips>r.opportunities+1e-9)return neutral;
+ const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),shrink=r.opportunities/(r.opportunities+40);
+ const fit=(actual,expected,prior,min)=>expected<min?1:cl(1+((actual+prior)/(expected+prior)-1)*shrink,.80,1.20);
+ return {pick:fit(r.picks,r.expectedPicks,5,3),tip:fit(r.tips,r.expectedTips,8,5)};
+}
+function individualContactOdds(odds,skill){
+ if(!skill||![skill.pick,skill.tip].every(x=>Number.isFinite(x)&&x>=.8&&x<=1.2)||skill.pick===1&&skill.tip===1)return odds;
+ const miss=Math.max(0,1-odds.pick-odds.tip),p=odds.pick*skill.pick,t=odds.tip*skill.tip,total=p+t+miss;
+ return total>0?{pick:p/total,tip:t/total}:odds;
+}
 function calculateSimulation(input,job=null){
  const {s,scenarioInfo,seedPlay,hot,eyes,extended,ex,side,mir,preState,motionLog,difficulty,selectedQB,PROFILES,RECEIVERS,protection,passStyle,calledRun,aud,protectionChanged,blockRatings,opponentPressure}=input;
  const P=(x,z)=>({x,z}),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,u)=>a+(b-a)*u,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),ids=['X','H','Y','Z','RB'],goal=()=>100-Math.round(s[3]),man=()=>manScheme(s[5]);
  const coverageModel=['agent-snap','throw-probe'].includes(job?.kind)?job.coverageModel??null:null;
- const contactModel=['agent-snap','throw-probe'].includes(job?.kind)?job.contactModel??null:null;if(contactModel!==null&&contactModel!=='reachable-v1')throw Error('Invalid contact model');
+ const contactModel=['agent-snap','throw-probe'].includes(job?.kind)?job.contactModel??null:null;if(contactModel!==null&&!['reachable-v1','individual-v1'].includes(contactModel))throw Error('Invalid contact model');
  if(coverageModel!==null&&!['intercept-v1','flat-v1','leverage-v1','observed-leverage-v1'].includes(coverageModel))throw Error('Invalid coverage model');
  const DT=1/60,MAX_LIVE=8,CHIP_TIME=.75,camp=input.campaign?{roster:true}:null,isCampaign=()=>!!camp,rosterBlock=(_,k)=>blockRatings[k]||0,opponentIdentity=()=>({pressure:opponentPressure}),opponent=()=>null;
  const snapCalibration=input.calibrationLeague?{league:input.calibrationLeague}:null,calibrationTeam=()=>input.calibrationDefense||null;
@@ -463,6 +477,7 @@ function resolvePassFlight(e,forecast=false){
    for(let d of eligible){
     let engaged=d.rusher&&players.ol.concat(players.rx.filter((_,i)=>isBlocker(i))).some(p=>dist(p,d.p)<1.65);
     let odds=passContactOdds({rusher:d.rusher,nearLine,engaged,distance:d.d,height:z,elapsed,speed,receiverReach:wrReach,receiverDistance:reach});
+    if(contactModel==='individual-v1'&&difficulty>1.05&&!scenarioInfo?.tracking){const trait=d.rusher?scenarioInfo?.defensiveTraits?.ru?.[d.i-players.cv.length]:scenarioInfo?.defensiveTraits?.cv?.[d.i];if(trait?.id)odds=individualContactOdds(odds,trait.ballContactSkill);}
     if(!odds.pick&&!odds.tip)continue;
     if(contactModel==='reachable-v1'&&!d.rusher&&d.d>.75&&elapsed<e.travel-.06)continue; // Wait for an actionable catch window, not first fringe contact.
     contacted.add(d.i);
@@ -1008,4 +1023,4 @@ if(typeof self!=='undefined'&&typeof self.postMessage==='function'&&typeof docum
  const {id,input,job}=event.data||{};
  try{const started=performance.now(),computed=job?.kind==='opponent-drive'?simulateOpponentDrive(input):calculateSimulation(input,job),result=job?computed:packSimulation(computed);self.postMessage({id,ok:true,result,computeMs:performance.now()-started},job?[]:[result.frames.buffer]);}catch(error){self.postMessage({id,ok:false,error:String(error?.message||error)});}
 };
-if(typeof module!=='undefined')module.exports={calculateSimulation,packSimulation,simulateOpponentDrive};
+if(typeof module!=='undefined')module.exports={calculateSimulation,packSimulation,simulateOpponentDrive,contactSkillSnapshot,individualContactOdds};
