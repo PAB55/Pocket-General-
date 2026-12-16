@@ -120,7 +120,11 @@ function saferPocketEscapeLane(q,frame,previous,scan,top,rollDistance){
  return options.length?options[0].dir:null;
 }
 function calculateSimulation(input,job=null){
- const {s,scenarioInfo,seedPlay,hot,eyes,mir,preState,motionLog,difficulty,selectedQB,PROFILES,RECEIVERS,protection,passStyle,calledRun,aud,protectionChanged,blockRatings,opponentPressure}=input;
+ const {s,scenarioInfo:requestedScenario,seedPlay,hot,eyes,mir,preState,motionLog,difficulty,selectedQB,PROFILES,RECEIVERS,protection,passStyle,calledRun,aud,protectionChanged,blockRatings,opponentPressure}=input;
+ let scenarioInfo=requestedScenario;
+ for(const key of ['practiceCoverTwo','practiceCoverThree']){
+  if(scenarioInfo?.[key]===true&&(input[key]!==true||input.campaign))scenarioInfo={...scenarioInfo,[key]:false};
+ }
  let {extended,ex,side}=input;
  const P=(x,z)=>({x,z}),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,u)=>a+(b-a)*u,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),ids=['X','H','Y','Z','RB'],goal=()=>100-Math.round(s[3]),man=()=>manScheme(s[5]);
  const coverageModel=['agent-snap','throw-probe'].includes(job?.kind)?job.coverageModel??null:null;
@@ -437,7 +441,35 @@ function observedLeverage(target,past,previous,older,opts){
  // Deep zone cannot jump a route downhill; underneath defenders keep their responsibility.
  return {x:target.x+shift(target.x,dx,opts.left??-25.5,opts.right??25.5),z:target.z+shift(target.z,opts.deep?Math.max(0,dz):dz,opts.man?-8:.8,opts.room+(opts.man||opts.deep?6:5))};
 }
-function buildSim(){let variant=defenseVariant(scenarioInfo),rx=s[6].map(a=>({x:a[0][0]*mir,z:a[0][1],vx:0,vz:0,wp:1}));let cv=s[7].map((a,i)=>{let base=P(a[0]*mir,a[1]),p=shellAlignment(base,i,s[7].length,deepRole(s[5],i,s[7].length),variant,goal());if(man()&&i<5&&!(variant.shell===2&&i>=s[7].length-2)){p=P(rx[i].x+variant.leverage*Math.sign(-rx[i].x),Math.max(.65,rx[i].z+1.8+variant.press))}if(s[5]==='Tampa 2'&&i===2)p=P(0,Math.min(5,goal()+1));if(s[5]==='Cover 3 Sim Pressure'&&i===0)p=P(-7*mir,1.9);return {...p,vx:0,vz:0}});let nr=scenarioInfo?.rush||(s[4]<2.5?6:4),ru=pressureAlignment(s[5],nr,mir).map(p=>({...p,vx:0,vz:0})),ol=Array.from({length:5},(_,i)=>({x:(i-2)*2.65,z:0,vx:0,vz:0}));if(preState){for(let [key,arr] of [['rx',rx],['cv',cv],['ru',ru],['ol',ol]])arr.forEach((p,i)=>{p.x=preState[key][i].x;p.z=preState[key][i].z;});}let extraIds=[4,2].filter(i=>isBlocker(i)||passStyle==='chip'&&i===4),blockers=ol.concat(extraIds.map(i=>rx[i])),assignments=protectionAssignments(ru,ol,extraIds.map(i=>rx[i]),protection.slide),shed=ru.map((p,i)=>Math.max(.32,s[4]-.43+(noise(900+i)*1.6-.8)+defenseIQ(difficulty).rushDelay-cl(((scenarioInfo?.defensiveTraits?.ru?.[i]?.rating??75)-75)*.025,-.35,.45)+(isCampaign()&&camp?.roster?rosterBlock(camp,assignments[i])-(opponentIdentity(camp,opponent(camp)).pressure-1)*.9:0))),engagement=ru.map(()=>null),released=ru.map(()=>false),rushPlans=rushProfiles(ru,variant),rushUnit=input.rushCoordination==='contain-v1'&&!scenarioInfo?.tracking&&!calledRun&&passStyle==='standard'?coordinatedRushLanes(ru):null,zoneMemory=[],helped=new Set();let nextZoneReview=0;sim=[];let option=typeof calledRun!=='undefined'&&calledRun?.option?calledRun:null,readEdge=option?ru.reduce((best,p,i,a)=>-option.dir*p.x>-option.dir*a[best].x?i:best,0):-1;if(readEdge>=0)assignments[readEdge]=-1;let readCrash=option&&noise(5129+readEdge*17)<.54;
+function buildSim(){
+ function coverTwoCloud(now,prior,older,sign,room,memory=null){
+  const clip=(n,a,b)=>Math.min(b,Math.max(a,n)), vertical=[],flat=[];
+  for(let i=0;i<now.length;i++){
+   const a=now[i],b=prior[i],c=older[i];if(!a||!b||!c)continue;
+   const x=sign*a.x,u=(a.z-b.z)/.12,v=(b.z-c.z)/.12,dx=sign*(a.x-b.x)/.12;
+   const lateral=x>=9&&x<=26&&a.z>=-4&&a.z<=6.5&&dx>2.8&&dx>.75*Math.max(0,u);
+   const seated=x>=13&&x<=26&&a.z>=.5&&a.z<=7.5&&Math.abs(u)<3&&v<4.2;
+   const emerging=x>=7&&x<13&&a.z>=-4&&a.z<=3.8&&dx>4.5&&sign*(b.x-c.x)/.12>3.5&&u<4;
+   const held=memory?.flat===i&&x>=9&&x<=26&&a.z>=-4&&a.z<=8&&dx>=-1.2&&!((u>6.4&&v>5.8)&&dx<u*.58);
+   if(lateral||seated||emerging||held){
+    flat.push({i,x:emerging?x+dx*.28:x,z:a.z});continue;
+   }
+   if(x>=1&&a.z>=4.5&&a.z<room+3&&Math.min(u,v)>4.5&&Math.abs(dx)<Math.min(u,v)*1.15)
+    vertical.push({i,x,z:a.z,u:Math.min(u,v)});
+  }
+  vertical.sort((a,b)=>b.x-a.x||a.i-b.i);flat.sort((a,b)=>b.x-a.x||a.i-b.i);
+  if(memory)memory.flat=flat[0]?.i??null;
+  if(vertical.length<2||vertical[0].x<11||vertical[0].z<6.6)return null;
+  const out=vertical[0],inside=vertical.find(k=>k.x<=out.x-4&&k.z>=Math.max(6,out.z-5));
+  if(!inside)return null;
+  const arrival=flat[0]??null;
+  const deepX=arrival?out.x*.43+inside.x*.57:out.x*.22+inside.x*.78;
+  const safety={x:sign*clip(deepX,1,25.3),z:clip(Math.max(out.z,inside.z)+3.5,.8,room+5.5)};
+  const corner=arrival?{x:sign*clip(arrival.x,12,25.3),z:clip(arrival.z+1.15,1,7.2)}
+                      :{x:sign*clip(out.x-.8,12,25.3),z:clip(out.z-1.5,5.5,Math.min(13,room+1))};
+  return {out:out.i,inside:inside.i,flat:arrival?.i??null,corner,safety};
+ }
+ const cloudHistory=[];let variant=defenseVariant(scenarioInfo),rx=s[6].map(a=>({x:a[0][0]*mir,z:a[0][1],vx:0,vz:0,wp:1}));let cv=s[7].map((a,i)=>{let base=P(a[0]*mir,a[1]),p=shellAlignment(base,i,s[7].length,deepRole(s[5],i,s[7].length),variant,goal());if(man()&&i<5&&!(variant.shell===2&&i>=s[7].length-2)){p=P(rx[i].x+variant.leverage*Math.sign(-rx[i].x),Math.max(.65,rx[i].z+1.8+variant.press))}if(s[5]==='Cover 3'&&scenarioInfo?.practiceCoverThree===true&&scenarioInfo.id==='practice-cover1-zone'&&(i===4||i===6))p=P(p.x,Math.min(7.5,goal()+1));if(s[5]==='Tampa 2'&&i===2)p=P(0,Math.min(5,goal()+1));if(s[5]==='Cover 3 Sim Pressure'&&i===0)p=P(-7*mir,1.9);return {...p,vx:0,vz:0}});let nr=scenarioInfo?.rush||(s[4]<2.5?6:4),ru=pressureAlignment(s[5],nr,mir).map(p=>({...p,vx:0,vz:0})),ol=Array.from({length:5},(_,i)=>({x:(i-2)*2.65,z:0,vx:0,vz:0}));if(preState){for(let [key,arr] of [['rx',rx],['cv',cv],['ru',ru],['ol',ol]])arr.forEach((p,i)=>{p.x=preState[key][i].x;p.z=preState[key][i].z;});}let extraIds=[4,2].filter(i=>isBlocker(i)||passStyle==='chip'&&i===4),blockers=ol.concat(extraIds.map(i=>rx[i])),assignments=protectionAssignments(ru,ol,extraIds.map(i=>rx[i]),protection.slide),shed=ru.map((p,i)=>Math.max(.32,s[4]-.43+(noise(900+i)*1.6-.8)+defenseIQ(difficulty).rushDelay-cl(((scenarioInfo?.defensiveTraits?.ru?.[i]?.rating??75)-75)*.025,-.35,.45)+(isCampaign()&&camp?.roster?rosterBlock(camp,assignments[i])-(opponentIdentity(camp,opponent(camp)).pressure-1)*.9:0))),engagement=ru.map(()=>null),released=ru.map(()=>false),rushPlans=rushProfiles(ru,variant),rushUnit=input.rushCoordination==='contain-v1'&&!scenarioInfo?.tracking&&!calledRun&&passStyle==='standard'?coordinatedRushLanes(ru):null,zoneMemory=[],helped=new Set();let nextZoneReview=0;sim=[];let option=typeof calledRun!=='undefined'&&calledRun?.option?calledRun:null,readEdge=option?ru.reduce((best,p,i,a)=>-option.dir*p.x>-option.dir*a[best].x?i:best,0):-1;if(readEdge>=0)assignments[readEdge]=-1;let readCrash=option&&noise(5129+readEdge*17)<.54;
 for(let j=0;j<=Math.ceil(12/DT);j++){let time=j*DT,q=qpos(time);if(bdbLiveAt(time)){let f=bdbFrame(scenarioInfo.tracking,time,nr),previous=bdbFrame(scenarioInfo.tracking,Math.max(0,time-DT),nr);for(let [key,arr] of [['rx',rx],['cv',cv],['ru',ru],['ol',ol]])arr.forEach((p,i)=>{p.x=f[key][i].x;p.z=f[key][i].z;p.vx=(p.x-previous[key][i].x)/DT;p.vz=(p.z-previous[key][i].z)/DT;if(key==='rx'){let a=plan(i);while(p.wp<a.length-1&&dist(p,P(a[p.wp][0]*mir,a[p.wp][1]))<1.0)p.wp++;if(time>=bdbDuration(scenarioInfo.tracking)-DT/2)p.wp=a.length-1;}});}sim.push({rx:rx.map(p=>P(p.x,p.z)),cv:cv.map(p=>P(p.x,p.z)),ru:ru.map(p=>P(p.x,p.z)),ol:ol.map(p=>P(p.x,p.z))});
 if(bdbLiveAt(time+DT))continue;rx.forEach((p,i)=>{if(passStyle==='rpo'&&i===4&&time<.85){let mesh=P(q.x+(s[6][4][0][0]<0?-.7:.7),q.z+.55);move(p,mesh,8.8,19,0);return}if(passStyle==='fake'&&i===4&&time<.5){move(p,P(p.x*.6,-3.6),5.5,14,2);return}if(!isBlocker(i)&&!(passStyle==='chip'&&i===4&&time<CHIP_TIME))routeStep(p,i,time,q);else{let k=5+extraIds.indexOf(i),ri=assignments.indexOf(k),r=ri>=0?ru[ri]:null,side=p.x<0?-1:1,target=r?P(cl(r.x+r.vx*.20,-13,13),cl(r.z+r.vz*.20-1.15,-5.2,-1.2)):P(side*3.5,-3.5);move(p,target,6.2,16,0,25.8,Math.max(-15,-s[3]-10),goal()+8)}});
 let bases=s[7].map((a,i)=>{let p=P(a[0]*mir,a[1]);if(preState&&motionLog.length){let initial=shellAlignment(p,i,s[7].length,deepRole(s[5],i,s[7].length),variant,goal());p.x=cl(p.x+cl(preState.cv[i].x-initial.x,-4,4),-25.5,25.5);}return p}),flags=s[7].map((a,i)=>deepRole(s[5],i,s[7].length)),iq=defenseIQ(difficulty),recognized=sim[Math.max(0,j-Math.round(iq.recognition/DT))].rx,priorRecognized=sim[Math.max(0,j-Math.round((iq.recognition+.12)/DT))].rx,zone=zoneMemory,zoneEligible=bases.map((_,i)=>!(man()&&i<5)&&!modeledRole(s[5],i,cv.length));if(!zoneMemory.length||time>=nextZoneReview){let threats=recognized.map((p,i)=>isBlocker(i)?P(p.x,-100):p);zone=input.defensiveCoordination==='zone-handoff-v1'&&!scenarioInfo?.tracking&&difficulty>=.95?coordinatedZoneAssignments(threats,bases,flags,zoneMemory,zoneEligible):difficulty>=.95?patternZoneAssignments(threats,bases,flags,zoneMemory,zoneEligible):zoneAssignments(threats,bases,flags);zoneMemory=zone;nextZoneReview=time+(difficulty>1.05?.18:.24);}
@@ -449,7 +481,21 @@ cv.forEach((p,i)=>{const cognition=scenarioInfo?.tracking?75:cl(scenarioInfo?.de
   const bounds=locked?null:zoneResponsibility(bases,flags,i,zoneEligible);
   target=observedLeverage(target,seen(0),seen(.12),seen(.24),{rating:scenarioInfo?.defensiveTraits?.cv?.[i]?.rating,room:goal(),man:locked,deep:deep&&!locked,left:bounds?.left,right:bounds?.right});
  }
-}if(extended&&side!==0&&time>ex+.40&&!deep&&!(man()&&i<5)&&!modeledRole(s[5],i,cv.length)){let shift=cl((qpos(Math.max(ex,time-.25)).x-qpos(ex).x)*.32,-4,4);target=P(cl(target.x+shift,-25.5,25.5),target.z);}if((passStyle==='fake'||passStyle==='rpo')&&!deep&&!man()&&time<.65)target=P(target.x,Math.min(target.z,1.5));if(difficulty>1.05&&variant.shell===2)target=disguiseTarget(sim[0].cv[i],target,time,noise(9841+i*19));else if(variant.shell&&time<.25)target=P(mix(p.x,target.x,time/.25),mix(p.z,target.z,time/.25));let rating=cl(scenarioInfo?.defensiveTraits?.cv?.[i]?.rating??75,55,99),speed=(deep?10.4:10.1)*(.94+.12*noise(991+i*17))*cl(1+(rating-75)*.003,.94,1.07),acc=(18+4*noise(993+i*29))*cl(1+(rating-75)*.006,.88,1.14);if(difficulty>1.05&&!scenarioInfo?.tracking){acc*=defenderTurnFactor(p,target);if(man()&&i<5&&!isBlocker(i)){speed*=.97+noise(11441+i*23)*.06;}}move(p,target,speed,acc*(scenarioInfo?.tracking?1:snapAcceleration(time,.55,.32)));});
+}if(scenarioInfo?.practiceCoverTwo===true&&s[5]==='Cover 2'&&difficulty>1.05&&!scenarioInfo?.tracking&&!calledRun&&passStyle==='standard'&&!extended&&time>.48&&time<3.8&&goal()>15&&(deep||Math.abs(base.x)>=17)){
+  const older=sim[Math.max(0,j-Math.round((recognition+.24)/DT))].rx,blocked=recognized.map((_,k)=>isBlocker(k)),
+   mask=pts=>pts.map((r,k)=>blocked[k]?null:r),side=base.x<0?-1:1;
+  const m=coverTwoCloud(mask(recognized),mask(priorRecognized),mask(older),side,goal(),cloudHistory[i]??={flat:null});
+  if(m){
+   const aim=deep?m.safety:m.corner,w=cl((time-.48)/.36,0,1)*(deep?.55:m.flat===null?.74:.88);
+   target=P(mix(target.x,aim.x,w),mix(target.z,deep?Math.max(target.z,aim.z):aim.z,w));
+  }
+ }if(scenarioInfo?.practiceCoverThree===true&&s[5]==='Cover 3'&&difficulty>1.05&&!deep&&Math.abs(base.x)>=16&&!scenarioInfo?.tracking&&!calledRun&&passStyle==='standard'&&!extended&&time>.55&&time<4.1&&goal()>15){
+  // A landmark Cover 3 curl/flat defender expands only to a live threat he has seen.
+  const side=base.x<0?-1:1;
+  const flat=recognized.reduce((best,r,k)=>!isBlocker(k)&&r.x*side>15.5&&r.z>=0&&r.z<=5.8&&(!best||r.x*side>best.x*side)?r:best,null);
+  const blend=cl((time-.55)/.38,0,1)*(flat?.83:.25);
+  target=P(mix(target.x,flat?cl(flat.x+side*.6,-25,25):base.x,blend),mix(target.z,flat?cl(flat.z+1.2,2.5,7):Math.max(8.8,Math.min(target.z,12)),blend));
+ }if(extended&&side!==0&&time>ex+.40&&!deep&&!(man()&&i<5)&&!modeledRole(s[5],i,cv.length)){let shift=cl((qpos(Math.max(ex,time-.25)).x-qpos(ex).x)*.32,-4,4);target=P(cl(target.x+shift,-25.5,25.5),target.z);}if((passStyle==='fake'||passStyle==='rpo')&&!deep&&!man()&&time<.65)target=P(target.x,Math.min(target.z,1.5));if(difficulty>1.05&&variant.shell===2)target=disguiseTarget(sim[0].cv[i],target,time,noise(9841+i*19));else if(variant.shell&&time<.25)target=P(mix(p.x,target.x,time/.25),mix(p.z,target.z,time/.25));let rating=cl(scenarioInfo?.defensiveTraits?.cv?.[i]?.rating??75,55,99),speed=(deep?10.4:10.1)*(.94+.12*noise(991+i*17))*cl(1+(rating-75)*.003,.94,1.07),acc=(18+4*noise(993+i*29))*cl(1+(rating-75)*.006,.88,1.14);if(difficulty>1.05&&!scenarioInfo?.tracking){acc*=defenderTurnFactor(p,target);if(man()&&i<5&&!isBlocker(i)){speed*=.97+noise(11441+i*23)*.06;}}move(p,target,speed,acc*(scenarioInfo?.tracking?1:snapAcceleration(time,.55,.32)));});
 ru.forEach((p,i)=>{
  let k=assignments[i],blocker=k>=0?blockers[k]:null,gap=blocker?dist(p,blocker):Infinity,plan=rushPlans[i];
  if(k>=0&&!released[i]&&engagement[i]!==null&&!helped.has(i)&&passStyle!=='rpo'&&passStyle!=='screen'&&time-engagement[i]>.30){let helper=ol.findIndex((b,j)=>!assignments.includes(j)&&dist(b,p)<1.85&&b.z<=p.z+.3);if(helper>=0){shed[i]+=.25+noise(2571+i*13)*.35;helped.add(i);}}
