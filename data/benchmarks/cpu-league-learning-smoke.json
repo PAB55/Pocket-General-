@@ -1,0 +1,269 @@
+{
+  "sourceHead": "155db0122ad520330eda48c5988871da592c4a70344e63e44bffe03d9f0c7cd1",
+  "result": {
+    "seed": 120032,
+    "rounds": 1,
+    "budget": 60,
+    "clubs": 32,
+    "trainingDrives": 32,
+    "trainingSnaps": 81,
+    "observationsByPosition": {
+      "QB": 61,
+      "LT": 81,
+      "LG": 75,
+      "RG": 77,
+      "RT": 81,
+      "WR": 15,
+      "LB": 7,
+      "DT": 14,
+      "RB": 19,
+      "C": 27,
+      "TE": 1,
+      "S": 7,
+      "CB": 1
+    },
+    "playersWithMemoryByPosition": {
+      "QB": 32,
+      "WR": 15,
+      "LT": 32,
+      "LG": 32,
+      "RG": 32,
+      "RT": 32,
+      "LB": 5,
+      "TE": 1,
+      "RB": 16,
+      "C": 20,
+      "DT": 1,
+      "S": 4,
+      "CB": 1
+    },
+    "eligibleMatchupBuckets": {
+      "QB": 0,
+      "WR": 0,
+      "TE": 0,
+      "RB": 0,
+      "LT": 0,
+      "LG": 0,
+      "C": 0,
+      "RG": 0,
+      "RT": 0,
+      "EDGE": 0,
+      "DT": 0,
+      "LB": 0,
+      "CB": 0,
+      "S": 0
+    },
+    "clubCounts": {
+      "ARI": {
+        "drives": 1,
+        "snaps": 2,
+        "observations": 14
+      },
+      "ATL": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 17
+      },
+      "BAL": {
+        "drives": 1,
+        "snaps": 1,
+        "observations": 7
+      },
+      "BUF": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 17
+      },
+      "CAR": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 18
+      },
+      "CHI": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 15
+      },
+      "CIN": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 17
+      },
+      "CLE": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 16
+      },
+      "DAL": {
+        "drives": 1,
+        "snaps": 1,
+        "observations": 8
+      },
+      "DEN": {
+        "drives": 1,
+        "snaps": 2,
+        "observations": 13
+      },
+      "DET": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 19
+      },
+      "GB": {
+        "drives": 1,
+        "snaps": 2,
+        "observations": 12
+      },
+      "HOU": {
+        "drives": 1,
+        "snaps": 2,
+        "observations": 11
+      },
+      "IND": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 16
+      },
+      "JAX": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 16
+      },
+      "KC": {
+        "drives": 1,
+        "snaps": 2,
+        "observations": 11
+      },
+      "LV": {
+        "drives": 1,
+        "snaps": 2,
+        "observations": 9
+      },
+      "LAC": {
+        "drives": 1,
+        "snaps": 2,
+        "observations": 12
+      },
+      "LAR": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 16
+      },
+      "MIA": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 17
+      },
+      "MIN": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 16
+      },
+      "NE": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 17
+      },
+      "NO": {
+        "drives": 1,
+        "snaps": 2,
+        "observations": 11
+      },
+      "NYG": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 18
+      },
+      "NYJ": {
+        "drives": 1,
+        "snaps": 2,
+        "observations": 10
+      },
+      "PHI": {
+        "drives": 1,
+        "snaps": 2,
+        "observations": 10
+      },
+      "PIT": {
+        "drives": 1,
+        "snaps": 4,
+        "observations": 25
+      },
+      "SEA": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 18
+      },
+      "SF": {
+        "drives": 1,
+        "snaps": 2,
+        "observations": 15
+      },
+      "TB": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 18
+      },
+      "TEN": {
+        "drives": 1,
+        "snaps": 2,
+        "observations": 11
+      },
+      "WAS": {
+        "drives": 1,
+        "snaps": 3,
+        "observations": 16
+      }
+    },
+    "holdout": {
+      "paired": 4,
+      "changedFootball": 0,
+      "baselinePoints": 0,
+      "learnedPoints": 0,
+      "receipts": [
+        {
+          "off": "ARI",
+          "def": "WAS",
+          "seed": 1120032,
+          "baselinePoints": 0,
+          "learnedPoints": 0,
+          "baselineSnaps": 3,
+          "learnedSnaps": 3,
+          "changedFootball": false
+        },
+        {
+          "off": "ATL",
+          "def": "TEN",
+          "seed": 1120033,
+          "baselinePoints": 0,
+          "learnedPoints": 0,
+          "baselineSnaps": 3,
+          "learnedSnaps": 3,
+          "changedFootball": false
+        },
+        {
+          "off": "BAL",
+          "def": "TB",
+          "seed": 1120034,
+          "baselinePoints": 0,
+          "learnedPoints": 0,
+          "baselineSnaps": 3,
+          "learnedSnaps": 3,
+          "changedFootball": false
+        },
+        {
+          "off": "BUF",
+          "def": "SF",
+          "seed": 1120035,
+          "baselinePoints": 0,
+          "learnedPoints": 0,
+          "baselineSnaps": 2,
+          "learnedSnaps": 2,
+          "changedFootball": false
+        }
+      ]
+    },
+    "scope": "Synthetic 32-club physical training and frozen matchup-only paired holdout; one or more short possessions per club, not full games, not a saved franchise, not NFL calibration, not evidence of superior outcomes.",
+    "deploy": false
+  }
+}
