@@ -3119,14 +3119,14 @@ const runConcepts={
  'POWER READ':{gap:4.1,width:2,read:.85,stretch:0,scheme:'pull',option:true}
 };
 function runMenu(){
- if(phase!=='pre'||!isCampaign()&&!hasCoachControls())return;
+ if(phase!=='pre'||!isCampaign()&&!hasCoachControls()||hasCoachControls()&&activeCoachRole()==='qb')return;
  setPlayMenu(true);
  const groups={'ZONE':['INSIDE ZONE','MID ZONE','OUTSIDE ZONE','SPLIT ZONE','DUO'],'GAP':['POWER','COUNTER','ISO','TRAP','WHAM'],'PERIMETER':['TOSS','SWEEP','PIN & PULL','LEAD OUTSIDE'],'CHANGEUP':['DRAW'],'QUARTERBACK':['QB POWER','QB DRAW','QB SNEAK','QB SWEEP','ZONE READ','POWER READ']};
  adjustButtons(Object.entries(groups).map(([group,names])=>[group,()=>{adjustButtons(names.map(name=>[name,()=>{adjustButtons([['LEFT',()=>callRunBall(name,-1)],['RIGHT',()=>callRunBall(name,1)],['BACK',runMenu]]);msg(name+' · Choose direction against the defensive front.');}]).concat([['BACK',runMenu]]));}]).concat([['BACK',preControls]]));
  msg('Run playbook · choose a family, concept and direction.');
 }
 function callRunBall(concept='INSIDE ZONE',direction=1){
- if(phase!=='pre'||!isCampaign()&&!hasCoachControls()||!runConcepts[concept]||![-1,1].includes(direction))return;
+ if(phase!=='pre'||!isCampaign()&&!hasCoachControls()||hasCoachControls()&&activeCoachRole()==='qb'||!runConcepts[concept]||![-1,1].includes(direction))return;
  if(!canProtect(4)||motionLog.length&&!settledLegal(s[6].map(a=>a[0]))){msg('Return the RB to a legal backfield alignment before running.');return;}
  calledRun={name:concept,dir:direction,...runConcepts[concept]};
  callSpecialPass('rpo');
@@ -4405,11 +4405,13 @@ let scrimmageCoachRole='coach',initialCoachPass=null;
 function hasCoachControls(){return mode==='coach'||mode==='dynasty'}
 function activeCoachRole(){return mode==='dynasty'?(['coach','qb','both'].includes(camp?.coachRole)?camp.coachRole:'both'):scrimmageCoachRole}
 function coachAutoQB(){return hasCoachControls()&&activeCoachRole()==='coach'}
+// UI visibility is not an input boundary: field taps and stale callbacks also reach live actions.
+function manualQBLocked(){return coachAutoQB()||pendingRunMesh!==null}
 $('vcoachrole').onchange=()=>{
  if(!hasCoachControls()||phase!=='pre')return;
  const role=$('vcoachrole').value;if(!['coach','qb','both'].includes(role))return;
  if(mode==='dynasty'&&camp){camp.coachRole=role;saveCamp();}else scrimmageCoachRole=role;
- if(role==='qb'&&initialCoachPass&&s[0]!==initialCoachPass.name){
+ if(role==='qb'&&initialCoachPass&&(s[0]!==initialCoachPass.name||calledRun||aud||passStyle!=='standard'||Object.keys(hot).length)){
   settlePreShift();s[0]=initialCoachPass.name;s[6]=structuredClone(initialCoachPass.routes);hot={};calledRun=null;passStyle='standard';aud=0;
   resetMotionHome();buildSim();header();draw();
  }
@@ -4568,7 +4570,7 @@ function refreshReceiverSelection(){
  $('vphaselabel').textContent=pick<0?(extended&&side!==0?'SCRAMBLE DRILL · ROLL '+(side<0?'LEFT':'RIGHT'):'READ THE DEFENSE'):'CHOOSE PASS TYPE · LIVE';
 }
 function releaseSelected(type){
- if(physicsPending||phase!=='live'||pick<0||!['bullet','touch','lob'].includes(type))return;
+ if(manualQBLocked()||physicsPending||phase!=='live'||pick<0||!['bullet','touch','lob'].includes(type))return;
  sync();if(pocketClosed())return closePocket();
  if(!availableReceiver(pick,t)){pick=-1;refreshReceiverSelection();msg('Receiver unavailable. Select another target.');return;}
  cancelAnimationFrame(raf);release=t;phase='choose';throwBall(type);
@@ -4585,6 +4587,7 @@ function syncLiveThrowAway(){
  if(button)syncRolloutThrowAway(button,qb(t).x);
 }
 function liveControls(){
+ if(pendingRunMesh){targets(false);adjustButtons([]);actions([]);$('vphaselabel').textContent='Watch the snap and exchange';return;}
  if(coachAutoQB()){targets(false);adjustButtons([]);actions([]);$('vphaselabel').textContent='Watch the AI quarterback';return;}targets(true);if(directThrowMode()){adjustButtons(['bullet','touch','lob'].map(type=>[type.toUpperCase(),()=>releaseSelected(type)]));for(let b of $('vadjust').children)b.dataset.trajectory=b.textContent.toLowerCase();actions([['EXTEND PLAY',()=>extend(null)],['SCRAMBLE',run],['THROW AWAY',away]]);$('vactions').children[0].disabled=extended;refreshReceiverSelection();return;}if(focusPlay()){
  const rolling=extended&&side!==0;
  adjustButtons([]);
@@ -4606,10 +4609,10 @@ function liveControls(){
  }
  if(directThrowMode()){for(let b of $('vadjust').children){let type=b.textContent.toLowerCase();if(['bullet','touch','lob'].includes(type))b.dataset.trajectory=type;}refreshReceiverSelection();}
 }
-function look(dir){if(physicsPending||phase!=='live')return;if(pocketClosed())return closePocket();eyes.push({at:t,side:dir});let frozen=t;rebuildLive(frozen,()=>msg('Looking '+(dir<0?'left':'right')+' — safeties react with a delay.'));}
+function look(dir){if(manualQBLocked()||physicsPending||phase!=='live')return;if(pocketClosed())return closePocket();eyes.push({at:t,side:dir});let frozen=t;rebuildLive(frozen,()=>msg('Looking '+(dir<0?'left':'right')+' — safeties react with a delay.'));}
 function snap(){if(phase!=='pre'||eliteMode()&&eliteState.start===null)return;if(protection.extra>=1&&!canProtect(4)||protection.extra>=2&&!canProtect(2)){msg('Protection requires RB / TE near the formation. Adjust protection or alignment.');return}if(motionLog.length&&!settledLegal(s[6].map(a=>a[0]))){msg('Formation must be set with two eligible ends before the snap.');return;}window.PGPerf?.markSnap(performance.now());settlePreShift();$('vgamesettings').open=false;lockedBenchmark=null;benchmarkSnapshot={sim,limit,contactTime,eyes:eyes.slice(),extended,ex,side};startReferenceRequest();if(pendingHistoricalKey)usedScripts.add(pendingHistoricalKey);snapLiveRate=1;phase='live';$('vscouting').hidden=true;$('vseason').disabled=true;document.querySelectorAll('#pg5 .setup select').forEach(x=>x.disabled=true);pick=-1;clearPlayFeedback();unlockArcadeAudio();arcadeCue('snap');msg(eliteMode()?'Select your receiver, then the throw type. The rush keeps coming.':'Read the coverage. Tap a receiver to freeze the play, then choose your throw.');liveControls();t=0;resetPlaybackClock();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);}function sync(){t=advancePlayback(performance.now());}
 function extend(dir){
- if(physicsPending||phase!=='live'||pendingRunMesh||extended||![-1,0,1,null].includes(dir))return;
+ if(manualQBLocked()||physicsPending||phase!=='live'||pendingRunMesh||extended||![-1,0,1,null].includes(dir))return;
  if(pocketClosed())return closePocket();
  if(dir!==0&&!scenarioInfo?.tracking&&!calledRun&&passStyle==='standard')scenarioInfo={...scenarioInfo,playerRollout:true};
  if(dir===null)dir=pocketEscapeDirection(qb(t),frameAt(t),true,frameAt(Math.max(0,t-.12)));
@@ -4618,7 +4621,7 @@ function extend(dir){
  liveControls();});
 }
 function choose(i){
- if(physicsPending||phase!=='live'||pendingRunMesh||!Number.isInteger(i)||i<0||i>=ids.length||isBlocker(i))return;
+ if(manualQBLocked()||physicsPending||phase!=='live'||pendingRunMesh||!Number.isInteger(i)||i<0||i>=ids.length||isBlocker(i))return;
  // Lock to the last rendered frame, not an unseen fractional step.
  if(pocketClosed())return closePocket();
  if(helmet&&!hits.some(h=>h.i===i)){msg('Turn your helmet toward a visible receiver.');return;}
@@ -5053,7 +5056,7 @@ function runInterception(e){
 function visualQB(time){let e=phase==='film'||phase==='post'||phase==='done'?record:flight;if(e?.result==='HANDOFF')return qb(Math.min(time,e.catchAt));if(e?.result==='INTERCEPTION'&&e.runFrames&&time>=e.catchAt){let n=cl((time-e.catchAt)/DT,0,e.runFrames.length-1),j=Math.floor(n),a=e.runFrames[j].qb||qb(e.catchAt),b=e.runFrames[Math.min(j+1,e.runFrames.length-1)].qb||a;return P(mix(a.x,b.x,n-j),mix(a.z,b.z,n-j))}return e?.i<0&&e.runFrames&&time>=e.catchAt?sampleRunner(e,time):qb(time)}
 function visualFrame(time){let e=phase==='film'||phase==='post'||phase==='done'?record:flight;if(e?.runFrames&&time>=e.catchAt){let n=cl((time-e.catchAt)/DT,0,e.runFrames.length-1),j=Math.floor(n);return interpolateFrame(e.runFrames[j],e.runFrames[Math.min(j+1,e.runFrames.length-1)],n-j)}return e?.i>=0&&time>=e.release?flightSample(e,time):frameAt(time)}
 
-function throwBall(type){if(physicsPending||phase!=='choose'||calledRun?.option)return;clearPlayFeedback();unlockArcadeAudio();arcadeCue('throw');let chosen=evaluate(pick,type,release),event={...chosen};delete event.height;startPhysicsAction('pass',event,()=>resolvePassFlight({...chosen}),result=>{flight={...result,height:chosen.height};phase='flight';t=release;resetPlaybackClock();targets(false);adjustButtons([]);msg('<b>'+type.toUpperCase()+' pass in flight...</b>');actions([]);prepareContinuation(flight);resumePlayback();});}function sack(){t=Math.min(t,limit);finish({i:-1,result:'SACK',gain:-Math.round(Math.abs(qb(t).z)),score:0,end:t,deadReason:'SACK'});}function run(){if(physicsPending||phase!=='live'||pendingRunMesh)return;if(pocketClosed())return closePocket();let at=t;startRunPhysics({i:-1,result:'SCRAMBLE',gain:0,score:0,end:at},true); }function meshTime(at){for(let j=Math.ceil(Math.max(.35,at)/DT);j*DT<=Math.min(.85,limit);j++){let v=j*DT;if(dist(frameAt(v).rx[4],qb(v))<=1.25)return v}return null}function handoff(){if(physicsPending||phase!=='live'||pendingRunMesh||passStyle!=='rpo')return;sync();if(t>.85||extended){msg('Mesh window closed. Continue your passing read.');return}if(pocketClosed())return closePocket();let at=meshTime(t);if(at===null){msg('No reachable handoff exchange. Keep the ball and make your passing read.');return}queueRunMesh(at,'handoff');}function away(){if(physicsPending||phase!=='live')return;sync();if(pocketClosed())return closePocket();if(!canThrowAway(qb(t).x)){msg('Still inside the tackle box. Extend outside before throwing away, or target an eligible receiver.');return}finish({i:-1,result:'THROW AWAY',gain:0,score:25,end:t,deadReason:'THROW AWAY · DEAD BALL'});}
+function throwBall(type){if(physicsPending||phase!=='choose'||calledRun?.option)return;clearPlayFeedback();unlockArcadeAudio();arcadeCue('throw');let chosen=evaluate(pick,type,release),event={...chosen};delete event.height;startPhysicsAction('pass',event,()=>resolvePassFlight({...chosen}),result=>{flight={...result,height:chosen.height};phase='flight';t=release;resetPlaybackClock();targets(false);adjustButtons([]);msg('<b>'+type.toUpperCase()+' pass in flight...</b>');actions([]);prepareContinuation(flight);resumePlayback();});}function sack(){t=Math.min(t,limit);finish({i:-1,result:'SACK',gain:-Math.round(Math.abs(qb(t).z)),score:0,end:t,deadReason:'SACK'});}function run(){if(manualQBLocked()||physicsPending||phase!=='live'||pendingRunMesh)return;if(pocketClosed())return closePocket();let at=t;startRunPhysics({i:-1,result:'SCRAMBLE',gain:0,score:0,end:at},true); }function meshTime(at){for(let j=Math.ceil(Math.max(.35,at)/DT);j*DT<=Math.min(.85,limit);j++){let v=j*DT;if(dist(frameAt(v).rx[4],qb(v))<=1.25)return v}return null}function handoff(){if(manualQBLocked()||physicsPending||phase!=='live'||pendingRunMesh||passStyle!=='rpo')return;sync();if(t>.85||extended){msg('Mesh window closed. Continue your passing read.');return}if(pocketClosed())return closePocket();let at=meshTime(t);if(at===null){msg('No reachable handoff exchange. Keep the ball and make your passing read.');return}queueRunMesh(at,'handoff');}function away(){if(manualQBLocked()||physicsPending||phase!=='live')return;sync();if(pocketClosed())return closePocket();if(!canThrowAway(qb(t).x)){msg('Still inside the tackle box. Extend outside before throwing away, or target an eligible receiver.');return}finish({i:-1,result:'THROW AWAY',gain:0,score:25,end:t,deadReason:'THROW AWAY · DEAD BALL'});}
 function tick(now){try{if(['live','flight','yac','scramble'].includes(phase))window.PGPerf?.frame(now,phase,performanceBackend());tickFrame(now)}catch(err){recoverGameplay(err)}}
 function recoverGameplay(err){cancelReferenceRequest();cancelPhysicsAction();closeTeachTape();clearPlayFeedback();cancelAnimationFrame(raf);console.error('Pocket General gameplay:',err);phase='error';targets(false);adjustButtons([]);actions([['RETRY SNAP',()=>prep(),true]]);msg('<b>Play interrupted.</b> Retry this snap.');}
 function tickFrame(now){if(physicsPending||phase==='choose')return;if(phase==='pre'&&eliteMode()&&eliteState.start!==null){if(!elitePreTick(now))return;if(preShift&&now-preShift.started>=preShift.duration)settlePreShift(now);draw();raf=requestAnimationFrame(tick);return;}if(phase==='pre'&&preShift){if(now-preShift.started>=preShift.duration){settlePreShift(now);draw();return;}draw();raf=requestAnimationFrame(tick);return;}if(phase==='motion'){motionClock=cl((now-motionBegin)/1000,0,motionDuration);if(motionClock>=motionDuration){finishMotion();return;}draw();raf=requestAnimationFrame(tick);return;}if(phase==='live'||phase==='flight'||phase==='yac'||phase==='scramble'){t=advancePlayback(now);if(phase==='live'&&pendingRunMesh&&t>=pendingRunMesh.at&&pendingRunMesh.at<=limit){playRunMesh();return;}if(phase==='live'&&pocketClosed())return closePocket();if(coachQBStep())return;if(phase==='live'&&Math.abs(qb(t).x)>=26.55){finish({i:-1,result:'SCRAMBLE',gain:Math.round(qb(t).z),score:20,end:t,deadReason:'OUT OF BOUNDS'});return;}if(phase==='flight'&&t>=flight.end){t=flight.end;if(flight.result==='COMPLETE'||flight.result==='INTERCEPTION'){let caught=t;if(flight.result==='COMPLETE'){applyContinuation(flight,'run');playFeedback('CAUGHT','RUN AFTER CATCH','positive');arcadeCue('catch');msg('<b>Catch made!</b> Follow the run to the whistle.')}else{applyContinuation(flight,'return');playFeedback('INTERCEPTION','RETURN IN PROGRESS','negative');arcadeCue('negative');msg('<b>Interception!</b> Follow the return to the whistle.')}phase='yac';t=caught;resetPlaybackClock();}else{return finish(flight);}}if((phase==='yac'||phase==='scramble')&&t>=flight.end){t=flight.end;return finish(flight);}draw();raf=requestAnimationFrame(tick);}else if(phase==='film'&&teachStage>=0&&teachPlaying){t=cl(teachFrom+(now-start)/1000*teachRate,teachFrom,teachTo);draw();updateTapeProgress();if(t<teachTo)raf=requestAnimationFrame(tick);else teachPlaying=false;}else if(phase==='film'&&replay){t=cl((now-start)/1000,0,record.end);filmDraw();if(t<record.end)raf=requestAnimationFrame(tick);else{replay=false;$('vplay').textContent='PLAY REPLAY';}}}
