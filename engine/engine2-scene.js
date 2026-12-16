@@ -43,7 +43,10 @@
   if(spot+need<100)line(-edge,need,edge,need,'#f5d573',2);
  }
  function paintPlayers(ctx,timeline,pose,motion,w,h,camera,locomotion=null){
-  for(let i=0;i<timeline.entities.length;i++){
+  // Painter order: farthest downfield first, foreground players on top.
+  // Both Canvas and GPU sprite paths use the same stable depth order.
+  const order=Array.from({length:timeline.entities.length},(_,i)=>i).sort((a,b)=>pose[b*2+1]-pose[a*2+1]||a-b);
+  for(const i of order){
    const e=timeline.entities[i],j=i*2,p=project(pose[j],pose[j+1],w,h,camera);
    if(p.y<-20||p.y>h+20||p.x<-20||p.x>w+20)continue;
    const k=i*8,vx=locomotion?locomotion[k]:motion[j],vz=locomotion?locomotion[k+1]:motion[j+1],speed=locomotion?locomotion[k+2]:Math.hypot(vx,vz),next=project(pose[j]+vx*.08,pose[j+1]+vz*.08,w,h,camera);
