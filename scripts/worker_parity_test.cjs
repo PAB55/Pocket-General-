@@ -60,7 +60,7 @@ function verifyWorker(source,worker,perf){
   let input=JSON.parse(JSON.stringify(base));input.s[5]=scheme;input.scenarioInfo.variant=cases%6;input.seedPlay+=cases;input.passStyle=style;input.campaign=campaign;if(campaign){for(const r of input.RECEIVERS)r[6]={'run-open':{inside:.25,outside:-.15,hold:0},'scramble-open':{inside:-.1,outside:.3,hold:0},'scramble-congested':{inside:.15,outside:-.2,hold:.1}};}input.blockRatings=[.1,-.1,.4,0,-.4];input.opponentPressure=1.15;input.extended=cases%3===0;input.ex=1.05;input.side=cases%2?1:-1;input.eyes=cases%4===0?[{at:.4,side:1}]:[];input.mir=cases%2?1:-1;
   if(scheme==='Cover 0 blitz'){input.scenarioInfo.rush=6;input.s[7]=input.s[7].slice(0,5);}
   if(style==='rpo')input.calledRun={name:'ZONE READ',dir:1,option:true};
-  if(campaign)input.scenarioInfo.defensiveTraits={ru:Array.from({length:input.scenarioInfo.rush},(_,i)=>({rating:60+i*6})),cv:input.s[7].map((_,i)=>({rating:97-i*5}))};
+  if(campaign)input.scenarioInfo.defensiveTraits={ru:Array.from({length:input.scenarioInfo.rush},(_,i)=>({rating:60+i*6})),cv:input.s[7].map((_,i)=>({id:'test-cv-'+i,rating:97-i*5}))};
   if(cases%2){input.preState=reference(input).sim[0];input.preState.cv[0].x+=1.2;}
   const main=reference(input),packed=run.packSimulation(run.calculateSimulation(input)),result=unpack(packed);
   check(result&&JSON.stringify(result)===JSON.stringify(main),'Trajectory parity failed '+scheme+' '+style+' '+campaign);
