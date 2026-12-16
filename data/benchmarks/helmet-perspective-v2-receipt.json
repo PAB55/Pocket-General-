@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "a9965cd34f55ee82e7343b6de90028255ec364c9487e979323adbee3eca7b9f0",
+  "baseline": "afc1d8d5668f1bfbb8b4223d6445a38b24de9876ee7cf9544aa4530c94b616d2",
+  "checks": 42,
+  "canvasCalls": 4673,
+  "physicsParity": {
+    "parityCases": 24,
+    "framesPerCase": 721,
+    "kernelFunctions": 71,
+    "passCases": 72,
+    "runCases": 72,
+    "continuations": 29,
+    "outcomes": {
+      "COMPLETE": 23,
+      "INCOMPLETE": 43,
+      "INTERCEPTION": 6
+    },
+    "workerProtocol": true,
+    "telemetry": true
+  },
+  "defaultGameEqual": true,
+  "scope": "JS geometry, strict mocked Canvas draw calls and physical game tests; no device screenshot or visual frame-rate claim."
+}

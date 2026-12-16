@@ -1,0 +1,22 @@
+{
+  "sourceCommit": "f6d0850dcab2cc30cab428a8906c63e664acb097bb044486b19ba85b48634534",
+  "baseline": "afc1d8d5668f1bfbb8b4223d6445a38b24de9876ee7cf9544aa4530c94b616d2",
+  "checks": 316,
+  "scope": "Synthetic viewport and gesture tests; no device pixels or touch event dispatch.",
+  "physicsParity": {
+    "parityCases": 24,
+    "framesPerCase": 721,
+    "kernelFunctions": 71,
+    "passCases": 72,
+    "runCases": 72,
+    "continuations": 29,
+    "outcomes": {
+      "COMPLETE": 23,
+      "INCOMPLETE": 43,
+      "INTERCEPTION": 6
+    },
+    "workerProtocol": true,
+    "telemetry": true
+  },
+  "defaultGameEqual": true
+}
