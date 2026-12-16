@@ -1,0 +1,34 @@
+{
+  "sourceHead": "34f08959f1fe2ccf06f9645f81d0a0311fbce2505c22458fd51824221ace2ad7",
+  "result": {
+    "checks": 73,
+    "pairedDrives": 24,
+    "changedFootballReceipts": 0,
+    "baseline": {
+      "snaps": 95,
+      "sacks": 0,
+      "picks": 1,
+      "completions": 48,
+      "gain": 484,
+      "points": 0,
+      "escapes": 0,
+      "escapeSacks": 0,
+      "climbs": 0,
+      "rollouts": 0
+    },
+    "escape": {
+      "snaps": 95,
+      "sacks": 0,
+      "picks": 1,
+      "completions": 48,
+      "gain": 484,
+      "points": 0,
+      "escapes": 0,
+      "escapeSacks": 0,
+      "climbs": 0,
+      "rollouts": 0
+    },
+    "scope": "Synthetic weak pass protection stress test; both arms use experimental observed-pressure QB; not a calibrated efficacy claim",
+    "deploy": false
+  }
+}
