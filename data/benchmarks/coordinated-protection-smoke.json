@@ -1,0 +1,32 @@
+{
+  "sourceHead": "bb520bbf6bf13306b2c06d86efdbc11f60a3276c420190ee7ea961ba02932a3b",
+  "result": {
+    "checks": 56,
+    "pairedDrives": 12,
+    "changedFootballReceipts": 6,
+    "baseline": {
+      "snaps": 53,
+      "passes": 45,
+      "sacks": 0,
+      "picks": 1,
+      "completions": 28,
+      "points": 0,
+      "gain": 345,
+      "overloads": 0,
+      "rbTargetsOnOverload": 0
+    },
+    "coordinated": {
+      "snaps": 46,
+      "passes": 39,
+      "sacks": 0,
+      "picks": 1,
+      "completions": 21,
+      "points": 3,
+      "gain": 250,
+      "overloads": 7,
+      "rbTargetsOnOverload": 0
+    },
+    "scope": "Synthetic paired physical drives; default QB read model; experimental protection only; not NFL calibration or independent efficacy proof",
+    "deploy": false
+  }
+}
