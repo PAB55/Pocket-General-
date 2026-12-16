@@ -1,0 +1,42 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const src=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const code=src.slice(src.indexOf('const endZonePaintTiles='),src.indexOf('function drawFieldBrand('));
+const {endZonePaintLayout, endZonePaintTile}=new Function('document',code+';return {endZonePaintLayout,endZonePaintTile}')({
+ createElement:()=>({getContext:()=>new Proxy({measureText:()=>({width:200})},{get:(a,k)=>a[k]||(()=>{})})})
+});
+for(const los of [1,25,50,92,99]){
+ const front=endZonePaintLayout(los,100-los,110-los),back=endZonePaintLayout(los,-10-los,-los);
+ assert.equal(front.length,2);assert.equal(back.length,2);
+ assert.deepEqual(front.map(a=>a.kind),['POCKET','GENERAL']);
+ assert(front.every(p=>p.w>0&&p.h<0&&p.z===105-los));
+ assert(back.every(p=>p.w<0&&p.h>0&&p.z===-5-los));
+ for(const p of [...front,...back]){
+  assert(Math.abs(p.x)+Math.abs(p.w)/2<80/3);
+  assert(Math.abs(p.h)/2<5);
+  const tile=endZonePaintTile(p.kind),hd=endZonePaintTile(p.kind,true);
+  assert(tile.width<=124&&tile.height<=124);
+  assert.equal(hd.width,3*tile.width);assert.equal(hd.height,3*tile.height);
+  assert.equal(endZonePaintTile(p.kind),tile);
+ }
+ assert.deepEqual(endZonePaintLayout(los,5-los,95-los),[]);
+}
+assert.equal(endZonePaintLayout(90,17,18).length,2); // Partially visible crop
+assert.equal(endZonePaintLayout(90,19,20).length,0);
+assert(src.includes('drawEndZonePaint(ctx,los,low,high);'));
+console.log('Both end zones, paint orientation, dimensions, partial crops and 4K / WebGL textures passed.');
+const teamBlock=src.slice(src.indexOf('const TEAM_ART='),src.indexOf('function uniformVisual('));
+const themed=new Function('document',teamBlock+'\n'+code+';return {teamVisual,stadiumHomeKey,stadiumPaint,STADIUM_NAMES,endZonePaintLayout};')({});
+assert.equal(Object.keys(themed.STADIUM_NAMES).length,32);
+for(const [key,names] of Object.entries(themed.STADIUM_NAMES)){
+ const t=themed.stadiumPaint(key);
+ assert.equal(t.key,key);assert.match(t.fill,/^#[a-f0-9]{6}$/);
+ assert.equal(themed.endZonePaintLayout(92,8,18,t)[0].kind,names[1]);
+ assert.equal(themed.endZonePaintLayout(8,-18,-8,t)[0].kind,names[0]);
+}
+assert.equal(themed.stadiumHomeKey({season:2026,id:'2026_01_NE_BUF:1'},{off:'NE',def:'BUF'},null,'daily'),'BUF');
+assert.equal(themed.stadiumHomeKey({season:2026,id:'2026_01_NE_BUF:1'},{off:'ARI',def:'BUF'},null,'daily'),'');
+assert.equal(themed.stadiumHomeKey({}, {off:'BUF',def:'PHI'},['BUF','PHI'],'dynasty',true),'PHI');
+assert.equal(themed.stadiumHomeKey({}, {off:'BUF',def:'PHI'},null,'dynasty',true),'');
+assert.equal(themed.stadiumHomeKey({}, {off:'BUF',def:'PHI'},null,'cover2practice'),'');
+console.log('32 team palettes, home/away resolution, and neutral fallback passed.');

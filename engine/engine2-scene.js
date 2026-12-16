@@ -9,8 +9,8 @@
   return {top:low+depth,depth,spot};
  }
  function project(x,z,w,h,camera){
-  const u=(camera.top-z)/camera.depth,den=1-.32*u;
-  return {x:w/2+x*((w-4)/(160/3))*.70/den,y:h*.68*u/den,scale:.68/den};
+  const u=(camera.top-z)/camera.depth,den=1-.32*u,v=.68*u/den;
+  return {x:w/2+x*((w-4)/(160/3))*(.83+.17*v),y:h*v,scale:.68/den};
  }
  function sampleMotion(timeline,time,pose,prior,next,out){
   const lo=Math.max(0,time-.05),hi=Math.min(timeline.limit,time+.05);
