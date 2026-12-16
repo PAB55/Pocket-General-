@@ -1,0 +1,10 @@
+# Engine 2.0 run replay
+Open `engine2.html` from a local HTTP server. Choose **Designed handoff**, pick a concept and direction, then **Build snap**. Replay or scrub the same snap in Canvas and WebGL. Four concepts are available: Inside Zone, Outside Zone, Power and Counter.
+
+The V3 receipt exports existing worker output. The QB owns the ball until the handoff; after that the ball follows the running back. Gold links mark active modeled blocks. Mint marks a change in the runner's chosen lane, not a guarantee that the cut worked. Red marks a recorded tackle. Green contact marks a broken tackle. The terminal readout reports net gain, broken tackles and forward yards after the first recorded tackle attempt, when there was one; it is not an NFL charted yards-after-contact statistic.
+
+The run/scrimmage resolver determines the outcome before playback. Visual observations do not change scoring, player movement, contact thresholds, or random draws. The V1 pocket and V2 pass contracts remain available. This is still a lab: no live engine integration, skeletal contact animation, or native iPhone performance qualification.
+
+Local regression: `node scripts/engine2_run_timeline_test.cjs` compares rendered handoffs with the worker's normal run job and checks both directions, the handoff, actual player and ball positions, contact events, breakaways, touchdowns, a failed mesh and deterministic scrubbing.
+
+Player contact poses are sampled at the current replay timestamp. Engaged players turn toward the recorded opponent, brace their feet, and reach into the block. A defender who misses a tackle recoils; the terminal tackle pose remains visible at the end of the run. Use **Contact guides** to hide the diagram marks without changing the poses or the replay. These are schematic poses, not additional simulation frames or skeletal animation.

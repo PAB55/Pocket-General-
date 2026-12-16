@@ -692,15 +692,15 @@ function resolvePassFlight(e,forecast=false){
  return e;
 }
 function visibleBall(e,elapsed){if(e.deflection&&elapsed>=e.deflection.at){let d=e.deflection,u=elapsed-d.at;return {p:P(d.point.x+(e.target.x-e.from.x)/e.travel*u*.22,d.point.z+(e.target.z-e.from.z)/e.travel*u*.22),height:Math.max(0,d.height-2*u-12*u*u)}}return {p:ballAt(e,elapsed),height:e.height(elapsed)}}
-function tackleContact(carrier,defenders,contact,dt,screened=null,runContext=null,tacklers=null){
- let wrapped=false;const mark=i=>{wrapped=true;if(tacklers&&!tacklers.includes(i))tacklers.push(i);};
+function tackleContact(carrier,defenders,contact,dt,screened=null,runContext=null,tacklers=null,observe=null){
+ let wrapped=false;const mark=i=>{wrapped=true;if(observe)observe('tackle',i);if(tacklers&&!tacklers.includes(i))tacklers.push(i);};
  defenders.forEach((d,i)=>{
   let dx=d.x-carrier.x,dz=d.z-carrier.z,distance=Math.hypot(dx,dz),speed=Math.hypot(carrier.vx,carrier.vz);if(screened?.has(i)&&distance>.55){contact[i]=Math.max(0,contact[i]-dt*2);return;}let alignment=speed>.1&&distance>.01?(carrier.vx*dx+carrier.vz*dz)/(speed*distance):0;
   // A square-up tackle in front is harder to escape than a glancing reach from behind.
   let relative=Math.hypot(carrier.vx-d.vx,carrier.vz-d.vz),radius=(alignment>.25?1.30:1.06)+(difficulty>1.05&&runContext?.designed&&carrier.z>=0?.18:0);
   if(distance<radius){let rate=alignment>.25?1.6:alignment<-.25?.88:1.15;rate*=cl(1.12-relative*.045,.68,1.12);contact[i]+=dt*rate}
   else contact[i]=Math.max(0,contact[i]-dt*2.5);
-  let threshold=alignment>.25?(difficulty>1.05?.085:.115):alignment<-.25?.145:.115;if(runContext&&contact[i]>=threshold){let attempt=runContext.attempts[i]||0;if((runContext.cooldown[i]||0)>runContext.time){contact[i]=0;return;}let glancing=alignment<.15,burst=cl((speed-5)/4,0,1),relativeSpeed=cl(relative/7,0,1),chance=cl(.025+(glancing?.09:.015)+burst*.055+relativeSpeed*.025+(runContext.power-75)*.002-(distance<.55?.07:0),.01,.24);runContext.attempts[i]=attempt+1;if(noise(3281+i*157+attempt*31)<chance){runContext.cooldown[i]=runContext.time+.38;runContext.broken++;contact[i]=0;carrier.vx*=.83;carrier.vz*=.83;d.vx*=.25;d.vz*=.25;return;}mark(i);}else if(!runContext&&(contact[i]>=(difficulty>1.05?.085:.115)||distance<.48))mark(i);else if(runContext&&distance<.48&&alignment>.25)mark(i);
+  let threshold=alignment>.25?(difficulty>1.05?.085:.115):alignment<-.25?.145:.115;if(runContext&&contact[i]>=threshold){let attempt=runContext.attempts[i]||0;if((runContext.cooldown[i]||0)>runContext.time){contact[i]=0;return;}let glancing=alignment<.15,burst=cl((speed-5)/4,0,1),relativeSpeed=cl(relative/7,0,1),chance=cl(.025+(glancing?.09:.015)+burst*.055+relativeSpeed*.025+(runContext.power-75)*.002-(distance<.55?.07:0),.01,.24);runContext.attempts[i]=attempt+1;if(noise(3281+i*157+attempt*31)<chance){runContext.cooldown[i]=runContext.time+.38;runContext.broken++;if(observe)observe('broken',i);contact[i]=0;carrier.vx*=.83;carrier.vz*=.83;d.vx*=.25;d.vz*=.25;return;}mark(i);}else if(!runContext&&(contact[i]>=(difficulty>1.05?.085:.115)||distance<.48))mark(i);else if(runContext&&distance<.48&&alignment>.25)mark(i);
  });
  return wrapped;
 }
@@ -725,7 +725,7 @@ function adaptiveRunGap(p,frames,k,concept,rating,previous,profile){
  return P(best.x,best.z);
 }
 function runPlayGrade(gain,hand,reason){let down=decisionState().down,need=s[2],success=gain>=need||(down===1&&gain>=Math.ceil(need*.4))||(down===2&&gain>=Math.ceil(need*.6));if(reason==='SAFETY')return 0;if(gain>=goal())return hand?175:185;let base=hand?62:48,grade=base+gain*(hand?7:8)+(success?35:0)+(gain>=need?20:0)-(down>=3&&gain<need?35:0);return cl(Math.round(grade),0,170);}
-function runAfterCatch(e){
+function runAfterCatch(e,renderTrace=null){
  let hand=e.result==='HANDOFF',designed=e.result==='QB RUN',concept=(hand||designed)&&typeof calledRun!=='undefined'?calledRun:null,carrier=hand?4:e.i,isQB=e.i<0&&!hand,base=copyFrame(isQB||hand?frameAt(e.end):flightSample(e,e.end)),origin=isQB?qb(e.end):base.rx[carrier],p={...origin,vx:0,vz:0},oldAt=Math.max(isQB||hand?0:e.release,e.end-.1),old=isQB||hand?frameAt(oldAt):flightSample(e,oldAt),prev=isQB?qb(oldAt):old.rx[carrier],dt=Math.max(DT,e.end-oldAt),speed=isQB?(concept?.sneak?3.8:cl(PROFILES[selectedQB][6]*1.12,6.7,10.2)):RECEIVERS[carrier][5],acc=isQB?16:13,catchZ=p.z,catchAt=e.end;
  let ds=base.cv.concat(base.ru).map((d,i)=>{let oldD=old.cv.concat(old.ru)[i],max=i<base.cv.length?10:8;return {...d,vx:cl((d.x-oldD.x)/dt,-max,max),vz:cl((d.z-oldD.z)/dt,-max,max)}});
  let support=base.rx.concat(base.ol).map((d,i)=>{let before=old.rx.concat(old.ol)[i];return {...d,vx:(d.x-before.x)/dt,vz:(d.z-before.z)/dt}});
@@ -739,7 +739,7 @@ function runAfterCatch(e){
   if(p.z<=-s[3]-9.95){reason='SAFETY';break}
   if(Math.abs(p.x)>=26.55){reason=p.z<-s[3]?'SAFETY':'OUT OF BOUNDS';break}
   let near=ds.slice().sort((a,b)=>dist(a,p)-dist(b,p))[0];
-  if(runContext)runContext.time=k*DT;if(k>0&&tackleContact(p,ds,contact,DT,screened,runContext,tacklers)){reason=p.z<-s[3]?'SAFETY':'TACKLED';break}
+  if(runContext)runContext.time=k*DT;if(k>0&&tackleContact(p,ds,contact,DT,screened,runContext,tacklers,renderTrace?(kind,i)=>renderTrace.events.push({kind,frame:k,defender:i,x:p.x,z:p.z}):null)){reason=p.z<-s[3]?'SAFETY':'TACKLED';break}
   // Only nearby teammates can engage an approaching defender. One assignment per blocker and defender.
   let assignments=new Map(),covered=new Set(),pairs=[];
   if(hand||isQB){for(let [i,lock] of runLocks){let d=ds[lock.j],b=support[i];if(k*DT>=lock.until||dist(b,d)>((hand||designed)&&k*DT<.35?3.2:2.35)){runLocks.delete(i);runSheds.add(lock.j);continue}assignments.set(i,lock.j);covered.add(lock.j)}}
@@ -753,6 +753,7 @@ function runAfterCatch(e){
 
    let engaged=new Set();for(let [i,j] of assignments){let b=support[i],d=ds[j],gap=dist(b,d);if((hand||isQB)&&(i>=5||((hand||designed)&&i===2)||isQB&&p.z>=0&&b.z>=p.z-1)&&!runSheds.has(j)&&!runLocks.has(i)&&!runHelpers.has(i)&&gap<1.7&&b.z<=d.z+.35&&dist(d,p)>1.35)runLocks.set(i,{j,until:k*DT+(i>=5?.65:.35)+noise(2010+j*17)*(i>=5?1.65:.95)});if(((hand||isQB)&&runLocks.get(i)?.j===j||gap<1.1)&&dist(d,p)>1.05)engaged.add(j)}
   screened=new Set([...engaged].filter(j=>[...assignments].some(([i,d])=>d===j&&dist(support[i],ds[j])<1.7&&dist(support[i],p)<dist(ds[j],p)&&lane(support[i],p,ds[j])<.85)));
+  if(renderTrace)renderTrace.blocks[k]=[...assignments].filter(([i,j])=>engaged.has(j)&&dist(support[i],ds[j])<1.7);
   // Sample each individual block in the actual run, not from the final gain.
   if((hand||designed)&&p.z<=3&&k*DT<=2.5)for(const [i,j] of assignments){
    if(i===carrier||i<5&&i!==2||!support[i]||!ds[j])continue;
@@ -778,7 +779,7 @@ function runAfterCatch(e){
   if(adaptiveRun&&p.z<0&&k*DT>=Math.max(concept.delay||0,concept.stretch?.20:concept.name==='COUNTER'?.12:0)&&!(Math.abs(p.x)>24.7&&dist(near,p)<2.4)){
    target=adaptiveRunGap(p,frames,k,concept,runVision,runTarget,RECEIVERS[carrier][6]);
   }
-  if(concept?.sneak)target=P(concept.dir*.55,p.z+2);if(!runTarget||k*DT>=nextCut||dist(p,runTarget)<1.3||concept?.delay&&k*DT>=concept.delay&&(k-1)*DT<concept.delay){if(!isQB){const kind=hand?(p.z<0?'gap':'run'):'yac',context=kind+(dist(near,p)<3.5?'-congested':'-open');if(learnedCuts.length&&!Number.isInteger(learnedCuts.at(-1).end))learnedCuts.at(-1).end=k;if(kind!=='run'&&!learnedCuts.some(r=>r.context===context)&&!(hand&&concept?.delay&&k*DT<concept.delay)&&!(hand&&concept?.sneak)&&!(hand&&concept?.stretch&&k*DT<.20)&&!(Math.abs(p.x)>24.7&&dist(near,p)<2.4)){const delta=Math.abs(target.x)-Math.abs(p.x);learnedCuts.push({context,action:delta>.8?'outside':delta<-.8?'inside':'hold',start:k});}}runTarget=target;nextCut=k*DT+(adaptiveRun&&p.z<0?cl(.30-(runVision-55)*.0025,.19,.30):hand&&p.z<0?.18:hand||isQB?.31:.22)+noise(2400+Math.floor(k/5)*19)*.12;}move(p,runTarget,speed,acc,Math.min(6,speed*.7),27,-s[3]-10,goal()+8);
+  if(concept?.sneak)target=P(concept.dir*.55,p.z+2);if(!runTarget||k*DT>=nextCut||dist(p,runTarget)<1.3||concept?.delay&&k*DT>=concept.delay&&(k-1)*DT<concept.delay){if(!isQB){const kind=hand?(p.z<0?'gap':'run'):'yac',context=kind+(dist(near,p)<3.5?'-congested':'-open');if(learnedCuts.length&&!Number.isInteger(learnedCuts.at(-1).end))learnedCuts.at(-1).end=k;if(kind!=='run'&&!learnedCuts.some(r=>r.context===context)&&!(hand&&concept?.delay&&k*DT<concept.delay)&&!(hand&&concept?.sneak)&&!(hand&&concept?.stretch&&k*DT<.20)&&!(Math.abs(p.x)>24.7&&dist(near,p)<2.4)){const delta=Math.abs(target.x)-Math.abs(p.x);learnedCuts.push({context,action:delta>.8?'outside':delta<-.8?'inside':'hold',start:k});}}if(renderTrace&&runTarget&&Math.abs(runTarget.x-target.x)>=2)renderTrace.events.push({kind:'cut',frame:k,x:p.x,z:p.z,targetX:target.x,targetZ:target.z});runTarget=target;nextCut=k*DT+(adaptiveRun&&p.z<0?cl(.30-(runVision-55)*.0025,.19,.30):hand&&p.z<0?.18:hand||isQB?.31:.22)+noise(2400+Math.floor(k/5)*19)*.12;}move(p,runTarget,speed,acc,Math.min(6,speed*.7),27,-s[3]-10,goal()+8);
   ds.forEach((d,i)=>{let lead=cl(dist(d,p)/Math.max(8,speed)*(difficulty>1.05?1.02:.72),.06,1.05),deep=i<base.cv.length&&deepRole(s[5],i,base.cv.length),wide=i<base.cv.length&&Math.abs(base.cv[i].x)>14,max=i<base.cv.length?(difficulty>1.05?10.5:10.0):8.0;if(runContext){max=i<base.cv.length?(deep||wide?10.4:9.75):8.0;max*=.92+noise(3261+i*29)*.16;}if(runContext&&(runContext.cooldown[i]||0)>k*DT){move(d,P(d.x+d.vx*.12,d.z+d.vz*.12),max*.35,8,0,26.65,-s[3]-10,goal()+8);return;}
    let lock=(hand||isQB)?[...runLocks].find(([b,l])=>l.j===i):null;if(lock&&engaged.has(i)){let b=support[lock[0]],side=Math.sign(d.x-b.x)||Math.sign(d.x-p.x)||1;move(d,P(b.x+side*.85,b.z+.9),max*((hand||designed)?.32:.46),10,0,26.65,-s[3]-10,goal()+8)}else {let ahead=d.z>p.z+2&&i<base.cv.length,aim=P(p.x+p.vx*lead,p.z+p.vz*lead);if(runContext&&k>6&&d.z<p.z-1){let j=Math.max(0,k-6),seen=frames[j].runner;aim.x=mix(aim.x,seen.x+p.vx*lead,.22);aim.z=mix(aim.z,seen.z+p.vz*lead,.22);}if(runContext&&isQB&&!designed){let read=.18+noise(3273+i*37)*.34+(deep?1.12:.72)+(man()?.55:0),backTurn=man()&&i<5&&d.vz>2&&d.z>p.z+4;let unaware=i<base.cv.length&&(k*DT<read||backTurn&&p.z<1&&k*DT<read+.55);if(unaware){let original=frameAt(Math.min(12,catchAt+k*DT)).cv[i];move(d,original,max*.90,15,1,26.65,-s[3]-10,goal()+8);return;}}if(hand||designed){let read=i<base.cv.length?.18+noise(2451+i*43)*.24+(deep?.18:wide?.08:0):.06+noise(2451+i*43)*.15;if(k*DT<read){let original=i<base.cv.length?base.cv[i]:base.ru[i-base.cv.length];aim=P(original.x+cl(d.vx*.10,-1,1),Math.max(original.z-.6,d.z-.5));move(d,aim,max*.65,14,0,26.65,-s[3]-10,goal()+8);return;}}if(ahead&&difficulty>=.95&&!(difficulty>1.05&&(hand||designed))){aim.z=Math.max(aim.z,p.z+Math.min(3,(d.z-p.z)*.5));aim.x=cl(aim.x,-25.8,25.8);}if(runContext&&i<base.cv.length&&!deep&&Math.abs(d.x-p.x)>6&&d.z>p.z&&!(difficulty>1.05&&(hand||designed)&&p.z>=0)){aim.x+=Math.sign(d.x-p.x)*Math.min(1.8,Math.abs(d.x-p.x)*.18);}if(concept&&i<base.cv.length&&!deep&&k*DT<.65&&p.z<1&&d.z>0){let fit=concept.dir*(concept.stretch?7.0:concept.gap),leverage=cl((d.x-fit)*.28,-3,3);aim.x=mix(aim.x,fit+leverage,.45);aim.z=Math.max(aim.z,1.0);}if(adaptiveRun&&i<base.cv.length&&!deep&&!engaged.has(i)&&scenarioInfo.defensiveTraits?.cv?.[i]?.position==='LB'){
     const raw=scenarioInfo.defensiveTraits.cv[i].runRecognition??scenarioInfo.defensiveTraits.cv[i].rating,rating=cl(Number.isFinite(raw)?raw:75,55,99),lag=cl(.34-(rating-55)*.0045,.14,.34),idx=Math.max(0,k-Math.ceil(lag/DT)),prevIdx=Math.max(0,idx-Math.ceil(.12/DT)),seen=frames[idx].runner,older=frames[prevIdx].runner,span=Math.max(DT,(idx-prevIdx)*DT);
@@ -1177,12 +1178,74 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
   return {release:at,available:true,contactTime,limit,candidates};
  }
  if(job?.kind==='agent-snap')return agentSnap(job.policy,job.timing??null,job.readModel??null,job.diagnostics===true,job.learningTrace===true,job.releaseModel??null,job.escapeModel??null);
- if(job?.kind==='agent-run'){
+ function resolveDesignedHandoff(renderTrace=null){
   if(!calledRun||passStyle!=='rpo')throw Error('Run concept and mesh required');
   buildSim();let at=null;for(let j=Math.ceil(.35/DT);j*DT<=Math.min(.85,limit);j++){if(dist(frameAt(j*DT).rx[4],qb(j*DT))<=1.25){at=j*DT;break;}}
-  let e=at===null?{i:-1,result:'SACK',gain:Math.round(qb(Math.min(.85,limit)).z),end:Math.min(.85,limit),failedMesh:true}:runAfterCatch({i:-1,result:'HANDOFF',gain:0,score:0,end:at});
-  const state=decisionState();normalizeSack(e,state.spot);const ep=calculateEPA(e,state,null);
+  let e=at===null?{i:-1,result:'SACK',gain:Math.round(qb(Math.min(.85,limit)).z),end:Math.min(.85,limit),failedMesh:true}:runAfterCatch({i:-1,result:'HANDOFF',gain:0,score:0,end:at},renderTrace);
+  const state=decisionState();normalizeSack(e,state.spot);return e;
+ }
+ if(job?.kind==='agent-run'){
+  const e=resolveDesignedHandoff(),state=decisionState(),ep=calculateEPA(e,state,null);
   return {...(input.offensiveLearning?{offensiveEvidence:physicalOffenseEvidence(e)}:{}),...(job.learningTrace===true?{learningTrace:{i:e.i,result:e.result,release:null,end:e.end,runFrames:e.runFrames??null,learnedCuts:e.learnedCuts??null,runBlockSamples:e.runBlockSamples??null}}:{}),policy:calledRun.name,result:e.result,gain:e.gain,epa:ep?.value??0,epaMethod:ep?.method??null,conversion:e.result==='HANDOFF'&&e.gain>=state.need,td:e.result==='HANDOFF'&&e.gain+state.spot>=100,failedMesh:!!e.failedMesh,blocks:e.runBlockSamples?.length||0,playerRoleEvidence:physicalDefenseEvidence(e),end:e.end,deadReason:e.deadReason??null};
+ }
+ // The isolated lab exports the same designed handoff as agent-run, plus observational events.
+ if(job?.kind==='render-run-timeline'){
+  if(scenarioInfo?.tracking)throw Error('Tracked run replay not supported');
+  const trace={blocks:[],events:[]},e=resolveDesignedHandoff(trace),initial=sim[0],mesh=e.catchAt??null;
+  const entities=[{id:'QB',team:'offense',role:'QB'},...ids.map(id=>({id,team:'offense',role:id})),...initial.ol.map((_,i)=>({id:'OL'+i,team:'offense',role:'OL'})),...initial.ru.map((_,i)=>({id:'RU'+i,team:'defense',role:'RUSH'})),...initial.cv.map((_,i)=>({id:'CV'+i,team:'defense',role:'COVER'}))];
+  const defense=i=>i<initial.cv.length?11+initial.ru.length+i:11+i-initial.cv.length;
+  const terminal=e.end,count=Math.ceil(terminal/DT)+1,positions=new Float32Array(count*44),ball=new Float32Array(count*3);
+  for(let j=0;j<count;j++){
+   const time=Math.min(terminal,j*DT),after=mesh!==null&&time>=mesh-1e-9;
+   const frame=after?e.runFrames[Math.min(e.runFrames.length-1,Math.max(0,Math.round((time-mesh)/DT)))]:frameAt(time);
+   const q=qb(after?mesh:time),players=[q,...frame.rx,...frame.ol,...frame.ru,...frame.cv],b=after?frame.runner:q;
+   let offset=j*44;for(const p of players){positions[offset++]=p.x;positions[offset++]=p.z;}
+   ball.set([b.x,b.z,after?1.2:2.15],j*3);
+  }
+  const blocks=trace.blocks.map(row=>row.map(([i,j])=>[1+i,defense(j)]));
+  const events=trace.events.map(({frame,defender,...event})=>({...event,at:mesh+frame*DT,...(defender===undefined?{}:{defender:defense(defender)})}));
+  const firstContact=events.find(e=>e.kind==='tackle'||e.kind==='broken');
+  const yardsAfterAttempt=firstContact?Math.max(0,Math.round(e.runFrames.at(-1).runner.z-firstContact.z)):null;
+  return {version:3,hz:60,spot:s[3],limit:terminal,entities,positions,ball,play:{mesh,result:e.result,owner:mesh===null?0:5,reason:e.deadReason||(e.failedMesh?'NO HANDOFF':e.result),gain:e.gain,concept:calledRun.name,direction:calledRun.dir,brokenTackles:e.brokenTackles??0,yardsAfterAttempt},blocks,events};
+ }
+ // Opt-in completed play export. Resolve the actual throw once, then replay recorded frames.
+ if(job?.kind==='render-pass-timeline'){
+  if(!Number.isInteger(job.receiver)||job.receiver<0||job.receiver>=5||!['bullet','touch','lob'].includes(job.type)||!Number.isInteger(job.releaseTick)||job.releaseTick<30||job.releaseTick>480||calledRun||scenarioInfo?.tracking)throw Error('Invalid replay pass request');
+  buildSim();
+  const at=job.releaseTick*DT,initial=sim[0],entities=[{id:'QB',team:'offense',role:'QB'},...ids.map(id=>({id,team:'offense',role:id})),...initial.ol.map((_,i)=>({id:'OL'+i,team:'offense',role:'OL'})),...initial.ru.map((_,i)=>({id:'RU'+i,team:'defense',role:'RUSH'})),...initial.cv.map((_,i)=>({id:'CV'+i,team:'defense',role:'COVER'}))];
+  let e=null,release=null,arrival=null,owner=0,terminal=limit,result=contactTime===null?'PLAY DEAD':'SACK',reason=result,gain=contactTime===null?0:Math.round(qb(limit).z);
+  if(at<limit&&availableReceiver(job.receiver,at)){
+   const i=job.receiver,type=job.type,from=qb(at),aim=leadThrow(from,type,at,time=>route(i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);
+   e=resolvePassFlight({i,type,release:at,from,...aim,pressure:pocketSpace(at),reactions:passReactions(at,aim.travel,aim.target),gain:0});
+   release=at;arrival=e.end;
+   if(e.result==='COMPLETE'){owner=1+i;runAfterCatch(e);}
+   else if(e.result==='INTERCEPTION'){owner=e.pickDef<initial.cv.length?11+initial.ru.length+e.pickDef:11+e.pickDef-initial.cv.length;runInterception(e);}
+   else owner=-1;
+   terminal=e.end;result=e.result;reason=e.deadReason;gain=e.gain;
+  }else if(at<limit){throw Error('Receiver unavailable at release');}
+  const count=Math.ceil(terminal/DT)+1,positions=new Float32Array(count*44),ball=new Float32Array(count*3);
+  for(let j=0;j<count;j++){
+   const time=Math.min(terminal,j*DT);let frame=frameAt(time),q=qb(time);
+   if(e&&time>=release){
+    if(e.runFrames&&time>=arrival-1e-9){const k=Math.min(e.runFrames.length-1,Math.max(0,Math.round((time-arrival)/DT)));frame=e.runFrames[k];q=frame.qb||qb(arrival);}
+    else{frame=flightSample(e,time);q=qb(Math.min(time,arrival));}
+   }
+   const players=[q,...frame.rx,...frame.ol,...frame.ru,...frame.cv];let offset=j*44;for(const p of players){positions[offset++]=p.x;positions[offset++]=p.z;}
+   let b,h;
+   if(release===null||time<release){b=q;h=2.15;}
+   else if(owner>=0&&time>=arrival-1e-9){b=players[owner];h=1.2;}
+   else{const visual=visibleBall(e,Math.max(0,time-release));b=visual.p;h=visual.height;}
+   ball.set([b.x,b.z,h],j*3);
+  }
+  return {version:2,hz:60,spot:s[3],limit:terminal,contactTime,entities,positions,ball,play:{release,arrival,owner,result,reason,gain,returnYards:e?.returnYards??null,receiver:job.receiver,type:job.type}};
+ }
+ // Explicit renderer-neutral read-only export. The normal worker protocol is unchanged.
+ if(job?.kind==='render-timeline'){
+  buildSim();
+  const count=Math.min(sim.length,Math.ceil(limit/DT)+1),entities=[{id:'QB',team:'offense',role:'QB'},...['X','H','Y','Z','RB'].map(id=>({id,team:'offense',role:id})),...sim[0].ol.map((_,i)=>({id:'OL'+i,team:'offense',role:'OL'})),...sim[0].ru.map((_,i)=>({id:'RU'+i,team:'defense',role:'RUSH'})),...sim[0].cv.map((_,i)=>({id:'CV'+i,team:'defense',role:'COVER'}))];
+  const positions=new Float32Array(count*entities.length*2);
+  let k=0;for(let j=0;j<count;j++){const f=sim[j];for(const p of [qb(j*DT),...f.rx,...f.ol,...f.ru,...f.cv]){positions[k++]=p.x;positions[k++]=p.z;}}
+  return {version:1,hz:60,spot:s[3],limit,contactTime,entities,positions};
  }
  if(job){
   sim=unpackSimulation(job.timeline);
