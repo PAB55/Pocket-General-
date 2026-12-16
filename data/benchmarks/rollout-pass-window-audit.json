@@ -1,0 +1,1088 @@
+{
+  "source": {
+    "main": "4faa7ac78152f018e16db213d49b443054228e3ee51b96c6e336c5e055a4d3ba",
+    "workerBlob": "7d6dde924abefbe89d014746400e560bd9f18c4379c4d4329a33e113a5a16cfb",
+    "browserBlob": "e132fd2d64dc7a692161f2fe7742d1c827d8200c61683f536549883c2651a8f9",
+    "fixtureBlob": "249f8a3f208a05cb2820c24ce152b28543747cd2390ce825dd21d2916acb1694"
+  },
+  "execution": "JavaScript harness; production source; native Node and browser not executed",
+  "assertions": 2644,
+  "reports": [
+    {
+      "scope": "Synthetic fixed-time paired audit. Forecast thresholds are exploratory, not calibrated NFL probabilities. Opposite direction is diagnostic only; no selection on outcomes. Dead-before-command snaps are counted separately.",
+      "start": 447011,
+      "count": 12,
+      "deadBeforeCommand": 2,
+      "thresholds": {
+        "catchChance": 0.6,
+        "pickRisk": 0.1,
+        "minDepth": 0,
+        "minCatchSeparation": 2
+      },
+      "groups": {
+        "all": {
+          "pocket": {
+            "scheduled": 10,
+            "alive": 9,
+            "viable": 6,
+            "uniqueReceiverOptions": 6,
+            "realizedCompletionsAmongViable": 4,
+            "realizedPicksAmongViable": 0
+          },
+          "rollout": {
+            "scheduled": 10,
+            "alive": 10,
+            "viable": 8,
+            "uniqueReceiverOptions": 16,
+            "realizedCompletionsAmongViable": 6,
+            "realizedPicksAmongViable": 0
+          },
+          "opposite": {
+            "scheduled": 10,
+            "alive": 9,
+            "viable": 9,
+            "uniqueReceiverOptions": 13,
+            "realizedCompletionsAmongViable": 7,
+            "realizedPicksAmongViable": 0
+          }
+        },
+        "blitz": {
+          "pocket": {
+            "scheduled": 1,
+            "alive": 0,
+            "viable": 0,
+            "uniqueReceiverOptions": 0,
+            "realizedCompletionsAmongViable": 0,
+            "realizedPicksAmongViable": 0
+          },
+          "rollout": {
+            "scheduled": 1,
+            "alive": 1,
+            "viable": 1,
+            "uniqueReceiverOptions": 1,
+            "realizedCompletionsAmongViable": 1,
+            "realizedPicksAmongViable": 0
+          },
+          "opposite": {
+            "scheduled": 1,
+            "alive": 0,
+            "viable": 0,
+            "uniqueReceiverOptions": 0,
+            "realizedCompletionsAmongViable": 0,
+            "realizedPicksAmongViable": 0
+          }
+        },
+        "nonBlitz": {
+          "pocket": {
+            "scheduled": 9,
+            "alive": 9,
+            "viable": 6,
+            "uniqueReceiverOptions": 6,
+            "realizedCompletionsAmongViable": 4,
+            "realizedPicksAmongViable": 0
+          },
+          "rollout": {
+            "scheduled": 9,
+            "alive": 9,
+            "viable": 7,
+            "uniqueReceiverOptions": 15,
+            "realizedCompletionsAmongViable": 5,
+            "realizedPicksAmongViable": 0
+          },
+          "opposite": {
+            "scheduled": 9,
+            "alive": 9,
+            "viable": 9,
+            "uniqueReceiverOptions": 13,
+            "realizedCompletionsAmongViable": 7,
+            "realizedPicksAmongViable": 0
+          }
+        }
+      },
+      "rows": [
+        {
+          "seed": 447011,
+          "scheme": "Cover 1",
+          "command": 1.5,
+          "release": 2.1,
+          "side": 1,
+          "pocket": {
+            "alive": true,
+            "options": 0,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.23780271017406931,
+              "pickRisk": 0.00016971428571428568,
+              "depth": 1.9846806502920473,
+              "catchSeparation": 0.7279509887555884,
+              "actual": "INCOMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 0,
+            "best": {
+              "receiver": 2,
+              "type": "lob",
+              "catchChance": 0.4001798242056292,
+              "pickRisk": 0,
+              "depth": 6.523435194361559,
+              "catchSeparation": 2.1128511592614485,
+              "actual": "INCOMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 0,
+              "type": "bullet",
+              "catchChance": 0.6414432362838969,
+              "pickRisk": 0,
+              "depth": 10.7675448823388,
+              "catchSeparation": 3.0915333836085797,
+              "actual": "INCOMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 447013,
+          "scheme": "Cover 3",
+          "command": 2.1,
+          "release": 2.7,
+          "side": -1,
+          "pocket": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7769116541838684,
+              "pickRisk": 0,
+              "depth": 1.9939740990062422,
+              "catchSeparation": 7.935952713326143,
+              "actual": "COMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.6764790036998583,
+              "pickRisk": 0,
+              "depth": 5.288272526152482,
+              "catchSeparation": 4.896178616727292,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 2,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7130946049310957,
+              "pickRisk": 0,
+              "depth": 1.9940446684352944,
+              "catchSeparation": 8.543079068646946,
+              "actual": "COMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 447014,
+          "scheme": "Cover 3",
+          "command": 1.5,
+          "release": 2.1,
+          "side": 1,
+          "pocket": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "lob",
+              "catchChance": 0.7004117125094945,
+              "pickRisk": 0,
+              "depth": 1.9968591806177327,
+              "catchSeparation": 3.8412219676036767,
+              "actual": "COMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 3,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7002813957652952,
+              "pickRisk": 0,
+              "depth": 0.68950272639999,
+              "catchSeparation": 6.803410862336115,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "touch",
+              "catchChance": 0.684202867723332,
+              "pickRisk": 0,
+              "depth": 2.1167507851990788,
+              "catchSeparation": 6.239612436393814,
+              "actual": "COMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 447015,
+          "scheme": "Cover 1",
+          "command": 1.8,
+          "release": 2.4,
+          "side": 1,
+          "pocket": {
+            "alive": true,
+            "options": 0,
+            "best": {
+              "receiver": 1,
+              "type": "bullet",
+              "catchChance": 0.47323573515455175,
+              "pickRisk": 0,
+              "depth": 8.08128797254636,
+              "catchSeparation": 2.004135529404494,
+              "actual": "COMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 0,
+            "best": {
+              "receiver": 4,
+              "type": "touch",
+              "catchChance": 0.4647669556112258,
+              "pickRisk": 0,
+              "depth": 2.006142624190843,
+              "catchSeparation": 2.3863234208942394,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 1,
+              "type": "touch",
+              "catchChance": 0.6854570472123239,
+              "pickRisk": 0,
+              "depth": 4.245328835512314,
+              "catchSeparation": 3.6646370495316845,
+              "actual": "COMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 447017,
+          "scheme": "Cover 3",
+          "command": 1.5,
+          "release": 2.1,
+          "side": 1,
+          "pocket": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7765731364828681,
+              "pickRisk": 0,
+              "depth": 1.9938782032094708,
+              "catchSeparation": 6.443732682307334,
+              "actual": "INCOMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 3,
+            "best": {
+              "receiver": 3,
+              "type": "bullet",
+              "catchChance": 0.6727425313617483,
+              "pickRisk": 0,
+              "depth": 7.439668980423622,
+              "catchSeparation": 5.483297167116497,
+              "actual": "INCOMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 2,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7060319630293435,
+              "pickRisk": 0,
+              "depth": 2.0130701593979925,
+              "catchSeparation": 6.084828638394229,
+              "actual": "INCOMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 447018,
+          "scheme": "Cover 3",
+          "command": 1.8,
+          "release": 2.4,
+          "side": 1,
+          "pocket": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7741828107321455,
+              "pickRisk": 0,
+              "depth": 1.9878984162876114,
+              "catchSeparation": 7.258610618195151,
+              "actual": "COMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 3,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7088833637954228,
+              "pickRisk": 0,
+              "depth": 2.004574246019244,
+              "catchSeparation": 6.915117909994371,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7171709098234718,
+              "pickRisk": 0,
+              "depth": 5.048105567084753,
+              "catchSeparation": 5.130552866758855,
+              "actual": "COMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 447019,
+          "scheme": "Cover 1",
+          "command": 2.1,
+          "release": 2.7,
+          "side": 1,
+          "pocket": {
+            "alive": true,
+            "options": 0,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.31587845079947613,
+              "pickRisk": 0,
+              "depth": 1.9852560222567284,
+              "catchSeparation": 1.1732800856922292,
+              "actual": "INCOMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 3,
+              "type": "bullet",
+              "catchChance": 0.7239724848084339,
+              "pickRisk": 0,
+              "depth": 6.412884552147939,
+              "catchSeparation": 3.9126140847666537,
+              "actual": "INCOMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 1,
+              "type": "bullet",
+              "catchChance": 0.6509873523337006,
+              "pickRisk": 0,
+              "depth": 4.7820623434336405,
+              "catchSeparation": 3.3443695678889527,
+              "actual": "COMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 447020,
+          "scheme": "Cover 0 blitz",
+          "command": 1.5,
+          "release": 2.1,
+          "side": 1,
+          "pocket": {
+            "alive": false,
+            "options": 0,
+            "best": null
+          },
+          "rollout": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 3,
+              "type": "bullet",
+              "catchChance": 0.6222803099077986,
+              "pickRisk": 0,
+              "depth": 22.30883150431262,
+              "catchSeparation": 8.669086377288147,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": false,
+            "options": 0,
+            "best": null
+          }
+        },
+        {
+          "seed": 447021,
+          "scheme": "Cover 3",
+          "command": 1.8,
+          "release": 2.4,
+          "side": -1,
+          "pocket": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "lob",
+              "catchChance": 0.7001448829370326,
+              "pickRisk": 0,
+              "depth": 1.9881243554127457,
+              "catchSeparation": 3.884153835640332,
+              "actual": "INCOMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 2,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7028219025113867,
+              "pickRisk": 0.0001173333333333333,
+              "depth": 4.844630210832715,
+              "catchSeparation": 5.331261783766167,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 3,
+            "best": {
+              "receiver": 3,
+              "type": "bullet",
+              "catchChance": 0.7071982380949565,
+              "pickRisk": 0,
+              "depth": 6.925102102170978,
+              "catchSeparation": 5.391203838841421,
+              "actual": "COMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 447022,
+          "scheme": "Cover 3",
+          "command": 2.1,
+          "release": 2.7,
+          "side": 1,
+          "pocket": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.776485627261465,
+              "pickRisk": 0,
+              "depth": 1.9959770138152584,
+              "catchSeparation": 6.027530559343307,
+              "actual": "COMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 2,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7058973451949191,
+              "pickRisk": 0.0001173333333333333,
+              "depth": 1.9960270495183277,
+              "catchSeparation": 7.055166639470846,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.6722762353213764,
+              "pickRisk": 0,
+              "depth": 5.388953532856326,
+              "catchSeparation": 4.84641662811729,
+              "actual": "COMPLETE"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "scope": "Synthetic fixed-time paired audit. Forecast thresholds are exploratory, not calibrated NFL probabilities. Opposite direction is diagnostic only; no selection on outcomes. Dead-before-command snaps are counted separately.",
+      "start": 449011,
+      "count": 12,
+      "deadBeforeCommand": 2,
+      "thresholds": {
+        "catchChance": 0.6,
+        "pickRisk": 0.1,
+        "minDepth": 0,
+        "minCatchSeparation": 2
+      },
+      "groups": {
+        "all": {
+          "pocket": {
+            "scheduled": 10,
+            "alive": 9,
+            "viable": 6,
+            "uniqueReceiverOptions": 6,
+            "realizedCompletionsAmongViable": 4,
+            "realizedPicksAmongViable": 0
+          },
+          "rollout": {
+            "scheduled": 10,
+            "alive": 10,
+            "viable": 9,
+            "uniqueReceiverOptions": 12,
+            "realizedCompletionsAmongViable": 7,
+            "realizedPicksAmongViable": 0
+          },
+          "opposite": {
+            "scheduled": 10,
+            "alive": 9,
+            "viable": 8,
+            "uniqueReceiverOptions": 14,
+            "realizedCompletionsAmongViable": 6,
+            "realizedPicksAmongViable": 0
+          }
+        },
+        "blitz": {
+          "pocket": {
+            "scheduled": 1,
+            "alive": 0,
+            "viable": 0,
+            "uniqueReceiverOptions": 0,
+            "realizedCompletionsAmongViable": 0,
+            "realizedPicksAmongViable": 0
+          },
+          "rollout": {
+            "scheduled": 1,
+            "alive": 1,
+            "viable": 0,
+            "uniqueReceiverOptions": 0,
+            "realizedCompletionsAmongViable": 0,
+            "realizedPicksAmongViable": 0
+          },
+          "opposite": {
+            "scheduled": 1,
+            "alive": 0,
+            "viable": 0,
+            "uniqueReceiverOptions": 0,
+            "realizedCompletionsAmongViable": 0,
+            "realizedPicksAmongViable": 0
+          }
+        },
+        "nonBlitz": {
+          "pocket": {
+            "scheduled": 9,
+            "alive": 9,
+            "viable": 6,
+            "uniqueReceiverOptions": 6,
+            "realizedCompletionsAmongViable": 4,
+            "realizedPicksAmongViable": 0
+          },
+          "rollout": {
+            "scheduled": 9,
+            "alive": 9,
+            "viable": 9,
+            "uniqueReceiverOptions": 12,
+            "realizedCompletionsAmongViable": 7,
+            "realizedPicksAmongViable": 0
+          },
+          "opposite": {
+            "scheduled": 9,
+            "alive": 9,
+            "viable": 8,
+            "uniqueReceiverOptions": 14,
+            "realizedCompletionsAmongViable": 6,
+            "realizedPicksAmongViable": 0
+          }
+        }
+      },
+      "rows": [
+        {
+          "seed": 449011,
+          "scheme": "Cover 1",
+          "command": 1.5,
+          "release": 2.1,
+          "side": 1,
+          "pocket": {
+            "alive": true,
+            "options": 0,
+            "best": {
+              "receiver": 1,
+              "type": "touch",
+              "catchChance": 0.398587426014205,
+              "pickRisk": 0,
+              "depth": 8.189755684488627,
+              "catchSeparation": 1.8213993140569058,
+              "actual": "INCOMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 3,
+              "type": "lob",
+              "catchChance": 0.6993692498556077,
+              "pickRisk": 0,
+              "depth": 5.026777810971867,
+              "catchSeparation": 3.760545859343778,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 0,
+            "best": {
+              "receiver": 1,
+              "type": "bullet",
+              "catchChance": 0.5929419810502983,
+              "pickRisk": 0,
+              "depth": 6.296818101838967,
+              "catchSeparation": 2.92265895353619,
+              "actual": "COMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 449013,
+          "scheme": "Cover 3",
+          "command": 2.1,
+          "release": 2.7,
+          "side": -1,
+          "pocket": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7761026427027247,
+              "pickRisk": 0,
+              "depth": 1.9913310597408689,
+              "catchSeparation": 5.857389795597935,
+              "actual": "INCOMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.6642171909687979,
+              "pickRisk": 0,
+              "depth": 5.463848337424245,
+              "catchSeparation": 4.904110451268179,
+              "actual": "INCOMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 2,
+            "best": {
+              "receiver": 3,
+              "type": "bullet",
+              "catchChance": 0.7065757093072155,
+              "pickRisk": 0,
+              "depth": 7.20782747326864,
+              "catchSeparation": 5.753730600056158,
+              "actual": "INCOMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 449014,
+          "scheme": "Cover 3",
+          "command": 1.5,
+          "release": 2.1,
+          "side": 1,
+          "pocket": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7665179643393909,
+              "pickRisk": 0.00010685714285714283,
+              "depth": 1.9852437150160438,
+              "catchSeparation": 6.208434791130875,
+              "actual": "COMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 2,
+            "best": {
+              "receiver": 0,
+              "type": "lob",
+              "catchChance": 0.67008145431238,
+              "pickRisk": 0,
+              "depth": 21.030079521965188,
+              "catchSeparation": 3.638136518899424,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "touch",
+              "catchChance": 0.6926752166043794,
+              "pickRisk": 0,
+              "depth": 4.92708699881643,
+              "catchSeparation": 3.7438684875328634,
+              "actual": "COMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 449015,
+          "scheme": "Cover 1",
+          "command": 1.8,
+          "release": 2.4,
+          "side": 1,
+          "pocket": {
+            "alive": true,
+            "options": 0,
+            "best": {
+              "receiver": 1,
+              "type": "bullet",
+              "catchChance": 0.5268859329648122,
+              "pickRisk": 0.00016086954950022747,
+              "depth": 8.12990093918238,
+              "catchSeparation": 2.4797753175906374,
+              "actual": "COMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "lob",
+              "catchChance": 0.6201130044446248,
+              "pickRisk": 0,
+              "depth": 2.0262551431867024,
+              "catchSeparation": 3.3701035541773128,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 1,
+              "type": "bullet",
+              "catchChance": 0.7359314082561349,
+              "pickRisk": 0,
+              "depth": 4.866900481558499,
+              "catchSeparation": 3.730353582013191,
+              "actual": "COMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 449017,
+          "scheme": "Cover 3",
+          "command": 1.5,
+          "release": 2.1,
+          "side": 1,
+          "pocket": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.777253738700922,
+              "pickRisk": 0,
+              "depth": 1.9963130677194985,
+              "catchSeparation": 5.080012368284323,
+              "actual": "COMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 2,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.6773596413667469,
+              "pickRisk": 0.00013828571428571427,
+              "depth": 2.163663134225641,
+              "catchSeparation": 6.221966920914788,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.6778866066307381,
+              "pickRisk": 0.00013828571428571427,
+              "depth": 4.1101066890726825,
+              "catchSeparation": 5.267329941961442,
+              "actual": "COMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 449018,
+          "scheme": "Cover 3",
+          "command": 1.8,
+          "release": 2.4,
+          "side": -1,
+          "pocket": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7769143160363156,
+              "pickRisk": 0,
+              "depth": 1.9937498971473193,
+              "catchSeparation": 7.9755584234662384,
+              "actual": "INCOMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7057517875947222,
+              "pickRisk": 0.00025400971808429626,
+              "depth": 4.793688219714084,
+              "catchSeparation": 5.220687901897561,
+              "actual": "INCOMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 3,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.6995760473442686,
+              "pickRisk": 0,
+              "depth": 2.079886722447239,
+              "catchSeparation": 8.262013874252132,
+              "actual": "INCOMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 449019,
+          "scheme": "Cover 1",
+          "command": 2.1,
+          "release": 2.7,
+          "side": 1,
+          "pocket": {
+            "alive": true,
+            "options": 0,
+            "best": {
+              "receiver": 1,
+              "type": "bullet",
+              "catchChance": 0.5074623348365066,
+              "pickRisk": 0,
+              "depth": 8.00853232328805,
+              "catchSeparation": 2.527459105776966,
+              "actual": "INCOMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "lob",
+              "catchChance": 0.6058748119736981,
+              "pickRisk": 0,
+              "depth": 1.9993433400891996,
+              "catchSeparation": 3.328925398931763,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 2,
+            "best": {
+              "receiver": 1,
+              "type": "bullet",
+              "catchChance": 0.7101972421127095,
+              "pickRisk": 0,
+              "depth": 4.668750865751244,
+              "catchSeparation": 4.320935050858821,
+              "actual": "COMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 449020,
+          "scheme": "Cover 0 blitz",
+          "command": 1.5,
+          "release": 2.1,
+          "side": 1,
+          "pocket": {
+            "alive": false,
+            "options": 0,
+            "best": null
+          },
+          "rollout": {
+            "alive": true,
+            "options": 0,
+            "best": {
+              "receiver": 3,
+              "type": "bullet",
+              "catchChance": 0.5995040673365986,
+              "pickRisk": 0,
+              "depth": 22.563030755548912,
+              "catchSeparation": 9.369105029404272,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": false,
+            "options": 0,
+            "best": null
+          }
+        },
+        {
+          "seed": 449021,
+          "scheme": "Cover 3",
+          "command": 1.8,
+          "release": 2.4,
+          "side": 1,
+          "pocket": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7380675005491258,
+              "pickRisk": 0.00025213454296474196,
+              "depth": 1.995905009628864,
+              "catchSeparation": 6.976370078819337,
+              "actual": "COMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 2,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7080144568793211,
+              "pickRisk": 0,
+              "depth": 2.0269941159613003,
+              "catchSeparation": 6.811360020509244,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 2,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7306674820505947,
+              "pickRisk": 0,
+              "depth": 4.945443997440201,
+              "catchSeparation": 5.1296563081133,
+              "actual": "COMPLETE"
+            }
+          }
+        },
+        {
+          "seed": 449022,
+          "scheme": "Cover 3",
+          "command": 2.1,
+          "release": 2.7,
+          "side": -1,
+          "pocket": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7759308636842668,
+              "pickRisk": 0,
+              "depth": 2.000106746844311,
+              "catchSeparation": 8.256667745621007,
+              "actual": "COMPLETE"
+            }
+          },
+          "rollout": {
+            "alive": true,
+            "options": 1,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.6720045032043357,
+              "pickRisk": 0.0001173333333333333,
+              "depth": 5.354081095551237,
+              "catchSeparation": 4.751154562136459,
+              "actual": "COMPLETE"
+            }
+          },
+          "opposite": {
+            "alive": true,
+            "options": 2,
+            "best": {
+              "receiver": 4,
+              "type": "bullet",
+              "catchChance": 0.7113699690491372,
+              "pickRisk": 0,
+              "depth": 2.000106746844311,
+              "catchSeparation": 8.534092440296632,
+              "actual": "COMPLETE"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
