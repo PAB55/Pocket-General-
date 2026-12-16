@@ -1,0 +1,200 @@
+{
+  "seeds": [
+    0,
+    24,
+    48
+  ],
+  "gamesPerCohort": 2,
+  "maxSnapsPerGame": 12,
+  "schema": 1,
+  "games": 6,
+  "sampledPassReleases": 72,
+  "comparisons": {
+    "selected": {
+      "attempts": 72,
+      "interceptions": 2,
+      "interceptionRate": 0.027777777777777776,
+      "meanForecastRisk": 0.02106182610845801,
+      "completionRate": 0.6805555555555556,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    },
+    "minRisk": {
+      "attempts": 72,
+      "interceptions": 0,
+      "interceptionRate": 0,
+      "meanForecastRisk": 0,
+      "completionRate": 0.75,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    },
+    "maxRisk": {
+      "attempts": 72,
+      "interceptions": 19,
+      "interceptionRate": 0.2638888888888889,
+      "meanForecastRisk": 0.23049872016552442,
+      "completionRate": 0.2916666666666667,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    },
+    "all": {
+      "attempts": 1050,
+      "interceptions": 41,
+      "interceptionRate": 0.039047619047619046,
+      "meanForecastRisk": 0.04496812851822965,
+      "completionRate": 0.5419047619047619,
+      "rusherPicks": 0,
+      "nearLinePicks": 2
+    },
+    "separatedMin": {
+      "attempts": 72,
+      "interceptions": 0,
+      "interceptionRate": 0,
+      "meanForecastRisk": 0,
+      "completionRate": 0.75,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    },
+    "separatedMax": {
+      "attempts": 72,
+      "interceptions": 19,
+      "interceptionRate": 0.2638888888888889,
+      "meanForecastRisk": 0.23049872016552442,
+      "completionRate": 0.2916666666666667,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    }
+  },
+  "riskBins": {
+    "0–<5%": {
+      "attempts": 772,
+      "interceptions": 1,
+      "interceptionRate": 0.0012953367875647669,
+      "meanForecastRisk": 0.0001233802486495213,
+      "completionRate": 0.6113989637305699,
+      "rusherPicks": 0,
+      "nearLinePicks": 1
+    },
+    "5–<15%": {
+      "attempts": 127,
+      "interceptions": 8,
+      "interceptionRate": 0.06299212598425197,
+      "meanForecastRisk": 0.1162300580224721,
+      "completionRate": 0.3858267716535433,
+      "rusherPicks": 0,
+      "nearLinePicks": 1
+    },
+    "15–<30%": {
+      "attempts": 133,
+      "interceptions": 26,
+      "interceptionRate": 0.19548872180451127,
+      "meanForecastRisk": 0.1983009606551764,
+      "completionRate": 0.3233082706766917,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    },
+    "30–100%": {
+      "attempts": 18,
+      "interceptions": 6,
+      "interceptionRate": 0.3333333333333333,
+      "meanForecastRisk": 0.33255779201062746,
+      "completionRate": 0.2777777777777778,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    }
+  },
+  "byCoverage": {
+    "Cover 2 Man": {
+      "attempts": 180,
+      "interceptions": 2,
+      "interceptionRate": 0.011111111111111112,
+      "meanForecastRisk": 0.028096356957116434,
+      "completionRate": 0.5777777777777777,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    },
+    "Cover 1": {
+      "attempts": 180,
+      "interceptions": 13,
+      "interceptionRate": 0.07222222222222222,
+      "meanForecastRisk": 0.0633594900460494,
+      "completionRate": 0.4777777777777778,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    },
+    "Cover 0 blitz": {
+      "attempts": 120,
+      "interceptions": 6,
+      "interceptionRate": 0.05,
+      "meanForecastRisk": 0.03465682238768331,
+      "completionRate": 0.5416666666666666,
+      "rusherPicks": 0,
+      "nearLinePicks": 2
+    },
+    "Cover 4": {
+      "attempts": 180,
+      "interceptions": 7,
+      "interceptionRate": 0.03888888888888889,
+      "meanForecastRisk": 0.04691563482640354,
+      "completionRate": 0.5666666666666667,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    },
+    "Cover 3": {
+      "attempts": 210,
+      "interceptions": 7,
+      "interceptionRate": 0.03333333333333333,
+      "meanForecastRisk": 0.04516307791190615,
+      "completionRate": 0.5619047619047619,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    },
+    "Cover 2": {
+      "attempts": 180,
+      "interceptions": 6,
+      "interceptionRate": 0.03333333333333333,
+      "meanForecastRisk": 0.04814779537109098,
+      "completionRate": 0.5222222222222223,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    }
+  },
+  "byTrajectory": {
+    "bullet": {
+      "attempts": 350,
+      "interceptions": 8,
+      "interceptionRate": 0.022857142857142857,
+      "meanForecastRisk": 0.03005615893728203,
+      "completionRate": 0.5714285714285714,
+      "rusherPicks": 0,
+      "nearLinePicks": 2
+    },
+    "touch": {
+      "attempts": 350,
+      "interceptions": 15,
+      "interceptionRate": 0.04285714285714286,
+      "meanForecastRisk": 0.045580357181456976,
+      "completionRate": 0.5628571428571428,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    },
+    "lob": {
+      "attempts": 350,
+      "interceptions": 18,
+      "interceptionRate": 0.05142857142857143,
+      "meanForecastRisk": 0.05926786943595001,
+      "completionRate": 0.49142857142857144,
+      "rusherPicks": 0,
+      "nearLinePicks": 0
+    }
+  },
+  "separatedReleases": 72,
+  "limitations": [
+    "Risk ranking is not EPA or optimal-read ranking.",
+    "Candidates share a snap and are not independent observations; rates are descriptive.",
+    "Forecast and realized execution differ: actual passes can miss the intended target.",
+    "Samples include only releases chosen by the synthetic policy, not sacks or alternative release times.",
+    "Capped runs sample early eligible releases; no real NFL or human calibration implied."
+  ],
+  "sourceBlob": "567397afb018ddde90335d3b1e501abfdff1725edf4a87611a4dafff7fe07033"
+}
