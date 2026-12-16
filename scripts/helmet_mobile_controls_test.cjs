@@ -17,6 +17,21 @@ check(helmetMotion({x:0,z:0},{x:0,z:0},1).eye===0,"stationary");check(source.inc
 for(const [space,label] of [[1.99,"pressure"],[2,"tight"],[3.49,"tight"],[3.5,"clear"],[NaN,""]]){
  check(helmetAssistState(true,"live",space).pocket===label,"Same pocket thresholds as normal HUD");
 }
+const runReturn=new Function("helmet","phase","mobileGame","cv","window",get("returnToHelmetField")+";returnToHelmetField();");
+for(const [view,stage,mobile,y,visibleTop,expected] of [
+ [true,"pre",true,-114,0,[[0,-122]]],
+ [true,"pre",true,3,0,[]],
+ [true,"pre",true,3,20,[[0,-25]]],
+ [false,"pre",true,-114,0,[]],
+ [true,"pre",false,-114,0,[]],
+ [true,"live",true,-114,0,[]],
+ [true,"choose",true,-114,0,[]],
+]){
+ const calls=[];
+ runReturn(view,stage,()=>mobile,{getBoundingClientRect:()=>({top:y})},{visualViewport:{offsetTop:visibleTop},scrollBy:(...args)=>calls.push(args)});
+ check(JSON.stringify(calls)===JSON.stringify(expected),"Only restore a clipped mobile pre-snap helmet view");
+}
+check(source.includes("if(!isLast()){n++;prep();returnToHelmetField();return;}"),"Explicit Next Snap restores field after prep");
 const scanButtons=Array.from(source.matchAll(/data-pan="(-?\d+)"/g),m=>Number(m[1]));
 check(scanButtons.join(",")==="-17,0,17","Fixed left / center / right camera angles");
 check(source.includes("if(helmet&&!hits.some(h=>h.i===i))"),"Keep blind receiver selection blocked");
