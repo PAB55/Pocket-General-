@@ -1,6 +1,8 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 function verifyWorker(source,worker,perf){
+ const declarations=(code,allowed)=>{const count=new Map();for(const m of code.matchAll(/^function (\w+)\(/gm))count.set(m[1],(count.get(m[1])||0)+1);for(const [name,n] of count)if(n>(allowed[name]||1))throw Error('Duplicate function declaration: '+name+' x'+n);};
+ declarations(source,{refreshPocket:2});declarations(worker,{flightSample:2});
  const baseline=require('./shadow_kernel_parity.cjs').baselineKernel(worker);
  const lines=source.split('\n'),get=n=>{const i=lines.findIndex(s=>s.startsWith('function '+n+'('));if(i<0)throw Error(n);if(n==='buildSim'){const j=lines.findIndex((x,k)=>k>i&&x.startsWith('function frameAt('));return lines.slice(i,j).join('\n').trim()}if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((x,k)=>k>i&&x==='}');if(j<0)throw Error(n);return lines.slice(i,j+1).join('\n')};
  const check=(ok,m)=>{if(!ok)throw Error(m)};
@@ -10,7 +12,7 @@ function verifyWorker(source,worker,perf){
  const run=new Function(worker+'\nreturn {calculateSimulation,packSimulation};')();
  const begin=worker.indexOf('function calculateSimulation(input,job=null)'),headerEnd=worker.indexOf('function manScheme(');
  const reference=new Function(worker.slice(begin,headerEnd)+names.map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime};}\nreturn calculateSimulation;')();
- const liveNames=['copyFrame','pocketEscapeDirection','decisionState','leadThrow','ballAt','passReactions','breakToward','passFrame','capturePlayers','passContactOdds','releaseAccuracy','receiverCatchChance','resolvePassFlight','visibleBall','tackleContact','runPlayGrade','runAfterCatch','runInterception','flightSample','interpolateFrame'];
+ const liveNames=['copyFrame','pocketEscapeDirection','decisionState','leadThrow','ballAt','passReactions','breakToward','passFrame','capturePlayers','passContactOdds','releaseAccuracy','receiverCatchChance','resolvePassFlight','visibleBall','tackleContact','adaptiveRunGap','runPlayGrade','runAfterCatch','runInterception','flightSample','interpolateFrame'];
  for(const name of liveNames)check(baseline.includes(get(name)),'Worker live kernel diverged: '+name);
  const liveReference=new Function(worker.slice(begin,headerEnd)+names.concat(liveNames).map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime,resolvePassFlight,runAfterCatch,runInterception,route,qb,passReactions};}\nreturn calculateSimulation;')();
  let passCases=0,runCases=0,continuations=0,outcomes={COMPLETE:0,INCOMPLETE:0,INTERCEPTION:0};
