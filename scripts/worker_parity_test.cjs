@@ -13,7 +13,15 @@ function verifyWorker(source,worker,perf){
  const begin=worker.indexOf('function calculateSimulation(input,job=null)'),headerEnd=worker.indexOf('function manScheme(');
  const reference=new Function(worker.slice(begin,headerEnd)+names.map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime};}\nreturn calculateSimulation;')();
  const liveNames=['copyFrame','pocketEscapeDirection','decisionState','leadThrow','ballAt','passReactions','breakToward','passFrame','capturePlayers','passContactOdds','releaseAccuracy','receiverCatchChance','resolvePassFlight','visibleBall','tackleContact','adaptiveRunGap','runPlayGrade','runAfterCatch','runInterception','flightSample','interpolateFrame'];
- for(const name of liveNames)check(baseline.includes(get(name)),'Worker live kernel diverged: '+name);
+ // The render lab gets write-only observations. Ignore only these literal hooks,
+ // and keep lexical parity of every other byte plus the behavioral cases below.
+ const liveBaseline=baseline.replace(',tacklers=null,observe=null)',',tacklers=null)')
+  .replace("if(observe)observe('tackle',i);",'').replace("if(observe)observe('broken',i);",'')
+  .replace('function runAfterCatch(e,renderTrace=null){','function runAfterCatch(e){')
+  .replace(",renderTrace?(kind,i)=>renderTrace.events.push({kind,frame:k,defender:i,x:p.x,z:p.z}):null",'')
+  .replace('  if(renderTrace)renderTrace.blocks[k]=[...assignments].filter(([i,j])=>engaged.has(j)&&dist(support[i],ds[j])<1.7);\n','')
+  .replace("if(renderTrace&&runTarget&&Math.abs(runTarget.x-target.x)>=2)renderTrace.events.push({kind:'cut',frame:k,x:p.x,z:p.z,targetX:target.x,targetZ:target.z});",'');
+ for(const name of liveNames)check(liveBaseline.includes(get(name)),'Worker live kernel diverged: '+name);
  const liveReference=new Function(worker.slice(begin,headerEnd)+names.concat(liveNames).map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime,resolvePassFlight,runAfterCatch,runInterception,route,qb,passReactions};}\nreturn calculateSimulation;')();
  let passCases=0,runCases=0,continuations=0,outcomes={COMPLETE:0,INCOMPLETE:0,INTERCEPTION:0};
  const unpack=new Function('const P=(x,z)=>({x,z}),MAX_LIVE=8;'+get('unpackTrajectory')+';return unpackTrajectory;')();

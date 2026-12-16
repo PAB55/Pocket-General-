@@ -39,6 +39,36 @@
   function possessionAt(time){if(!Number.isFinite(time))throw Error('Invalid possession time');if(time>=limit-1e-9)return 'dead';if(!thrown||time<p.release)return 'qb';if(time<p.arrival)return 'flight';return p.result==='COMPLETE'?'offense':p.result==='INTERCEPTION'?'defense':'dead';}
   return Object.freeze({entities:roster,play,limit,spot:receipt.spot,hz,createPose:()=>new Float32Array(44),createBall:()=>new Float32Array(3),sampleInto:(t,out)=>sample(t,out,positions,44),sampleBallInto:(t,out)=>sample(t,out,ball,3),possessionAt});
  }
+ function createRunTimeline(receipt){
+  const p=receipt?.play,limit=receipt?.limit,blocks=receipt?.blocks,events=receipt?.events;
+  if(receipt?.version!==3||!p||!['HANDOFF','SACK'].includes(p.result)||!['INSIDE ZONE','OUTSIDE ZONE','POWER','COUNTER'].includes(p.concept)||![-1,1].includes(p.direction)||typeof p.reason!=='string'||!Number.isInteger(p.brokenTackles)||p.brokenTackles<0||!(p.yardsAfterAttempt===null||Number.isInteger(p.yardsAfterAttempt)&&p.yardsAfterAttempt>=0)||!Array.isArray(blocks)||!Array.isArray(events)||
+   (p.result==='HANDOFF'?(!Number.isFinite(p.mesh)||p.mesh<0||p.mesh>limit||p.owner!==5):(p.mesh!==null||p.owner!==0||blocks.length||events.length)))throw Error('Invalid run replay');
+  // Reuse the established pose/ball sampling and roster validation. Run possession is independent of pass events.
+  const motion=createPlayTimeline({...receipt,version:2,play:{result:'PLAY DEAD',reason:p.reason,gain:p.gain,receiver:4,type:'bullet',release:null,arrival:null,owner:0}});
+  const pairs=blocks.map(row=>{
+   if(!Array.isArray(row)||row.some(pair=>!Array.isArray(pair)||pair.length!==2||!Number.isInteger(pair[0])||pair[0]<1||pair[0]>10||pair[0]===5||!Number.isInteger(pair[1])||pair[1]<11||pair[1]>21))throw Error('Invalid block endpoints');
+   return Object.freeze(row.map(x=>Object.freeze(x.slice())));
+  });
+  let last=-1;const notes=events.map(e=>{
+   if(!e||!Number.isFinite(e.at)||e.at<last||e.at<p.mesh-1e-8||e.at>limit+1e-8||!Number.isFinite(e.x)||!Number.isFinite(e.z)||
+    (e.kind==='cut'? !Number.isFinite(e.targetX)||!Number.isFinite(e.targetZ):!['tackle','broken'].includes(e.kind)||!Number.isInteger(e.defender)||e.defender<11||e.defender>21))throw Error('Invalid run marker');
+   last=e.at;return Object.freeze({...e});
+  });
+  const empty=Object.freeze([]);
+  return Object.freeze({...motion,play:Object.freeze({...p}),events:Object.freeze(notes),possessionAt(time){
+   if(!Number.isFinite(time))throw Error('Invalid possession time');
+   return time>=limit-1e-9?'dead':p.mesh===null||time<p.mesh-1e-9?'qb':'offense';
+  },blocksAt(time){
+   if(!Number.isFinite(time))throw Error('Invalid block sample time');
+   return p.mesh===null||time<p.mesh-1e-9||time>=limit-1e-9?empty:pairs[Math.floor((time-p.mesh)*60+1e-8)]||empty;
+  }});
+ }
+ function demoRunInput(concept,dir,seed=443011){
+  const schemes={'INSIDE ZONE':{gap:2.65,width:2.65,read:.68,stretch:0},'OUTSIDE ZONE':{gap:6.5,width:3.5,read:.78,stretch:1},POWER:{gap:3.8,width:1.8,read:.85,stretch:0},COUNTER:{gap:4.8,width:2.4,read:.92,stretch:0}};
+  if(!Object.hasOwn(schemes,concept)||![-1,1].includes(dir))throw Error('Invalid run demo');
+  const input=demoInput(0,seed);
+  return {...input,passStyle:'rpo',calledRun:{name:concept,...schemes[concept],dir}};
+ }
  function demoInput(direction=0,seed=443011){
   if(![-1,0,1].includes(direction)||!Number.isSafeInteger(seed)||seed<0)throw Error('Invalid demo configuration');
   return {s:['ROLL','2nd',8,40,3.4,'Cover 3',[[[-23,0],[-23,20]],[[-10,-1.5],[-10,8],[1,8]],[[8,-1.5],[8,10]],[[23,0],[23,12]],[[4,-5],[4,0],[10,2]]],[[-18,5],[-8,5],[0,5],[8,5],[-18,15],[0,15],[18,15]]],scenarioInfo:{variant:0,rush:4,...(direction?{playerRollout:true}:{})},seedPlay:seed,hot:{},eyes:[],extended:!!direction,ex:direction?1.5:0,side:direction,mir:1,preState:null,motionLog:[],difficulty:1.13,selectedQB:'QB',PROFILES:{QB:[2.8,15,8,0,90,1,7.2]},RECEIVERS:Array.from({length:5},()=>['WR',3,65,8,0,9.2]),protection:{slide:0,extra:0},passStyle:'standard',calledRun:null,aud:0,protectionChanged:false,blockRatings:Array(5).fill(.15),opponentPressure:1,campaign:false};
@@ -47,6 +77,6 @@
   const scale=Math.min((width-12)/(160/3),(height-12)/52);
   return {x:width/2+x*scale,y:height/2+(15-z)*scale,scale};
  }
- const api={createTimeline,createPlayTimeline,demoInput,project};
+ const api={createTimeline,createPlayTimeline,createRunTimeline,demoInput,demoRunInput,project};
  if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2=api;
 })(typeof window!=='undefined'?window:globalThis);

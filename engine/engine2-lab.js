@@ -18,7 +18,7 @@
    else{ctx.fillStyle='#eaf2e5';ctx.font='bold '+(10*p.scale)+'px system-ui';ctx.textAlign='center';ctx.fillText(label.value,p.x,p.y-7);}
   }
  }
- function canvasDraw(cam){drawField(cam);labels(g,cam,false);if(timeline){scene.paintPlayers(g,timeline,pose,motion,W,H,cam,locomotion);if(ball)scene.paintBall(g,ball,W,H,cam);}}
+ function canvasDraw(cam){drawField(cam);labels(g,cam,false);if(timeline){scene.paintRunEvidence?.(g,timeline,time,pose,W,H,cam);scene.paintPlayers(g,timeline,pose,motion,W,H,cam,locomotion);if(ball)scene.paintBall(g,ball,W,H,cam);}}
  function draw(forceHud=false){
   const drawStart=performance.now();
   if(timeline){scene.sampleMotion(timeline,time,pose,prior,next,motion);track.sampleInto(time,locomotion);if(ball)timeline.sampleBallInto(time,ball);}
@@ -26,7 +26,7 @@
   if(backend==='gpu'&&timeline){
    try{
     if(!batch.begin(gpu.width,gpu.height,W,H)||!batch.setField({top:cam.spot+cam.top,depth:cam.depth,los:cam.spot,first:cam.spot+8}))throw Error('GPU field unavailable');
-    labels(null,cam,true);scene.paintPlayers(batch.ctx,timeline,pose,motion,W,H,cam,locomotion);if(ball)scene.paintBall(batch.ctx,ball,W,H,cam);
+    labels(null,cam,true);scene.paintRunEvidence?.(batch.ctx,timeline,time,pose,W,H,cam);scene.paintPlayers(batch.ctx,timeline,pose,motion,W,H,cam,locomotion);if(ball)scene.paintBall(batch.ctx,ball,W,H,cam);
     if(!batch.flush())throw Error('GPU lost');
    }catch{backend='canvas';gpu.hidden=true;canvasDraw(cam);}
   }else{gpu.hidden=true;canvasDraw(cam);}
@@ -35,6 +35,11 @@
   if(forceHud||!playing||now-lastHud>=100){
    lastHud=now;$('seek').value=String(time);
    const frame=stats(intervals),draw=stats(drawTimes);
+   const summary=$('run-summary');
+   if(timeline.blocksAt){
+    const p=timeline.play,dead=timeline.possessionAt(time)==='dead',event=timeline.events.filter(e=>e.at<=time+1e-8&&time-e.at<=.42).at(-1);
+    summary.hidden=false;summary.textContent=p.concept+' '+(p.direction<0?'LEFT':'RIGHT')+' · '+(dead?p.reason+' · '+p.gain+' yd · '+p.brokenTackles+' broken tackle(s)'+(p.yardsAfterAttempt===null?'':' · '+p.yardsAfterAttempt+' yd after the first recorded tackle attempt'):event?.kind==='cut'?'CUT READ':event?.kind==='broken'?'BROKEN TACKLE':timeline.possessionAt(time)==='qb'?'HANDOFF MESH':timeline.blocksAt(time).length+' active block(s)');
+   }else summary.hidden=true;
    $('status').textContent=(timeline.play?(timeline.possessionAt(time)==='dead'?timeline.play.result+' · '+timeline.play.reason:timeline.possessionAt(time).toUpperCase())+' · ':'')+backend.toUpperCase()+' · '+time.toFixed(2)+' / '+timeline.limit.toFixed(2)+' s · '+(frame?frame.fps.toFixed(0)+' estimated FPS · frame p50/p95 '+frame.p50.toFixed(1)+'/'+frame.p95.toFixed(1)+' ms · max '+frame.max.toFixed(1)+' ms · n='+frame.n:'no frame sample')+(draw?' · CPU draw p95 '+draw.p95.toFixed(1)+' ms':'');
   }
  }
@@ -42,9 +47,10 @@
  function tick(now){if(!playing)return;if(started===null)started=now-time*1000;if(last!==null&&now>last){intervals.push(now-last);if(intervals.length>120)intervals.shift();}last=now;time=Math.min(timeline.limit,(now-started)/1000);draw(time>=timeline.limit);if(time>=timeline.limit)stop();else raf=requestAnimationFrame(tick);}
  function play(){if(!timeline)return;stop();time=0;resetSamples();playing=true;$('pause').disabled=false;raf=requestAnimationFrame(tick);}
  function resetSamples(){intervals=[];drawTimes=[];lastHud=-Infinity;}
- function load(){stop();releaseWorker();timeline=null;ball=null;pose=prior=next=motion=track=locomotion=null;gpu.hidden=true;time=0;resetSamples();$('load').disabled=true;$('play').disabled=true;$('seek').disabled=true;$('status').textContent='Building physical snap…';const id=++request;
+ function load(){stop();releaseWorker();timeline=null;$('run-summary').hidden=true;ball=null;pose=prior=next=motion=track=locomotion=null;gpu.hidden=true;time=0;resetSamples();$('load').disabled=true;$('play').disabled=true;$('seek').disabled=true;$('status').textContent='Building physical snap…';const id=++request;
   function fail(message){if(id!==request)return;request++;releaseWorker();timeline=null;gpu.hidden=true;$('load').disabled=false;$('play').disabled=true;$('seek').disabled=true;$('status').textContent='Simulation failed: '+message;}
-  try{worker=new Worker('./engine/simulation-worker.js');worker.onerror=e=>fail(e.message||'worker error');worker.onmessageerror=()=>fail('invalid worker message');worker.onmessage=e=>{if(id!==request||e.data?.id!==id)return;if(!e.data.ok)return fail(e.data.error);try{const candidate=e.data.result?.version===2?api.createPlayTimeline(e.data.result):api.createTimeline(e.data.result),candidateTrack=biomechanics.buildMotionTrack(candidate);releaseWorker();timeline=candidate;ball=timeline.createBall?.()||null;pose=timeline.createPose();prior=timeline.createPose();next=timeline.createPose();motion=timeline.createPose();track=candidateTrack;locomotion=track.createPose();selectRenderer();$('seek').max=String(timeline.limit);$('seek').disabled=false;$('load').disabled=false;$('play').disabled=false;draw(true);request++;}catch(err){fail(err.message);}};buildTimer=setTimeout(()=>fail('worker timed out; retry Build snap'),BUILD_TIMEOUT_MS);worker.postMessage({id,input:api.demoInput(Number($('movement').value)),job:$('clip').value==='pass'?{kind:'render-pass-timeline',receiver:Number($('receiver').value),type:$('throwtype').value,releaseTick:Number($('release').value)}:{kind:'render-timeline'}});}catch(e){fail(e.message);}
+  try{worker=new Worker('./engine/simulation-worker.js');worker.onerror=e=>fail(e.message||'worker error');worker.onmessageerror=()=>fail('invalid worker message');worker.onmessage=e=>{if(id!==request||e.data?.id!==id)return;if(!e.data.ok)return fail(e.data.error);try{const candidate=e.data.result?.version===3?api.createRunTimeline(e.data.result):e.data.result?.version===2?api.createPlayTimeline(e.data.result):api.createTimeline(e.data.result),candidateTrack=biomechanics.buildMotionTrack(candidate);releaseWorker();timeline=candidate;ball=timeline.createBall?.()||null;pose=timeline.createPose();prior=timeline.createPose();next=timeline.createPose();motion=timeline.createPose();track=candidateTrack;locomotion=track.createPose();selectRenderer();$('seek').max=String(timeline.limit);$('seek').disabled=false;$('load').disabled=false;$('play').disabled=false;draw(true);request++;}catch(err){fail(err.message);}};buildTimer=setTimeout(()=>fail('worker timed out; retry Build snap'),BUILD_TIMEOUT_MS);const clip=$('clip').value;worker.postMessage({id,input:clip==='run'?api.demoRunInput($('run-concept').value,Number($('run-direction').value),Number($('run-seed').value)):api.demoInput(Number($('movement').value)),job:clip==='run'?{kind:'render-run-timeline'}:clip==='pass'?{kind:'render-pass-timeline',receiver:Number($('receiver').value),type:$('throwtype').value,releaseTick:Number($('release').value)}:{kind:'render-timeline'}});}catch(e){fail(e.message);}
  }
+ $('clip').onchange=()=>{const run=$('clip').value==='run';$('run-controls').hidden=!run;$('movement').disabled=run;for(const id of ['receiver','throwtype','release'])$(id).disabled=$('clip').value!=='pass';};
  $('load').onclick=load;$('play').onclick=play;$('pause').onclick=stop;$('renderer').onchange=()=>{stop();resetSamples();selectRenderer();draw();};$('camera').onchange=()=>{stop();resetSamples();draw(true);};$('seek').oninput=()=>{if(!timeline)return;stop();time=Math.max(0,Math.min(timeline.limit,Number($('seek').value)||0));resetSamples();draw(true);};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});window.addEventListener('pagehide',()=>{stop();if(worker){request++;releaseWorker();$('load').disabled=false;$('status').textContent='Build interrupted; retry Build snap';}});draw(true);
 })();
