@@ -1,7 +1,7 @@
 'use strict';
 (function(){
- const api=window.PGEngine2,scene=window.PGEngine2Scene,$=id=>document.getElementById(id),field=$('field'),gpu=$('gpu'),g=field.getContext('2d'),W=420,H=420;
- let worker=null,request=0,timeline=null,pose=null,prior=null,next=null,motion=null,batch=null,raf=0,playing=false,time=0,started=null,last=null,intervals=[];
+ const api=window.PGEngine2,scene=window.PGEngine2Scene,biomechanics=window.PGEngine2Motion,$=id=>document.getElementById(id),field=$('field'),gpu=$('gpu'),g=field.getContext('2d'),W=420,H=420;
+ let worker=null,request=0,timeline=null,pose=null,prior=null,next=null,motion=null,track=null,locomotion=null,batch=null,raf=0,playing=false,time=0,started=null,last=null,intervals=[];
  let backend='canvas';
  let lastHud=-Infinity;
  const camera=()=>scene.cameraFor($('camera').value,pose?.[1]??-5,timeline?.spot??40);
@@ -15,14 +15,14 @@
    else{ctx.fillStyle='#eaf2e5';ctx.font='bold '+(10*p.scale)+'px system-ui';ctx.textAlign='center';ctx.fillText(label.value,p.x,p.y-7);}
   }
  }
- function canvasDraw(cam){drawField(cam);labels(g,cam,false);if(timeline)scene.paintPlayers(g,timeline,pose,motion,W,H,cam);}
+ function canvasDraw(cam){drawField(cam);labels(g,cam,false);if(timeline)scene.paintPlayers(g,timeline,pose,motion,W,H,cam,locomotion);}
  function draw(forceHud=false){
-  if(timeline)scene.sampleMotion(timeline,time,pose,prior,next,motion);
+  if(timeline){scene.sampleMotion(timeline,time,pose,prior,next,motion);track.sampleInto(time,locomotion);}
   const cam=camera();
   if(backend==='gpu'&&timeline){
    try{
     if(!batch.begin(gpu.width,gpu.height,W,H)||!batch.setField({top:cam.spot+cam.top,depth:cam.depth,los:cam.spot,first:cam.spot+8}))throw Error('GPU field unavailable');
-    labels(null,cam,true);scene.paintPlayers(batch.ctx,timeline,pose,motion,W,H,cam);
+    labels(null,cam,true);scene.paintPlayers(batch.ctx,timeline,pose,motion,W,H,cam,locomotion);
     if(!batch.flush())throw Error('GPU lost');
    }catch{backend='canvas';gpu.hidden=true;canvasDraw(cam);}
   }else{gpu.hidden=true;canvasDraw(cam);}
@@ -37,9 +37,9 @@
  function stop(){playing=false;cancelAnimationFrame(raf);started=null;last=null;$('pause').disabled=true;}
  function tick(now){if(!playing)return;if(started===null)started=now-time*1000;if(last!==null&&now>last){intervals.push(now-last);if(intervals.length>120)intervals.shift();}last=now;time=Math.min(timeline.limit,(now-started)/1000);draw(time>=timeline.limit);if(time>=timeline.limit)stop();else raf=requestAnimationFrame(tick);}
  function play(){if(!timeline)return;stop();time=0;intervals=[];playing=true;$('pause').disabled=false;raf=requestAnimationFrame(tick);}
- function load(){stop();timeline=null;pose=prior=next=motion=null;gpu.hidden=true;time=0;intervals=[];$('load').disabled=true;$('play').disabled=true;$('seek').disabled=true;$('status').textContent='Building physical snap…';if(worker)worker.terminate();const id=++request;
+ function load(){stop();timeline=null;pose=prior=next=motion=track=locomotion=null;gpu.hidden=true;time=0;intervals=[];$('load').disabled=true;$('play').disabled=true;$('seek').disabled=true;$('status').textContent='Building physical snap…';if(worker)worker.terminate();const id=++request;
   function fail(message){if(id!==request)return;$('load').disabled=false;$('status').textContent='Simulation failed: '+message;}
-  try{worker=new Worker('./engine/simulation-worker.js');worker.onerror=e=>fail(e.message||'worker error');worker.onmessage=e=>{if(id!==request||e.data.id!==id)return;if(!e.data.ok)return fail(e.data.error);try{timeline=api.createTimeline(e.data.result);pose=timeline.createPose();prior=timeline.createPose();next=timeline.createPose();motion=timeline.createPose();selectRenderer();$('seek').max=String(timeline.limit);$('seek').disabled=false;$('load').disabled=false;$('play').disabled=false;draw();}catch(err){fail(err.message);}};worker.postMessage({id,input:api.demoInput(Number($('movement').value)),job:{kind:'render-timeline'}});}catch(e){fail(e.message);}
+  try{worker=new Worker('./engine/simulation-worker.js');worker.onerror=e=>fail(e.message||'worker error');worker.onmessage=e=>{if(id!==request||e.data.id!==id)return;if(!e.data.ok)return fail(e.data.error);try{timeline=api.createTimeline(e.data.result);pose=timeline.createPose();prior=timeline.createPose();next=timeline.createPose();motion=timeline.createPose();track=biomechanics.buildMotionTrack(timeline);locomotion=track.createPose();selectRenderer();$('seek').max=String(timeline.limit);$('seek').disabled=false;$('load').disabled=false;$('play').disabled=false;draw();}catch(err){fail(err.message);}};worker.postMessage({id,input:api.demoInput(Number($('movement').value)),job:{kind:'render-timeline'}});}catch(e){fail(e.message);}
  }
  $('load').onclick=load;$('play').onclick=play;$('pause').onclick=stop;$('renderer').onchange=()=>{stop();intervals=[];selectRenderer();draw();};$('camera').onchange=()=>{stop();intervals=[];draw(true);};$('seek').oninput=()=>{stop();time=Number($('seek').value);draw();};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});draw(true);
 })();
