@@ -1138,6 +1138,14 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
   const state=decisionState();normalizeSack(e,state.spot);const ep=calculateEPA(e,state,null);
   return {...(input.offensiveLearning?{offensiveEvidence:physicalOffenseEvidence(e)}:{}),...(job.learningTrace===true?{learningTrace:{i:e.i,result:e.result,release:null,end:e.end,runFrames:e.runFrames??null,learnedCuts:e.learnedCuts??null,runBlockSamples:e.runBlockSamples??null}}:{}),policy:calledRun.name,result:e.result,gain:e.gain,epa:ep?.value??0,epaMethod:ep?.method??null,conversion:e.result==='HANDOFF'&&e.gain>=state.need,td:e.result==='HANDOFF'&&e.gain+state.spot>=100,failedMesh:!!e.failedMesh,blocks:e.runBlockSamples?.length||0,playerRoleEvidence:physicalDefenseEvidence(e),end:e.end,deadReason:e.deadReason??null};
  }
+ // Explicit renderer-neutral read-only export. The normal worker protocol is unchanged.
+ if(job?.kind==='render-timeline'){
+  buildSim();
+  const count=Math.min(sim.length,Math.ceil(limit/DT)+1),entities=[{id:'QB',team:'offense',role:'QB'},...['X','H','Y','Z','RB'].map(id=>({id,team:'offense',role:id})),...sim[0].ol.map((_,i)=>({id:'OL'+i,team:'offense',role:'OL'})),...sim[0].ru.map((_,i)=>({id:'RU'+i,team:'defense',role:'RUSH'})),...sim[0].cv.map((_,i)=>({id:'CV'+i,team:'defense',role:'COVER'}))];
+  const positions=new Float32Array(count*entities.length*2);
+  let k=0;for(let j=0;j<count;j++){const f=sim[j];for(const p of [qb(j*DT),...f.rx,...f.ol,...f.ru,...f.cv]){positions[k++]=p.x;positions[k++]=p.z;}}
+  return {version:1,hz:60,spot:s[3],limit,contactTime,entities,positions};
+ }
  if(job){
   sim=unpackSimulation(job.timeline);
   if(job.kind==='reference'){if(!Number.isFinite(job.pocket)||job.pocket<=0||job.pocket>MAX_LIVE)throw Error('Invalid reference pocket');limit=job.pocket;return calculateReference();}
