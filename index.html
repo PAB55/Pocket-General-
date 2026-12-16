@@ -1787,8 +1787,10 @@ function promotePlayer(c,id){let p=c.roster.find(x=>x.id===id);if(!p||p.injury?.
 function developQuarterback(p,e,context){
  if(!p||p.pos!=='QB'||!e||!context||!['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','THROW AWAY','SCRAMBLE','QB RUN'].includes(e.result))return null;
  const d=p.qbDevelopment?.schema===1?p.qbDevelopment:(p.qbDevelopment={schema:1,snaps:0,skills:{},style:{passes:0,deep:0,quick:0,scrambles:0,designed:0},year:context.year,credit:{accuracy:0,mobility:0},earned:{accuracy:0,mobility:0},lastSnap:null});
- if(d.lastSnap===context.snapId)return null;d.lastSnap=context.snapId;d.snaps++;
- if(d.year!==context.year){d.year=context.year;d.credit={accuracy:0,mobility:0};d.earned={accuracy:0,mobility:0};}
+ if(typeof context.snapId!=='string'||!context.snapId||!Number.isSafeInteger(context.year)||context.year<1||Number.isSafeInteger(d.year)&&context.year<d.year)return null;
+ d.recentSnaps??=d.lastSnap==null?[]:[d.lastSnap];if(d.recentSnaps.includes(context.snapId))return null;d.recentSnaps.push(context.snapId);if(d.recentSnaps.length>256)d.recentSnaps.shift();d.lastSnap=context.snapId;d.snaps++;
+ if(d.year!==context.year){d.year=context.year;d.credit={accuracy:0,mobility:0,processing:0};d.earned={accuracy:0,mobility:0,processing:0};}
+ d.credit.processing??=0;d.earned.processing??=0;
  const clip=(x,a,b)=>Math.max(a,Math.min(b,x)),observe=(key,value)=>{if(!Number.isFinite(value))return;const v=clip(value,0,1),r=d.skills[key]??={n:0,mean:.5};r.n++;r.mean+=(v-r.mean)/Math.min(60,r.n+8);};
  const valid=e.i>=0&&e.gradeParts?.version===4,read=valid&&Number.isFinite(e.read)?clip(e.read/80,0,1):null,trajectory=valid&&e.gradeParts.trajectoryComparable&&Number.isFinite(e.pass)?clip(e.pass/20,0,1):null;
  if(e.i>=0){d.style.passes++;const depth=(e.intendedTarget||e.target)?.z;if(Number.isFinite(depth))d.style.deep+=Number(depth>=20);if(Number.isFinite(e.release))d.style.quick+=Number(e.release<=2.5);}
@@ -1802,6 +1804,10 @@ function developQuarterback(p,e,context){
  // Deliberate good reads and trajectory choice build accuracy practice; completion RNG is not used.
  if(read!==null&&trajectory!==null)credit('accuracy',((read+trajectory)*.5-.6)/.4,30,3);
  if(e.result==='SCRAMBLE'&&Number.isFinite(e.gain)&&e.gain>=3)credit('mobility',clip(e.gain/Math.max(5,context.need),0,1),20,2);
+ // Cognitive practice requires a comparable timing decision and a sound read/situation grade, not completion RNG.
+ if(read!==null&&e.gradeParts.timingCompared===true&&Number.isFinite(e.timing)&&Number.isFinite(e.chains)){
+  const quality=Math.min(read,clip(e.timing/40,0,1),clip(e.chains/40,0,1));credit('processing',(quality-.7)/.3,40,2);
+ }
  return {upgrades,snaps:d.snaps};
 }
 function qbDevelopmentStyle(d){
@@ -1818,7 +1824,7 @@ function qbDevelopmentHTML(c){
  const p=rosterStarters(c,'QB')[0],d=p?.qbDevelopment;
  if(!p)return '';let rows='';
  for(const [key,label] of [['read','Read selection'],['timing','Timing'],['trajectory','Throw selection'],['eyes','Look-off decisions'],['situation','Situational decisions'],['pocket','Pocket management']]){const r=d?.skills?.[key];rows+='<div class="scoreline"><span>'+label+'</span><b>'+(r?.n>=5?Math.round(r.mean*100)+' / 100 · '+r.n+' reads':r?.n?r.n+' / 5 observations':'Not measured')+'</b></div>';}
- return '<div class="dashsection">QB DEVELOPMENT · '+safeHistory(p.name)+'</div><p><b>'+qbDevelopmentStyle(d)+'</b> · '+(d?.snaps||0)+' evaluated snaps. Grades describe your decisions; you still control every read.</p>'+rows+'<p>Automatic practice upgrades this season: accuracy '+(d?.earned?.accuracy||0)+'/3 · mobility '+(d?.earned?.mobility||0)+'/2. Current ratings and potential remain in the roster. Manual XP upgrades are still available.</p>';
+ return '<div class="dashsection">QB DEVELOPMENT · '+safeHistory(p.name)+'</div><p><b>'+qbDevelopmentStyle(d)+'</b> · '+(d?.snaps||0)+' evaluated snaps. Grades describe your decisions; you still control every read.</p>'+rows+'<p>Automatic practice upgrades this season: accuracy '+(d?.earned?.accuracy||0)+'/3 · mobility '+(d?.earned?.mobility||0)+'/2 · processing '+(d?.earned?.processing||0)+'/2. Processing practice uses comparable read, timing and situation grades; it does not automate your reads. Current ratings and potential remain in the roster. Manual XP upgrades are still available.</p>';
 }
 // Usage archetypes start Balanced. Never infer individual blocking/coverage ability from team box scores.
 function observeSkillPosition(p,e,i,context){
