@@ -1,0 +1,1489 @@
+{
+  "sourceCommit": "4ff1306bf94a7abb18896bdfc67174c8842aa3c1cc7b743483915d8ee20001e3",
+  "seed": 99601,
+  "n": 72,
+  "parity": 72,
+  "prefix": 1,
+  "deterministic": 1,
+  "triggered": 1,
+  "all": {
+    "baseline": {
+      "n": 72,
+      "sacks": 9,
+      "completions": 26,
+      "interceptions": 1,
+      "epa": -0.1318408323458572,
+      "release": 2.342063492063491
+    },
+    "candidate": {
+      "n": 72,
+      "sacks": 9,
+      "completions": 26,
+      "interceptions": 1,
+      "epa": -0.13387822629425639,
+      "release": 2.342063492063491
+    }
+  },
+  "triggeredOnly": {
+    "baseline": {
+      "n": 1,
+      "sacks": 1,
+      "completions": 0,
+      "interceptions": 0,
+      "epa": -1.425086067857384,
+      "release": null
+    },
+    "candidate": {
+      "n": 1,
+      "sacks": 1,
+      "completions": 0,
+      "interceptions": 0,
+      "epa": -1.571778432142124,
+      "release": null
+    }
+  },
+  "rows": [
+    {
+      "scheme": "Cover 1",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 1.6333333333333333,
+        "contact": 3.05
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 1.6333333333333333,
+        "contact": 3.05
+      }
+    },
+    {
+      "scheme": "Cover 2",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 1.9666666666666666,
+        "contact": 2.933333333333333
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 1.9666666666666666,
+        "contact": 2.933333333333333
+      }
+    },
+    {
+      "scheme": "Cover 3",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 1.7666666666666666,
+        "contact": 3.3333333333333335
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 1.7666666666666666,
+        "contact": 3.3333333333333335
+      }
+    },
+    {
+      "scheme": "Cover 4",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 5,
+        "epa": 0.2791838510223843,
+        "release": 1.6333333333333333,
+        "contact": 3.7333333333333334
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 5,
+        "epa": 0.2791838510223843,
+        "release": 1.6333333333333333,
+        "contact": 3.7333333333333334
+      }
+    },
+    {
+      "scheme": "Cover 0 blitz",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 26,
+        "epa": 1.469520466258247,
+        "release": 1.5833333333333333,
+        "contact": 1.8166666666666667
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 26,
+        "epa": 1.469520466258247,
+        "release": 1.5833333333333333,
+        "contact": 1.8166666666666667
+      }
+    },
+    {
+      "scheme": "Cover 2 Man",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.39999999999999947,
+        "release": 1.9333333333333333,
+        "contact": 2.716666666666667
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.39999999999999947,
+        "release": 1.9333333333333333,
+        "contact": 2.716666666666667
+      }
+    },
+    {
+      "scheme": "Cover 1",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.5399999999999999,
+        "release": 2.7333333333333334,
+        "contact": 3.55
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.5399999999999999,
+        "release": 2.7333333333333334,
+        "contact": 3.55
+      }
+    },
+    {
+      "scheme": "Cover 2",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 14,
+        "epa": 2.156359241112436,
+        "release": 2.2333333333333334,
+        "contact": 3.25
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 14,
+        "epa": 2.156359241112436,
+        "release": 2.2333333333333334,
+        "contact": 3.25
+      }
+    },
+    {
+      "scheme": "Cover 3",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 2.45,
+        "contact": 2.716666666666667
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 2.45,
+        "contact": 2.716666666666667
+      }
+    },
+    {
+      "scheme": "Cover 4",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 9,
+        "epa": 0.6053722341307988,
+        "release": 2.6666666666666665,
+        "contact": 3.6166666666666667
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 9,
+        "epa": 0.6053722341307988,
+        "release": 2.6666666666666665,
+        "contact": 3.6166666666666667
+      }
+    },
+    {
+      "scheme": "Cover 0 blitz",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.5709735200429116,
+        "release": null,
+        "contact": 1.7166666666666666
+      },
+      "candidate": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.5709735200429116,
+        "release": null,
+        "contact": 1.7166666666666666
+      }
+    },
+    {
+      "scheme": "Cover 2 Man",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 2.65,
+        "contact": 3.033333333333333
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 2.65,
+        "contact": 3.033333333333333
+      }
+    },
+    {
+      "scheme": "Cover 1",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 2.5833333333333335,
+        "contact": 2.6
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 2.5833333333333335,
+        "contact": 2.6
+      }
+    },
+    {
+      "scheme": "Cover 2",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 2.45,
+        "contact": 3.466666666666667
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 2.45,
+        "contact": 3.466666666666667
+      }
+    },
+    {
+      "scheme": "Cover 3",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 7,
+        "epa": 0.3168675586731593,
+        "release": 2.433333333333333,
+        "contact": 3.4
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 7,
+        "epa": 0.3168675586731593,
+        "release": 2.433333333333333,
+        "contact": 3.4
+      }
+    },
+    {
+      "scheme": "Cover 4",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 2.3,
+        "contact": 2.5833333333333335
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 2.3,
+        "contact": 2.5833333333333335
+      }
+    },
+    {
+      "scheme": "Cover 0 blitz",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 1.6833333333333333,
+        "contact": 1.7666666666666666
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 1.6833333333333333,
+        "contact": 1.7666666666666666
+      }
+    },
+    {
+      "scheme": "Cover 2 Man",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 3.1,
+        "contact": 3.3333333333333335
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 3.1,
+        "contact": 3.3333333333333335
+      }
+    },
+    {
+      "scheme": "Cover 1",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 13,
+        "epa": 3.1648599656700176,
+        "release": 3.183333333333333,
+        "contact": 3.3166666666666664
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 13,
+        "epa": 3.1648599656700176,
+        "release": 3.183333333333333,
+        "contact": 3.3166666666666664
+      }
+    },
+    {
+      "scheme": "Cover 2",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 5,
+        "epa": 0.1847467065699444,
+        "release": 3.4,
+        "contact": 3.6166666666666667
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 5,
+        "epa": 0.1847467065699444,
+        "release": 3.4,
+        "contact": 3.6166666666666667
+      }
+    },
+    {
+      "scheme": "Cover 3",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.4149047568291264,
+        "release": null,
+        "contact": 2.8
+      },
+      "candidate": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.4149047568291264,
+        "release": null,
+        "contact": 2.8
+      }
+    },
+    {
+      "scheme": "Cover 4",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 16,
+        "epa": 1.15289192431771,
+        "release": 3.3333333333333335,
+        "contact": 3.3666666666666667
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 16,
+        "epa": 1.15289192431771,
+        "release": 3.3333333333333335,
+        "contact": 3.3666666666666667
+      }
+    },
+    {
+      "scheme": "Cover 0 blitz",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.40000000000000013,
+        "release": 1.7,
+        "contact": 1.8
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.40000000000000013,
+        "release": 1.7,
+        "contact": 1.8
+      }
+    },
+    {
+      "scheme": "Cover 2 Man",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 10,
+        "epa": 0.7717760773248119,
+        "release": 2.9,
+        "contact": 2.933333333333333
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 10,
+        "epa": 0.7717760773248119,
+        "release": 2.9,
+        "contact": 2.933333333333333
+      }
+    },
+    {
+      "scheme": "Cover 1",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "epa": -4.157556547461294,
+        "release": 2.0666666666666664,
+        "contact": 3.55
+      },
+      "candidate": {
+        "result": "INTERCEPTION",
+        "gain": 0,
+        "epa": -4.157556547461294,
+        "release": 2.0666666666666664,
+        "contact": 3.55
+      }
+    },
+    {
+      "scheme": "Cover 2",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.3999999999999999,
+        "release": 1.7666666666666666,
+        "contact": 2.1166666666666667
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.3999999999999999,
+        "release": 1.7666666666666666,
+        "contact": 2.1166666666666667
+      }
+    },
+    {
+      "scheme": "Cover 3",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 10,
+        "epa": 1.251902278886111,
+        "release": 2.15,
+        "contact": 3.9166666666666665
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 10,
+        "epa": 1.251902278886111,
+        "release": 2.15,
+        "contact": 3.9166666666666665
+      }
+    },
+    {
+      "scheme": "Cover 4",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.3999999999999999,
+        "release": 1.7666666666666666,
+        "contact": 2.7333333333333334
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.3999999999999999,
+        "release": 1.7666666666666666,
+        "contact": 2.7333333333333334
+      }
+    },
+    {
+      "scheme": "Cover 0 blitz",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 5,
+        "epa": 0.3262798552325812,
+        "release": 1.4166666666666667,
+        "contact": 1.65
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 5,
+        "epa": 0.3262798552325812,
+        "release": 1.4166666666666667,
+        "contact": 1.65
+      }
+    },
+    {
+      "scheme": "Cover 2 Man",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.4,
+        "release": 2.05,
+        "contact": 3.2
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.4,
+        "release": 2.05,
+        "contact": 3.2
+      }
+    },
+    {
+      "scheme": "Cover 1",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 7,
+        "epa": 0.6791460233677031,
+        "release": 2.466666666666667,
+        "contact": 2.966666666666667
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 7,
+        "epa": 0.6791460233677031,
+        "release": 2.466666666666667,
+        "contact": 2.966666666666667
+      }
+    },
+    {
+      "scheme": "Cover 2",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.3999999999999999,
+        "release": 2.466666666666667,
+        "contact": 3.466666666666667
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.3999999999999999,
+        "release": 2.466666666666667,
+        "contact": 3.466666666666667
+      }
+    },
+    {
+      "scheme": "Cover 3",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.7099999999999999,
+        "release": 2.3333333333333335,
+        "contact": 3.35
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.7099999999999999,
+        "release": 2.3333333333333335,
+        "contact": 3.35
+      }
+    },
+    {
+      "scheme": "Cover 4",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.7099999999999997,
+        "release": 2.45,
+        "contact": 3.6333333333333333
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.7099999999999997,
+        "release": 2.45,
+        "contact": 3.6333333333333333
+      }
+    },
+    {
+      "scheme": "Cover 0 blitz",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 1.4833333333333334,
+        "contact": 1.7833333333333332
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 1.4833333333333334,
+        "contact": 1.7833333333333332
+      }
+    },
+    {
+      "scheme": "Cover 2 Man",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 2,
+        "epa": -0.41654817263492105,
+        "release": 2.3666666666666667,
+        "contact": 2.966666666666667
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 2,
+        "epa": -0.41654817263492105,
+        "release": 2.3666666666666667,
+        "contact": 2.966666666666667
+      }
+    },
+    {
+      "scheme": "Cover 1",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.5399999999999999,
+        "release": 2.7333333333333334,
+        "contact": 3.1
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.5399999999999999,
+        "release": 2.7333333333333334,
+        "contact": 3.1
+      }
+    },
+    {
+      "scheme": "Cover 2",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 13,
+        "epa": 1.0853110815430638,
+        "release": 2.85,
+        "contact": 3.466666666666667
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 13,
+        "epa": 1.0853110815430638,
+        "release": 2.85,
+        "contact": 3.466666666666667
+      }
+    },
+    {
+      "scheme": "Cover 3",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.7100000000000001,
+        "release": 2.8666666666666667,
+        "contact": 3.6333333333333333
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.7100000000000001,
+        "release": 2.8666666666666667,
+        "contact": 3.6333333333333333
+      }
+    },
+    {
+      "scheme": "Cover 4",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 13,
+        "epa": 1.9763211878768687,
+        "release": 2.4166666666666665,
+        "contact": 2.55
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 13,
+        "epa": 1.9763211878768687,
+        "release": 2.4166666666666665,
+        "contact": 2.55
+      }
+    },
+    {
+      "scheme": "Cover 0 blitz",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 15,
+        "epa": 1.0993457688679242,
+        "release": 1.5833333333333333,
+        "contact": 1.7833333333333332
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 15,
+        "epa": 1.0993457688679242,
+        "release": 1.5833333333333333,
+        "contact": 1.7833333333333332
+      }
+    },
+    {
+      "scheme": "Cover 2 Man",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 2.45,
+        "contact": 2.9833333333333334
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 2.45,
+        "contact": 2.9833333333333334
+      }
+    },
+    {
+      "scheme": "Cover 1",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 2.8166666666666664,
+        "contact": 2.95
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 2.8166666666666664,
+        "contact": 2.95
+      }
+    },
+    {
+      "scheme": "Cover 2",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.5400000000000003,
+        "release": 2.9,
+        "contact": 3.1
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.5400000000000003,
+        "release": 2.9,
+        "contact": 3.1
+      }
+    },
+    {
+      "scheme": "Cover 3",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.5630575335480184,
+        "release": null,
+        "contact": 3.85
+      },
+      "candidate": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.5630575335480184,
+        "release": null,
+        "contact": 3.85
+      }
+    },
+    {
+      "scheme": "Cover 4",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.5753857210695243,
+        "release": null,
+        "contact": 3.2666666666666666
+      },
+      "candidate": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.5753857210695243,
+        "release": null,
+        "contact": 3.2666666666666666
+      }
+    },
+    {
+      "scheme": "Cover 0 blitz",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 1.4833333333333334,
+        "contact": 1.6833333333333333
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 1.4833333333333334,
+        "contact": 1.6833333333333333
+      }
+    },
+    {
+      "scheme": "Cover 2 Man",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.4,
+        "release": 2.6166666666666667,
+        "contact": 2.8666666666666667
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.4,
+        "release": 2.6166666666666667,
+        "contact": 2.8666666666666667
+      }
+    },
+    {
+      "scheme": "Cover 1",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 1.9333333333333333,
+        "contact": 2.9166666666666665
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 1.9333333333333333,
+        "contact": 2.9166666666666665
+      }
+    },
+    {
+      "scheme": "Cover 2",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 12,
+        "epa": 0.9475084279154968,
+        "release": 2.3666666666666667,
+        "contact": 3.216666666666667
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 12,
+        "epa": 0.9475084279154968,
+        "release": 2.3666666666666667,
+        "contact": 3.216666666666667
+      }
+    },
+    {
+      "scheme": "Cover 3",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 1.6333333333333333,
+        "contact": 3.6999999999999997
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 1.6333333333333333,
+        "contact": 3.6999999999999997
+      }
+    },
+    {
+      "scheme": "Cover 4",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 11,
+        "epa": 1.3074380884391699,
+        "release": 2.1666666666666665,
+        "contact": 2.45
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 11,
+        "epa": 1.3074380884391699,
+        "release": 2.1666666666666665,
+        "contact": 2.45
+      }
+    },
+    {
+      "scheme": "Cover 0 blitz",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 15,
+        "epa": 3.369509003229431,
+        "release": 1.6,
+        "contact": 1.7
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 15,
+        "epa": 3.369509003229431,
+        "release": 1.6,
+        "contact": 1.7
+      }
+    },
+    {
+      "scheme": "Cover 2 Man",
+      "policy": "balanced",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 10,
+        "epa": 1.2011938473698387,
+        "release": 2.2666666666666666,
+        "contact": 3.05
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 10,
+        "epa": 1.2011938473698387,
+        "release": 2.2666666666666666,
+        "contact": 3.05
+      }
+    },
+    {
+      "scheme": "Cover 1",
+      "policy": "vertical",
+      "escapeAt": 2.5,
+      "escapeSide": 1,
+      "baseline": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.425086067857384,
+        "release": null,
+        "contact": 2.6
+      },
+      "candidate": {
+        "result": "SACK",
+        "gain": -8,
+        "epa": -1.571778432142124,
+        "release": null,
+        "contact": 2.65
+      }
+    },
+    {
+      "scheme": "Cover 2",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 2,
+        "epa": -0.41884796183701845,
+        "release": 2.3333333333333335,
+        "contact": 3.3333333333333335
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 2,
+        "epa": -0.41884796183701845,
+        "release": 2.3333333333333335,
+        "contact": 3.3333333333333335
+      }
+    },
+    {
+      "scheme": "Cover 3",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.4,
+        "release": 2.3,
+        "contact": 2.3166666666666664
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.4,
+        "release": 2.3,
+        "contact": 2.3166666666666664
+      }
+    },
+    {
+      "scheme": "Cover 4",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 2.283333333333333,
+        "contact": 3.0166666666666666
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.54,
+        "release": 2.283333333333333,
+        "contact": 3.0166666666666666
+      }
+    },
+    {
+      "scheme": "Cover 0 blitz",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 9,
+        "epa": 3.265971031434281,
+        "release": 1.5,
+        "contact": 1.7333333333333334
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 9,
+        "epa": 3.265971031434281,
+        "release": 1.5,
+        "contact": 1.7333333333333334
+      }
+    },
+    {
+      "scheme": "Cover 2 Man",
+      "policy": "vertical",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 4,
+        "epa": -0.13013041577117956,
+        "release": 2.2333333333333334,
+        "contact": 2.5166666666666666
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 4,
+        "epa": -0.13013041577117956,
+        "release": 2.2333333333333334,
+        "contact": 2.5166666666666666
+      }
+    },
+    {
+      "scheme": "Cover 1",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.3999999999999999,
+        "release": 2.433333333333333,
+        "contact": 3.25
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.3999999999999999,
+        "release": 2.433333333333333,
+        "contact": 3.25
+      }
+    },
+    {
+      "scheme": "Cover 2",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.7398679062852165,
+        "release": null,
+        "contact": 2.6
+      },
+      "candidate": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.7398679062852165,
+        "release": null,
+        "contact": 2.6
+      }
+    },
+    {
+      "scheme": "Cover 3",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 7,
+        "epa": 1.272253529476921,
+        "release": 2.0833333333333335,
+        "contact": 2.2666666666666666
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 7,
+        "epa": 1.272253529476921,
+        "release": 2.0833333333333335,
+        "contact": 2.2666666666666666
+      }
+    },
+    {
+      "scheme": "Cover 4",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 2.6166666666666667,
+        "contact": 2.783333333333333
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 2.6166666666666667,
+        "contact": 2.783333333333333
+      }
+    },
+    {
+      "scheme": "Cover 0 blitz",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.7378198943304906,
+        "release": null,
+        "contact": 1.8
+      },
+      "candidate": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.7378198943304906,
+        "release": null,
+        "contact": 1.8
+      }
+    },
+    {
+      "scheme": "Cover 2 Man",
+      "policy": "patient",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.5400000000000003,
+        "release": 3.1,
+        "contact": 3.15
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.5400000000000003,
+        "release": 3.1,
+        "contact": 3.15
+      }
+    },
+    {
+      "scheme": "Cover 1",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 6,
+        "epa": 0.48077561142611125,
+        "release": 3.6666666666666665,
+        "contact": 3.8833333333333333
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 6,
+        "epa": 0.48077561142611125,
+        "release": 3.6666666666666665,
+        "contact": 3.8833333333333333
+      }
+    },
+    {
+      "scheme": "Cover 2",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 2.4833333333333334,
+        "contact": 2.75
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.71,
+        "release": 2.4833333333333334,
+        "contact": 2.75
+      }
+    },
+    {
+      "scheme": "Cover 3",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.4,
+        "release": 3.9499999999999997,
+        "contact": 4.8
+      },
+      "candidate": {
+        "result": "INCOMPLETE",
+        "gain": 0,
+        "epa": -0.4,
+        "release": 3.9499999999999997,
+        "contact": 4.8
+      }
+    },
+    {
+      "scheme": "Cover 4",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "COMPLETE",
+        "gain": 12,
+        "epa": 1.2378632968266277,
+        "release": 2.783333333333333,
+        "contact": 3.0833333333333335
+      },
+      "candidate": {
+        "result": "COMPLETE",
+        "gain": 12,
+        "epa": 1.2378632968266277,
+        "release": 2.783333333333333,
+        "contact": 3.0833333333333335
+      }
+    },
+    {
+      "scheme": "Cover 0 blitz",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.5946696918483796,
+        "release": null,
+        "contact": 1.6666666666666667
+      },
+      "candidate": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.5946696918483796,
+        "release": null,
+        "contact": 1.6666666666666667
+      }
+    },
+    {
+      "scheme": "Cover 2 Man",
+      "policy": "late",
+      "escapeAt": null,
+      "escapeSide": null,
+      "baseline": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.440088796357897,
+        "release": null,
+        "contact": 3.55
+      },
+      "candidate": {
+        "result": "SACK",
+        "gain": -7,
+        "epa": -1.440088796357897,
+        "release": null,
+        "contact": 3.55
+      }
+    }
+  ],
+  "deploy": false,
+  "scope": "Synthetic fixed dropbacks; no empirical calibration. Existing timing/read/release shadow models used for both arms."
+}
