@@ -4,8 +4,8 @@
 function calculateSimulation(input,job=null){
  const {s,scenarioInfo,seedPlay,hot,eyes,extended,ex,side,mir,preState,motionLog,difficulty,selectedQB,PROFILES,RECEIVERS,protection,passStyle,calledRun,aud,protectionChanged,blockRatings,opponentPressure}=input;
  const P=(x,z)=>({x,z}),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,u)=>a+(b-a)*u,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),ids=['X','H','Y','Z','RB'],goal=()=>100-Math.round(s[3]),man=()=>manScheme(s[5]);
- const coverageModel=job?.kind==='agent-snap'?job.coverageModel??null:null;
- const contactModel=job?.kind==='agent-snap'?job.contactModel??null:null;if(contactModel!==null&&contactModel!=='reachable-v1')throw Error('Invalid contact model');
+ const coverageModel=['agent-snap','throw-probe'].includes(job?.kind)?job.coverageModel??null:null;
+ const contactModel=['agent-snap','throw-probe'].includes(job?.kind)?job.contactModel??null:null;if(contactModel!==null&&contactModel!=='reachable-v1')throw Error('Invalid contact model');
  if(coverageModel!==null&&!['intercept-v1','flat-v1','leverage-v1','observed-leverage-v1'].includes(coverageModel))throw Error('Invalid coverage model');
  const DT=1/60,MAX_LIVE=8,CHIP_TIME=.75,camp=input.campaign?{roster:true}:null,isCampaign=()=>!!camp,rosterBlock=(_,k)=>blockRatings[k]||0,opponentIdentity=()=>({pressure:opponentPressure}),opponent=()=>null;
  const snapCalibration=input.calibrationLeague?{league:input.calibrationLeague}:null,calibrationTeam=()=>input.calibrationDefense||null;
@@ -850,6 +850,18 @@ function flightSample(e,at){
   if(!e)e={i:-1,result:contactTime!==null?'SACK':'PLAY DEAD',gain:contactTime!==null?Math.round(qb(contactTime).z):0,end:contactTime??MAX_LIVE};
   const state=decisionState();normalizeSack(e,state.spot);const ep=calculateEPA(e,state,null),gain=Math.round(e.gain||0);
   return {policy,...(learningTrace?{learningTrace:{i:e.i,result:e.result,release:e.release??null,end:e.end,sim:sim.slice(0,Math.ceil((e.release??e.end)/DT)+1),runFrames:e.runFrames??null,learnedCuts:e.learnedCuts??null}}:{}),...(diagnostics?{passContact:e.passContact??null,targetSeparation:e.targetSeparation??null,intendedAir:e.intendedAir??null,completedAir:e.result==='COMPLETE'?e.catchGain:null,yac:e.result==='COMPLETE'?e.yac:null,...(releaseModel?{decisionTime:e.decisionTime??null,releasePrep:e.releasePrep??null,sackPhase:e.sackPhase??(e.result==='SACK'?'read':null)}:{})}:{}),pocketLimit:limit,contactTime,result:e.result,gain,epa:ep?.value??0,epaMethod:ep?.method??null,release:e.release??null,target:e.i,passType:e.type??null,pressure:e.pressure??null,separation:e.actualSeparation??null,decisionSeparation:e.i>=0?chosen?.sep??null:null,end:e.end,conversion:e.result==='COMPLETE'&&gain>=state.need,td:e.result==='COMPLETE'&&gain+state.spot>=100,playerRoleEvidence:physicalDefenseEvidence(e),returnTD:!!e.returnTD,returnEndZ:e.returnEnd?.z??null,deadReason:e.deadReason??null};
+ }
+ if(job?.kind==='throw-probe'){
+  if(!Number.isFinite(job.release)||job.release<.5||job.release>MAX_LIVE||calledRun||scenarioInfo?.tracking)throw Error('Invalid modeled pass probe');
+  buildSim();const at=job.release;
+  if(at>=limit)return {release:at,available:false,contactTime,limit,candidates:[]};
+  const candidates=[],from=qb(at),pressure=pocketSpace(at);
+  for(let i=0;i<5;i++)if(availableReceiver(i,at))for(const type of ['bullet','touch','lob']){
+   const make=()=>{const aim=leadThrow(from,type,at,time=>route(i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);return {i,type,release:at,from,...aim,pressure,reactions:passReactions(at,aim.travel,aim.target)};};
+   const forecast=resolvePassFlight(make(),true),actual=resolvePassFlight(make());
+   candidates.push({receiver:i,type,pickRisk:forecast.forecastRisk,catchChance:forecast.forecastCatch,result:actual.result,offTarget:!!actual.offTarget,contact:actual.passContact??null,opportunities:actual.contactOpportunities?.length??0});
+  }
+  return {release:at,available:true,contactTime,limit,candidates};
  }
  if(job?.kind==='agent-snap')return agentSnap(job.policy,job.timing??null,job.readModel??null,job.diagnostics===true,job.learningTrace===true,job.releaseModel??null);
  if(job?.kind==='agent-run'){
