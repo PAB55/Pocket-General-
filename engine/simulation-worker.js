@@ -1126,7 +1126,7 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
   for(let i=0;i<5;i++)if(availableReceiver(i,at))for(const type of ['bullet','touch','lob']){
    const make=()=>{const aim=leadThrow(from,type,at,time=>route(i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);return {i,type,release:at,from,...aim,pressure,reactions:passReactions(at,aim.travel,aim.target)};};
    const forecast=resolvePassFlight(make(),true),actual=resolvePassFlight(make());
-   candidates.push({receiver:i,type,pickRisk:forecast.forecastRisk,catchChance:forecast.forecastCatch,result:actual.result,offTarget:!!actual.offTarget,contact:actual.passContact??null,opportunities:actual.contactOpportunities?.length??0,...(job.evidence===true?{evidence:actual.contactOpportunities??[]}: {})});
+   candidates.push({receiver:i,type,pickRisk:forecast.forecastRisk,catchChance:forecast.forecastCatch,result:actual.result,offTarget:!!actual.offTarget,contact:actual.passContact??null,opportunities:actual.contactOpportunities?.length??0,...(job.evidence===true?{evidence:actual.contactOpportunities??[]}: {}),...(job.diagnostics===true?{diagnostics:{pressure,releaseSeparation:Math.min(...frameAt(at).cv.concat(frameAt(at).ru).map(d=>dist(d,route(i,at)))),targetDepth:forecast.target.z,travel:forecast.travel,executionChance:actual.executionChance,forecastReachable:forecast.result==='COMPLETE',forecastCatchSeparation:forecast.actualSeparation??null,deadReason:actual.deadReason}}:{})});
   }
   return {release:at,available:true,contactTime,limit,candidates};
  }
