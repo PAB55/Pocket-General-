@@ -15,4 +15,35 @@ syncRolloutThrowAway(null,7);
 assert(source.includes("rolling?['THROW AWAY',away]"));
 assert(source.includes("if(!canThrowAway(qb(t).x))"));
 assert(source.includes("legal=canThrowAway(q.x)"));
-console.log('Throwaway button and release guard share the same boundary.');
+// All three live layouts register the same semantic action through actions().
+const actionsLine=lines.find(l=>l.startsWith('function actions('));
+assert(actionsLine);
+const actionsSource=actionsLine.split('function msg(')[0];
+const exercise=new Function(get('canThrowAway')+'\n'+get('syncRolloutThrowAway')+'\n'+get('syncLiveThrowAway')+'\n'+actionsSource+`
+let x=0,reads=0,phase='live';
+const root={dataset:{}},buttons=[],label={textContent:''};
+const deck={replaceChildren(){buttons.length=0},append(b){buttons.push(b)},querySelector(sel){if(sel!=='[data-live-away]')throw Error(sel);return buttons.find(b=>b.dataset.liveAway)||null}};
+const $=id=>id==='vactions'?deck:label;
+const document={createElement:()=>({dataset:{},disabled:false,attrs:{},getAttribute(k){return this.attrs[k]},setAttribute(k,v){this.attrs[k]=v}})};
+const qb=()=>{reads++;return {x}},t=0;
+const away=()=>{},run=()=>{},next=()=>{},extend=()=>{};
+const bindGameButton=()=>{},syncCommandDeck=()=>{},queueControlsVisible=()=>{};
+return {actions,syncLiveThrowAway,buttons,away,run,extend,setX:v=>{x=v},reads:()=>reads};
+`)();
+for(const [name,layout] of [
+ ['focus',[['THROW AWAY',exercise.away],['SCRAMBLE',exercise.run]]],
+ ['full',[['SLIDE',exercise.extend],['QB RUN',exercise.run],['THROW AWAY',exercise.away]]],
+ ['elite',[['EXTEND PLAY',exercise.extend],['SCRAMBLE',exercise.run],['THROW AWAY',exercise.away]]]
+]){
+ exercise.setX(0);exercise.actions(layout);
+ const a=exercise.buttons.find(b=>b.dataset.liveAway);
+ assert(a,name+' registers throwaway');assert(a.disabled,name+' starts ineligible');
+ for(const [x,disabled] of [[6.5,true],[6.51,false],[12,false],[6,true],[-6.5,true],[-6.51,false]]){
+  exercise.setX(x);exercise.syncLiveThrowAway();assert.equal(a.disabled,disabled,name+' '+x);
+ }
+ assert(exercise.buttons.filter(b=>b!==a).every(b=>!b.disabled),name+' leaves other actions alone');
+}
+exercise.actions([['EXTEND PLAY',exercise.extend],['SCRAMBLE',exercise.run]]);
+const before=exercise.reads();exercise.syncLiveThrowAway();assert.equal(exercise.reads(),before,'no QB computation without a throwaway button');
+assert(source.includes("if(phase==='live')syncLiveThrowAway();"));
+console.log('Throwaway controls share the release boundary in all three live layouts.');

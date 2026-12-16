@@ -4078,7 +4078,7 @@ function beginSpriteLayer(){
  }catch(error){disableSpriteLayer('Canvas 2D · GPU initialization failed');}
 }
 function performanceBackend(){return helmet?(helmetGPUUsed?'gpu-helmet':'canvas-helmet'):gpuStatus==='WebGL · field + batched player sprites'?'gpu-field':gpuStatus==='WebGL · batched player sprites / Canvas field'?'gpu-sprites':'canvas-all22';}
-function draw(){let saved=t,drawStarted=performance.now();try{if(phase==='live'&&extended&&side!==0)syncRolloutThrowAway($('vactions').querySelector('[data-focus-away]'),qb(t).x);if(ultra&&['post','done','film'].includes(phase)&&!activeAnimation()&&density<3)resolutionDirty=true;if(ultra&&activeAnimation()&&density>(mobileGame()?mobileDensityCap:3)+.01)resolutionDirty=true;if(phase==='choose')t=release;try{drawFrame();}catch(error){if(!gpuFrameActive)throw error;disableSpriteLayer('GPU render failed; Canvas 2D fallback');g=baseContext;drawFrame();}}finally{g=baseContext;gpuFrameActive=false;gpuFieldActive=false;t=saved;let now=performance.now();captureActiveDraw(now-drawStarted,phase);window.PGPerf?.draw(now-drawStarted,phase,performanceBackend());window.PGPerf?.rendered(now,phase);}}
+function draw(){let saved=t,drawStarted=performance.now();try{if(phase==='live')syncLiveThrowAway();if(ultra&&['post','done','film'].includes(phase)&&!activeAnimation()&&density<3)resolutionDirty=true;if(ultra&&activeAnimation()&&density>(mobileGame()?mobileDensityCap:3)+.01)resolutionDirty=true;if(phase==='choose')t=release;try{drawFrame();}catch(error){if(!gpuFrameActive)throw error;disableSpriteLayer('GPU render failed; Canvas 2D fallback');g=baseContext;drawFrame();}}finally{g=baseContext;gpuFrameActive=false;gpuFieldActive=false;t=saved;let now=performance.now();captureActiveDraw(now-drawStarted,phase);window.PGPerf?.draw(now-drawStarted,phase,performanceBackend());window.PGPerf?.rendered(now,phase);}}
 function drawHelmetVisor(){
  g.save();
  // Soft peripheral shading, structural shell and thin lower facemask; keep central reads clear.
@@ -4136,7 +4136,7 @@ function bindGameButton(b,fn){
  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')consumeClick=false;});
  b.onclick=e=>{if(consumeClick||e.detail!==0){consumeClick=false;e.preventDefault();return;}invoke();};
 }
-function actions(a){root.dataset.phase=phase;syncCommandDeck();$('vphaselabel').textContent=({pre:'PRE-SNAP',motion:'MOTION',live:'MAKE YOUR READ',choose:'SELECT THROW',flight:'BALL IN FLIGHT',yac:'RUN AFTER CATCH',scramble:'QB SCRAMBLE',post:'PLAY COMPLETE',film:'FILM REVIEW',done:'GAME COMPLETE'})[phase]||phase.toUpperCase();$('vactions').replaceChildren();a.forEach(([name,fn,primary])=>{let b=document.createElement('button');b.textContent=name;bindGameButton(b,fn===next?()=>{fn();if(!isCampaign())returnToHelmetField();}:fn);if(primary)b.className='primary';$('vactions').append(b);});queueControlsVisible();}function msg(h){$('vmsg').innerHTML=h;}
+function actions(a){root.dataset.phase=phase;syncCommandDeck();$('vphaselabel').textContent=({pre:'PRE-SNAP',motion:'MOTION',live:'MAKE YOUR READ',choose:'SELECT THROW',flight:'BALL IN FLIGHT',yac:'RUN AFTER CATCH',scramble:'QB SCRAMBLE',post:'PLAY COMPLETE',film:'FILM REVIEW',done:'GAME COMPLETE'})[phase]||phase.toUpperCase();$('vactions').replaceChildren();a.forEach(([name,fn,primary])=>{let b=document.createElement('button');b.textContent=name;bindGameButton(b,fn===next?()=>{fn();if(!isCampaign())returnToHelmetField();}:fn);if(primary)b.className='primary';if(fn===away){b.dataset.liveAway='true';syncRolloutThrowAway(b,qb(t).x);}$('vactions').append(b);});queueControlsVisible();}function msg(h){$('vmsg').innerHTML=h;}
 function currentPassStats(){const {attempts,completions,passYds,td,picks}=sessionStats;return {attempts,completions,passYds,td,picks};}
 function updatePassDisplay(){let a=currentPassStats();$('vpassrating').textContent=gameRating(a);$('vpassline').innerHTML=[['C/A',a.completions+'/'+a.attempts],['YDS',Math.round(a.passYds)],['TD',a.td],['INT',a.picks],['EST EPA',epaAggregate(sessionStats)]].map(([k,v])=>'<div><b>'+v+'</b><small>'+k+'</small></div>').join('')}
 function ratingStrip(){let a=currentPassStats();return '<div class="ratingstrip"><div><small>'+ (isCampaign()?'GAME':'SESSION') +' PASSER RATING</small><div><strong>'+gameRating(a)+'</strong></div></div><div style="text-align:right"><small>'+a.completions+'/'+a.attempts+' C/A · '+Math.round(a.passYds)+' YDS</small><div><small>'+a.td+' TD · '+a.picks+' INT</small></div></div></div>'}
@@ -4205,7 +4205,7 @@ function refreshReceiverSelection(){
  for(let b of $('vadjust').children){if(b.dataset.trajectory)b.disabled=pick<0;}
  $('vadjustlabel').textContent=pick<0?'2 · CHOOSE PASS TYPE':('2 · THROW TO '+(eliteMode()?receiverDisplayName(pick):readNumber(pick)+' / '+ids[pick]));
  $('vtargetlabel').textContent='1 · SELECT RECEIVER';
- $('vphaselabel').textContent=pick<0?'READ THE DEFENSE':'CHOOSE PASS TYPE · LIVE';
+ $('vphaselabel').textContent=pick<0?(extended&&side!==0?'SCRAMBLE DRILL · ROLL '+(side<0?'LEFT':'RIGHT'):'READ THE DEFENSE'):'CHOOSE PASS TYPE · LIVE';
 }
 function releaseSelected(type){
  if(physicsPending||phase!=='live'||pick<0||!['bullet','touch','lob'].includes(type))return;
@@ -4220,13 +4220,17 @@ function syncRolloutThrowAway(button,x){
  if(button.disabled!==!ready)button.disabled=!ready;
  if(button.getAttribute('aria-label')!==label)button.setAttribute('aria-label',label);
 }
+function syncLiveThrowAway(){
+ const button=$('vactions').querySelector('[data-live-away]');
+ if(button)syncRolloutThrowAway(button,qb(t).x);
+}
 function liveControls(){
  targets(true);if(directThrowMode()){adjustButtons(['bullet','touch','lob'].map(type=>[type.toUpperCase(),()=>releaseSelected(type)]));for(let b of $('vadjust').children)b.dataset.trajectory=b.textContent.toLowerCase();actions([['EXTEND PLAY',()=>extend(null)],['SCRAMBLE',run],['THROW AWAY',away]]);$('vactions').children[0].disabled=extended;refreshReceiverSelection();return;}if(focusPlay()){
  const rolling=extended&&side!==0;
  adjustButtons([]);
  actions([rolling?['THROW AWAY',away]:[extended?'POCKET CLIMB':'EXTEND PLAY',()=>extend(null)],['SCRAMBLE',run],...(passStyle==='rpo'?[['HAND OFF',handoff,true]]:[])]);
  const [action,runButton,handoffButton]=$('vactions').children;
- if(rolling){action.dataset.focusAway='true';syncRolloutThrowAway(action,qb(t).x);}
+ if(rolling){action.dataset.focusAway='true';}
  else {action.dataset.focusExtend='true';action.disabled=extended;action.setAttribute('aria-label',extended?'Stepping up in the pocket':'Extend play: roll out of the pocket');}
  runButton.dataset.focusRun='true';runButton.setAttribute('aria-label','Scramble: quarterback run');
  if(handoffButton)handoffButton.dataset.focusHandoff='true';
