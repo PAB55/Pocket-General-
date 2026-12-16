@@ -2524,7 +2524,7 @@ function requestOpponentPhysics(e,done){
  phase='opponent';actions([]);msg('<b>Opponent possession</b> · simulating the drive.');
  let worker=null,timer=null,settled=false;
  const finish=result=>{if(settled)return;settled=true;clearTimeout(timer);worker?.terminate();if(camp!==original||record!==e||phase!=='opponent')return;phase='post';if(validOpponentPhysics(result,input))e.opponentResolver=(c,spot,key,available)=>{if(spot===input.spot&&key===input.seed&&available===input.available&&c.quarter===input.quarter&&c.seconds===input.seconds)return result;e.opponentPhysicsFallback=true;return opponentPossession(c,spot,key,available);};else e.opponentPhysicsFallback=true;try{done();}catch(err){recoverGameplay(err);}};
- try{worker=new Worker('./engine/simulation-worker.js?v=690');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input,job:{kind:'opponent-drive'}});}catch{finish(null);}
+ try{worker=new Worker('./engine/simulation-worker.js?v=691');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input,job:{kind:'opponent-drive'}});}catch{finish(null);}
  return true;
 }
 // Actual resolved flight opportunities only; preserve the denominator and expected odds.
@@ -2598,7 +2598,7 @@ function requestCPUWeeklyTraining(c,done){
  phase='opponent';actions([]);msg('<b>League training</b> · evaluating one CPU possession.');
  let worker=null,timer=null,settled=false;
  const finish=receipt=>{if(settled)return;settled=true;clearTimeout(timer);worker?.terminate();if(camp!==c||phase!=='opponent')return;phase='done';try{if(receipt&&commitCPUWeeklyTraining(c,plan,receipt))saveCamp();}catch(err){console.warn('Weekly training skipped',err);}done();};
- try{worker=new Worker('./engine/simulation-worker.js?v=690');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input:plan.input,job:{kind:'opponent-drive'}});}catch{finish(null);}
+ try{worker=new Worker('./engine/simulation-worker.js?v=691');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input:plan.input,job:{kind:'opponent-drive'}});}catch{finish(null);}
  return true;
 }
 function advanceCampaign(){if(!camp?.pending||phase==='opponent')return;if(!requestCPUWeeklyTraining(camp,advanceCampaignCore))advanceCampaignCore();}
@@ -2704,7 +2704,7 @@ let trajectoryWorker=null,trajectorySerial=0,trajectoryPending=new Map();
 function requestTrajectory(input,accept,fail=()=>{},job=null){
  if(typeof Worker==='undefined')return false;
  try{
-  if(!trajectoryWorker){trajectoryWorker=new Worker('./engine/simulation-worker.js?v=690');trajectoryWorker.onmessage=e=>{let m=e.data||{},pending=trajectoryPending.get(m.id);if(!pending)return;trajectoryPending.delete(m.id);if(m.ok)pending.accept(m.result,m.computeMs);else pending.fail();};trajectoryWorker.onerror=()=>{let requests=[...trajectoryPending.values()];trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;for(const p of requests)p.fail();};}
+  if(!trajectoryWorker){trajectoryWorker=new Worker('./engine/simulation-worker.js?v=691');trajectoryWorker.onmessage=e=>{let m=e.data||{},pending=trajectoryPending.get(m.id);if(!pending)return;trajectoryPending.delete(m.id);if(m.ok)pending.accept(m.result,m.computeMs);else pending.fail();};trajectoryWorker.onerror=()=>{let requests=[...trajectoryPending.values()];trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;for(const p of requests)p.fail();};}
   let id=++trajectorySerial;trajectoryPending.clear();trajectoryPending.set(id,{accept,fail});trajectoryWorker.postMessage({id,input,job},job?[job.timeline.frames.buffer]:[]);return true;
  }catch{trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;return false;}
 }
@@ -4304,7 +4304,7 @@ function startReferenceRequest(){
  cancelReferenceRequest();if(calledRun||!benchmarkSnapshot||typeof Worker==='undefined')return;
  const snapshot=benchmarkSnapshot,request={snapshot,worker:null,ready:false,result:null,computeMs:0};
  try{
-  const worker=request.worker=new Worker('./engine/simulation-worker.js?v=690');referenceRequest=request;
+  const worker=request.worker=new Worker('./engine/simulation-worker.js?v=691');referenceRequest=request;
   worker.onmessage=event=>{if(referenceRequest!==request||benchmarkSnapshot!==snapshot)return;let m=event.data||{};worker.terminate();request.worker=null;if(m.id===1&&m.ok&&validReferenceResult(m.result,snapshot.limit)){request.ready=true;request.result=m.result;request.computeMs=m.computeMs;}};
   worker.onerror=()=>{worker.terminate();if(referenceRequest===request)referenceRequest=null;};
   const input={...simulationInput(),reviewEP:snapEPTable?[...snapEPTable]:null,reviewClock:gameBoard?{...gameBoard}:null,reviewClockPolicy:clockPolicy},timeline=packLiveTimeline();
@@ -4529,9 +4529,9 @@ function resolvePassFlight(e,forecast=false){
    if(result==='INTERCEPTION')break;
    if(wrReach&&catching&&!blocked){
     let nearest=Math.min(...defenders.map(p=>dist(p,receiver))),chance=receiverCatchChance(nearest,reach,e.pressure,RECEIVERS[e.i][2],PROFILES[selectedQB][3],extended&&side!==0,Math.max(0,e.target.z));
-    if(forecast)forecastCatch=survival*chance*execution;
+    if(e.captureCatchAttempt)e.catchAttempt={elapsed,reach,separation:nearest,height:z,chance};if(forecast)forecastCatch=survival*chance*execution;
     if(forecast||catchRoll<chance){result='COMPLETE';reason='CATCH';catchAt=at;catchPoint=ball;break}
-    blocked=true;reason=nearest<1.4?'CONTESTED PASS BREAKUP':'DROPPED PASS';deflection={at:elapsed,point:ball,height:z};
+    blocked=true;reason=nearest<1.4?'CONTESTED PASS BREAKUP':e.offTarget?'OFF TARGET · DIFFICULT CATCH':nearest<3||reach>.85?'DIFFICULT CATCH · INCOMPLETE':'DROPPED PASS';deflection={at:elapsed,point:ball,height:z};
    }
   }
   if(z<=0&&elapsed>0){catchAt=at;break}

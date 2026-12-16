@@ -1,0 +1,628 @@
+{
+  "schema": 1,
+  "scope": "Correlated synthetic fixed throws and eight paired synthetic franchise games; not human play or official NFL calibration.",
+  "candidateActivated": false,
+  "decision": "REJECT: controlled catch improvement does not justify higher full-game completion and reduced interception rates against descriptive historical mirror.",
+  "cohorts": [
+    {
+      "seed": 809021,
+      "rows": 330,
+      "availableReleases": 22,
+      "unavailableReleases": 2,
+      "parity": 330,
+      "groups": {
+        "all": {
+          "n": 330,
+          "base": 133,
+          "candidate": 138,
+          "basePicks": 12,
+          "candidatePicks": 12,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open": {
+          "n": 117,
+          "base": 56,
+          "candidate": 57,
+          "basePicks": 6,
+          "candidatePicks": 6,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open/medium": {
+          "n": 38,
+          "base": 18,
+          "candidate": 19,
+          "basePicks": 4,
+          "candidatePicks": 4,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open/wide": {
+          "n": 35,
+          "base": 31,
+          "candidate": 31,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other": {
+          "n": 198,
+          "base": 72,
+          "candidate": 76,
+          "basePicks": 6,
+          "candidatePicks": 6,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other/tight": {
+          "n": 109,
+          "base": 26,
+          "candidate": 26,
+          "basePicks": 6,
+          "candidatePicks": 6,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other/medium": {
+          "n": 59,
+          "base": 26,
+          "candidate": 26,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open/tight": {
+          "n": 44,
+          "base": 7,
+          "candidate": 7,
+          "basePicks": 2,
+          "candidatePicks": 2,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other/wide": {
+          "n": 30,
+          "base": 20,
+          "candidate": 24,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "pressure": {
+          "n": 15,
+          "base": 5,
+          "candidate": 5,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "pressure/tight": {
+          "n": 11,
+          "base": 4,
+          "candidate": 4,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "pressure/medium": {
+          "n": 4,
+          "base": 1,
+          "candidate": 1,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        }
+      },
+      "labelChanges": 65,
+      "gains": 5,
+      "losses": 0,
+      "baseReach": 1.197820899848543,
+      "candidateReach": 0.868498486526145,
+      "pairedWideAttempts": 35
+    },
+    {
+      "seed": 809121,
+      "rows": 345,
+      "availableReleases": 23,
+      "unavailableReleases": 1,
+      "parity": 345,
+      "groups": {
+        "all": {
+          "n": 345,
+          "base": 130,
+          "candidate": 138,
+          "basePicks": 10,
+          "candidatePicks": 10,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other": {
+          "n": 201,
+          "base": 68,
+          "candidate": 71,
+          "basePicks": 7,
+          "candidatePicks": 7,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other/medium": {
+          "n": 69,
+          "base": 31,
+          "candidate": 31,
+          "basePicks": 1,
+          "candidatePicks": 1,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other/tight": {
+          "n": 102,
+          "base": 17,
+          "candidate": 17,
+          "basePicks": 6,
+          "candidatePicks": 6,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open": {
+          "n": 114,
+          "base": 54,
+          "candidate": 59,
+          "basePicks": 3,
+          "candidatePicks": 3,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open/tight": {
+          "n": 52,
+          "base": 13,
+          "candidate": 13,
+          "basePicks": 2,
+          "candidatePicks": 2,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other/wide": {
+          "n": 30,
+          "base": 20,
+          "candidate": 23,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open/medium": {
+          "n": 29,
+          "base": 18,
+          "candidate": 18,
+          "basePicks": 1,
+          "candidatePicks": 1,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open/wide": {
+          "n": 33,
+          "base": 23,
+          "candidate": 28,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "pressure": {
+          "n": 30,
+          "base": 8,
+          "candidate": 8,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "pressure/tight": {
+          "n": 23,
+          "base": 5,
+          "candidate": 5,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "pressure/medium": {
+          "n": 7,
+          "base": 3,
+          "candidate": 3,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        }
+      },
+      "labelChanges": 64,
+      "gains": 8,
+      "losses": 0,
+      "baseReach": 1.2182946353606472,
+      "candidateReach": 0.872032346573768,
+      "pairedWideAttempts": 33
+    },
+    {
+      "seed": 810121,
+      "rows": 345,
+      "availableReleases": 23,
+      "unavailableReleases": 1,
+      "parity": 345,
+      "groups": {
+        "all": {
+          "n": 345,
+          "base": 127,
+          "candidate": 132,
+          "basePicks": 15,
+          "candidatePicks": 15,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other": {
+          "n": 201,
+          "base": 68,
+          "candidate": 72,
+          "basePicks": 12,
+          "candidatePicks": 12,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other/medium": {
+          "n": 65,
+          "base": 28,
+          "candidate": 28,
+          "basePicks": 3,
+          "candidatePicks": 3,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other/tight": {
+          "n": 105,
+          "base": 19,
+          "candidate": 19,
+          "basePicks": 9,
+          "candidatePicks": 9,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open": {
+          "n": 114,
+          "base": 51,
+          "candidate": 52,
+          "basePicks": 1,
+          "candidatePicks": 1,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open/medium": {
+          "n": 28,
+          "base": 12,
+          "candidate": 12,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open/tight": {
+          "n": 47,
+          "base": 10,
+          "candidate": 10,
+          "basePicks": 1,
+          "candidatePicks": 1,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other/wide": {
+          "n": 31,
+          "base": 21,
+          "candidate": 25,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open/wide": {
+          "n": 39,
+          "base": 29,
+          "candidate": 30,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "pressure": {
+          "n": 30,
+          "base": 8,
+          "candidate": 8,
+          "basePicks": 2,
+          "candidatePicks": 2,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "pressure/tight": {
+          "n": 19,
+          "base": 4,
+          "candidate": 4,
+          "basePicks": 1,
+          "candidatePicks": 1,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "pressure/medium": {
+          "n": 10,
+          "base": 3,
+          "candidate": 3,
+          "basePicks": 1,
+          "candidatePicks": 1,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "pressure/wide": {
+          "n": 1,
+          "base": 1,
+          "candidate": 1,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        }
+      },
+      "labelChanges": 71,
+      "gains": 5,
+      "losses": 0,
+      "baseReach": 1.2320912745585433,
+      "candidateReach": 0.8882977819301304,
+      "pairedWideAttempts": 38
+    },
+    {
+      "seed": 811021,
+      "rows": 315,
+      "availableReleases": 21,
+      "unavailableReleases": 3,
+      "parity": 315,
+      "groups": {
+        "all": {
+          "n": 315,
+          "base": 119,
+          "candidate": 126,
+          "basePicks": 13,
+          "candidatePicks": 13,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other": {
+          "n": 198,
+          "base": 67,
+          "candidate": 73,
+          "basePicks": 10,
+          "candidatePicks": 10,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other/medium": {
+          "n": 64,
+          "base": 33,
+          "candidate": 33,
+          "basePicks": 2,
+          "candidatePicks": 2,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other/tight": {
+          "n": 104,
+          "base": 16,
+          "candidate": 16,
+          "basePicks": 8,
+          "candidatePicks": 8,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "other/wide": {
+          "n": 30,
+          "base": 18,
+          "candidate": 24,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open": {
+          "n": 117,
+          "base": 52,
+          "candidate": 53,
+          "basePicks": 3,
+          "candidatePicks": 3,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open/medium": {
+          "n": 32,
+          "base": 15,
+          "candidate": 15,
+          "basePicks": 1,
+          "candidatePicks": 1,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open/tight": {
+          "n": 47,
+          "base": 11,
+          "candidate": 11,
+          "basePicks": 2,
+          "candidatePicks": 2,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        },
+        "open/wide": {
+          "n": 38,
+          "base": 26,
+          "candidate": 27,
+          "basePicks": 0,
+          "candidatePicks": 0,
+          "baseNoReach": 0,
+          "candidateNoReach": 0
+        }
+      },
+      "labelChanges": 65,
+      "gains": 7,
+      "losses": 0,
+      "baseReach": 1.2053517670997154,
+      "candidateReach": 0.8668914280875311,
+      "pairedWideAttempts": 37
+    }
+  ],
+  "games": [
+    {
+      "seed": 84,
+      "base": {
+        "scope": "Synthetic imperfect or adaptive policy, not human telemetry. Filtered Shield sample, not official NFLverse totals. Sack denominator excludes scrambles; classified pass attempts exclude unclassified historical plays. Designed rushes include handoffs and QB runs, not scrambles.",
+        "historicalGames": 161,
+        "simulatedGames": 4,
+        "sample": {
+          "attempts": 131,
+          "designedRushes": 105,
+          "scrambles": 12
+        },
+        "simulation": {
+          "completion": 0.6717557251908397,
+          "interception": 0.022900763358778626,
+          "sack": 0.015037593984962405,
+          "yardsPerCompletion": 14.363636363636363,
+          "designedYPC": 4.9714285714285715,
+          "negativeRushRate": 0.14285714285714285,
+          "explosiveRushRate": 0.02857142857142857,
+          "scrambleYPC": 8.583333333333334,
+          "offensiveSnaps": 62.5,
+          "opponentSnaps": 62,
+          "points": 31.25,
+          "opponentPoints": 21
+        },
+        "historical": {
+          "completion": 0.6348535482602713,
+          "interception": 0.023589541969726756,
+          "sack": 0.06921327876307412,
+          "yardsPerCompletion": 11.211952314599783,
+          "designedYPC": 4.0745381733626145,
+          "negativeRushRate": 0.09572406665805451,
+          "explosiveRushRate": 0.020023252809714506,
+          "scrambleYPC": 7.544423440453686
+        }
+      },
+      "candidate": {
+        "scope": "Synthetic imperfect or adaptive policy, not human telemetry. Filtered Shield sample, not official NFLverse totals. Sack denominator excludes scrambles; classified pass attempts exclude unclassified historical plays. Designed rushes include handoffs and QB runs, not scrambles.",
+        "historicalGames": 161,
+        "simulatedGames": 4,
+        "sample": {
+          "attempts": 134,
+          "designedRushes": 108,
+          "scrambles": 12
+        },
+        "simulation": {
+          "completion": 0.7089552238805971,
+          "interception": 0.007462686567164179,
+          "sack": 0.007407407407407408,
+          "yardsPerCompletion": 14.136842105263158,
+          "designedYPC": 4.935185185185185,
+          "negativeRushRate": 0.1574074074074074,
+          "explosiveRushRate": 0.027777777777777776,
+          "scrambleYPC": 8.583333333333334,
+          "offensiveSnaps": 63.75,
+          "opponentSnaps": 61.25,
+          "points": 34.25,
+          "opponentPoints": 16.75
+        },
+        "historical": {
+          "completion": 0.6348535482602713,
+          "interception": 0.023589541969726756,
+          "sack": 0.06921327876307412,
+          "yardsPerCompletion": 11.211952314599783,
+          "designedYPC": 4.0745381733626145,
+          "negativeRushRate": 0.09572406665805451,
+          "explosiveRushRate": 0.020023252809714506,
+          "scrambleYPC": 7.544423440453686
+        }
+      }
+    },
+    {
+      "seed": 96,
+      "base": {
+        "scope": "Synthetic imperfect or adaptive policy, not human telemetry. Filtered Shield sample, not official NFLverse totals. Sack denominator excludes scrambles; classified pass attempts exclude unclassified historical plays. Designed rushes include handoffs and QB runs, not scrambles.",
+        "historicalGames": 161,
+        "simulatedGames": 4,
+        "sample": {
+          "attempts": 98,
+          "designedRushes": 93,
+          "scrambles": 14
+        },
+        "simulation": {
+          "completion": 0.673469387755102,
+          "interception": 0.030612244897959183,
+          "sack": 0.09259259259259259,
+          "yardsPerCompletion": 13.348484848484848,
+          "designedYPC": 4.516129032258065,
+          "negativeRushRate": 0.16129032258064516,
+          "explosiveRushRate": 0.03225806451612903,
+          "scrambleYPC": 8.642857142857142,
+          "offensiveSnaps": 53.75,
+          "opponentSnaps": 67.5,
+          "points": 21.75,
+          "opponentPoints": 22.25
+        },
+        "historical": {
+          "completion": 0.6348535482602713,
+          "interception": 0.023589541969726756,
+          "sack": 0.06921327876307412,
+          "yardsPerCompletion": 11.211952314599783,
+          "designedYPC": 4.0745381733626145,
+          "negativeRushRate": 0.09572406665805451,
+          "explosiveRushRate": 0.020023252809714506,
+          "scrambleYPC": 7.544423440453686
+        }
+      },
+      "candidate": {
+        "scope": "Synthetic imperfect or adaptive policy, not human telemetry. Filtered Shield sample, not official NFLverse totals. Sack denominator excludes scrambles; classified pass attempts exclude unclassified historical plays. Designed rushes include handoffs and QB runs, not scrambles.",
+        "historicalGames": 161,
+        "simulatedGames": 4,
+        "sample": {
+          "attempts": 110,
+          "designedRushes": 98,
+          "scrambles": 20
+        },
+        "simulation": {
+          "completion": 0.7090909090909091,
+          "interception": 0.00909090909090909,
+          "sack": 0.08333333333333333,
+          "yardsPerCompletion": 12.807692307692308,
+          "designedYPC": 4.346938775510204,
+          "negativeRushRate": 0.1326530612244898,
+          "explosiveRushRate": 0.02040816326530612,
+          "scrambleYPC": 8.5,
+          "offensiveSnaps": 59.5,
+          "opponentSnaps": 66.75,
+          "points": 27.5,
+          "opponentPoints": 17
+        },
+        "historical": {
+          "completion": 0.6348535482602713,
+          "interception": 0.023589541969726756,
+          "sack": 0.06921327876307412,
+          "yardsPerCompletion": 11.211952314599783,
+          "designedYPC": 4.0745381733626145,
+          "negativeRushRate": 0.09572406665805451,
+          "explosiveRushRate": 0.020023252809714506,
+          "scrambleYPC": 7.544423440453686
+        }
+      }
+    }
+  ],
+  "sourceWorkerBlob": "7d6dde924abefbe89d014746400e560bd9f18c4379c4d4329a33e113a5a16cfb",
+  "sourceBrowserBlob": "e132fd2d64dc7a692161f2fe7742d1c827d8200c61683f536549883c2651a8f9"
+}
