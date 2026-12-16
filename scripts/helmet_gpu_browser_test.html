@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket General — Helmet GPU browser acceptance</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:680px;margin:24px auto;padding:0 16px;background:#101820;color:#f0f4f8}h1{font-size:1.5rem}button{font:inherit;padding:12px;margin:4px 8px 4px 0}canvas{display:block;width:256px;height:256px;max-width:100%;background:#334155;image-rendering:pixelated}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#1e293b;padding:12px}small{color:#cbd5e1}
+</style>
+</head>
+<body>
+<h1>Helmet GPU browser acceptance</h1>
+<p>Runs the production helmet batch on a real WebGL context and reads its rendered pixels. This isolated test does not measure game FPS or validate mobile gestures.</p>
+<button id="run">Run pixel tests</button><button id="loss" disabled>Test context loss</button>
+<canvas id="screen" width="128" height="128"></canvas>
+<pre id="out" role="status" aria-live="polite">Not run.</pre>
+<small>Green and red test surfaces are diagnostic geometry, not gameplay art. Context loss is destructive to this test canvas only; reload or run again to start a new context.</small>
+<script src="../engine/helmet-gpu.js"></script>
+<script>
+'use strict';
+const run=document.getElementById('run'),loss=document.getElementById('loss'),out=document.getElementById('out');
+const camera={width:128,height:128,near:.65};
+let active=null;
+function note(s){out.textContent+='\n'+s;}
+function face(color,left,right=left){return {color,points:[{x:24,y:24,depth:left},{x:104,y:24,depth:right},{x:104,y:104,depth:right},{x:24,y:104,depth:left}]};}
+function pixel(gl,x,y){const p=new Uint8Array(4);gl.readPixels(x,gl.drawingBufferHeight-1-y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);if(gl.getError()!==gl.NO_ERROR)throw Error('readPixels failed');return Array.from(p);}
+function close(a,b){return a.every((v,i)=>Math.abs(v-b[i])<=3);}
+function execute(){
+ loss.disabled=true;active=null;out.textContent='RUNNING';
+ const old=document.getElementById('screen'),canvas=old.cloneNode(false);old.replaceWith(canvas);
+ let checks=0;
+ function check(v,label){if(!v)throw Error(label);checks++;note('PASS '+label);}
+ try{
+  if(!window.PGHelmetGPU)throw Error('Production renderer script unavailable');
+  const batch=window.PGHelmetGPU.createHelmetBatch(canvas);
+  if(!batch){out.textContent='UNAVAILABLE: WebGL with a depth buffer is not supported on this browser/device. Canvas fallback required.';return;}
+  const gl=canvas.getContext('webgl');
+  if(!gl)throw Error('Could not retrieve renderer WebGL context');
+  note('WebGL: '+gl.getParameter(gl.VERSION)+'; depth bits: '+gl.getParameter(gl.DEPTH_BITS));
+  const green=face('#00ff00',3),red=face('#ff0000',15),clear=[0,0,0,0];
+  function frame(faces,w=128,h=w){if(!batch.begin(w,h,camera))throw Error('begin failed');for(const f of faces)if(!batch.submit([f]))throw Error('submit failed');if(!batch.flush())throw Error('flush failed');}
+  frame([red,green]);check(close(pixel(gl,64,64),[0,255,0,255]),'near surface wins (far submitted first)');
+  check(close(pixel(gl,8,8),clear),'transparent background');
+  frame([green,red]);check(close(pixel(gl,64,64),[0,255,0,255]),'near surface wins (near submitted first)');
+  check(batch.stats.drawCalls===1&&batch.stats.triangles===4,'one draw, four triangles');
+  const slope=face('#00ff00',2,12),plane=face('#ff0000',4);
+  for(const order of [[plane,slope],[slope,plane]]){
+   frame(order);check(close(pixel(gl,34,64),[0,255,0,255]),'varying depth: left is in front');check(close(pixel(gl,94,64),[255,0,0,255]),'varying depth: right is behind');
+  }
+  frame([]);check(close(pixel(gl,64,64),clear)&&batch.stats.drawCalls===0,'empty frame clears previous color');
+  frame([red]);check(close(pixel(gl,64,64),[255,0,0,255]),'new frame clears previous depth');
+  frame([red,green],256,192);check(gl.drawingBufferWidth===256&&gl.drawingBufferHeight===192,'non-square resize');check(close(pixel(gl,128,96),[0,255,0,255]),'correct depth after resize');check(close(pixel(gl,10,10),clear),'transparent background after resize');
+  frame([plane,slope]);note('PASS: '+checks+' real WebGL checks. Context-loss check not yet run.');
+  const ext=gl.getExtension('WEBGL_lose_context');
+  if(ext){active={canvas,batch,ext};loss.disabled=false;}else note('SKIP context loss: extension unavailable.');
+ }catch(e){note('FAIL after '+checks+' checks: '+e.message);}
+}
+run.addEventListener('click',execute);
+loss.addEventListener('click',()=>{
+ const target=active;if(!target)return;loss.disabled=true;run.disabled=true;
+ let done=false;
+ const finish=message=>{if(done)return;done=true;clearTimeout(timer);note(message);run.disabled=false;};
+ const timer=setTimeout(()=>finish('INCONCLUSIVE: context-loss event not received within 3 seconds.'),3000);
+ target.canvas.addEventListener('webglcontextlost',()=>{
+  try{const b=target.batch;const rejected=!b.available&&!b.begin(128,128,camera)&&!b.submit([face('#00ff00',3)])&&!b.flush();finish(rejected?'PASS context loss: renderer rejects further frames; caller can fall back to Canvas.':'FAIL context loss: renderer still accepts work.');}catch(e){finish('FAIL context loss: '+e.message);}
+ },{once:true});
+ try{target.ext.loseContext();}catch(e){finish('FAIL requesting context loss: '+e.message);}
+});
+</script>
+</body></html>
