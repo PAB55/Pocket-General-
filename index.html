@@ -971,7 +971,7 @@ html{background:#0c1020;color-scheme:dark;overscroll-behavior-y:none}
 <template id="vhelmetassist"><div class="helmet-assist"><span class="helmet-pocket" id="vhelmetpocket" hidden></span><div id="vhelmetscan" class="helmet-scan" role="group" aria-label="Helmet view direction" hidden><button type="button" data-pan="-17" aria-pressed="false">Look left</button><button type="button" data-pan="0" aria-pressed="true">Center</button><button type="button" data-pan="17" aria-pressed="false">Look right</button></div></div></template>
 <script src="./engine/performance.js"></script>
 <script src="./engine/hybrid-defense.js?v=2"></script>
-<script src="./engine/gpu-sprites.js?v=695"></script>
+<script src="./engine/gpu-sprites.js?v=696"></script>
 <script src="./engine/helmet-gpu.js?v=1"></script>
 <script src="./data/schedules/2026.js"></script>
 <script src="./data/preloaded-2026.js"></script>
@@ -3727,19 +3727,56 @@ function turfBrand(kind,hd=false){
  turfBrandCache.set(key,tile);return tile;
 }
 const endZonePaintTiles=new Map();
-const END_ZONE_ART=[['POCKET',-11.15,19.6,6.4],['GENERAL',9.95,21.4,6.4],['hash',-23.55,3.4,4.4],['hash',23.55,3.4,4.4]];
-function endZonePaintLayout(los,low,high){
- // Inset every stencil from the 10-yard goal/end lines and from each sideline.
- return [[-5-los,-1],[105-los,1]].filter(([z])=>z+3.2>=low&&z-3.2<=high).flatMap(([z,dir])=>END_ZONE_ART.map(([kind,x,w,h])=>({kind,x:x*dir,z,w:w*dir,h:-h*dir})));
+const STADIUM_NAMES={
+ BUF:['BUFFALO','BILLS'],MIA:['MIAMI','DOLPHINS'],NE:['NEW ENGLAND','PATRIOTS'],NYJ:['NEW YORK','JETS'],
+ BAL:['BALTIMORE','RAVENS'],CIN:['CINCINNATI','BENGALS'],CLE:['CLEVELAND','BROWNS'],PIT:['PITTSBURGH','STEELERS'],
+ HOU:['HOUSTON','TEXANS'],IND:['INDIANAPOLIS','COLTS'],JAX:['JACKSONVILLE','JAGUARS'],TEN:['TENNESSEE','TITANS'],
+ DEN:['DENVER','BRONCOS'],KC:['KANSAS CITY','CHIEFS'],LV:['LAS VEGAS','RAIDERS'],LAC:['LOS ANGELES','CHARGERS'],
+ DAL:['DALLAS','COWBOYS'],NYG:['NEW YORK','GIANTS'],PHI:['PHILADELPHIA','EAGLES'],WAS:['WASHINGTON','COMMANDERS'],
+ CHI:['CHICAGO','BEARS'],DET:['DETROIT','LIONS'],GB:['GREEN BAY','PACKERS'],MIN:['MINNESOTA','VIKINGS'],
+ ATL:['ATLANTA','FALCONS'],CAR:['CAROLINA','PANTHERS'],NO:['NEW ORLEANS','SAINTS'],TB:['TAMPA BAY','BUCCANEERS'],
+ ARI:['ARIZONA','CARDINALS'],LAR:['LOS ANGELES','RAMS'],SF:['SAN FRANCISCO','49ERS'],SEA:['SEATTLE','SEAHAWKS']
+};
+function stadiumHomeKey(info,board,fixture,mode,career=false){
+ if(career)return teamVisual(fixture?.[1]).key;
+ if(mode==='cover2practice')return '';
+ if(info?.season){
+  const game=String(info.id||'').match(/^\d{4}_\d{2}_([A-Z]{2,3})_([A-Z]{2,3})(?:[^A-Z0-9]|$)/);
+  if(!game)return '';
+  const away=teamVisual(game[1]).key,home=teamVisual(game[2]).key;
+  const teams=[teamVisual(board?.off).key,teamVisual(board?.def).key];
+  return home&&away&&home!==away&&teams.includes(home)&&teams.includes(away)?home:'';
+ }
+ return teamVisual(board?.off).key;
 }
-function endZonePaintTile(kind,hd=false){
- const key=kind+(hd?':4k':'');
+let activeStadiumTheme;
+function stadiumPaint(key){
+ const names=STADIUM_NAMES[key];
+ if(!names)return {key:'',fill:'#14323a',accent:'#c5a364',rgb:[20/255,50/255,58/255]};
+ const team=teamVisual(key),source=(key==='BUF'?team.secondary:team.primary);
+ const rgb=[1,3,5].map((i,j)=>Math.round(parseInt(source.slice(i,i+2),16)*.85+[14,24,31][j]*.15)/255);
+ return {key,names,accent:key==='BUF'?team.primary:team.secondary,fill:'#'+rgb.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join(''),rgb};
+}
+function refreshStadiumPaint(){
+ const career=isCampaign()&&camp,fixture=career&&camp.week<19?leagueFixture(camp):null;
+ activeStadiumTheme=stadiumPaint(stadiumHomeKey(scenarioInfo,gameBoard,fixture,mode,!!career));
+}
+function endZonePaintLayout(los,low,high,theme){
+ // Inset the stencils from both goal/end lines and the two sidelines.
+ return [[-5-los,-1],[105-los,1]].filter(([z])=>z+3.2>=low&&z-3.2<=high).flatMap(([z,dir])=>{
+  const art=theme?.names?[[theme.names[dir>0?1:0],0,40,6.6],['hash',-23.4,3.3,4.4],['hash',23.4,3.3,4.4]]:
+   [['POCKET',-11.15,19.6,6.4],['GENERAL',9.95,21.4,6.4],['hash',-23.55,3.4,4.4],['hash',23.55,3.4,4.4]];
+  return art.map(([kind,x,w,h])=>({kind,x:x*dir,z,w:w*dir,h:-h*dir}));
+ });
+}
+function endZonePaintTile(kind,hd=false,accent='#c5a364'){
+ const key=kind+':'+accent+(hd?':4k':'');
  if(endZonePaintTiles.has(key))return endZonePaintTiles.get(key);
  const scale=hd?3:1,tile=document.createElement('canvas'),w=kind==='hash'?48:120,h=64;
  tile.width=w*scale;tile.height=h*scale;
  const c=tile.getContext('2d');c.scale(scale,scale);c.lineJoin='round';
  if(kind==='hash'){
-  c.fillStyle='#c5a364b0';
+  c.fillStyle=accent+'e2';
   for(let x of [2,17,32]){
    c.beginPath();c.moveTo(x+12,8);c.lineTo(x+20,8);c.lineTo(x+6,56);c.lineTo(x,56);c.closePath();c.fill();
   }
@@ -3748,7 +3785,7 @@ function endZonePaintTile(kind,hd=false){
   const width=c.measureText(kind).width||1;
   c.save();c.translate(60,0);c.scale(112/width,1.18);
   c.strokeStyle='#081c23';c.lineWidth=7;c.strokeText(kind,0,46.5);
-  c.strokeStyle='#c5a364';c.lineWidth=3.8;c.strokeText(kind,0,45);
+  c.strokeStyle=accent;c.lineWidth=3.8;c.strokeText(kind,0,45);
   c.fillStyle='#f2ebd4';c.fillText(kind,0,45);c.restore();
   // Fixed pigment flecks in the paint, never in the surrounding grass.
   c.globalCompositeOperation='source-atop';c.fillStyle='#294a4335';
@@ -3758,8 +3795,8 @@ function endZonePaintTile(kind,hd=false){
  endZonePaintTiles.set(key,tile);return tile;
 }
 function drawEndZonePaint(ctx,los,low,high){
- for(const p of endZonePaintLayout(los,low,high)){
-  paintOnTurf(ctx,endZonePaintTile(p.kind,fieldArtHD(ctx)),p.x,p.z,p.w,0,0,p.h);
+ for(const p of endZonePaintLayout(los,low,high,activeStadiumTheme)){
+  paintOnTurf(ctx,endZonePaintTile(p.kind,fieldArtHD(ctx),activeStadiumTheme?.accent),p.x,p.z,p.w,0,0,p.h);
  }
 }
 function drawFieldBrand(ctx,los,low,high){
@@ -3787,7 +3824,7 @@ function paintArcadeField(){
  stadiumRear(end+10,top);
  g.save();g.beginPath();let sideY0=cl(project(P(0,high)).y,0,H),sideY1=cl(project(P(0,low)).y,0,H);g.rect(0,sideY0,W,Math.max(0,sideY1-sideY0));g.clip();drawStadiumSides();g.restore();
  for(let y=Math.floor((los+start)/5)*5;y<los+stop;y+=5){let z=y-los;band(Math.max(start,z),Math.min(stop,z+5),Math.floor(y/5)%2?'#326d3b':'#387741');}
- if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),'#14323a');if(bottom<left)band(Math.max(bottom,left-10),Math.min(top,left),'#14323a');
+ if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),activeStadiumTheme?.fill||'#14323a');if(bottom<left)band(Math.max(bottom,left-10),Math.min(top,left),activeStadiumTheme?.fill||'#14323a');
  g.save();g.beginPath();for(let [j,p] of [P(-half,low),P(-half,high),P(half,high),P(half,low)].entries()){let q=project(p);if(j)g.lineTo(q.x,q.y);else g.moveTo(q.x,q.y);}g.closePath();g.clip();
  drawFieldBrand(g,los,low,high);
  // Fine, deterministic grass strokes anchored to world yards. No circular wear patches.
@@ -3823,8 +3860,8 @@ function paintField(){if(!helmet){paintArcadeField();return;}
  rect(0,horizon-5,W,5,'#344e42');
  let start=Math.max(left,bottom), stop=Math.min(end,top);
  for(let y=Math.floor((los+start)/5)*5;y<los+stop;y+=5){let z=y-los;band(Math.max(start,z),Math.min(stop,z+5),Math.floor(y/5)%2?'#2f653c':'#366f43');}
- if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),'#14323a');
- if(bottom<left)band(Math.max(bottom,left-10),Math.min(top,left),'#14323a');
+ if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),activeStadiumTheme?.fill||'#14323a');
+ if(bottom<left)band(Math.max(bottom,left-10),Math.min(top,left),activeStadiumTheme?.fill||'#14323a');
  let low=Math.max(bottom,left-10),high=Math.min(top,end+10);drawFieldBrand(g,los,low,high);
  // sidelines and actual five-yard stripes in absolute field coordinates
  line(P(-half,low),P(-half,high),'#f4f6e9',2.6);line(P(half,low),P(half,high),'#f4f6e9',2.6);
@@ -3843,7 +3880,7 @@ function paintField(){if(!helmet){paintArcadeField();return;}
 // numbers and goalposts in exactly the same projected coordinates as the legacy field.
 function paintGPUField(){
  let batch=gpuLayers.batch,los=s[3],bottom=viewBottom(),top=viewTop(),end=100-los;
- if(!batch.setField({top:los+top,depth:VIEW_YARDS,los,first:los+s[2]}))return false;
+ if(!batch.setField({top:los+top,depth:VIEW_YARDS,los,first:los+s[2],endZoneRGB:activeStadiumTheme?.rgb}))return false;
  for(let yard=Math.max(10,Math.ceil((los+bottom)/10)*10);yard<=Math.min(90,los+top);yard+=10)for(let side of [-1,1])fieldNumerals(batch.ctx,yard,side,los);
  drawFieldBrand(batch.ctx,los,bottom,top);drawGoalPylons(batch.ctx,los,bottom,top);
  drawRegulationGoalpost(batch.ctx,end+10,bottom,top);
@@ -3854,7 +3891,7 @@ function field(){
  if(gpuFrameActive&&$('vrenderer').value==='auto'&&paintGPUField()){gpuFieldActive=true;g=gpuLayers.overlayContext;rendererStatus('WebGL · field + batched player sprites');return;}
  if(gpuFrameActive)rendererStatus('WebGL · batched player sprites / Canvas field');
  // Keep a screen-space cache for the static pocket; recache only as camera moves.
- let key=['stadium-v695',$('vfieldstyle').value,s[3],s[2],cv.width,cv.height,cameraLow.toFixed(4),VIEW_YARDS].join(':');
+ let key=['stadium-v696',activeStadiumTheme?.key,$('vfieldstyle').value,s[3],s[2],cv.width,cv.height,cameraLow.toFixed(4),VIEW_YARDS].join(':');
  if(key!==cacheKey){
   paintArcadeField();
   if(fieldCache.width!==cv.width||fieldCache.height!==cv.height){fieldCache.width=cv.width;fieldCache.height=cv.height;}
@@ -4416,7 +4453,7 @@ function coverTwoPracticeScenario(repetition){
    [[-22,6],[-11,10],[0,10],[11,10],[22,6],[-14,27],[14,27]],''],
    info:{id:'practice-cover2-'+(outlet?'flat':'sink'),concept:'VERTICAL STRETCH',formation:'2 × 2',coverage:'Cover 2',rush:4,variant:0,source:'MODELED COVER 2 PRACTICE',practiceCoverTwo:true}};
 }
-function prep(){helmet=helmetPreferred;settleMobileQuality();eliteState.start=null;eliteState.deadline=null;eliteState.penalty=0;cancelReferenceRequest();cancelPhysicsAction();window.PGPerf?.pause();pendingRunMesh=null;preShift=null;snapCalibration=availableCalibration();loadCalibration();$('vquickreview').hidden=true;closeTeachTape();clearPlayFeedback();cancelAnimationFrame(raf);resolutionDirty=true;updateGameViewport();benchmarkSnapshot=null;protection={slide:0,extra:0};protectionChanged=false;personnel='11';passStyle='standard';calledRun=null;clockPolicy='normal';loadSeason(false);let drill=mode==='cover2practice';if(drill)pendingHistoricalKey=null;let item=drill?coverTwoPracticeScenario(n):eliteMode()&&n===4?generateScenario(hash32(scenarioKey()),{down:4,need:7,spot:75,quarter:4,seconds:8,offScore:20,defScore:24,scoreDiff:-4}):pickScenario(scenarioKey(),usesDrive()?{spot:driveSpot,down:driveDown,need:Math.min(driveNeed,100-driveSpot)}:null);if(eliteMode()&&n===4){pendingHistoricalKey=null;item.info.source='ELITE · MODELED FOURTH DOWN';}s=item.play;s[3]=cl(Math.round(s[3]),1,99);s[2]=cl(Math.round(s[2]),1,100-s[3]);scenarioInfo=item.info;scenarioInfo.throwWeather=eliteWeather(eliteMode(),hash32(scenarioKey()+':weather'));phase='pre';snapScout=createSnapScout();t=0;preState=null;motionFrames=[];filmAlt=null;lockedBenchmark=null;if(scenarioInfo.tracking){preState=bdbFrame(scenarioInfo.tracking,0,scenarioInfo.rush)}else{s[6][1][0][1]=s[6][2][0][1]=-1.5}resetMotionHome();initialCoachPass=hasCoachControls()?{name:s[0],routes:structuredClone(s[6])}:null;selectedQB=$('vqb').value;if(isCampaign()&&camp?.roster)PROFILES={...PROFILES,[selectedQB]:rosterQB(camp,PROFILES[selectedQB]||genericQB)};loadReceivers();if(scenarioInfo.tracking&&!isCampaign())RECEIVERS=genericReceivers().map((p,i)=>[scenarioInfo.tracking.receiverNames[i],...p.slice(1)]);applyTrackingCalibration();setupGameBoard();if(eliteMode()&&n===4)Object.assign(gameBoard,{quarter:4,seconds:8,offScore:20,defScore:24,diff:-4,source:'ELITE MONEY SNAP'});snapEPTable=epTables.get(Number($('vseason').value))||null;$('vseason').disabled=false;difficulty=drill||eliteMode()?1.13:Number($('vdef').value);limit=MAX_LIVE;extended=false;ex=0;side=1;eyes=[];motion=-1;hot={};aud=0;pick=-1;flight=record=null;replay=false;pan=0;seedPlay=drill?914167:hash32(scenarioKey()+':'+scenarioInfo.id);if(isCampaign()&&camp?.cpuLeague&&!scenarioInfo.tracking){const team=opponent(camp);scenarioInfo.defensiveTraits=opponentDefensiveTraits(camp.cpuLeague.clubs?.[team],s[5],scenarioInfo.rush||4,s[7].length,camp.team);scenarioInfo.hybridReceiverReads=!!camp.roster;scenarioInfo.hybridTrenches=!!camp.roster;scenarioInfo.blockRecognition=rosterOL(camp).map(p=>cognitiveRating(p,'blockRecognition',team,'block'));scenarioInfo.hybridRunReads=!!camp.roster;scenarioInfo.hybridDefense=window.PGHybridDefense?.tendencySnapshot(camp.defenseLearning,{down:['','1st','2nd','3rd','4th'].indexOf(s[1]),need:s[2],spot:s[3]},team)||null;if(!scenarioInfo.hybridDefense?.n)scenarioInfo.hybridDefense=null;}buildSim();$('vcoach').hidden=$('vfilm').hidden=true;document.querySelectorAll('#pg5 .setup select').forEach(x=>x.disabled=false);$('vdef').disabled=drill;header();msg(drill?'<b>Read the Cover 2 corner.</b> Watch whether he sinks under the outside vertical or takes the flat. Next Snap repeats the look with a different backfield route.':eliteMode()?'<b>Elite challenge.</b> Start when ready. Three-second progressive preview (full routes, then stems); ten-second play clock; one timeout across five snaps. Select and throw while the defense moves.':'<b>Read the shell.</b> Snap when ready. Select a receiver and throw before the pocket closes. Selecting a receiver pauses the read.');preControls();draw();beginPreShift();maybeFetchScenarios();}
+function prep(){helmet=helmetPreferred;settleMobileQuality();eliteState.start=null;eliteState.deadline=null;eliteState.penalty=0;cancelReferenceRequest();cancelPhysicsAction();window.PGPerf?.pause();pendingRunMesh=null;preShift=null;snapCalibration=availableCalibration();loadCalibration();$('vquickreview').hidden=true;closeTeachTape();clearPlayFeedback();cancelAnimationFrame(raf);resolutionDirty=true;updateGameViewport();benchmarkSnapshot=null;protection={slide:0,extra:0};protectionChanged=false;personnel='11';passStyle='standard';calledRun=null;clockPolicy='normal';loadSeason(false);let drill=mode==='cover2practice';if(drill)pendingHistoricalKey=null;let item=drill?coverTwoPracticeScenario(n):eliteMode()&&n===4?generateScenario(hash32(scenarioKey()),{down:4,need:7,spot:75,quarter:4,seconds:8,offScore:20,defScore:24,scoreDiff:-4}):pickScenario(scenarioKey(),usesDrive()?{spot:driveSpot,down:driveDown,need:Math.min(driveNeed,100-driveSpot)}:null);if(eliteMode()&&n===4){pendingHistoricalKey=null;item.info.source='ELITE · MODELED FOURTH DOWN';}s=item.play;s[3]=cl(Math.round(s[3]),1,99);s[2]=cl(Math.round(s[2]),1,100-s[3]);scenarioInfo=item.info;scenarioInfo.throwWeather=eliteWeather(eliteMode(),hash32(scenarioKey()+':weather'));phase='pre';snapScout=createSnapScout();t=0;preState=null;motionFrames=[];filmAlt=null;lockedBenchmark=null;if(scenarioInfo.tracking){preState=bdbFrame(scenarioInfo.tracking,0,scenarioInfo.rush)}else{s[6][1][0][1]=s[6][2][0][1]=-1.5}resetMotionHome();initialCoachPass=hasCoachControls()?{name:s[0],routes:structuredClone(s[6])}:null;selectedQB=$('vqb').value;if(isCampaign()&&camp?.roster)PROFILES={...PROFILES,[selectedQB]:rosterQB(camp,PROFILES[selectedQB]||genericQB)};loadReceivers();if(scenarioInfo.tracking&&!isCampaign())RECEIVERS=genericReceivers().map((p,i)=>[scenarioInfo.tracking.receiverNames[i],...p.slice(1)]);applyTrackingCalibration();setupGameBoard();refreshStadiumPaint();if(eliteMode()&&n===4)Object.assign(gameBoard,{quarter:4,seconds:8,offScore:20,defScore:24,diff:-4,source:'ELITE MONEY SNAP'});snapEPTable=epTables.get(Number($('vseason').value))||null;$('vseason').disabled=false;difficulty=drill||eliteMode()?1.13:Number($('vdef').value);limit=MAX_LIVE;extended=false;ex=0;side=1;eyes=[];motion=-1;hot={};aud=0;pick=-1;flight=record=null;replay=false;pan=0;seedPlay=drill?914167:hash32(scenarioKey()+':'+scenarioInfo.id);if(isCampaign()&&camp?.cpuLeague&&!scenarioInfo.tracking){const team=opponent(camp);scenarioInfo.defensiveTraits=opponentDefensiveTraits(camp.cpuLeague.clubs?.[team],s[5],scenarioInfo.rush||4,s[7].length,camp.team);scenarioInfo.hybridReceiverReads=!!camp.roster;scenarioInfo.hybridTrenches=!!camp.roster;scenarioInfo.blockRecognition=rosterOL(camp).map(p=>cognitiveRating(p,'blockRecognition',team,'block'));scenarioInfo.hybridRunReads=!!camp.roster;scenarioInfo.hybridDefense=window.PGHybridDefense?.tendencySnapshot(camp.defenseLearning,{down:['','1st','2nd','3rd','4th'].indexOf(s[1]),need:s[2],spot:s[3]},team)||null;if(!scenarioInfo.hybridDefense?.n)scenarioInfo.hybridDefense=null;}buildSim();$('vcoach').hidden=$('vfilm').hidden=true;document.querySelectorAll('#pg5 .setup select').forEach(x=>x.disabled=false);$('vdef').disabled=drill;header();msg(drill?'<b>Read the Cover 2 corner.</b> Watch whether he sinks under the outside vertical or takes the flat. Next Snap repeats the look with a different backfield route.':eliteMode()?'<b>Elite challenge.</b> Start when ready. Three-second progressive preview (full routes, then stems); ten-second play clock; one timeout across five snaps. Select and throw while the defense moves.':'<b>Read the shell.</b> Snap when ready. Select a receiver and throw before the pocket closes. Selecting a receiver pauses the read.');preControls();draw();beginPreShift();maybeFetchScenarios();}
 let eliteState={timeouts:1,start:null,deadline:null,penalty:0};
 function eliteMode(){return mode==='daily'&&$('velite').value==='elite';}
 function eliteClock(now,state){

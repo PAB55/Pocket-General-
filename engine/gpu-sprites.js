@@ -25,6 +25,7 @@
  varying vec2 vPoint;
  uniform vec2 uSize;
  uniform vec4 uField;
+ uniform vec3 uEndZone;
  float hash(vec2 p){vec2 q=fract(p*vec2(.1031,.11369));q+=dot(q,q.yx+19.19);return fract(q.x*q.y);}
  float softNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}
  float mark(float d,float w,float aa){return 1.0-smoothstep(w,w+aa,d);}
@@ -46,7 +47,7 @@
   vec3 col=mix(vec3(.32,.38,.46),vec3(.15,.21,.29),v);
   if(ax<=26.666667 && yard>=-10.0 && yard<=110.0){
    col=turf;
-   if(yard<0.0 || yard>100.0)col=vec3(.078,.196,.227)+vec3(grain*.014+nap*.021+wear*.025);
+   if(yard<0.0 || yard>100.0)col=uEndZone+vec3(grain*.014+nap*.021+wear*.025);
    float yardMark=abs(yard-floor(yard+.5)),five=abs(yard-5.0*floor(yard/5.0+.5));
    float boundary=mark(abs(ax-26.666667),.85*px,.55*px);
    float endline=max(mark(abs(yard+10.0),.65*py,.4*py),mark(abs(yard-110.0),.65*py,.4*py));
@@ -81,9 +82,9 @@
   let next=0,vertices=new Float32Array(8*6*2048),used=0,quads=0,lost=false,width=420,height=378,field=null,fieldPass=null,fieldFailed=false,fieldDraws=0;
   function prepareField(){
    if(fieldFailed)return false;if(fieldPass)return true;
-   try{let p=gl.createProgram(),a=compile(gl.VERTEX_SHADER,FIELD_VS),b=compile(gl.FRAGMENT_SHADER,FIELD_FS);gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));let bfr=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bfr);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);fieldPass={program:p,buffer:bfr,point:gl.getAttribLocation(p,'aPoint'),size:gl.getUniformLocation(p,'uSize'),params:gl.getUniformLocation(p,'uField')};if(fieldPass.point<0)throw Error('Missing field attribute');return true;}catch{fieldFailed=true;fieldPass=null;return false;}
+   try{let p=gl.createProgram(),a=compile(gl.VERTEX_SHADER,FIELD_VS),b=compile(gl.FRAGMENT_SHADER,FIELD_FS);gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));let bfr=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bfr);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);fieldPass={program:p,buffer:bfr,point:gl.getAttribLocation(p,'aPoint'),size:gl.getUniformLocation(p,'uSize'),params:gl.getUniformLocation(p,'uField'),endZone:gl.getUniformLocation(p,'uEndZone')};if(fieldPass.point<0)throw Error('Missing field attribute');return true;}catch{fieldFailed=true;fieldPass=null;return false;}
   }
-  function drawField(){let p=fieldPass;gl.disable(gl.BLEND);gl.useProgram(p.program);gl.bindBuffer(gl.ARRAY_BUFFER,p.buffer);gl.enableVertexAttribArray(p.point);gl.vertexAttribPointer(p.point,2,gl.FLOAT,false,0,0);gl.uniform2f(p.size,width,height);gl.uniform4f(p.params,field.top,field.depth,field.los,field.first);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);fieldDraws=1;}
+  function drawField(){let p=fieldPass;gl.disable(gl.BLEND);gl.useProgram(p.program);gl.bindBuffer(gl.ARRAY_BUFFER,p.buffer);gl.enableVertexAttribArray(p.point);gl.vertexAttribPointer(p.point,2,gl.FLOAT,false,0,0);gl.uniform2f(p.size,width,height);gl.uniform4f(p.params,field.top,field.depth,field.los,field.first);gl.uniform3f(p.endZone,...field.endZoneRGB);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);fieldDraws=1;}
   function imageSlot(img){
    let existing=slots.get(img);if(existing)return existing;
    if(next>=64||img.width>cell-4||img.height>cell-4)throw Error('Sprite atlas capacity');
@@ -119,7 +120,7 @@
   }
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;});canvas.addEventListener('webglcontextrestored',()=>{lost=true;}); // recreate via page reload; game falls back immediately
   const attr=(name,size,offset)=>{let loc=gl.getAttribLocation(program,name);if(loc<0)throw Error('Missing sprite attribute '+name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,32,offset);};
-  return {ctx,setField(params){if(!params||![params.top,params.depth,params.los,params.first].every(Number.isFinite)||params.depth<=0||!prepareField())return false;field={...params};return true;},fieldText(value,x,y,w,h){ctx.drawImage(textSprite(value),x-w/2,y-h/2,w,h);},get available(){return !lost&&!gl.isContextLost();},begin(w,h,W,H){
+  return {ctx,setField(params){if(!params||![params.top,params.depth,params.los,params.first].every(Number.isFinite)||params.depth<=0||!prepareField())return false;const color=params.endZoneRGB;field={...params,endZoneRGB:Array.isArray(color)&&color.length===3&&color.every(x=>Number.isFinite(x)&&x>=0&&x<=1)?color:[.078,.196,.227]};return true;},fieldText(value,x,y,w,h){ctx.drawImage(textSprite(value),x-w/2,y-h/2,w,h);},get available(){return !lost&&!gl.isContextLost();},begin(w,h,W,H){
     if(lost||gl.isContextLost())return false;if(next>40){slots=new WeakMap();next=2;}if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;width=W;height=H;used=quads=0;field=null;fieldDraws=0;m=[1,0,0,1,0,0];stack=[];ctx.fillStyle=ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.lineCap='butt';return true;
    },flush(){
     if(lost||gl.isContextLost())return false;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(field)drawField();gl.useProgram(program);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(gl.getUniformLocation(program,'uAtlas'),0);gl.uniform2f(gl.getUniformLocation(program,'uSize'),width,height);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,vertices.subarray(0,used),gl.STREAM_DRAW);attr('aPos',2,0);attr('aUV',2,8);attr('aColor',4,16);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,used/8);return !gl.isContextLost();
