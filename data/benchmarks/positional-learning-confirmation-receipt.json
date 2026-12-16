@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "sourceBlob": "16d6e80544fc4851b69ce7d49457711badbbb95a2ab6f4fddf98f3d3f40e5cad",
+  "workerBlob": "c241d081955ce4b8bbe785ea6959e193b2e87f7fdd327d256e20ac40cf6ac380",
+  "namespace": "explore:confirm:901",
+  "selectedFromTraining": "inside",
+  "blocks": [
+    {
+      "start": 0,
+      "n": 100,
+      "deltaSum": 9.55972130190613,
+      "deltaSquares": 49.04823951863981,
+      "yardsA": 303,
+      "yardsB": 366,
+      "epaA": -13.725049890149133,
+      "epaB": -4.165328588243002,
+      "negativeA": 13,
+      "negativeB": 14,
+      "meshA": 0,
+      "meshB": 0,
+      "changed": 19
+    },
+    {
+      "start": 100,
+      "n": 100,
+      "deltaSum": 5.645104120889278,
+      "deltaSquares": 19.19186237259064,
+      "yardsA": 258,
+      "yardsB": 293,
+      "epaA": -18.550634472068445,
+      "epaB": -12.905530351179186,
+      "negativeA": 16,
+      "negativeB": 15,
+      "meshA": 0,
+      "meshB": 0,
+      "changed": 29
+    }
+  ],
+  "n": 200,
+  "delta": 0.07602412711397705,
+  "lower95": -0.00444412265354116,
+  "upper95": 0.15649237688149525,
+  "yardsA": 2.805,
+  "yardsB": 3.295,
+  "negativeA": 0.145,
+  "negativeB": 0.145,
+  "traceChanges": 48,
+  "eligible": false,
+  "scope": "Paired synthetic physics runs, approximate normal interval, arcade EP; no live policy activation."
+}
