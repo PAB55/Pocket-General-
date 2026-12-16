@@ -985,7 +985,7 @@ function chooseAgentAction(p,context,actions,random,priors={}){
  if(!actions.length)return null;const stats=p?.decisionAgent?.contexts?.[context]||{};
  const raw=p?.processing??p?.attrs?.processing,processing=Number.isFinite(raw)?Math.max(55,Math.min(99,raw)):75,exploration=typeof context==='string'&&context.startsWith('qb-')?Math.max(.12,Math.min(.28,.20-(processing-75)*.003)):.20;
  if(random()<exploration)return actions[Math.min(actions.length-1,Math.floor(random()*actions.length))];
- let best=null;for(const action of actions){const r=stats[action],confidence=Math.min(1,(r?.n||0)/20),learned=(r?.n||0)>=6?(r.mean-.5)*confidence:0,score=(priors[action]||0)+learned*.8+random()*.075;if(!best||score>best.score)best={action,score};}return best.action;
+ let best=null;for(const action of actions){const r=stats[action],confidence=Math.min(1,(r?.n||0)/20),learned=(r?.n||0)>=6?(r.mean-.5)*confidence:0,m=p?.matchupContexts?.[context]?.[action],matchup=Number.isSafeInteger(m?.n)&&m.n>=12&&Number.isFinite(m.mean)&&m.mean>=0&&m.mean<=1?Math.max(-.16,Math.min(.16,(m.mean-.5)*.32*m.n/(m.n+12))):0,score=(priors[action]||0)+learned*.8+matchup+random()*.075;if(!best||score>best.score)best={action,score};}return best.action;
 }
 function opponentQBContext(down,need,spot,late,lead){
  return late&&lead<0?'qb-late':spot>=80?'qb-redzone':need<=3?'qb-short':need>=8&&down>=2?'qb-long':'qb-normal';
