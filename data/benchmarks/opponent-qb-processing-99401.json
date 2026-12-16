@@ -1,0 +1,59 @@
+{
+  "sourceCommit": "ac26da5d8b903fd30849812baba74526069a9156babbc5a27ae69cec95c2f440",
+  "start": 99401,
+  "n": 12,
+  "defaultParity": 12,
+  "checks": 36,
+  "arms": {
+    "baseline": {
+      "drives": 12,
+      "snaps": 51,
+      "dropbacks": 29,
+      "attempts": 29,
+      "completions": 17,
+      "sacks": 0,
+      "interceptions": 0,
+      "completionRate": 0.5862068965517241,
+      "sackRate": 0,
+      "interceptionRate": 0,
+      "completionGain": 12.411764705882353,
+      "meanRelease": 1.406896551724138,
+      "windupSacks": 0,
+      "pointsPerDrive": 2.5833333333333335
+    },
+    "timing-v1": {
+      "drives": 12,
+      "snaps": 52,
+      "dropbacks": 26,
+      "attempts": 26,
+      "completions": 16,
+      "sacks": 0,
+      "interceptions": 1,
+      "completionRate": 0.6153846153846154,
+      "sackRate": 0,
+      "interceptionRate": 0.038461538461538464,
+      "completionGain": 6.75,
+      "meanRelease": 1.6884615384615385,
+      "windupSacks": 0,
+      "pointsPerDrive": 1.6666666666666667
+    },
+    "observed-pressure-v1": {
+      "drives": 12,
+      "snaps": 56,
+      "dropbacks": 30,
+      "attempts": 30,
+      "completions": 14,
+      "sacks": 0,
+      "interceptions": 0,
+      "completionRate": 0.4666666666666667,
+      "sackRate": 0,
+      "interceptionRate": 0,
+      "completionGain": 9.428571428571429,
+      "meanRelease": 1.8216666666666663,
+      "windupSacks": 0,
+      "pointsPerDrive": 1.6666666666666667
+    }
+  },
+  "scope": "Synthetic drive seeds; later snaps diverge across arms; not independent NFL observations or matched per-play causal evidence",
+  "deploy": false
+}
