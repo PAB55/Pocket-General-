@@ -1,0 +1,66 @@
+{
+  "parent": "7c81e776b74bd2c067c795c90460ff3455ecae9f0edff4097c3b7bcb03d3a36f",
+  "scenarioCount": 192,
+  "noReachableRelease": 15,
+  "changed": 26,
+  "offTargetOutcomeChanges": 0,
+  "groups": {
+    "openPocket": {
+      "before": {
+        "cases": 429,
+        "complete": 278,
+        "incomplete": 134,
+        "interception": 17
+      },
+      "after": {
+        "cases": 429,
+        "complete": 296,
+        "incomplete": 116,
+        "interception": 17
+      }
+    },
+    "coveredAtRelease": {
+      "before": {
+        "cases": 1371,
+        "complete": 666,
+        "incomplete": 645,
+        "interception": 60
+      },
+      "after": {
+        "cases": 1371,
+        "complete": 674,
+        "incomplete": 637,
+        "interception": 60
+      }
+    },
+    "pressured": {
+      "before": {
+        "cases": 135,
+        "complete": 70,
+        "incomplete": 61,
+        "interception": 4
+      },
+      "after": {
+        "cases": 135,
+        "complete": 70,
+        "incomplete": 61,
+        "interception": 4
+      }
+    },
+    "rollout": {
+      "before": {
+        "cases": 720,
+        "complete": 414,
+        "incomplete": 268,
+        "interception": 38
+      },
+      "after": {
+        "cases": 720,
+        "complete": 414,
+        "incomplete": 268,
+        "interception": 38
+      }
+    }
+  },
+  "scope": "New synthetic paired release scenarios. Match receiver, trajectory, snap, and release time. Open pocket means 3+ yards to rush and 3.6+ yards receiver separation at release. Defender contact can still occur during flight. Not an NFL calibration or a prediction for a player session."
+}
