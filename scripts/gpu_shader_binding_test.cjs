@@ -11,7 +11,7 @@ for(let i=0;i<10;i++){
  assert.equal(batch.setField({top:75+i,depth:50,los:35,first:45}),true);
  batch.ctx.fillRect(1,2,3,4);
  assert.equal(batch.flush(),true);
- assert.equal(calls.lookups,8);
+ assert.equal(calls.lookups,9);
  assert.deepEqual(calls.draws.slice(-2),[[5,0,4],[4,0,6]]);
  assert.deepEqual(calls.attributes.slice(-3).map(a=>[a[0],a[1],a[4],a[5]]),[[0,2,32,0],[1,2,32,8],[2,4,32,16]]);
 }
