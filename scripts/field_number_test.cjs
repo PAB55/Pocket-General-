@@ -14,5 +14,5 @@ for(let y=10;y<100;y+=10)for(const side of [-1,1]){
 assert.equal(calls.length,18);assert(calls.every(a=>a[3]>0&&a[4]>0));assert.equal(api.yardNumberStamp('40'),api.yardNumberStamp('40'));
 assert.equal(transforms.length,18);assert(transforms.every(a=>a.every(Number.isFinite)));
 for(let j=0;j<18;j+=2){const a=transforms[j],b=transforms[j+1];assert(a[1]>0&&b[1]<0);assert(a[2]<0&&b[2]>0);}
-assert(s.includes('drawGoalPylons(batch.ctx,los,bottom,top)')&&s.includes('drawGoalPylons(g,los,low,high)'));assert(s.includes('drawYardNumber(g,y,side,los)')&&s.includes('drawYardNumber(batch.ctx,yard,side,los)'));
+assert(s.includes('drawGoalPylons(batch.ctx,los,bottom,top)')&&s.includes('drawGoalPylons(g,los,low,high)'));assert(s.includes('fieldNumerals(g,y,side,los)')&&s.includes('fieldNumerals(batch.ctx,yard,side,los)'));
 console.log('18 field-number cases passed; shared Canvas/WebGL rendering');
