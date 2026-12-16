@@ -1,0 +1,176 @@
+{
+  "sourceHead": "a235f1bc5a37de843d522a17f9a283270670936be553367438911a1eb4fa5f5d",
+  "result": {
+    "checks": 83,
+    "pairedDrives": 32,
+    "arms": {
+      "none": {
+        "drives": 32,
+        "snaps": 134,
+        "passes": 113,
+        "sacks": 11,
+        "interceptions": 1,
+        "completions": 57,
+        "points": 0,
+        "yards": 568,
+        "escapes": 0,
+        "escapeSacks": 0,
+        "climbs": 0,
+        "rollouts": 0
+      },
+      "v1": {
+        "drives": 32,
+        "snaps": 135,
+        "passes": 113,
+        "sacks": 10,
+        "interceptions": 1,
+        "completions": 57,
+        "points": 0,
+        "yards": 575,
+        "escapes": 3,
+        "escapeSacks": 0,
+        "climbs": 0,
+        "rollouts": 3
+      },
+      "v2": {
+        "drives": 32,
+        "snaps": 130,
+        "passes": 108,
+        "sacks": 15,
+        "interceptions": 1,
+        "completions": 45,
+        "points": 0,
+        "yards": 422,
+        "escapes": 12,
+        "escapeSacks": 6,
+        "climbs": 1,
+        "rollouts": 11
+      }
+    },
+    "changedVsV1": 9,
+    "escapeReceipts": [
+      {
+        "seed": 210007,
+        "spot": 31,
+        "call": "vertical",
+        "scheme": "Cover 2",
+        "at": 2,
+        "side": 1,
+        "result": "SACK",
+        "gain": -8
+      },
+      {
+        "seed": 210014,
+        "spot": 24,
+        "call": "late",
+        "scheme": "Cover 4",
+        "at": 2.5,
+        "side": -1,
+        "result": "SACK",
+        "gain": -8
+      },
+      {
+        "seed": 210016,
+        "spot": 25,
+        "call": "vertical",
+        "scheme": "Cover 0 blitz",
+        "at": 1.6,
+        "side": 1,
+        "result": "SACK",
+        "gain": -8
+      },
+      {
+        "seed": 210018,
+        "spot": 25,
+        "call": "vertical",
+        "scheme": "Cover 0 blitz",
+        "at": 1.6,
+        "side": 1,
+        "result": "COMPLETE",
+        "gain": 8
+      },
+      {
+        "seed": 210022,
+        "spot": 38,
+        "call": "late",
+        "scheme": "Cover 2 Man",
+        "at": 2.1,
+        "side": 1,
+        "result": "INCOMPLETE",
+        "gain": 0
+      },
+      {
+        "seed": 210024,
+        "spot": 25,
+        "call": "vertical",
+        "scheme": "Cover 1",
+        "at": 2.2,
+        "side": 0,
+        "result": "SACK",
+        "gain": -7
+      },
+      {
+        "seed": 210025,
+        "spot": 25,
+        "call": "vertical",
+        "scheme": "Cover 2",
+        "at": 2.2,
+        "side": -1,
+        "result": "SACK",
+        "gain": -8
+      },
+      {
+        "seed": 210026,
+        "spot": 29,
+        "call": "balanced",
+        "scheme": "Cover 4",
+        "at": 2,
+        "side": -1,
+        "result": "COMPLETE",
+        "gain": 20
+      },
+      {
+        "seed": 210029,
+        "spot": 25,
+        "call": "vertical",
+        "scheme": "Cover 4",
+        "at": 2.3,
+        "side": 1,
+        "result": "INCOMPLETE",
+        "gain": 0
+      },
+      {
+        "seed": 210030,
+        "spot": 25,
+        "call": "balanced",
+        "scheme": "Cover 0 blitz",
+        "at": 1.5,
+        "side": 1,
+        "result": "SACK",
+        "gain": -8
+      },
+      {
+        "seed": 210030,
+        "spot": 51,
+        "call": "late",
+        "scheme": "Cover 1",
+        "at": 2.9,
+        "side": 1,
+        "result": "INCOMPLETE",
+        "gain": 0
+      },
+      {
+        "seed": 210031,
+        "spot": 53,
+        "call": "late",
+        "scheme": "Cover 1",
+        "at": 2.2,
+        "side": 1,
+        "result": "INCOMPLETE",
+        "gain": 0
+      }
+    ],
+    "scope": "Disjoint synthetic stress seeds; v2 uses delayed lane clearance and estimated release time, not future contact; no deployment.",
+    "deploy": false
+  }
+}

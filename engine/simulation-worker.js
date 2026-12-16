@@ -64,6 +64,20 @@ function coordinatedRushTarget(plan,p,q,teammates){
  if(plan.role==='compress'&&p.z>q.z+1.4){const separation=teammates.some(d=>d!==p&&Math.abs(d.x-p.x)<.8&&Math.abs(d.z-p.z)<1.4),offset=plan.lane*(separation?1.15:.75);return {x:clamp(q.x+offset,-25,25),z:q.z+.20};}
  return {x:q.x,z:q.z};
 }
+// Delayed-observation pressure decision: open grass alone is not a viable passing outlet.
+function viablePocketOutlet(q,frame,eligible,gap,closing,processing=75){
+ if(!Number.isFinite(gap)||!Number.isFinite(closing)||closing<=0)return false;
+ const timeToContact=Math.max(0,(gap-1.12)/closing),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),proc=Number.isFinite(processing)?clamp(processing,55,99):75;
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ function lane(d,a,b){const dx=b.x-a.x,dz=b.z-a.z,k=clamp(((d.x-a.x)*dx+(d.z-a.z)*dz)/(dx*dx+dz*dz||1),0,1);return distance(d,{x:a.x+k*dx,z:a.z+k*dz});}
+ return frame.rx.some((r,i)=>{
+  if(!eligible[i]||r.z< -5)return false;
+  const sep=Math.min(...frame.cv.map(d=>distance(d,r))),clearance=Math.min(5,...frame.cv.concat(frame.ru).filter(d=>distance(d,q)>1.1).map(d=>lane(d,q,r)));
+  const prep=(r.z>18?.32:r.z>9?.25:.20)*clamp(.48+(75-proc)*.008,.35,.95);
+  // Allow a short decision/aim margin, but never assume future receiver separation or future contact time.
+  return sep>=2.0&&clearance>=1.35&&timeToContact>=prep+.12;
+ });
+}
 function calculateSimulation(input,job=null){
  const {s,scenarioInfo,seedPlay,hot,eyes,mir,preState,motionLog,difficulty,selectedQB,PROFILES,RECEIVERS,protection,passStyle,calledRun,aud,protectionChanged,blockRatings,opponentPressure}=input;
  let {extended,ex,side}=input;
@@ -951,7 +965,7 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
   return out;
  }
  function agentSnap(policy,timing=null,readModel=null,diagnostics=false,learningTrace=false,releaseModel=null,escapeModel=null){
-  if(escapeModel!==null&&escapeModel!=='observed-escape-v1')throw Error('Invalid escape model');
+  if(escapeModel!==null&&!['observed-escape-v1','observed-escape-v2'].includes(escapeModel))throw Error('Invalid escape model');
   if(releaseModel!==null&&!['windup-v1','windup-compact-v1','windup-adaptive-v1','windup-traits-v1'].includes(releaseModel))throw Error('Invalid release model');
   if(readModel!==null&&!['arrival-v1','observed-v1','observed-risk-v1'].includes(readModel))throw Error('Invalid read model');
   const styles={balanced:{wait:1.50,depth:.065,risk:.70},quick:{wait:.95,depth:.025,risk:.95},vertical:{wait:2.05,depth:.125,risk:.55},patient:{wait:2.30,depth:.075,risk:1.0},late:{wait:3.15,depth:.085,risk:.95},hold:{wait:4.15,depth:.08,risk:1.15}};
@@ -982,8 +996,9 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
    if(escapeTrace&&!extended){escapeTrace.ticks++;escapeTrace.minObservedGap=escapeTrace.minObservedGap===null?observedGap:Math.min(escapeTrace.minObservedGap,observedGap);const reason=scenarioInfo?.tracking||calledRun?'ineligible':blind?'blind':policy==='hold'?'hold':PROFILES[selectedQB][6]<6.4?'immobile':at<1.2?'early':at>3.2?'late':observedGap<=1.15?'narrowGap':observedGap>=3.25?'wideGap':'window';escapeTrace[reason]++;}
    if(escapeModel&&!extended&&!scenarioInfo?.tracking&&!calledRun&&!blind&&policy!=='hold'&&at>=1.2&&at<=3.2&&observedGap>1.15&&observedGap<3.25&&PROFILES[selectedQB][6]>=6.4){
     const seen=frameAt(observedAt),prior=frameAt(Math.max(0,observedAt-.12)),seenQ=qb(observedAt),closing=(pocketSpace(Math.max(0,observedAt-.15))-observedGap)/Math.max(.05,Math.min(.15,observedAt)),open=Math.max(...seen.rx.filter((_,i)=>availableReceiver(i,at)).map(p=>Math.min(...seen.cv.map(d=>dist(d,p)))));
-    if(escapeTrace){escapeTrace.maxClosing=escapeTrace.maxClosing===null?closing:Math.max(escapeTrace.maxClosing,closing);escapeTrace[closing<=.9?'notClosing':open>=2.8?'openReceiver':'trigger']++;}
-    if(closing>.9&&open<2.8){escapeAt=at;escapeSide=pocketEscapeDirection(seenQ,seen,false,prior);extended=true;ex=at;side=escapeSide;buildSim();continue;}
+    const viable=escapeModel==='observed-escape-v2'?viablePocketOutlet(seenQ,seen,seen.rx.map((_,i)=>availableReceiver(i,at)),observedGap,closing,timing?.processing??75):open>=2.8;
+    if(escapeTrace){escapeTrace.maxClosing=escapeTrace.maxClosing===null?closing:Math.max(escapeTrace.maxClosing,closing);escapeTrace[closing<=.9?'notClosing':viable?'openReceiver':'trigger']++;}
+    if(closing>.9&&!viable){escapeAt=at;escapeSide=pocketEscapeDirection(seenQ,seen,false,prior);extended=true;ex=at;side=escapeSide;buildSim();continue;}
    }
    if(timing){const threat=observedGap;if(!urgent&&at<planned&&(policy==='hold'||blind||threat>2.8))continue;}else if(!urgent&&at<style.wait&&(policy==='hold'||pressure>1.65))continue;
    // Observed policy forecasts positions from delayed observed motion, not future simulation frames.
@@ -1160,7 +1175,7 @@ function betweenPlayBurn(e,q,sec,lead,timeouts,seed,observedPace=null){
  const rushCoordination=input.rushCoordination??null;if(rushCoordination!==null&&rushCoordination!=='contain-v1')throw Error('Invalid rush coordination model');
  const defensiveCoordination=input.defensiveCoordination??null;if(defensiveCoordination!==null&&defensiveCoordination!=='zone-handoff-v1')throw Error('Invalid defensive coordination model');
  const coordination=input.coordination??null;if(coordination!==null&&coordination!=='protection-v1')throw Error('Invalid coordination model');
- const pocketModel=input.pocketModel??null;if(pocketModel!==null&&pocketModel!=='observed-escape-v1')throw Error('Invalid opponent pocket model');
+ const pocketModel=input.pocketModel??null;if(pocketModel!==null&&!['observed-escape-v1','observed-escape-v2'].includes(pocketModel))throw Error('Invalid opponent pocket model');
  const qbModel=input.qbModel??null;if(qbModel!==null&&!['timing-v1','observed-pressure-v1'].includes(qbModel))throw Error('Invalid opponent QB model');
  const rating=(v)=>Number.isFinite(v)?cl(v,55,99):75;
  const r=rng(input.seed),team=input.team,qb=input.qb,schemes=['Cover 1','Cover 2','Cover 3','Cover 4','Cover 0 blitz','Cover 2 Man'],calls=['INSIDE ZONE','OUTSIDE ZONE','POWER','COUNTER','DUO','TOSS'],passRoutes=[['go','dig','cross','hitch','flat'],['slant','quickout','cross','hitch','check'],['post','seam','dig','curl','swing'],['go','corner','cross','out','flat']];
@@ -1200,4 +1215,4 @@ if(typeof self!=='undefined'&&typeof self.postMessage==='function'&&typeof docum
  const {id,input,job}=event.data||{};
  try{const started=performance.now(),computed=job?.kind==='opponent-drive'?simulateOpponentDrive(input):calculateSimulation(input,job),result=job?computed:packSimulation(computed);self.postMessage({id,ok:true,result,computeMs:performance.now()-started},job?[]:[result.frames.buffer]);}catch(error){self.postMessage({id,ok:false,error:String(error?.message||error)});}
 };
-if(typeof module!=='undefined')module.exports={calculateSimulation,packSimulation,simulateOpponentDrive,contactSkillSnapshot,individualContactOdds,coordinatedProtection,coordinatedZoneAssignments,coordinatedRushLanes,coordinatedRushTarget};
+if(typeof module!=='undefined')module.exports={calculateSimulation,packSimulation,simulateOpponentDrive,contactSkillSnapshot,individualContactOdds,coordinatedProtection,coordinatedZoneAssignments,coordinatedRushLanes,coordinatedRushTarget,viablePocketOutlet};
