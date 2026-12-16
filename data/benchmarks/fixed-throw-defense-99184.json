@@ -1,0 +1,1069 @@
+{
+  "sourceCommit": "7f35962411ccd8013d4b4db2ab5ad340c467bfdd16ced16ad6c4a0475283d0ef",
+  "workerBlob": "9d6de6e19395c5895333fa83c3a1a74dc656cb01708ef14395e44264e04217d6",
+  "schema": 1,
+  "seed": 99184,
+  "scenarios": 36,
+  "closed": 5,
+  "open": 31,
+  "defaultParity": 36,
+  "arms": {
+    "baseline": {
+      "all": {
+        "n": 465,
+        "picks": 20,
+        "completions": 223,
+        "meanForecast": 0.04568031592401994,
+        "contactOpportunities": 261
+      },
+      "receiverLow": {
+        "n": 16,
+        "picks": 0,
+        "completions": 12,
+        "meanForecast": 0,
+        "contactOpportunities": 0
+      },
+      "receiverHigh": {
+        "n": 16,
+        "picks": 1,
+        "completions": 5,
+        "meanForecast": 0.13012028118388058,
+        "contactOpportunities": 24
+      },
+      "allLow": {
+        "n": 31,
+        "picks": 0,
+        "completions": 24,
+        "meanForecast": 0,
+        "contactOpportunities": 0
+      },
+      "allHigh": {
+        "n": 31,
+        "picks": 8,
+        "completions": 8,
+        "meanForecast": 0.22165408519752397,
+        "contactOpportunities": 45
+      }
+    },
+    "leverage": {
+      "all": {
+        "n": 465,
+        "picks": 26,
+        "completions": 211,
+        "meanForecast": 0.047810000321697646,
+        "contactOpportunities": 279
+      },
+      "receiverLow": {
+        "n": 16,
+        "picks": 0,
+        "completions": 11,
+        "meanForecast": 0.008283518745814296,
+        "contactOpportunities": 1
+      },
+      "receiverHigh": {
+        "n": 16,
+        "picks": 2,
+        "completions": 4,
+        "meanForecast": 0.15092641722046152,
+        "contactOpportunities": 28
+      },
+      "allLow": {
+        "n": 31,
+        "picks": 0,
+        "completions": 22,
+        "meanForecast": 0.004275364513968669,
+        "contactOpportunities": 1
+      },
+      "allHigh": {
+        "n": 31,
+        "picks": 7,
+        "completions": 8,
+        "meanForecast": 0.20295048273538224,
+        "contactOpportunities": 45
+      }
+    },
+    "contact": {
+      "all": {
+        "n": 465,
+        "picks": 25,
+        "completions": 223,
+        "meanForecast": 0.0551662134701439,
+        "contactOpportunities": 232
+      },
+      "receiverLow": {
+        "n": 16,
+        "picks": 0,
+        "completions": 12,
+        "meanForecast": 0,
+        "contactOpportunities": 0
+      },
+      "receiverHigh": {
+        "n": 16,
+        "picks": 1,
+        "completions": 6,
+        "meanForecast": 0.12632912403243368,
+        "contactOpportunities": 17
+      },
+      "allLow": {
+        "n": 31,
+        "picks": 0,
+        "completions": 24,
+        "meanForecast": 0,
+        "contactOpportunities": 0
+      },
+      "allHigh": {
+        "n": 31,
+        "picks": 9,
+        "completions": 7,
+        "meanForecast": 0.2612329117453627,
+        "contactOpportunities": 40
+      }
+    },
+    "both": {
+      "all": {
+        "n": 465,
+        "picks": 30,
+        "completions": 208,
+        "meanForecast": 0.05381164066508219,
+        "contactOpportunities": 244
+      },
+      "receiverLow": {
+        "n": 16,
+        "picks": 0,
+        "completions": 10,
+        "meanForecast": 0.014845409992066926,
+        "contactOpportunities": 1
+      },
+      "receiverHigh": {
+        "n": 16,
+        "picks": 2,
+        "completions": 4,
+        "meanForecast": 0.1316719165530938,
+        "contactOpportunities": 21
+      },
+      "allLow": {
+        "n": 31,
+        "picks": 0,
+        "completions": 21,
+        "meanForecast": 0.0076621470926797035,
+        "contactOpportunities": 1
+      },
+      "allHigh": {
+        "n": 31,
+        "picks": 9,
+        "completions": 7,
+        "meanForecast": 0.23883255607903248,
+        "contactOpportunities": 39
+      }
+    }
+  },
+  "byCoverage": {
+    "Cover 1": {
+      "baseline": {
+        "all": {
+          "n": 90,
+          "picks": 5,
+          "completions": 36,
+          "meanForecast": 0.060115190765127995,
+          "contactOpportunities": 55
+        },
+        "receiverLow": {
+          "n": 4,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 4,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0.15367292958559126,
+          "contactOpportunities": 7
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 4,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 1,
+          "completions": 3,
+          "meanForecast": 0.22940153032573343,
+          "contactOpportunities": 9
+        }
+      },
+      "leverage": {
+        "all": {
+          "n": 90,
+          "picks": 6,
+          "completions": 34,
+          "meanForecast": 0.06337073509289877,
+          "contactOpportunities": 61
+        },
+        "receiverLow": {
+          "n": 4,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 4,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0.15196107522922708,
+          "contactOpportunities": 7
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 1,
+          "completions": 2,
+          "meanForecast": 0.23654859388014604,
+          "contactOpportunities": 9
+        }
+      },
+      "contact": {
+        "all": {
+          "n": 90,
+          "picks": 6,
+          "completions": 34,
+          "meanForecast": 0.07566248103102764,
+          "contactOpportunities": 48
+        },
+        "receiverLow": {
+          "n": 4,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 4,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0.1314067688817106,
+          "contactOpportunities": 5
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 4,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 2,
+          "completions": 2,
+          "meanForecast": 0.3226551414783905,
+          "contactOpportunities": 8
+        }
+      },
+      "both": {
+        "all": {
+          "n": 90,
+          "picks": 7,
+          "completions": 32,
+          "meanForecast": 0.07116795902703381,
+          "contactOpportunities": 47
+        },
+        "receiverLow": {
+          "n": 4,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 4,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0.09673984210800206,
+          "contactOpportunities": 4
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 3,
+          "completions": 1,
+          "meanForecast": 0.3288499185133351,
+          "contactOpportunities": 7
+        }
+      }
+    },
+    "Cover 2": {
+      "baseline": {
+        "all": {
+          "n": 90,
+          "picks": 3,
+          "completions": 46,
+          "meanForecast": 0.04294480190849359,
+          "contactOpportunities": 47
+        },
+        "receiverLow": {
+          "n": 2,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 2,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0.09111935578566813,
+          "contactOpportunities": 2
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 5,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 1,
+          "completions": 1,
+          "meanForecast": 0.232770492143775,
+          "contactOpportunities": 6
+        }
+      },
+      "leverage": {
+        "all": {
+          "n": 90,
+          "picks": 6,
+          "completions": 41,
+          "meanForecast": 0.04959578680339318,
+          "contactOpportunities": 53
+        },
+        "receiverLow": {
+          "n": 2,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 2,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0.14295338927984808,
+          "contactOpportunities": 3
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 5,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 1,
+          "completions": 2,
+          "meanForecast": 0.19441482883390004,
+          "contactOpportunities": 6
+        }
+      },
+      "contact": {
+        "all": {
+          "n": 90,
+          "picks": 5,
+          "completions": 46,
+          "meanForecast": 0.051478587974279844,
+          "contactOpportunities": 43
+        },
+        "receiverLow": {
+          "n": 2,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 2,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0.14513928518780173,
+          "contactOpportunities": 2
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 5,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 1,
+          "completions": 1,
+          "meanForecast": 0.2872534904340597,
+          "contactOpportunities": 6
+        }
+      },
+      "both": {
+        "all": {
+          "n": 90,
+          "picks": 7,
+          "completions": 42,
+          "meanForecast": 0.058387527935629645,
+          "contactOpportunities": 49
+        },
+        "receiverLow": {
+          "n": 2,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 2,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0.2385101278056569,
+          "contactOpportunities": 3
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 5,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 1,
+          "completions": 2,
+          "meanForecast": 0.25139937726156597,
+          "contactOpportunities": 6
+        }
+      }
+    },
+    "Cover 3": {
+      "baseline": {
+        "all": {
+          "n": 90,
+          "picks": 6,
+          "completions": 47,
+          "meanForecast": 0.0401734943630127,
+          "contactOpportunities": 45
+        },
+        "receiverLow": {
+          "n": 4,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 4,
+          "picks": 1,
+          "completions": 1,
+          "meanForecast": 0.1125325741735714,
+          "contactOpportunities": 6
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 4,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 2,
+          "completions": 1,
+          "meanForecast": 0.22959570257404127,
+          "contactOpportunities": 10
+        }
+      },
+      "leverage": {
+        "all": {
+          "n": 90,
+          "picks": 7,
+          "completions": 46,
+          "meanForecast": 0.04863839056094222,
+          "contactOpportunities": 48
+        },
+        "receiverLow": {
+          "n": 4,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0.033134074983257183,
+          "contactOpportunities": 1
+        },
+        "receiverHigh": {
+          "n": 4,
+          "picks": 1,
+          "completions": 0,
+          "meanForecast": 0.15498825736940602,
+          "contactOpportunities": 7
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 4,
+          "meanForecast": 0.022089383322171457,
+          "contactOpportunities": 1
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 2,
+          "completions": 1,
+          "meanForecast": 0.21943072752460205,
+          "contactOpportunities": 11
+        }
+      },
+      "contact": {
+        "all": {
+          "n": 90,
+          "picks": 6,
+          "completions": 48,
+          "meanForecast": 0.047132395271152976,
+          "contactOpportunities": 39
+        },
+        "receiverLow": {
+          "n": 4,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 4,
+          "picks": 1,
+          "completions": 1,
+          "meanForecast": 0.1521108085879903,
+          "contactOpportunities": 5
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 4,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 2,
+          "completions": 1,
+          "meanForecast": 0.2195976899964529,
+          "contactOpportunities": 9
+        }
+      },
+      "both": {
+        "all": {
+          "n": 90,
+          "picks": 7,
+          "completions": 44,
+          "meanForecast": 0.057984031789340355,
+          "contactOpportunities": 43
+        },
+        "receiverLow": {
+          "n": 4,
+          "picks": 0,
+          "completions": 2,
+          "meanForecast": 0.0593816399682677,
+          "contactOpportunities": 1
+        },
+        "receiverHigh": {
+          "n": 4,
+          "picks": 1,
+          "completions": 0,
+          "meanForecast": 0.15889240240509092,
+          "contactOpportunities": 7
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0.03958775997884514,
+          "contactOpportunities": 1
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 2,
+          "completions": 1,
+          "meanForecast": 0.2331635399805663,
+          "contactOpportunities": 9
+        }
+      }
+    },
+    "Cover 4": {
+      "baseline": {
+        "all": {
+          "n": 90,
+          "picks": 2,
+          "completions": 46,
+          "meanForecast": 0.04121071181341798,
+          "contactOpportunities": 48
+        },
+        "receiverLow": {
+          "n": 2,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 2,
+          "picks": 0,
+          "completions": 0,
+          "meanForecast": 0.13266009553567465,
+          "contactOpportunities": 3
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 5,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 1,
+          "completions": 2,
+          "meanForecast": 0.21489307122049417,
+          "contactOpportunities": 9
+        }
+      },
+      "leverage": {
+        "all": {
+          "n": 90,
+          "picks": 2,
+          "completions": 46,
+          "meanForecast": 0.03443575963240299,
+          "contactOpportunities": 45
+        },
+        "receiverLow": {
+          "n": 2,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 2,
+          "picks": 0,
+          "completions": 0,
+          "meanForecast": 0.17609065099519977,
+          "contactOpportunities": 4
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 5,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 1,
+          "completions": 2,
+          "meanForecast": 0.19988900836932677,
+          "contactOpportunities": 8
+        }
+      },
+      "contact": {
+        "all": {
+          "n": 90,
+          "picks": 3,
+          "completions": 46,
+          "meanForecast": 0.05522736422071846,
+          "contactOpportunities": 46
+        },
+        "receiverLow": {
+          "n": 2,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 2,
+          "picks": 0,
+          "completions": 0,
+          "meanForecast": 0.16492618975891057,
+          "contactOpportunities": 2
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 5,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 1,
+          "completions": 2,
+          "meanForecast": 0.2687559580139491,
+          "contactOpportunities": 8
+        }
+      },
+      "both": {
+        "all": {
+          "n": 90,
+          "picks": 3,
+          "completions": 46,
+          "meanForecast": 0.03460821639741686,
+          "contactOpportunities": 40
+        },
+        "receiverLow": {
+          "n": 2,
+          "picks": 0,
+          "completions": 1,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 2,
+          "picks": 0,
+          "completions": 0,
+          "meanForecast": 0.06616091109228649,
+          "contactOpportunities": 2
+        },
+        "allLow": {
+          "n": 6,
+          "picks": 0,
+          "completions": 5,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 6,
+          "picks": 1,
+          "completions": 2,
+          "meanForecast": 0.21938594201013104,
+          "contactOpportunities": 7
+        }
+      }
+    },
+    "Cover 0 blitz": {
+      "baseline": {
+        "all": {
+          "n": 30,
+          "picks": 2,
+          "completions": 16,
+          "meanForecast": 0.030203828516223177,
+          "contactOpportunities": 22
+        },
+        "receiverLow": {
+          "n": 0,
+          "picks": 0,
+          "completions": 0,
+          "meanForecast": null,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 0,
+          "picks": 0,
+          "completions": 0,
+          "meanForecast": null,
+          "contactOpportunities": 0
+        },
+        "allLow": {
+          "n": 2,
+          "picks": 0,
+          "completions": 2,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 2,
+          "picks": 1,
+          "completions": 0,
+          "meanForecast": 0.11616005859449682,
+          "contactOpportunities": 4
+        }
+      },
+      "leverage": {
+        "all": {
+          "n": 30,
+          "picks": 3,
+          "completions": 15,
+          "meanForecast": 0.03898575411963868,
+          "contactOpportunities": 25
+        },
+        "receiverLow": {
+          "n": 0,
+          "picks": 0,
+          "completions": 0,
+          "meanForecast": null,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 0,
+          "picks": 0,
+          "completions": 0,
+          "meanForecast": null,
+          "contactOpportunities": 0
+        },
+        "allLow": {
+          "n": 2,
+          "picks": 0,
+          "completions": 2,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 2,
+          "picks": 1,
+          "completions": 0,
+          "meanForecast": 0.1356256195748466,
+          "contactOpportunities": 4
+        }
+      },
+      "contact": {
+        "all": {
+          "n": 30,
+          "picks": 2,
+          "completions": 16,
+          "meanForecast": 0.03272305950470753,
+          "contactOpportunities": 20
+        },
+        "receiverLow": {
+          "n": 0,
+          "picks": 0,
+          "completions": 0,
+          "meanForecast": null,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 0,
+          "picks": 0,
+          "completions": 0,
+          "meanForecast": null,
+          "contactOpportunities": 0
+        },
+        "allLow": {
+          "n": 2,
+          "picks": 0,
+          "completions": 2,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 2,
+          "picks": 1,
+          "completions": 0,
+          "meanForecast": 0.16722439678205897,
+          "contactOpportunities": 4
+        }
+      },
+      "both": {
+        "all": {
+          "n": 30,
+          "picks": 3,
+          "completions": 15,
+          "meanForecast": 0.03198927242954931,
+          "contactOpportunities": 23
+        },
+        "receiverLow": {
+          "n": 0,
+          "picks": 0,
+          "completions": 0,
+          "meanForecast": null,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 0,
+          "picks": 0,
+          "completions": 0,
+          "meanForecast": null,
+          "contactOpportunities": 0
+        },
+        "allLow": {
+          "n": 2,
+          "picks": 0,
+          "completions": 2,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 2,
+          "picks": 1,
+          "completions": 0,
+          "meanForecast": 0.14164341736020697,
+          "contactOpportunities": 4
+        }
+      }
+    },
+    "Cover 2 Man": {
+      "baseline": {
+        "all": {
+          "n": 75,
+          "picks": 2,
+          "completions": 32,
+          "meanForecast": 0.04980338870237164,
+          "contactOpportunities": 44
+        },
+        "receiverLow": {
+          "n": 4,
+          "picks": 0,
+          "completions": 4,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 4,
+          "picks": 0,
+          "completions": 2,
+          "meanForecast": 0.14238589531568835,
+          "contactOpportunities": 6
+        },
+        "allLow": {
+          "n": 5,
+          "picks": 0,
+          "completions": 4,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 5,
+          "picks": 2,
+          "completions": 1,
+          "meanForecast": 0.23979834926999694,
+          "contactOpportunities": 7
+        }
+      },
+      "leverage": {
+        "all": {
+          "n": 75,
+          "picks": 2,
+          "completions": 29,
+          "meanForecast": 0.045578893839105315,
+          "contactOpportunities": 47
+        },
+        "receiverLow": {
+          "n": 4,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 4,
+          "picks": 1,
+          "completions": 2,
+          "meanForecast": 0.13723431614568896,
+          "contactOpportunities": 7
+        },
+        "allLow": {
+          "n": 5,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 5,
+          "picks": 1,
+          "completions": 1,
+          "meanForecast": 0.18370295479986165,
+          "contactOpportunities": 7
+        }
+      },
+      "contact": {
+        "all": {
+          "n": 75,
+          "picks": 3,
+          "completions": 33,
+          "meanForecast": 0.053540305516394396,
+          "contactOpportunities": 36
+        },
+        "receiverLow": {
+          "n": 4,
+          "picks": 0,
+          "completions": 4,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 4,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0.06676618118667761,
+          "contactOpportunities": 3
+        },
+        "allLow": {
+          "n": 5,
+          "picks": 0,
+          "completions": 4,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 5,
+          "picks": 2,
+          "completions": 1,
+          "meanForecast": 0.23483955820100197,
+          "contactOpportunities": 5
+        }
+      },
+      "both": {
+        "all": {
+          "n": 75,
+          "picks": 3,
+          "completions": 29,
+          "meanForecast": 0.05425918097238486,
+          "contactOpportunities": 42
+        },
+        "receiverLow": {
+          "n": 4,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "receiverHigh": {
+          "n": 4,
+          "picks": 1,
+          "completions": 2,
+          "meanForecast": 0.11871990225031043,
+          "contactOpportunities": 5
+        },
+        "allLow": {
+          "n": 5,
+          "picks": 0,
+          "completions": 3,
+          "meanForecast": 0,
+          "contactOpportunities": 0
+        },
+        "allHigh": {
+          "n": 5,
+          "picks": 1,
+          "completions": 1,
+          "meanForecast": 0.18474594742720057,
+          "contactOpportunities": 6
+        }
+      }
+    }
+  },
+  "deploy": false,
+  "limitations": [
+    "Fixed targets and times based on baseline intended-path risk; rankings not EPA-optimal.",
+    "Paired candidates share scenario seeds; descriptive counts, not independent estimates.",
+    "Synthetic held-out scenarios; no human or NFL calibration.",
+    "No default behavior changes."
+  ]
+}

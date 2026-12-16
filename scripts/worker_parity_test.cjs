@@ -1,16 +1,17 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 function verifyWorker(source,worker,perf){
+ const baseline=require('./shadow_kernel_parity.cjs').baselineKernel(worker);
  const lines=source.split('\n'),get=n=>{const i=lines.findIndex(s=>s.startsWith('function '+n+'('));if(i<0)throw Error(n);if(n==='buildSim'){const j=lines.findIndex((x,k)=>k>i&&x.startsWith('function frameAt('));return lines.slice(i,j).join('\n').trim()}if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((x,k)=>k>i&&x==='}');if(j<0)throw Error(n);return lines.slice(i,j+1).join('\n')};
  const check=(ok,m)=>{if(!ok)throw Error(m)};
  const names=['manScheme','deepCount','deepRole','modeledRole','initialCoverageDepth','noise','plan','bdbPoint','bdbDuration','bdbFrame','bdbUnchanged','bdbLiveAt','pressReleaseFactor','routeCornerSpeed','defenderTurnFactor','routeStep','snapAcceleration','move','baseQB','rolloutDistance','qpos','scrambleRoles','scrambleAnchor','positionalActionBias','scrambleTarget','isBlocker','protectionAssignments','defenseVariant','shellAlignment','adjustedZoneTarget','defenseIQ','zoneAssignments','zoneTarget','competitiveZoneAssignments','patternZoneAssignments','competitiveManTarget','competitiveReadPoint','disguiseTarget','competitiveZoneTarget','zoneResponsibility','specialtyTarget','pressureAlignment','rushProfiles','rushBattleTarget','rushPursuitTarget','buildSim','refreshPocket','frameAt','samplePosition','lane'];
- for(const name of names)check(worker.includes(get(name)),'Worker kernel diverged: '+name);
- const variantStart=lines.findIndex(s=>s.startsWith('const defensiveVariants=')),variantEnd=lines.findIndex((s,i)=>i>variantStart&&s==='];');check(worker.includes(lines.slice(variantStart,variantEnd+1).join('\n')),'Defensive variants drifted');
+ for(const name of names)check(baseline.includes(get(name)),'Worker kernel diverged: '+name);
+ const variantStart=lines.findIndex(s=>s.startsWith('const defensiveVariants=')),variantEnd=lines.findIndex((s,i)=>i>variantStart&&s==='];');check(baseline.includes(lines.slice(variantStart,variantEnd+1).join('\n')),'Defensive variants drifted');
  const run=new Function(worker+'\nreturn {calculateSimulation,packSimulation};')();
  const begin=worker.indexOf('function calculateSimulation(input,job=null)'),headerEnd=worker.indexOf('function manScheme(');
  const reference=new Function(worker.slice(begin,headerEnd)+names.map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime};}\nreturn calculateSimulation;')();
  const liveNames=['copyFrame','pocketEscapeDirection','decisionState','leadThrow','ballAt','passReactions','breakToward','passFrame','capturePlayers','passContactOdds','releaseAccuracy','receiverCatchChance','resolvePassFlight','visibleBall','tackleContact','runPlayGrade','runAfterCatch','runInterception','flightSample','interpolateFrame'];
- for(const name of liveNames)check(worker.includes(get(name)),'Worker live kernel diverged: '+name);
+ for(const name of liveNames)check(baseline.includes(get(name)),'Worker live kernel diverged: '+name);
  const liveReference=new Function(worker.slice(begin,headerEnd)+names.concat(liveNames).map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime,resolvePassFlight,runAfterCatch,runInterception,route,qb,passReactions};}\nreturn calculateSimulation;')();
  let passCases=0,runCases=0,continuations=0,outcomes={COMPLETE:0,INCOMPLETE:0,INTERCEPTION:0};
  const unpack=new Function('const P=(x,z)=>({x,z}),MAX_LIVE=8;'+get('unpackTrajectory')+';return unpackTrajectory;')();

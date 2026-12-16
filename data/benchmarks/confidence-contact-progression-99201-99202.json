@@ -1,0 +1,255 @@
+{
+  "sourceCommit": "56e326a9ce7eec0dc6f9da55922d3a362e2b48f1f7c7a40d0138aaa4d52d567c",
+  "checks": 12,
+  "training": {
+    "seed": 99201,
+    "scenarios": 24,
+    "open": 21,
+    "contacts": 85
+  },
+  "testing": {
+    "seed": 99202,
+    "scenarios": 24,
+    "open": 22,
+    "contacts": 88
+  },
+  "seeds": [
+    99203,
+    99204,
+    99205,
+    99206,
+    99207,
+    99208
+  ],
+  "players": 12,
+  "holdout": 400,
+  "reports": [
+    {
+      "world": "neutral",
+      "opportunities": 50,
+      "heldoutEvents": 28800,
+      "arms": {
+        "baseline": {
+          "brier": 0.37383232743602807,
+          "logLoss": 0.6720983715568832,
+          "skillMAE": 0,
+          "capRate": 0
+        },
+        "legacy": {
+          "brier": 0.3741203687266706,
+          "logLoss": 0.6727446136873667,
+          "skillMAE": 0.05588273977428329,
+          "capRate": 0.08333333333333333
+        },
+        "confidence": {
+          "brier": 0.37386983801472273,
+          "logLoss": 0.6721868666030165,
+          "skillMAE": 0.025020380129738402,
+          "capRate": 0
+        }
+      }
+    },
+    {
+      "world": "neutral",
+      "opportunities": 200,
+      "heldoutEvents": 28800,
+      "arms": {
+        "baseline": {
+          "brier": 0.37383232743602807,
+          "logLoss": 0.6720983715568832,
+          "skillMAE": 0,
+          "capRate": 0
+        },
+        "legacy": {
+          "brier": 0.37449569664092713,
+          "logLoss": 0.673667543009148,
+          "skillMAE": 0.09533013061883874,
+          "capRate": 0.2361111111111111
+        },
+        "confidence": {
+          "brier": 0.3741220168737201,
+          "logLoss": 0.6727549529084933,
+          "skillMAE": 0.0563619204633692,
+          "capRate": 0.013888888888888888
+        }
+      }
+    },
+    {
+      "world": "neutral",
+      "opportunities": 800,
+      "heldoutEvents": 28800,
+      "arms": {
+        "baseline": {
+          "brier": 0.37383232743602807,
+          "logLoss": 0.6720983715568832,
+          "skillMAE": 0,
+          "capRate": 0
+        },
+        "legacy": {
+          "brier": 0.3740364327944873,
+          "logLoss": 0.6725042876769356,
+          "skillMAE": 0.06975745058119358,
+          "capRate": 0.06944444444444445
+        },
+        "confidence": {
+          "brier": 0.37399198430595876,
+          "logLoss": 0.6723575121316366,
+          "skillMAE": 0.05964383905537829,
+          "capRate": 0.041666666666666664
+        }
+      }
+    },
+    {
+      "world": "mixed",
+      "opportunities": 50,
+      "heldoutEvents": 28800,
+      "arms": {
+        "baseline": {
+          "brier": 0.3730531599606703,
+          "logLoss": 0.6706216116712678,
+          "skillMAE": 0.1333333333333333,
+          "capRate": 0
+        },
+        "legacy": {
+          "brier": 0.372938652421668,
+          "logLoss": 0.670102293006095,
+          "skillMAE": 0.12171900520589173,
+          "capRate": 0.1111111111111111
+        },
+        "confidence": {
+          "brier": 0.3728770362228799,
+          "logLoss": 0.670116442765597,
+          "skillMAE": 0.127502218030224,
+          "capRate": 0
+        }
+      }
+    },
+    {
+      "world": "mixed",
+      "opportunities": 200,
+      "heldoutEvents": 28800,
+      "arms": {
+        "baseline": {
+          "brier": 0.3730531599606703,
+          "logLoss": 0.6706216116712678,
+          "skillMAE": 0.1333333333333333,
+          "capRate": 0
+        },
+        "legacy": {
+          "brier": 0.3728258864124247,
+          "logLoss": 0.669472631832567,
+          "skillMAE": 0.0941534903542728,
+          "capRate": 0.4166666666666667
+        },
+        "confidence": {
+          "brier": 0.3727736688533929,
+          "logLoss": 0.6695341592802413,
+          "skillMAE": 0.10824756589398749,
+          "capRate": 0.041666666666666664
+        }
+      }
+    },
+    {
+      "world": "mixed",
+      "opportunities": 800,
+      "heldoutEvents": 28800,
+      "arms": {
+        "baseline": {
+          "brier": 0.3730531599606703,
+          "logLoss": 0.6706216116712678,
+          "skillMAE": 0.1333333333333333,
+          "capRate": 0
+        },
+        "legacy": {
+          "brier": 0.3722444906907874,
+          "logLoss": 0.6680134404029907,
+          "skillMAE": 0.055389397651323766,
+          "capRate": 0.4166666666666667
+        },
+        "confidence": {
+          "brier": 0.37229881216133986,
+          "logLoss": 0.6681614602951327,
+          "skillMAE": 0.06847016220756104,
+          "capRate": 0.25
+        }
+      }
+    },
+    {
+      "world": "moderate",
+      "opportunities": 50,
+      "heldoutEvents": 28800,
+      "arms": {
+        "baseline": {
+          "brier": 0.37346908034323656,
+          "logLoss": 0.6715437671833836,
+          "skillMAE": 0.06666666666666667,
+          "capRate": 0
+        },
+        "legacy": {
+          "brier": 0.3736430851366054,
+          "logLoss": 0.6718750267452308,
+          "skillMAE": 0.08054910244494425,
+          "capRate": 0.09722222222222222
+        },
+        "confidence": {
+          "brier": 0.3734518603551626,
+          "logLoss": 0.6714898855767035,
+          "skillMAE": 0.06733863959490777,
+          "capRate": 0
+        }
+      }
+    },
+    {
+      "world": "moderate",
+      "opportunities": 200,
+      "heldoutEvents": 28800,
+      "arms": {
+        "baseline": {
+          "brier": 0.37346908034323656,
+          "logLoss": 0.6715437671833836,
+          "skillMAE": 0.06666666666666667,
+          "capRate": 0
+        },
+        "legacy": {
+          "brier": 0.37395031312085786,
+          "logLoss": 0.6725838005318202,
+          "skillMAE": 0.0986071988884817,
+          "capRate": 0.2777777777777778
+        },
+        "confidence": {
+          "brier": 0.3736547768695723,
+          "logLoss": 0.6719043645468149,
+          "skillMAE": 0.07684021520680125,
+          "capRate": 0
+        }
+      }
+    },
+    {
+      "world": "moderate",
+      "opportunities": 800,
+      "heldoutEvents": 28800,
+      "arms": {
+        "baseline": {
+          "brier": 0.37346908034323656,
+          "logLoss": 0.6715437671833836,
+          "skillMAE": 0.06666666666666667,
+          "capRate": 0
+        },
+        "legacy": {
+          "brier": 0.37336513596233556,
+          "logLoss": 0.6711357768834447,
+          "skillMAE": 0.06768068151204537,
+          "capRate": 0.06944444444444445
+        },
+        "confidence": {
+          "brier": 0.3733568488307174,
+          "logLoss": 0.6710744922193413,
+          "skillMAE": 0.06230277573517841,
+          "capRate": 0.05555555555555555
+        }
+      }
+    }
+  ],
+  "deploy": false,
+  "scope": "Synthetic stationary latent abilities, disjoint physics seed pools and outcome seed streams; shared evaluations across models and checkpoints. No NFL or full-game learning validation."
+}
