@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {saferPocketEscapeLane}=require('../engine/simulation-worker.js');
+const p=(x,z)=>({x,z}),q=p(0,-7);
+const rollout=(u,speed)=>{const max=.94*speed,run=max/19;return u<run?9.5*u*u:max*(u-run)+9.5*run*run;};
+const choose=(ru,old,from=q,lag=.18)=>saferPocketEscapeLane(from,{ru},{ru:old},lag,8,rollout);
+assert.equal(choose([p(3,-7)],[p(3.45,-7)]),-1,'roll away from a rusher closing from the right');
+assert.equal(choose([p(-3,-7)],[p(-3.45,-7)]),1,'mirror the decision');
+assert.equal(choose([p(0,-10)],[p(0,-10.37)]),0,'climb away from pressure behind the QB');
+assert.equal(choose([p(1.7,-7),p(-1.7,-7)],[p(2.3,-7),p(-2.3,-7)]),null,'no lane forces no escape');
+assert.equal(choose([p(21,-7)],[p(20.55,-7)],p(24,-7)),null,'no rollout into a boundary');
+assert.equal(choose([p(3,-7),p(-3,-7),p(0,-4)],[p(3,-7),p(-3,-7),p(0,-4)]),null,'do not move without a clearance gain');
+assert.equal(choose([],[]),null,'no observed rush means no escape');
+assert.equal(choose([p(3,-7)],[]),null,'missing prior observations means no escape');
+assert.equal(choose([p(3,-7)],[p(3.45,-7)],q,NaN),null,'invalid observation age means no escape');
+console.log('Nine fixed lane cases passed: mirror, pinch, boundary, and incomplete observations.');
