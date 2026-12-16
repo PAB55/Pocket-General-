@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "scope": "Paired game seeds, different emergent trajectories. Not NFL tracking or human playtest evidence.",
+  "baseBlob": "567397afb018ddde90335d3b1e501abfdff1725edf4a87611a4dafff7fe07033",
+  "candidateBlob": "c0d15bf27281ceccb46015dcec3de932ae2990f5b2ebd3fa4e6db694e0a84878",
+  "candidateWorkerBlob": "64931c1a5d250ac1b643b7d0d452ceef25fcd5c9b8cb632bfc0c4719e0ab6381",
+  "historicalBlob": "5a6ad907bbaaf0dfe0270c48ae14ad4f6f4b31eead88e5b37efe18909a0984a8",
+  "seed": 96,
+  "gamesPerArm": 12,
+  "policy": "imperfect",
+  "franchise": true,
+  "baseSample": {
+    "attempts": 374,
+    "designedRushes": 279,
+    "scrambles": 36
+  },
+  "candidateSample": {
+    "attempts": 348,
+    "designedRushes": 277,
+    "scrambles": 35
+  },
+  "metrics": [
+    {
+      "metric": "completion",
+      "base": 0.7299465240641712,
+      "candidate": 0.6925287356321839,
+      "reference": 0.6348535482602713,
+      "tolerance": 0.05,
+      "improved": true,
+      "withinBand": false
+    },
+    {
+      "metric": "interception",
+      "base": 0.008021390374331552,
+      "candidate": 0.022988505747126436,
+      "reference": 0.023589541969726756,
+      "tolerance": 0.015,
+      "improved": true,
+      "withinBand": true
+    },
+    {
+      "metric": "sack",
+      "base": 0.041025641025641026,
+      "candidate": 0.07446808510638298,
+      "reference": 0.06921327876307412,
+      "tolerance": 0.02,
+      "improved": true,
+      "withinBand": true
+    },
+    {
+      "metric": "yardsPerCompletion",
+      "base": 13.252747252747254,
+      "candidate": 12.531120331950207,
+      "reference": 11.211952314599783,
+      "tolerance": 1.5,
+      "improved": true,
+      "withinBand": true
+    },
+    {
+      "metric": "designedYPC",
+      "base": 6.086021505376344,
+      "candidate": 4.718411552346571,
+      "reference": 4.0745381733626145,
+      "tolerance": 0.75,
+      "improved": true,
+      "withinBand": true
+    },
+    {
+      "metric": "negativeRushRate",
+      "base": 0.1111111111111111,
+      "candidate": 0.1624548736462094,
+      "reference": 0.09572406665805451,
+      "tolerance": 0.04,
+      "improved": false,
+      "withinBand": false
+    },
+    {
+      "metric": "explosiveRushRate",
+      "base": 0.06810035842293907,
+      "candidate": 0.02527075812274368,
+      "reference": 0.020023252809714506,
+      "tolerance": 0.025,
+      "improved": true,
+      "withinBand": true
+    },
+    {
+      "metric": "scrambleYPC",
+      "base": 7.305555555555555,
+      "candidate": 7.828571428571428,
+      "reference": 7.544423440453686,
+      "tolerance": 1.5,
+      "improved": false,
+      "withinBand": true
+    }
+  ],
+  "allWithinBands": false,
+  "trainingAuthorized": false,
+  "rejectedAblation": "Separating run and pass shed timing did not improve negative-run rate consistently in development cohorts (seed 24, 12 games: 18.18% vs 18.09% with candidate). Not committed."
+}
