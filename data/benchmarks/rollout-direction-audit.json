@@ -1,179 +1,368 @@
 {
-  "scope": "Synthetic paired stress test; second read defined as live at +0.60 seconds, not necessarily an open receiver. No NFL calibration or prospective performance claim.",
-  "start": 443011,
-  "count": 16,
-  "skipped": 0,
-  "changedDirections": 5,
-  "legacy": {
-    "totalLiveSeconds": 34.83333333333333,
-    "secondReads": 16,
-    "blitzSecondReads": 4
+  "source": {
+    "workerBlob": "d95f0ce9e402d6a9230b447c898d0efab7d0c222cabdf881bf37f058bdb28691",
+    "browserBlob": "0e4cb1bcf5e7a9443e2fdd6bb1abf9444c0812c38ea5bafc81f163f3e9fc15fb",
+    "auditScriptBlob": "249f8a3f208a05cb2820c24ce152b28543747cd2390ce825dd21d2916acb1694"
   },
-  "candidate": {
-    "totalLiveSeconds": 25.200000000000003,
-    "secondReads": 12,
-    "blitzSecondReads": 0
-  },
-  "rows": [
+  "runs": [
     {
-      "seed": 443011,
-      "scheme": "Cover 1",
-      "ex": 1.7,
-      "legacy": 1,
-      "candidate": 1,
-      "left": 4.366666666666666,
-      "right": 4.433333333333334,
-      "base": 2.65
+      "scope": "Synthetic paired stress test; second read defined as live at +0.60 seconds, not necessarily an open receiver. No NFL calibration or prospective performance claim.",
+      "start": 443011,
+      "count": 16,
+      "skipped": 0,
+      "changedDirections": 5,
+      "legacy": {
+        "totalLiveSeconds": 34.83333333333333,
+        "secondReads": 16,
+        "blitzSecondReads": 4
+      },
+      "candidate": {
+        "totalLiveSeconds": 25.200000000000003,
+        "secondReads": 12,
+        "blitzSecondReads": 0
+      },
+      "rows": [
+        {
+          "seed": 443011,
+          "scheme": "Cover 1",
+          "ex": 1.7,
+          "legacy": 1,
+          "candidate": 1,
+          "left": 4.366666666666666,
+          "right": 4.433333333333334,
+          "base": 2.65
+        },
+        {
+          "seed": 443012,
+          "scheme": "Cover 0 blitz",
+          "ex": 1.5,
+          "legacy": 1,
+          "candidate": -1,
+          "left": 1.7333333333333334,
+          "right": 4.15,
+          "base": 1.7
+        },
+        {
+          "seed": 443013,
+          "scheme": "Cover 3",
+          "ex": 2.2,
+          "legacy": -1,
+          "candidate": -1,
+          "left": 4.95,
+          "right": 3.0833333333333335,
+          "base": 3.433333333333333
+        },
+        {
+          "seed": 443014,
+          "scheme": "Cover 3",
+          "ex": 1.7,
+          "legacy": -1,
+          "candidate": -1,
+          "left": 4.466666666666667,
+          "right": 4.45,
+          "base": 3.716666666666667
+        },
+        {
+          "seed": 443015,
+          "scheme": "Cover 1",
+          "ex": 1.95,
+          "legacy": -1,
+          "candidate": -1,
+          "left": 4.75,
+          "right": 4.733333333333333,
+          "base": 3.5666666666666664
+        },
+        {
+          "seed": 443016,
+          "scheme": "Cover 0 blitz",
+          "ex": 1.5666666666666667,
+          "legacy": 1,
+          "candidate": -1,
+          "left": 1.8,
+          "right": 4.216666666666667,
+          "base": 1.7666666666666666
+        },
+        {
+          "seed": 443017,
+          "scheme": "Cover 3",
+          "ex": 1.7,
+          "legacy": 1,
+          "candidate": 1,
+          "left": 4.45,
+          "right": 4.516666666666667,
+          "base": 3.6333333333333333
+        },
+        {
+          "seed": 443018,
+          "scheme": "Cover 3",
+          "ex": 1.95,
+          "legacy": -1,
+          "candidate": -1,
+          "left": 2.8166666666666664,
+          "right": 4.816666666666666,
+          "base": 2.8333333333333335
+        },
+        {
+          "seed": 443019,
+          "scheme": "Cover 1",
+          "ex": 2.2,
+          "legacy": 1,
+          "candidate": 1,
+          "left": 4.983333333333333,
+          "right": 3.15,
+          "base": 3.0666666666666664
+        },
+        {
+          "seed": 443020,
+          "scheme": "Cover 0 blitz",
+          "ex": 1.5,
+          "legacy": 1,
+          "candidate": -1,
+          "left": 1.7333333333333334,
+          "right": 4.15,
+          "base": 1.7
+        },
+        {
+          "seed": 443021,
+          "scheme": "Cover 3",
+          "ex": 1.95,
+          "legacy": 1,
+          "candidate": 1,
+          "left": 4.716666666666667,
+          "right": 4.633333333333333,
+          "base": 3.1333333333333333
+        },
+        {
+          "seed": 443022,
+          "scheme": "Cover 3",
+          "ex": 2.2,
+          "legacy": -1,
+          "candidate": -1,
+          "left": 3.2,
+          "right": 4.966666666666667,
+          "base": 3.7333333333333334
+        },
+        {
+          "seed": 443023,
+          "scheme": "Cover 1",
+          "ex": 1.7,
+          "legacy": 1,
+          "candidate": -1,
+          "left": 4.433333333333334,
+          "right": 4.383333333333333,
+          "base": 3.0666666666666664
+        },
+        {
+          "seed": 443024,
+          "scheme": "Cover 0 blitz",
+          "ex": 1.5333333333333334,
+          "legacy": 1,
+          "candidate": -1,
+          "left": 1.7666666666666666,
+          "right": 4.2,
+          "base": 1.7333333333333334
+        },
+        {
+          "seed": 443025,
+          "scheme": "Cover 3",
+          "ex": 2.2,
+          "legacy": -1,
+          "candidate": -1,
+          "left": 3.3166666666666664,
+          "right": 4.866666666666666,
+          "base": 3.033333333333333
+        },
+        {
+          "seed": 443026,
+          "scheme": "Cover 3",
+          "ex": 1.7,
+          "legacy": 1,
+          "candidate": 1,
+          "left": 4.45,
+          "right": 2.75,
+          "base": 3.4499999999999997
+        }
+      ]
     },
     {
-      "seed": 443012,
-      "scheme": "Cover 0 blitz",
-      "ex": 1.5,
-      "legacy": 1,
-      "candidate": -1,
-      "left": 1.7333333333333334,
-      "right": 4.15,
-      "base": 1.7
-    },
-    {
-      "seed": 443013,
-      "scheme": "Cover 3",
-      "ex": 2.2,
-      "legacy": -1,
-      "candidate": -1,
-      "left": 4.95,
-      "right": 3.0833333333333335,
-      "base": 3.433333333333333
-    },
-    {
-      "seed": 443014,
-      "scheme": "Cover 3",
-      "ex": 1.7,
-      "legacy": -1,
-      "candidate": -1,
-      "left": 4.466666666666667,
-      "right": 4.45,
-      "base": 3.716666666666667
-    },
-    {
-      "seed": 443015,
-      "scheme": "Cover 1",
-      "ex": 1.95,
-      "legacy": -1,
-      "candidate": -1,
-      "left": 4.75,
-      "right": 4.733333333333333,
-      "base": 3.5666666666666664
-    },
-    {
-      "seed": 443016,
-      "scheme": "Cover 0 blitz",
-      "ex": 1.5666666666666667,
-      "legacy": 1,
-      "candidate": -1,
-      "left": 1.8,
-      "right": 4.216666666666667,
-      "base": 1.7666666666666666
-    },
-    {
-      "seed": 443017,
-      "scheme": "Cover 3",
-      "ex": 1.7,
-      "legacy": 1,
-      "candidate": 1,
-      "left": 4.45,
-      "right": 4.516666666666667,
-      "base": 3.6333333333333333
-    },
-    {
-      "seed": 443018,
-      "scheme": "Cover 3",
-      "ex": 1.95,
-      "legacy": -1,
-      "candidate": -1,
-      "left": 2.8166666666666664,
-      "right": 4.816666666666666,
-      "base": 2.8333333333333335
-    },
-    {
-      "seed": 443019,
-      "scheme": "Cover 1",
-      "ex": 2.2,
-      "legacy": 1,
-      "candidate": 1,
-      "left": 4.983333333333333,
-      "right": 3.15,
-      "base": 3.0666666666666664
-    },
-    {
-      "seed": 443020,
-      "scheme": "Cover 0 blitz",
-      "ex": 1.5,
-      "legacy": 1,
-      "candidate": -1,
-      "left": 1.7333333333333334,
-      "right": 4.15,
-      "base": 1.7
-    },
-    {
-      "seed": 443021,
-      "scheme": "Cover 3",
-      "ex": 1.95,
-      "legacy": 1,
-      "candidate": 1,
-      "left": 4.716666666666667,
-      "right": 4.633333333333333,
-      "base": 3.1333333333333333
-    },
-    {
-      "seed": 443022,
-      "scheme": "Cover 3",
-      "ex": 2.2,
-      "legacy": -1,
-      "candidate": -1,
-      "left": 3.2,
-      "right": 4.966666666666667,
-      "base": 3.7333333333333334
-    },
-    {
-      "seed": 443023,
-      "scheme": "Cover 1",
-      "ex": 1.7,
-      "legacy": 1,
-      "candidate": -1,
-      "left": 4.433333333333334,
-      "right": 4.383333333333333,
-      "base": 3.0666666666666664
-    },
-    {
-      "seed": 443024,
-      "scheme": "Cover 0 blitz",
-      "ex": 1.5333333333333334,
-      "legacy": 1,
-      "candidate": -1,
-      "left": 1.7666666666666666,
-      "right": 4.2,
-      "base": 1.7333333333333334
-    },
-    {
-      "seed": 443025,
-      "scheme": "Cover 3",
-      "ex": 2.2,
-      "legacy": -1,
-      "candidate": -1,
-      "left": 3.3166666666666664,
-      "right": 4.866666666666666,
-      "base": 3.033333333333333
-    },
-    {
-      "seed": 443026,
-      "scheme": "Cover 3",
-      "ex": 1.7,
-      "legacy": 1,
-      "candidate": 1,
-      "left": 4.45,
-      "right": 2.75,
-      "base": 3.4499999999999997
+      "scope": "Synthetic paired stress test; second read defined as live at +0.60 seconds, not necessarily an open receiver. No NFL calibration or prospective performance claim.",
+      "start": 445011,
+      "count": 16,
+      "skipped": 0,
+      "changedDirections": 4,
+      "legacy": {
+        "totalLiveSeconds": 40.48333333333333,
+        "secondReads": 16,
+        "blitzSecondReads": 4
+      },
+      "candidate": {
+        "totalLiveSeconds": 33.63333333333333,
+        "secondReads": 12,
+        "blitzSecondReads": 0
+      },
+      "rows": [
+        {
+          "seed": 445011,
+          "scheme": "Cover 1",
+          "ex": 1.7,
+          "legacy": -1,
+          "candidate": -1,
+          "left": 4.45,
+          "right": 2.65,
+          "base": 3.2
+        },
+        {
+          "seed": 445012,
+          "scheme": "Cover 0 blitz",
+          "ex": 1.5166666666666666,
+          "legacy": 1,
+          "candidate": -1,
+          "left": 1.75,
+          "right": 4.166666666666667,
+          "base": 1.7166666666666666
+        },
+        {
+          "seed": 445013,
+          "scheme": "Cover 3",
+          "ex": 2.2,
+          "legacy": -1,
+          "candidate": -1,
+          "left": 4.866666666666666,
+          "right": 4.916666666666667,
+          "base": 3.1333333333333333
+        },
+        {
+          "seed": 445014,
+          "scheme": "Cover 3",
+          "ex": 1.7,
+          "legacy": 1,
+          "candidate": 1,
+          "left": 4.5,
+          "right": 4.4,
+          "base": 2.6333333333333333
+        },
+        {
+          "seed": 445015,
+          "scheme": "Cover 1",
+          "ex": 1.95,
+          "legacy": -1,
+          "candidate": -1,
+          "left": 4.683333333333334,
+          "right": 4.683333333333334,
+          "base": 2.7333333333333334
+        },
+        {
+          "seed": 445016,
+          "scheme": "Cover 0 blitz",
+          "ex": 1.6166666666666667,
+          "legacy": 1,
+          "candidate": -1,
+          "left": 1.8499999999999999,
+          "right": 2.8666666666666667,
+          "base": 1.8166666666666667
+        },
+        {
+          "seed": 445017,
+          "scheme": "Cover 3",
+          "ex": 1.7,
+          "legacy": 1,
+          "candidate": 1,
+          "left": 2.6166666666666667,
+          "right": 4.45,
+          "base": 3.1333333333333333
+        },
+        {
+          "seed": 445018,
+          "scheme": "Cover 3",
+          "ex": 1.95,
+          "legacy": 1,
+          "candidate": 1,
+          "left": 4.8,
+          "right": 4.633333333333333,
+          "base": 2.716666666666667
+        },
+        {
+          "seed": 445019,
+          "scheme": "Cover 1",
+          "ex": 2.2,
+          "legacy": 1,
+          "candidate": 1,
+          "left": 3.2,
+          "right": 4.916666666666667,
+          "base": 3.466666666666667
+        },
+        {
+          "seed": 445020,
+          "scheme": "Cover 0 blitz",
+          "ex": 1.5,
+          "legacy": 1,
+          "candidate": -1,
+          "left": 1.7333333333333334,
+          "right": 4.15,
+          "base": 1.7
+        },
+        {
+          "seed": 445021,
+          "scheme": "Cover 3",
+          "ex": 1.95,
+          "legacy": 1,
+          "candidate": 1,
+          "left": 2.85,
+          "right": 4.75,
+          "base": 3.033333333333333
+        },
+        {
+          "seed": 445022,
+          "scheme": "Cover 3",
+          "ex": 2.2,
+          "legacy": 1,
+          "candidate": 1,
+          "left": 4.95,
+          "right": 4.883333333333333,
+          "base": 3.8166666666666664
+        },
+        {
+          "seed": 445023,
+          "scheme": "Cover 1",
+          "ex": 1.7,
+          "legacy": -1,
+          "candidate": -1,
+          "left": 4.5,
+          "right": 4.483333333333333,
+          "base": 2.9166666666666665
+        },
+        {
+          "seed": 445024,
+          "scheme": "Cover 0 blitz",
+          "ex": 1.4833333333333334,
+          "legacy": 1,
+          "candidate": -1,
+          "left": 1.7166666666666666,
+          "right": 2.716666666666667,
+          "base": 1.6833333333333333
+        },
+        {
+          "seed": 445025,
+          "scheme": "Cover 3",
+          "ex": 2.2,
+          "legacy": -1,
+          "candidate": -1,
+          "left": 4.85,
+          "right": 4.983333333333333,
+          "base": 2.8833333333333333
+        },
+        {
+          "seed": 445026,
+          "scheme": "Cover 3",
+          "ex": 1.7,
+          "legacy": -1,
+          "candidate": -1,
+          "left": 4.466666666666667,
+          "right": 4.383333333333333,
+          "base": 3.433333333333333
+        }
+      ]
     }
-  ]
+  ],
+  "decision": "Reject candidate for production: worsened late stress performance in development run; no default change."
 }
