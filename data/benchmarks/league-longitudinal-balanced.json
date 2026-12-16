@@ -1,0 +1,416 @@
+{
+  "sourceHead": "88ffd28998bb2c60b78d8944e69b52409a5e07a1bb06f7dcc16150eac31e21ed",
+  "config": {
+    "seed": 190001,
+    "rounds": 1,
+    "repetitions": 16,
+    "seasons": 1,
+    "startYear": 1,
+    "budget": 90
+  },
+  "result": {
+    "training": {
+      "drives": 256,
+      "snaps": 851,
+      "observations": 4781
+    },
+    "trainDrives": 256,
+    "holdouts": 16,
+    "eligibleMatchupBuckets": {
+      "QB": 4,
+      "WR": 0,
+      "TE": 0,
+      "RB": 0,
+      "LT": 32,
+      "LG": 32,
+      "C": 0,
+      "RG": 32,
+      "RT": 32,
+      "EDGE": 0,
+      "DT": 0,
+      "LB": 0,
+      "CB": 0,
+      "S": 0
+    },
+    "playersWithMemory": {
+      "QB": 32,
+      "WR": 68,
+      "TE": 10,
+      "RB": 32,
+      "LT": 32,
+      "LG": 32,
+      "C": 32,
+      "RG": 32,
+      "RT": 32,
+      "EDGE": 4,
+      "DT": 3,
+      "LB": 44,
+      "CB": 9,
+      "S": 3
+    },
+    "cohorts": {
+      "seen": {
+        "cold": {
+          "drives": 8,
+          "snaps": 25,
+          "passCalls": 19,
+          "completions": 11,
+          "sacks": 0,
+          "interceptions": 0,
+          "yards": 107,
+          "points": 3,
+          "defensivePoints": 0,
+          "changedFootballVsGeneral": 3,
+          "changedInputsVsGeneral": 8
+        },
+        "general": {
+          "drives": 8,
+          "snaps": 26,
+          "passCalls": 19,
+          "completions": 13,
+          "sacks": 0,
+          "interceptions": 0,
+          "yards": 126,
+          "points": 0,
+          "defensivePoints": 0,
+          "changedFootballVsGeneral": 0,
+          "changedInputsVsGeneral": 0
+        },
+        "qbMatchup": {
+          "drives": 8,
+          "snaps": 26,
+          "passCalls": 19,
+          "completions": 13,
+          "sacks": 0,
+          "interceptions": 0,
+          "yards": 126,
+          "points": 0,
+          "defensivePoints": 0,
+          "changedFootballVsGeneral": 0,
+          "changedInputsVsGeneral": 0
+        },
+        "positionMatchup": {
+          "drives": 8,
+          "snaps": 26,
+          "passCalls": 19,
+          "completions": 13,
+          "sacks": 0,
+          "interceptions": 0,
+          "yards": 126,
+          "points": 0,
+          "defensivePoints": 0,
+          "changedFootballVsGeneral": 0,
+          "changedInputsVsGeneral": 8
+        },
+        "full": {
+          "drives": 8,
+          "snaps": 26,
+          "passCalls": 19,
+          "completions": 13,
+          "sacks": 0,
+          "interceptions": 0,
+          "yards": 126,
+          "points": 0,
+          "defensivePoints": 0,
+          "changedFootballVsGeneral": 0,
+          "changedInputsVsGeneral": 8
+        }
+      },
+      "unseen": {
+        "cold": {
+          "drives": 8,
+          "snaps": 25,
+          "passCalls": 19,
+          "completions": 11,
+          "sacks": 0,
+          "interceptions": 0,
+          "yards": 107,
+          "points": 3,
+          "defensivePoints": 0,
+          "changedFootballVsGeneral": 3,
+          "changedInputsVsGeneral": 8
+        },
+        "general": {
+          "drives": 8,
+          "snaps": 26,
+          "passCalls": 19,
+          "completions": 13,
+          "sacks": 0,
+          "interceptions": 0,
+          "yards": 126,
+          "points": 0,
+          "defensivePoints": 0,
+          "changedFootballVsGeneral": 0,
+          "changedInputsVsGeneral": 0
+        },
+        "qbMatchup": {
+          "drives": 8,
+          "snaps": 26,
+          "passCalls": 19,
+          "completions": 13,
+          "sacks": 0,
+          "interceptions": 0,
+          "yards": 126,
+          "points": 0,
+          "defensivePoints": 0,
+          "changedFootballVsGeneral": 0,
+          "changedInputsVsGeneral": 0
+        },
+        "positionMatchup": {
+          "drives": 8,
+          "snaps": 26,
+          "passCalls": 19,
+          "completions": 13,
+          "sacks": 0,
+          "interceptions": 0,
+          "yards": 126,
+          "points": 0,
+          "defensivePoints": 0,
+          "changedFootballVsGeneral": 0,
+          "changedInputsVsGeneral": 0
+        },
+        "full": {
+          "drives": 8,
+          "snaps": 26,
+          "passCalls": 19,
+          "completions": 13,
+          "sacks": 0,
+          "interceptions": 0,
+          "yards": 126,
+          "points": 0,
+          "defensivePoints": 0,
+          "changedFootballVsGeneral": 0,
+          "changedInputsVsGeneral": 0
+        }
+      }
+    },
+    "receipts": [
+      {
+        "off": "ARI",
+        "def": "WAS",
+        "seed": 1190513,
+        "spot": 15,
+        "group": "seen",
+        "changes": {
+          "cold": false,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "ARI",
+        "def": "BUF",
+        "seed": 1190513,
+        "spot": 15,
+        "group": "unseen",
+        "changes": {
+          "cold": false,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "TB",
+        "def": "BAL",
+        "seed": 1190514,
+        "spot": 25,
+        "group": "seen",
+        "changes": {
+          "cold": true,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "TB",
+        "def": "DET",
+        "seed": 1190514,
+        "spot": 25,
+        "group": "unseen",
+        "changes": {
+          "cold": true,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "CHI",
+        "def": "PIT",
+        "seed": 1190515,
+        "spot": 45,
+        "group": "seen",
+        "changes": {
+          "cold": false,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "CHI",
+        "def": "LAC",
+        "seed": 1190515,
+        "spot": 45,
+        "group": "unseen",
+        "changes": {
+          "cold": false,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "NYJ",
+        "def": "CLE",
+        "seed": 1190516,
+        "spot": 70,
+        "group": "seen",
+        "changes": {
+          "cold": false,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "NYJ",
+        "def": "PHI",
+        "seed": 1190516,
+        "spot": 70,
+        "group": "unseen",
+        "changes": {
+          "cold": false,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "DET",
+        "def": "NE",
+        "seed": 1190517,
+        "spot": 15,
+        "group": "seen",
+        "changes": {
+          "cold": true,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "DET",
+        "def": "WAS",
+        "seed": 1190517,
+        "spot": 15,
+        "group": "unseen",
+        "changes": {
+          "cold": true,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "MIA",
+        "def": "HOU",
+        "seed": 1190518,
+        "spot": 25,
+        "group": "seen",
+        "changes": {
+          "cold": false,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "MIA",
+        "def": "CIN",
+        "seed": 1190518,
+        "spot": 25,
+        "group": "unseen",
+        "changes": {
+          "cold": false,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "KC",
+        "def": "LV",
+        "seed": 1190519,
+        "spot": 45,
+        "group": "seen",
+        "changes": {
+          "cold": false,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "KC",
+        "def": "IND",
+        "seed": 1190519,
+        "spot": 45,
+        "group": "unseen",
+        "changes": {
+          "cold": false,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "TEN",
+        "def": "ATL",
+        "seed": 1190520,
+        "spot": 70,
+        "group": "seen",
+        "changes": {
+          "cold": true,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      },
+      {
+        "off": "TEN",
+        "def": "MIN",
+        "seed": 1190520,
+        "spot": 70,
+        "group": "unseen",
+        "changes": {
+          "cold": true,
+          "general": false,
+          "qbMatchup": false,
+          "positionMatchup": false,
+          "full": false
+        }
+      }
+    ],
+    "scope": "Synthetic checkpoint-trained rosters, same-seed physical holdouts, separate cold/general/QB matchup/non-QB matchup/full arms. Matched/unseen cohorts use the same offensive clubs, field positions and seeds with varied defensive opponents. Effective-input comparison excludes raw QB matchup contexts; this can miss active QB memory changes that do not alter a realized call. No evaluation-time learning, no efficacy or calibration claim.",
+    "deploy": false
+  }
+}

@@ -21,11 +21,12 @@ function evaluate(source,worker,trainer,pin,config,trainDrives,holdouts){
  const pairs=Array.from({length:32},(_,cursor)=>trainer.nextJob({...initial,cursor})),teams=Object.keys(initial.league.clubs),seedBase=config.seed+trainer.totalJobs(config)+1000000;
  const metrics=()=>({drives:0,snaps:0,passCalls:0,completions:0,sacks:0,interceptions:0,yards:0,points:0,defensivePoints:0,changedFootballVsGeneral:0,changedInputsVsGeneral:0});
  const cohorts={seen:{},unseen:{}};for(const c of Object.values(cohorts))for(const k of Object.keys(arms))c[k]=metrics();
- const receipts=[];
+ const receipts=[],unseenUsed=new Set();
  for(let i=0;i<holdouts;i++){
-  const j=pairs[i],off=j.off,matched=i%2===0,def=matched?j.def:teams.find(t=>t!==off&&!seen.has(off+':'+t));
+  const k=Math.floor(i/2),j=pairs[(k*5)%pairs.length],off=j.off,matched=i%2===0,ordered=teams.slice((k*7+3)%teams.length).concat(teams.slice(0,(k*7+3)%teams.length)),def=matched?j.def:ordered.find(t=>t!==off&&!seen.has(off+':'+t)&&!unseenUsed.has(t))??ordered.find(t=>t!==off&&!seen.has(off+':'+t));
+  if(!matched)unseenUsed.add(def);
   if(!def||seen.has(off+':'+def)!==matched)throw Error('No disjoint unseen matchup available');
-  const seed=seedBase+i,spot=[15,25,45,70][Math.floor(i/2)%4],group=matched?'seen':'unseen',inputs={},outputs={};
+  const seed=seedBase+k,spot=[15,25,45,70][k%4],group=matched?'seen':'unseen',inputs={},outputs={};
   for(const [key,league] of Object.entries(arms)){
    const club=league.clubs[def],c={year:config.startYear+config.seasons,week:1,team:def,opp:off,roster:club.roster,depth:club.depth,cpuLeague:league,quarter:1,seconds:900};
    const input={...api.opponentPhysicsInput(c,spot,seed,config.budget,true),cpuOptionRoutes:true},before=JSON.stringify(input),r=worker.simulateOpponentDrive(input);
@@ -41,7 +42,7 @@ function evaluate(source,worker,trainer,pin,config,trainDrives,holdouts){
   receipts.push({off,def,seed,spot,group,changes});
  }
  if(JSON.stringify(trained)!==snapshot||JSON.stringify(arms)!==frozen)throw Error('Evaluation mutated frozen policies');
- return {training:trained.totals,trainDrives,holdouts,eligibleMatchupBuckets:eligible,playersWithMemory:learned,cohorts,receipts,scope:'Synthetic checkpoint-trained rosters, same-seed physical holdouts, separate cold/general/QB matchup/non-QB matchup/full arms. Effective-input comparison excludes raw QB matchup contexts. No evaluation-time learning, no efficacy or calibration claim.',deploy:false};
+ return {training:trained.totals,trainDrives,holdouts,eligibleMatchupBuckets:eligible,playersWithMemory:learned,cohorts,receipts,scope:'Synthetic checkpoint-trained rosters, same-seed physical holdouts, separate cold/general/QB matchup/non-QB matchup/full arms. Matched/unseen cohorts use the same offensive clubs, field positions and seeds with varied defensive opponents. Effective-input comparison excludes raw QB matchup contexts; this can miss active QB memory changes that do not alter a realized call. No evaluation-time learning, no efficacy or calibration claim.',deploy:false};
 }
 module.exports={evaluate};
-if(require.main===module){const fs=require('node:fs'),path=require('node:path'),source=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),worker=require('../engine/simulation-worker.js'),trainer=require('./league_training_checkpoint.cjs');console.log(JSON.stringify(evaluate(source,worker,trainer,'longitudinal-audit-v1',{seed:190001,rounds:1,repetitions:8,seasons:1,startYear:1,budget:60},Number(process.argv[2]||128),Number(process.argv[3]||16)),null,2));}
+if(require.main===module){const fs=require('node:fs'),path=require('node:path'),source=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),worker=require('../engine/simulation-worker.js'),trainer=require('./league_training_checkpoint.cjs');console.log(JSON.stringify(evaluate(source,worker,trainer,'longitudinal-audit-v1',{seed:190001,rounds:1,repetitions:16,seasons:1,startYear:1,budget:90},Number(process.argv[2]||256),Number(process.argv[3]||16)),null,2));}
