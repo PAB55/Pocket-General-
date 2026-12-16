@@ -17,7 +17,7 @@
    for(let i=0;i<stride;i++)out[i]=positions[j*stride+i]+(positions[k*stride+i]-positions[j*stride+i])*u;
    return out;
   }
-  return Object.freeze({entities:roster,limit:receipt.limit,spot:receipt.spot,hz:receipt.hz,createPose:()=>new Float32Array(stride),sampleInto});
+  return Object.freeze({entities:roster,limit:receipt.limit,spot:receipt.spot,hz:receipt.hz,contactTime:receipt.contactTime??null,createPose:()=>new Float32Array(stride),sampleInto});
  }
  // V2 is an explicit resolved-play contract; V1 remains unchanged.
  function createPlayTimeline(receipt){
