@@ -3457,7 +3457,7 @@ function playerMotion(p,prev,older,dt,olderDt,clock,seed,contact=null){
  let brake=cl((oldPace-pace)/Math.max(.08,dt)/22,0,1),accel=cl((pace-oldPace)/Math.max(.08,dt)/22,0,1);
  let heading=pace>.2?{x:vx/pace,z:vz/pace}:{x:0,z:1};
  let plant=cl(Math.abs(turn)*.8+brake*.65,0,1)*cl(pace/3,0,1);
- let run=cl(pace/8.5,0,1),cycle=clock*(15+4*run)+seed*1.73;
+ let run=cl(pace/8.5,0,1),cycle=clock*17.5+seed*1.73;
  let engaged=!!contact;
  return {pace,heading,turn,plant,run,cycle,accel,engaged,contact,clock};
 }
@@ -3554,6 +3554,7 @@ function tacticalBody(def,uniform){
 }
 function tacticalSprite(x,y,r,def,color,role,pose=null,uniform=null,p=null){
  const paint=gpuFrameActive?gpuLayers.batch.ctx:g,m=pose||{},heading=m.heading||{x:0,z:1},run=m.run||0,plant=m.plant||0,event=tacticalEventVisual(m);
+ const mix=(a,b,u)=>a+(b-a)*u;
  const stroke=(x,y,u,v,c,w)=>{paint.beginPath();paint.moveTo(x,y);paint.lineTo(u,v);paint.strokeStyle=c;paint.lineWidth=w;paint.lineCap='round';paint.stroke();};
  const oval=(x,y,rx,ry,c)=>{paint.beginPath();paint.ellipse(x,y,rx,ry,0,0,Math.PI*2);paint.fillStyle=c;paint.fill();};
  let engaged=!!m.contact&&!!p,dx=heading.x,dy=-heading.z;if(engaged){let gap=dist(p,m.contact);if(gap>.05){dx=(m.contact.x-p.x)/gap;dy=-(m.contact.z-p.z)/gap;}}let effort=engaged?.55+.45*run:run,step=Math.sin(m.cycle||0)*effort*(1-plant*.7)*(engaged?.5:1),bob=Math.abs(step)*(engaged?.32:.85),lean=dx*effort*(engaged?2.2:1.3),crouch=engaged?1.65:plant*.7,tackleLean=event.tackle*(dx<0?-1:1)*1.20;
