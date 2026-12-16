@@ -31,7 +31,7 @@ for(const [view,stage,mobile,y,visibleTop,expected] of [
  runReturn(view,stage,()=>mobile,{getBoundingClientRect:()=>({top:y})},{visualViewport:{offsetTop:visibleTop},scrollBy:(...args)=>calls.push(args)});
  check(JSON.stringify(calls)===JSON.stringify(expected),"Only restore a clipped mobile pre-snap helmet view");
 }
-check(source.includes("if(!isLast()){n++;prep();returnToHelmetField();return;}"),"Explicit Next Snap restores field after prep");
+check(source.includes("fn===next?()=>{fn();if(!isCampaign())returnToHelmetField();}:fn"),"Explicit Next Snap restores field after prep");
 const scanButtons=Array.from(source.matchAll(/data-pan="(-?\d+)"/g),m=>Number(m[1]));
 check(scanButtons.join(",")==="-17,0,17","Fixed left / center / right camera angles");
 check(source.includes("if(helmet&&!hits.some(h=>h.i===i))"),"Keep blind receiver selection blocked");
