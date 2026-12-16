@@ -26,6 +26,18 @@ function verify(){
   }
   assert(lines>0);report.push({direction,ellipses,turns,lines});
  }
+ // Run the real sprite batch over the same scene with a mocked WebGL API.
+ const calls={draws:[],vertices:[]},noop=()=>{},gl=new Proxy({TRIANGLES:4,TRIANGLE_STRIP:5,getShaderParameter:()=>true,getProgramParameter:()=>true,isContextLost:()=>false,getAttribLocation:(_,n)=>({aPos:0,aUV:1,aColor:2,aPoint:0})[n],getUniformLocation:(_,n)=>n,bufferData:(t,d)=>{calls.vertices=Array.from(d)},drawArrays:(t,s,n)=>calls.draws.push([t,n])},{get:(o,k)=>k in o?o[k]:typeof k==='string'&&k.toUpperCase()===k?1:noop});
+ const canvas={width:840,height:840,getContext:()=>gl,addEventListener:noop},doc={createElement:()=>({width:0,height:0,getContext:()=>({fillRect:noop,fillText:noop,beginPath:noop,arc:noop,fill:noop})})};
+ const batch=gpu.createSpriteBatch(canvas,doc);
+ const t=api.createTimeline(worker.calculateSimulation(api.demoInput(1),{kind:'render-timeline'})),p=t.createPose(),a=t.createPose(),b=t.createPose(),v=t.createPose();
+ for(const at of [0,.7,1.6,2,Math.min(3,t.limit)]){
+  scene.sampleMotion(t,at,p,a,b,v);const c=scene.cameraFor('qb',p[1],t.spot);
+  assert(batch.begin(840,840,w,h));assert(batch.setField({top:c.spot+c.top,depth:c.depth,los:c.spot,first:c.spot+8}));
+  for(const l of scene.yardLabels(c)){const q=scene.project(-18,l.z,w,h,c);batch.fieldText(l.value,q.x,q.y,26*q.scale,11*q.scale);}
+  scene.paintPlayers(batch.ctx,t,p,v,w,h,c);assert(batch.flush());
+  assert.equal(batch.stats.fieldDraws,1);assert.equal(batch.stats.drawCalls,1);assert(calls.vertices.every(Number.isFinite));assert.equal(calls.draws.at(-1)[1],batch.stats.quads*6);assert.equal(calls.draws.at(-2)[0],5);
+ }
  return report;
 }
 module.exports=verify;if(require.main===module)console.log(verify());
