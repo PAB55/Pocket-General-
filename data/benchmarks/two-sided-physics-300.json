@@ -1,0 +1,1384 @@
+{
+  "sourceCommit": "afc1d8d5668f1bfbb8b4223d6445a38b24de9876ee7cf9544aa4530c94b616d2",
+  "seed": 300,
+  "defaultParity": true,
+  "baseline": [
+    {
+      "score": 45,
+      "opp": 10,
+      "offSnaps": 73,
+      "oppSnaps": 46,
+      "attempts": 39,
+      "completions": 30,
+      "passYds": 374,
+      "rushYds": 187,
+      "rushAtt": 33,
+      "td": 4,
+      "picks": 0,
+      "sacks": 1,
+      "clock": 3600,
+      "rushing": [
+        1,
+        3,
+        -1,
+        10,
+        1,
+        28,
+        0,
+        -1,
+        11,
+        -1,
+        -4,
+        7,
+        4,
+        1,
+        5,
+        11,
+        10,
+        1,
+        0,
+        -4,
+        6
+      ],
+      "scrambles": [
+        18,
+        7,
+        10,
+        14,
+        12,
+        9,
+        25
+      ],
+      "designed": [
+        1,
+        4,
+        1,
+        -3,
+        1
+      ],
+      "broken": 8,
+      "runDetails": [
+        {
+          "concept": "MID ZONE",
+          "gain": 1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.8833333333333332,
+          "reason": "TACKLED",
+          "maxAbsX": 3.162632358782171
+        },
+        {
+          "concept": "TRAP",
+          "gain": 3,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 1.1833333333333336,
+          "reason": "TACKLED",
+          "maxAbsX": 2.833699784149746
+        },
+        {
+          "concept": "LEAD OUTSIDE",
+          "gain": -1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.7166666666666667,
+          "reason": "TACKLED",
+          "maxAbsX": 2.610360982873261
+        },
+        {
+          "concept": "QB POWER",
+          "gain": 1,
+          "kind": "QB RUN",
+          "start": -5.3552374380520185,
+          "duration": 0.9166666666666667,
+          "reason": "TACKLED",
+          "maxAbsX": 2.3145631624580907
+        },
+        {
+          "concept": "QB SNEAK",
+          "gain": 4,
+          "kind": "QB RUN",
+          "start": -0.9,
+          "duration": 1.1833333333333331,
+          "reason": "TACKLED",
+          "maxAbsX": 0.5136496876193136
+        },
+        {
+          "concept": "DRAW",
+          "gain": 10,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 2.0166666666666666,
+          "reason": "TACKLED",
+          "maxAbsX": 1.5867791109984595
+        },
+        {
+          "concept": "DUO",
+          "gain": 1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.8833333333333332,
+          "reason": "TACKLED",
+          "maxAbsX": 1.053478771643639
+        },
+        {
+          "concept": "SPLIT ZONE",
+          "gain": 28,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 3.766666666666667,
+          "reason": "TOUCHDOWN",
+          "maxAbsX": 1.855353130520126
+        },
+        {
+          "concept": "ISO",
+          "gain": 0,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.85,
+          "reason": "TACKLED",
+          "maxAbsX": 1.835560352981383
+        },
+        {
+          "concept": "TRAP",
+          "gain": -1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.6833333333333335,
+          "reason": "TACKLED",
+          "maxAbsX": 1.1627749912331329
+        },
+        {
+          "concept": "WHAM",
+          "gain": 11,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 1.9666666666666668,
+          "reason": "TACKLED",
+          "maxAbsX": 1.5083590788947663
+        },
+        {
+          "concept": "TOSS",
+          "gain": -1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.8833333333333332,
+          "reason": "TACKLED",
+          "maxAbsX": 3.893369181378519
+        },
+        {
+          "concept": "QB SNEAK",
+          "gain": 1,
+          "kind": "QB RUN",
+          "start": -0.9,
+          "duration": 0.5833333333333334,
+          "reason": "TACKLED",
+          "maxAbsX": 0.39893878488788953
+        },
+        {
+          "concept": "QB SWEEP",
+          "gain": -3,
+          "kind": "QB RUN",
+          "start": -5.3552374380520185,
+          "duration": 0.5833333333333335,
+          "reason": "TACKLED",
+          "maxAbsX": 1.7759155004165033
+        },
+        {
+          "concept": "OUTSIDE ZONE",
+          "gain": -4,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.31666666666666665,
+          "reason": "TACKLED",
+          "maxAbsX": 0.9575757680451806
+        },
+        {
+          "concept": "MID ZONE",
+          "gain": 7,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 1.7833333333333332,
+          "reason": "TACKLED",
+          "maxAbsX": 2.198133719056196
+        },
+        {
+          "concept": "TRAP",
+          "gain": 4,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 1.2166666666666668,
+          "reason": "TOUCHDOWN",
+          "maxAbsX": 1.3789200283326848
+        },
+        {
+          "concept": "WHAM",
+          "gain": 1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.85,
+          "reason": "TACKLED",
+          "maxAbsX": 0.9575757680451806
+        },
+        {
+          "concept": "TOSS",
+          "gain": 5,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 1.5166666666666666,
+          "reason": "TACKLED",
+          "maxAbsX": 0.9575757680451806
+        },
+        {
+          "concept": "LEAD OUTSIDE",
+          "gain": 11,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 2.216666666666667,
+          "reason": "TACKLED",
+          "maxAbsX": 5.746839622390356
+        },
+        {
+          "concept": "ZONE READ",
+          "gain": 10,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 2.0666666666666664,
+          "reason": "TACKLED",
+          "maxAbsX": 1.4997900864446372
+        },
+        {
+          "concept": "OUTSIDE ZONE",
+          "gain": 1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.9666666666666667,
+          "reason": "TACKLED",
+          "maxAbsX": 3.3384218344570713
+        },
+        {
+          "concept": "TRAP",
+          "gain": 0,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.7166666666666667,
+          "reason": "TACKLED",
+          "maxAbsX": 1.2424647363454042
+        },
+        {
+          "concept": "PIN & PULL",
+          "gain": -4,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.4,
+          "reason": "TACKLED",
+          "maxAbsX": 0.9575757680451806
+        },
+        {
+          "concept": "LEAD OUTSIDE",
+          "gain": 6,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 1.5166666666666666,
+          "reason": "TACKLED",
+          "maxAbsX": 2.536828363601096
+        },
+        {
+          "concept": "QB POWER",
+          "gain": 1,
+          "kind": "QB RUN",
+          "start": -5.3552374380520185,
+          "duration": 0.9166666666666667,
+          "reason": "TACKLED",
+          "maxAbsX": 3.4822100503287285
+        }
+      ]
+    }
+  ],
+  "physical": [
+    {
+      "score": 48,
+      "opp": 22,
+      "offSnaps": 81,
+      "oppSnaps": 62,
+      "attempts": 45,
+      "completions": 33,
+      "passYds": 451,
+      "rushYds": 192,
+      "rushAtt": 35,
+      "td": 4,
+      "picks": 0,
+      "sacks": 1,
+      "clock": 3600,
+      "rushing": [
+        1,
+        3,
+        -1,
+        10,
+        1,
+        33,
+        0,
+        -1,
+        11,
+        -1,
+        -4,
+        7,
+        8,
+        1,
+        5,
+        11,
+        10,
+        1,
+        0,
+        -4,
+        6,
+        1,
+        4
+      ],
+      "scrambles": [
+        18,
+        7,
+        10,
+        14,
+        12,
+        9,
+        16
+      ],
+      "designed": [
+        1,
+        4,
+        1,
+        -3,
+        1
+      ],
+      "broken": 8,
+      "runDetails": [
+        {
+          "concept": "MID ZONE",
+          "gain": 1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.8833333333333332,
+          "reason": "TACKLED",
+          "maxAbsX": 3.162632358782171
+        },
+        {
+          "concept": "TRAP",
+          "gain": 3,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 1.1833333333333336,
+          "reason": "TACKLED",
+          "maxAbsX": 2.833699784149746
+        },
+        {
+          "concept": "LEAD OUTSIDE",
+          "gain": -1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.7166666666666667,
+          "reason": "TACKLED",
+          "maxAbsX": 2.610360982873261
+        },
+        {
+          "concept": "QB POWER",
+          "gain": 1,
+          "kind": "QB RUN",
+          "start": -5.3552374380520185,
+          "duration": 0.9166666666666667,
+          "reason": "TACKLED",
+          "maxAbsX": 2.3145631624580907
+        },
+        {
+          "concept": "QB SNEAK",
+          "gain": 4,
+          "kind": "QB RUN",
+          "start": -0.9,
+          "duration": 1.1833333333333331,
+          "reason": "TACKLED",
+          "maxAbsX": 0.5136496876193136
+        },
+        {
+          "concept": "DRAW",
+          "gain": 10,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 2.0166666666666666,
+          "reason": "TACKLED",
+          "maxAbsX": 1.5867791109984595
+        },
+        {
+          "concept": "DUO",
+          "gain": 1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.8833333333333332,
+          "reason": "TACKLED",
+          "maxAbsX": 1.053478771643639
+        },
+        {
+          "concept": "SPLIT ZONE",
+          "gain": 33,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 4.35,
+          "reason": "TOUCHDOWN",
+          "maxAbsX": 1.855353130520126
+        },
+        {
+          "concept": "ISO",
+          "gain": 0,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.85,
+          "reason": "TACKLED",
+          "maxAbsX": 1.835560352981383
+        },
+        {
+          "concept": "TRAP",
+          "gain": -1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.6833333333333335,
+          "reason": "TACKLED",
+          "maxAbsX": 1.1627749912331329
+        },
+        {
+          "concept": "WHAM",
+          "gain": 11,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 1.9666666666666668,
+          "reason": "TACKLED",
+          "maxAbsX": 1.5083590788947663
+        },
+        {
+          "concept": "TOSS",
+          "gain": -1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.8833333333333332,
+          "reason": "TACKLED",
+          "maxAbsX": 3.893369181378519
+        },
+        {
+          "concept": "QB SNEAK",
+          "gain": 1,
+          "kind": "QB RUN",
+          "start": -0.9,
+          "duration": 0.5833333333333334,
+          "reason": "TACKLED",
+          "maxAbsX": 0.39893878488788953
+        },
+        {
+          "concept": "QB SWEEP",
+          "gain": -3,
+          "kind": "QB RUN",
+          "start": -5.3552374380520185,
+          "duration": 0.5833333333333335,
+          "reason": "TACKLED",
+          "maxAbsX": 1.7759155004165033
+        },
+        {
+          "concept": "OUTSIDE ZONE",
+          "gain": -4,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.31666666666666665,
+          "reason": "TACKLED",
+          "maxAbsX": 0.9575757680451806
+        },
+        {
+          "concept": "MID ZONE",
+          "gain": 7,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 1.7833333333333332,
+          "reason": "TACKLED",
+          "maxAbsX": 2.198133719056196
+        },
+        {
+          "concept": "TRAP",
+          "gain": 8,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 1.65,
+          "reason": "TACKLED",
+          "maxAbsX": 1.3789200283326848
+        },
+        {
+          "concept": "WHAM",
+          "gain": 1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.85,
+          "reason": "TACKLED",
+          "maxAbsX": 0.9575757680451806
+        },
+        {
+          "concept": "TOSS",
+          "gain": 5,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 1.5166666666666666,
+          "reason": "TACKLED",
+          "maxAbsX": 0.9575757680451806
+        },
+        {
+          "concept": "LEAD OUTSIDE",
+          "gain": 11,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 2.216666666666667,
+          "reason": "TACKLED",
+          "maxAbsX": 5.746839622390356
+        },
+        {
+          "concept": "ZONE READ",
+          "gain": 10,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 2.0666666666666664,
+          "reason": "TACKLED",
+          "maxAbsX": 1.4997900864446372
+        },
+        {
+          "concept": "OUTSIDE ZONE",
+          "gain": 1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.9666666666666667,
+          "reason": "TACKLED",
+          "maxAbsX": 3.3384218344570713
+        },
+        {
+          "concept": "TRAP",
+          "gain": 0,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.7166666666666667,
+          "reason": "TACKLED",
+          "maxAbsX": 1.2424647363454042
+        },
+        {
+          "concept": "PIN & PULL",
+          "gain": -4,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.4,
+          "reason": "TACKLED",
+          "maxAbsX": 0.9575757680451806
+        },
+        {
+          "concept": "LEAD OUTSIDE",
+          "gain": 6,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 1.5166666666666666,
+          "reason": "TACKLED",
+          "maxAbsX": 2.536828363601096
+        },
+        {
+          "concept": "QB POWER",
+          "gain": 1,
+          "kind": "QB RUN",
+          "start": -5.3552374380520185,
+          "duration": 0.9166666666666667,
+          "reason": "TACKLED",
+          "maxAbsX": 3.4822100503287285
+        },
+        {
+          "concept": "INSIDE ZONE",
+          "gain": 1,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 0.8166666666666668,
+          "reason": "TACKLED",
+          "maxAbsX": 1.5318716501028877
+        },
+        {
+          "concept": "POWER",
+          "gain": 4,
+          "kind": "HANDOFF",
+          "start": -4.9859294428684136,
+          "duration": 1.3000000000000003,
+          "reason": "TACKLED",
+          "maxAbsX": 3.8668303345461883
+        }
+      ],
+      "opponentDrives": [
+        {
+          "source": "physics",
+          "snaps": 10,
+          "duration": 237,
+          "kind": "score / kickoff",
+          "plays": [
+            {
+              "spot": 25,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 1",
+              "call": "quick",
+              "result": "COMPLETE",
+              "gain": 20,
+              "end": 2.85,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 45,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 3",
+              "call": "balanced",
+              "result": "COMPLETE",
+              "gain": 10,
+              "end": 3.1500000000000004,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 55,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 1",
+              "call": "balanced",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 2.6,
+              "deadReason": "DROPPED PASS"
+            },
+            {
+              "spot": 55,
+              "down": 2,
+              "need": 10,
+              "scheme": "Cover 0 blitz",
+              "call": "vertical",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 3.1166666666666667,
+              "deadReason": "DROPPED PASS"
+            },
+            {
+              "spot": 55,
+              "down": 3,
+              "need": 10,
+              "scheme": "Cover 3",
+              "call": "DUO",
+              "result": "HANDOFF",
+              "gain": 15,
+              "end": 3.3499999999999996,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 70,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 3",
+              "call": "balanced",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 2.4166666666666665,
+              "deadReason": "DROPPED PASS"
+            },
+            {
+              "spot": 70,
+              "down": 2,
+              "need": 10,
+              "scheme": "Cover 4",
+              "call": "balanced",
+              "result": "COMPLETE",
+              "gain": 19,
+              "end": 2.783333333333333,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 89,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 0 blitz",
+              "call": "POWER",
+              "result": "HANDOFF",
+              "gain": -1,
+              "end": 1.35,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 88,
+              "down": 2,
+              "need": 11,
+              "scheme": "Cover 2 Man",
+              "call": "OUTSIDE ZONE",
+              "result": "HANDOFF",
+              "gain": -1,
+              "end": 1.45,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 87,
+              "down": 3,
+              "need": 12,
+              "scheme": "Cover 1",
+              "call": "TOSS",
+              "result": "HANDOFF",
+              "gain": 0,
+              "end": 1.7166666666666668,
+              "deadReason": "TACKLED"
+            }
+          ]
+        },
+        {
+          "source": "physics",
+          "snaps": 3,
+          "duration": 16,
+          "kind": "punt",
+          "plays": [
+            {
+              "spot": 31,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 1",
+              "call": "vertical",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 4.283333333333333,
+              "deadReason": "DROPPED PASS"
+            },
+            {
+              "spot": 31,
+              "down": 2,
+              "need": 10,
+              "scheme": "Cover 2 Man",
+              "call": "balanced",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 2.283333333333333,
+              "deadReason": "PASS DEFLECTED"
+            },
+            {
+              "spot": 31,
+              "down": 3,
+              "need": 10,
+              "scheme": "Cover 3",
+              "call": "balanced",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 2.4166666666666665,
+              "deadReason": "DROPPED PASS"
+            }
+          ]
+        },
+        {
+          "source": "physics",
+          "snaps": 3,
+          "duration": 68,
+          "kind": "punt",
+          "plays": [
+            {
+              "spot": 25,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 2",
+              "call": "quick",
+              "result": "COMPLETE",
+              "gain": 6,
+              "end": 2.2,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 31,
+              "down": 2,
+              "need": 4,
+              "scheme": "Cover 1",
+              "call": "quick",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 1.9166666666666665,
+              "deadReason": "DROPPED PASS"
+            },
+            {
+              "spot": 31,
+              "down": 3,
+              "need": 4,
+              "scheme": "Cover 4",
+              "call": "OUTSIDE ZONE",
+              "result": "HANDOFF",
+              "gain": 1,
+              "end": 1.7333333333333334,
+              "deadReason": "TACKLED"
+            }
+          ]
+        },
+        {
+          "source": "physics",
+          "snaps": 8,
+          "duration": 172,
+          "kind": "score / kickoff",
+          "plays": [
+            {
+              "spot": 29,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 4",
+              "call": "balanced",
+              "result": "COMPLETE",
+              "gain": 5,
+              "end": 2.9000000000000004,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 34,
+              "down": 2,
+              "need": 5,
+              "scheme": "Cover 2",
+              "call": "OUTSIDE ZONE",
+              "result": "HANDOFF",
+              "gain": 0,
+              "end": 1.6333333333333333,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 34,
+              "down": 3,
+              "need": 5,
+              "scheme": "Cover 2 Man",
+              "call": "quick",
+              "result": "COMPLETE",
+              "gain": 11,
+              "end": 2.15,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 45,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 3",
+              "call": "quick",
+              "result": "COMPLETE",
+              "gain": 8,
+              "end": 2.3166666666666664,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 53,
+              "down": 2,
+              "need": 2,
+              "scheme": "Cover 1",
+              "call": "balanced",
+              "result": "COMPLETE",
+              "gain": 33,
+              "end": 4.15,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 86,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 4",
+              "call": "quick",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 1.7333333333333334,
+              "deadReason": "DROPPED PASS"
+            },
+            {
+              "spot": 86,
+              "down": 2,
+              "need": 10,
+              "scheme": "Cover 1",
+              "call": "quick",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 1.8333333333333335,
+              "deadReason": "DROPPED PASS"
+            },
+            {
+              "spot": 86,
+              "down": 3,
+              "need": 10,
+              "scheme": "Cover 3",
+              "call": "quick",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 1.75,
+              "deadReason": "DROPPED PASS"
+            }
+          ]
+        },
+        {
+          "source": "physics",
+          "snaps": 9,
+          "duration": 201,
+          "kind": "score / kickoff",
+          "plays": [
+            {
+              "spot": 25,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 4",
+              "call": "balanced",
+              "result": "COMPLETE",
+              "gain": 23,
+              "end": 3.05,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 48,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 1",
+              "call": "INSIDE ZONE",
+              "result": "HANDOFF",
+              "gain": 2,
+              "end": 1.6166666666666667,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 50,
+              "down": 2,
+              "need": 8,
+              "scheme": "Cover 4",
+              "call": "balanced",
+              "result": "COMPLETE",
+              "gain": 5,
+              "end": 2.883333333333333,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 55,
+              "down": 3,
+              "need": 3,
+              "scheme": "Cover 2",
+              "call": "quick",
+              "result": "COMPLETE",
+              "gain": 6,
+              "end": 2.15,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 61,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 0 blitz",
+              "call": "COUNTER",
+              "result": "HANDOFF",
+              "gain": 20,
+              "end": 3.75,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 81,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 0 blitz",
+              "call": "quick",
+              "result": "COMPLETE",
+              "gain": 11,
+              "end": 2.066666666666667,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 92,
+              "down": 1,
+              "need": 8,
+              "scheme": "Cover 4",
+              "call": "balanced",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 2.4,
+              "deadReason": "DROPPED PASS"
+            },
+            {
+              "spot": 92,
+              "down": 2,
+              "need": 8,
+              "scheme": "Cover 2",
+              "call": "quick",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 1.7333333333333334,
+              "deadReason": "DROPPED PASS"
+            },
+            {
+              "spot": 92,
+              "down": 3,
+              "need": 8,
+              "scheme": "Cover 4",
+              "call": "quick",
+              "result": "COMPLETE",
+              "gain": 5,
+              "end": 1.8166666666666667,
+              "deadReason": "TACKLED"
+            }
+          ]
+        },
+        {
+          "source": "physics",
+          "snaps": 3,
+          "duration": 69,
+          "kind": "punt",
+          "plays": [
+            {
+              "spot": 25,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 2",
+              "call": "quick",
+              "result": "COMPLETE",
+              "gain": 6,
+              "end": 1.9166666666666667,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 31,
+              "down": 2,
+              "need": 4,
+              "scheme": "Cover 4",
+              "call": "COUNTER",
+              "result": "HANDOFF",
+              "gain": 0,
+              "end": 1.5499999999999998,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 31,
+              "down": 3,
+              "need": 4,
+              "scheme": "Cover 4",
+              "call": "balanced",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 2.4166666666666665,
+              "deadReason": "DROPPED PASS"
+            }
+          ]
+        },
+        {
+          "source": "physics",
+          "snaps": 3,
+          "duration": 63,
+          "kind": "punt",
+          "plays": [
+            {
+              "spot": 25,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 0 blitz",
+              "call": "POWER",
+              "result": "HANDOFF",
+              "gain": -3,
+              "end": 1.0833333333333333,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 22,
+              "down": 2,
+              "need": 13,
+              "scheme": "Cover 2 Man",
+              "call": "INSIDE ZONE",
+              "result": "HANDOFF",
+              "gain": 1,
+              "end": 1.6,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 23,
+              "down": 3,
+              "need": 12,
+              "scheme": "Cover 1",
+              "call": "balanced",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 2.916666666666667,
+              "deadReason": "DROPPED PASS"
+            }
+          ]
+        },
+        {
+          "source": "physics",
+          "snaps": 7,
+          "duration": 165,
+          "kind": "score / kickoff",
+          "plays": [
+            {
+              "spot": 25,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 3",
+              "call": "balanced",
+              "result": "COMPLETE",
+              "gain": 5,
+              "end": 3.1999999999999997,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 30,
+              "down": 2,
+              "need": 5,
+              "scheme": "Cover 2",
+              "call": "TOSS",
+              "result": "HANDOFF",
+              "gain": 0,
+              "end": 1.6666666666666665,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 30,
+              "down": 3,
+              "need": 5,
+              "scheme": "Cover 0 blitz",
+              "call": "DUO",
+              "result": "HANDOFF",
+              "gain": 28,
+              "end": 4.416666666666667,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 58,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 4",
+              "call": "balanced",
+              "result": "COMPLETE",
+              "gain": 12,
+              "end": 3.5166666666666666,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 70,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 0 blitz",
+              "call": "balanced",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 2.9833333333333334,
+              "deadReason": "DROPPED PASS"
+            },
+            {
+              "spot": 70,
+              "down": 2,
+              "need": 10,
+              "scheme": "Cover 4",
+              "call": "balanced",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 2.916666666666667,
+              "deadReason": "CONTESTED PASS BREAKUP"
+            },
+            {
+              "spot": 70,
+              "down": 3,
+              "need": 10,
+              "scheme": "Cover 3",
+              "call": "balanced",
+              "result": "COMPLETE",
+              "gain": 4,
+              "end": 3.0666666666666664,
+              "deadReason": "TACKLED"
+            }
+          ]
+        },
+        {
+          "source": "physics",
+          "snaps": 4,
+          "duration": 125,
+          "kind": "punt",
+          "plays": [
+            {
+              "spot": 25,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 0 blitz",
+              "call": "balanced",
+              "result": "COMPLETE",
+              "gain": 23,
+              "end": 3.35,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 48,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 1",
+              "call": "balanced",
+              "result": "COMPLETE",
+              "gain": 5,
+              "end": 2.983333333333333,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 53,
+              "down": 2,
+              "need": 5,
+              "scheme": "Cover 2 Man",
+              "call": "TOSS",
+              "result": "HANDOFF",
+              "gain": 1,
+              "end": 1.8166666666666664,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 54,
+              "down": 3,
+              "need": 4,
+              "scheme": "Cover 3",
+              "call": "balanced",
+              "result": "COMPLETE",
+              "gain": 1,
+              "end": 2.45,
+              "deadReason": "TACKLED"
+            }
+          ]
+        },
+        {
+          "source": "physics",
+          "snaps": 5,
+          "duration": 56,
+          "kind": "score / kickoff",
+          "plays": [
+            {
+              "spot": 25,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 3",
+              "call": "POWER",
+              "result": "HANDOFF",
+              "gain": 19,
+              "end": 3.5999999999999996,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 44,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 4",
+              "call": "vertical",
+              "result": "COMPLETE",
+              "gain": 12,
+              "end": 3.5166666666666666,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 56,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 0 blitz",
+              "call": "vertical",
+              "result": "COMPLETE",
+              "gain": 6,
+              "end": 3.1,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 62,
+              "down": 2,
+              "need": 4,
+              "scheme": "Cover 1",
+              "call": "TOSS",
+              "result": "HANDOFF",
+              "gain": 3,
+              "end": 2.15,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 65,
+              "down": 3,
+              "need": 1,
+              "scheme": "Cover 1",
+              "call": "balanced",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 2.25,
+              "deadReason": "DROPPED PASS"
+            }
+          ]
+        },
+        {
+          "source": "physics",
+          "snaps": 7,
+          "duration": 55,
+          "kind": "score / kickoff",
+          "plays": [
+            {
+              "spot": 35,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 2",
+              "call": "balanced",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 2.9,
+              "deadReason": "CONTESTED PASS BREAKUP"
+            },
+            {
+              "spot": 35,
+              "down": 2,
+              "need": 10,
+              "scheme": "Cover 1",
+              "call": "vertical",
+              "result": "COMPLETE",
+              "gain": 34,
+              "end": 4.45,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 69,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 4",
+              "call": "vertical",
+              "result": "COMPLETE",
+              "gain": 3,
+              "end": 3.0666666666666664,
+              "deadReason": "OUT OF BOUNDS"
+            },
+            {
+              "spot": 72,
+              "down": 2,
+              "need": 7,
+              "scheme": "Cover 3",
+              "call": "vertical",
+              "result": "COMPLETE",
+              "gain": 13,
+              "end": 4.066666666666666,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 85,
+              "down": 1,
+              "need": 10,
+              "scheme": "Cover 0 blitz",
+              "call": "quick",
+              "result": "COMPLETE",
+              "gain": 5,
+              "end": 2.1833333333333336,
+              "deadReason": "TACKLED"
+            },
+            {
+              "spot": 90,
+              "down": 2,
+              "need": 5,
+              "scheme": "Cover 1",
+              "call": "vertical",
+              "result": "INCOMPLETE",
+              "gain": 0,
+              "end": 3.4333333333333336,
+              "deadReason": "CONTESTED PASS BREAKUP"
+            },
+            {
+              "spot": 90,
+              "down": 3,
+              "need": 5,
+              "scheme": "Cover 3",
+              "call": "vertical",
+              "result": "COMPLETE",
+              "gain": 10,
+              "end": 3.7,
+              "deadReason": "TOUCHDOWN"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "Synthetic CPU offense, roster-mapped synthetic defense, physical scrimmage snaps both sides; special teams and clock modeled. No live activation."
+}
