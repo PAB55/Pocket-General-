@@ -1,0 +1,1195 @@
+{
+  "baseHead": "c2fc053170fa6240ff21a620d7b82435bfe9f5baf513037fda222b8d8236d3f2",
+  "workerBlob": "327b93a75437aa3287d14779cdb88505685524655ac89222b3fe90b8d84b3a22",
+  "scope": "Paired synthetic drives at each line strength, same seeds and game situations per arm. New seeds for this experiment. Not NFL calibration or a deployment gate.",
+  "seedsPerScenario": 48,
+  "scenarios": [
+    {
+      "scenario": "strong-line",
+      "stats": {
+        "off": {
+          "drives": 48,
+          "plays": 175,
+          "passes": 131,
+          "points": 33,
+          "yards": 746,
+          "completions": 70,
+          "sacks": 9,
+          "picks": 7,
+          "escapes": 0,
+          "escapeSacks": 0
+        },
+        "v1": {
+          "drives": 48,
+          "plays": 175,
+          "passes": 131,
+          "points": 33,
+          "yards": 746,
+          "completions": 70,
+          "sacks": 9,
+          "picks": 7,
+          "escapes": 0,
+          "escapeSacks": 0
+        },
+        "v2": {
+          "drives": 48,
+          "plays": 175,
+          "passes": 131,
+          "points": 33,
+          "yards": 721,
+          "completions": 69,
+          "sacks": 10,
+          "picks": 7,
+          "escapes": 4,
+          "escapeSacks": 1
+        },
+        "v3": {
+          "drives": 48,
+          "plays": 175,
+          "passes": 131,
+          "points": 33,
+          "yards": 741,
+          "completions": 70,
+          "sacks": 9,
+          "picks": 7,
+          "escapes": 2,
+          "escapeSacks": 0
+        }
+      },
+      "different": {
+        "v1": 0,
+        "v2": 4,
+        "v3": 2
+      }
+    },
+    {
+      "scenario": "average-line",
+      "stats": {
+        "off": {
+          "drives": 48,
+          "plays": 205,
+          "passes": 156,
+          "points": 41,
+          "yards": 862,
+          "completions": 96,
+          "sacks": 17,
+          "picks": 2,
+          "escapes": 0,
+          "escapeSacks": 0
+        },
+        "v1": {
+          "drives": 48,
+          "plays": 205,
+          "passes": 156,
+          "points": 41,
+          "yards": 861,
+          "completions": 96,
+          "sacks": 17,
+          "picks": 2,
+          "escapes": 1,
+          "escapeSacks": 1
+        },
+        "v2": {
+          "drives": 48,
+          "plays": 193,
+          "passes": 146,
+          "points": 34,
+          "yards": 643,
+          "completions": 83,
+          "sacks": 25,
+          "picks": 2,
+          "escapes": 16,
+          "escapeSacks": 13
+        },
+        "v3": {
+          "drives": 48,
+          "plays": 205,
+          "passes": 156,
+          "points": 41,
+          "yards": 862,
+          "completions": 96,
+          "sacks": 17,
+          "picks": 2,
+          "escapes": 0,
+          "escapeSacks": 0
+        }
+      },
+      "different": {
+        "v1": 1,
+        "v2": 15,
+        "v3": 0
+      }
+    },
+    {
+      "scenario": "weak-line",
+      "stats": {
+        "off": {
+          "drives": 48,
+          "plays": 183,
+          "passes": 144,
+          "points": 31,
+          "yards": 360,
+          "completions": 70,
+          "sacks": 45,
+          "picks": 1,
+          "escapes": 0,
+          "escapeSacks": 0
+        },
+        "v1": {
+          "drives": 48,
+          "plays": 184,
+          "passes": 145,
+          "points": 34,
+          "yards": 392,
+          "completions": 72,
+          "sacks": 44,
+          "picks": 1,
+          "escapes": 2,
+          "escapeSacks": 0
+        },
+        "v2": {
+          "drives": 48,
+          "plays": 181,
+          "passes": 143,
+          "points": 34,
+          "yards": 398,
+          "completions": 72,
+          "sacks": 43,
+          "picks": 1,
+          "escapes": 24,
+          "escapeSacks": 20
+        },
+        "v3": {
+          "drives": 48,
+          "plays": 183,
+          "passes": 144,
+          "points": 31,
+          "yards": 360,
+          "completions": 70,
+          "sacks": 45,
+          "picks": 1,
+          "escapes": 0,
+          "escapeSacks": 0
+        }
+      },
+      "different": {
+        "v1": 1,
+        "v2": 21,
+        "v3": 0
+      }
+    }
+  ],
+  "priorComparisons": 432,
+  "laneVetoes": 51,
+  "deltas": [
+    {
+      "scenario": "strong-line",
+      "seed": 817001,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817002,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817003,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817004,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817005,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817006,
+      "sacks": 0,
+      "points": 0,
+      "yards": 1
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817007,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817008,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817009,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817010,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817011,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817012,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817013,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817014,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817015,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817016,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817017,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817018,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817019,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817020,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817021,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817022,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817023,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817024,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817025,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817026,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817027,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817028,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817029,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817030,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817031,
+      "sacks": 0,
+      "points": 0,
+      "yards": -6
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817032,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817033,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817034,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817035,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817036,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817037,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817038,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817039,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817040,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817041,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817042,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817043,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817044,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817045,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817046,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817047,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "strong-line",
+      "seed": 817048,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817401,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817402,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817403,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817404,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817405,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817406,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817407,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817408,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817409,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817410,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817411,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817412,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817413,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817414,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817415,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817416,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817417,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817418,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817419,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817420,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817421,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817422,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817423,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817424,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817425,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817426,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817427,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817428,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817429,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817430,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817431,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817432,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817433,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817434,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817435,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817436,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817437,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817438,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817439,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817440,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817441,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817442,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817443,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817444,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817445,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817446,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817447,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "average-line",
+      "seed": 817448,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817801,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817802,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817803,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817804,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817805,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817806,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817807,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817808,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817809,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817810,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817811,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817812,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817813,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817814,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817815,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817816,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817817,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817818,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817819,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817820,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817821,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817822,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817823,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817824,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817825,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817826,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817827,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817828,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817829,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817830,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817831,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817832,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817833,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817834,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817835,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817836,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817837,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817838,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817839,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817840,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817841,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817842,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817843,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817844,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817845,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817846,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817847,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    },
+    {
+      "scenario": "weak-line",
+      "seed": 817848,
+      "sacks": 0,
+      "points": 0,
+      "yards": 0
+    }
+  ],
+  "deploy": false
+}

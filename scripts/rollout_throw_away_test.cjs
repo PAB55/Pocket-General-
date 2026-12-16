@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),lines=source.split('\n');
+const get=name=>{const i=lines.findIndex(s=>s.startsWith('function '+name+'('));assert(i>=0);return lines.slice(i,(lines[i].endsWith('}')?i:lines.findIndex((l,j)=>j>i&&l==='}'))+1).join('\n');};
+const {canThrowAway,syncRolloutThrowAway}=new Function(get('canThrowAway')+'\n'+get('syncRolloutThrowAway')+'\nreturn {canThrowAway,syncRolloutThrowAway};')();
+for(const x of [0,3,6.5,-6.5,NaN,Infinity])assert.equal(canThrowAway(x),false);
+for(const x of [6.51,-6.51,24,-24])assert.equal(canThrowAway(x),true);
+let label='',writes=0;
+const button={disabled:false,getAttribute:()=>label,setAttribute(key,v){assert.equal(key,'aria-label');label=v;writes++;}};
+syncRolloutThrowAway(button,6.5);assert(button.disabled);assert.match(label,/outside the tackle box/);
+syncRolloutThrowAway(button,6.52);assert(!button.disabled);assert.equal(label,'Throw away');
+syncRolloutThrowAway(button,7);assert.equal(writes,2,'do not rewrite labels every frame');
+syncRolloutThrowAway(button,-6.49);assert(button.disabled);
+syncRolloutThrowAway(null,7);
+assert(source.includes("rolling?['THROW AWAY',away]"));
+assert(source.includes("if(!canThrowAway(qb(t).x))"));
+assert(source.includes("legal=canThrowAway(q.x)"));
+console.log('Throwaway button and release guard share the same boundary.');

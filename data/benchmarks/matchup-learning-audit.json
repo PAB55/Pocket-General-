@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "sourceHead": "aa5d05cf34ed6b4bd0d4797f89429b11db1476651f5c1d70dfc2f58740b14804",
+  "scope": "Executed physical-worker audit with synthetic rosters; general learning frozen across holdout arms; no empirical calibration or deployment authorization.",
+  "runs": [
+    {
+      "seed": 99850,
+      "trainPerOpponent": 48,
+      "holdoutPerOpponent": 12,
+      "trainStats": {
+        "drives": 96,
+        "qbEvidence": 223,
+        "defensiveEvidence": 137,
+        "eligibleQBBuckets": {
+          "KC": 3,
+          "MIA": 4
+        },
+        "eligibleDefensiveBuckets": {
+          "BUF:EDGE:0": 0,
+          "BUF:DT:1": 0,
+          "BUF:DT:2": 0,
+          "BUF:EDGE:3": 0,
+          "BUF:LB:4": 0,
+          "BUF:LB:5": 0,
+          "BUF:LB:6": 0,
+          "BUF:CB:7": 0,
+          "BUF:CB:8": 0,
+          "BUF:S:9": 0,
+          "BUF:S:10": 0
+        }
+      },
+      "arms": {
+        "neither": {
+          "drives": 24,
+          "pointsPerDrive": 1.375,
+          "defensivePointsPerDrive": 0,
+          "netGainPerDrive": 29.208333333333332,
+          "snapsPerDrive": 4.041666666666667,
+          "changedReceipts": 0
+        },
+        "qbOnly": {
+          "drives": 24,
+          "pointsPerDrive": 1.375,
+          "defensivePointsPerDrive": 0,
+          "netGainPerDrive": 29.208333333333332,
+          "snapsPerDrive": 4.041666666666667,
+          "changedReceipts": 0
+        },
+        "defenseOnly": {
+          "drives": 24,
+          "pointsPerDrive": 1.375,
+          "defensivePointsPerDrive": 0,
+          "netGainPerDrive": 29.208333333333332,
+          "snapsPerDrive": 4.041666666666667,
+          "changedReceipts": 0
+        },
+        "both": {
+          "drives": 24,
+          "pointsPerDrive": 1.375,
+          "defensivePointsPerDrive": 0,
+          "netGainPerDrive": 29.208333333333332,
+          "snapsPerDrive": 4.041666666666667,
+          "changedReceipts": 0
+        }
+      }
+    },
+    {
+      "seed": 100050,
+      "trainPerOpponent": 120,
+      "holdoutPerOpponent": 24,
+      "trainStats": {
+        "drives": 240,
+        "qbEvidence": 421,
+        "defensiveEvidence": 448,
+        "eligibleQBBuckets": {
+          "KC": 3,
+          "MIA": 5
+        },
+        "eligibleDefensiveBuckets": {
+          "BUF:EDGE:0": 0,
+          "BUF:DT:1": 0,
+          "BUF:DT:2": 0,
+          "BUF:EDGE:3": 0,
+          "BUF:LB:4": 2,
+          "BUF:LB:5": 2,
+          "BUF:LB:6": 2,
+          "BUF:CB:7": 0,
+          "BUF:CB:8": 0,
+          "BUF:S:9": 0,
+          "BUF:S:10": 0
+        }
+      },
+      "arms": {
+        "neither": {
+          "drives": 48,
+          "pointsPerDrive": 0.75,
+          "defensivePointsPerDrive": 0,
+          "netGainPerDrive": 20.375,
+          "snapsPerDrive": 3.875,
+          "changedReceipts": 0
+        },
+        "qbOnly": {
+          "drives": 48,
+          "pointsPerDrive": 0.75,
+          "defensivePointsPerDrive": 0,
+          "netGainPerDrive": 20.375,
+          "snapsPerDrive": 3.875,
+          "changedReceipts": 0
+        },
+        "defenseOnly": {
+          "drives": 48,
+          "pointsPerDrive": 0.75,
+          "defensivePointsPerDrive": 0,
+          "netGainPerDrive": 20.333333333333332,
+          "snapsPerDrive": 3.875,
+          "changedReceipts": 8
+        },
+        "both": {
+          "drives": 48,
+          "pointsPerDrive": 0.75,
+          "defensivePointsPerDrive": 0,
+          "netGainPerDrive": 20.333333333333332,
+          "snapsPerDrive": 3.875,
+          "changedReceipts": 8
+        }
+      }
+    }
+  ],
+  "conclusion": "Second run activated linebacker recognition memory and changed 8 of 48 physical receipts. Neither run demonstrated improved scoring; QB memory did not change any holdout receipts. Sparse, selected contact evidence limits defensive learning. No threshold or policy amplification justified.",
+  "deploy": false
+}

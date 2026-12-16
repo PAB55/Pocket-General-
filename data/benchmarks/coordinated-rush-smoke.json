@@ -1,0 +1,26 @@
+{
+  "sourceHead": "cd5fb2a62a3adc44c10d43b0903f18c4d455c882e82ef3460918f9ab376c41ed",
+  "result": {
+    "checks": 54,
+    "pairedDrives": 16,
+    "changedFootballReceipts": 16,
+    "baseline": {
+      "snaps": 55,
+      "sacks": 4,
+      "picks": 1,
+      "completions": 27,
+      "gain": 269,
+      "points": 7
+    },
+    "coordinated": {
+      "snaps": 59,
+      "sacks": 3,
+      "picks": 2,
+      "completions": 31,
+      "gain": 324,
+      "points": 0
+    },
+    "scope": "Synthetic weak line and varied QB timing; containment only after release from blocks; no rate overrides",
+    "deploy": false
+  }
+}

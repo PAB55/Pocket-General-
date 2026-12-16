@@ -1,0 +1,18 @@
+{
+  "sourceHead": "a535f4675da241538682351a5c3e0f47c58550e9a44d1daf348c2114b68552e2",
+  "result": {
+    "checks": 17,
+    "splitBatch": {
+      "drives": 8,
+      "snaps": 19,
+      "observations": 120
+    },
+    "fullLeague": {
+      "drives": 32,
+      "snaps": 76,
+      "observations": 470
+    },
+    "clubs": 32,
+    "scope": "Actual physical worker, synthetic rosters; checkpoint replay equality and cognitive-only state; no live gameplay activation"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "sourceHead": "363cb543484258c0faa198249260c357a8acae5f855ac8a4be0ef04604f45d9b",
+  "result": {
+    "checks": 31,
+    "baseline": {
+      "drives": 32,
+      "snaps": 106,
+      "observations": 650
+    },
+    "expanded": {
+      "drives": 32,
+      "snaps": 106,
+      "observations": 847
+    },
+    "baselineDefense": {
+      "EDGE": {
+        "playersWithMemory": 1,
+        "cognitiveObservations": 1,
+        "assignmentObservations": 6
+      },
+      "DT": {
+        "playersWithMemory": 0,
+        "cognitiveObservations": 0,
+        "assignmentObservations": 25
+      },
+      "LB": {
+        "playersWithMemory": 17,
+        "cognitiveObservations": 18,
+        "assignmentObservations": 20
+      },
+      "CB": {
+        "playersWithMemory": 0,
+        "cognitiveObservations": 0,
+        "assignmentObservations": 0
+      },
+      "S": {
+        "playersWithMemory": 0,
+        "cognitiveObservations": 0,
+        "assignmentObservations": 8
+      }
+    },
+    "expandedDefense": {
+      "EDGE": {
+        "playersWithMemory": 55,
+        "cognitiveObservations": 81,
+        "assignmentObservations": 86
+      },
+      "DT": {
+        "playersWithMemory": 56,
+        "cognitiveObservations": 86,
+        "assignmentObservations": 111
+      },
+      "LB": {
+        "playersWithMemory": 17,
+        "cognitiveObservations": 18,
+        "assignmentObservations": 39
+      },
+      "CB": {
+        "playersWithMemory": 8,
+        "cognitiveObservations": 9,
+        "assignmentObservations": 9
+      },
+      "S": {
+        "playersWithMemory": 3,
+        "cognitiveObservations": 3,
+        "assignmentObservations": 11
+      }
+    },
+    "methodsFromEightDrives": {
+      "physics-run-tackle": 15,
+      "physics-ball-contact": 6,
+      "physics-rush-duel": 42,
+      "physics-man-window": 2
+    },
+    "scope": "Synthetic training, one physical sample per defender per snap, observed blocker duel and target man-window proxies; no default change or calibrated effectiveness claim.",
+    "deploy": false
+  }
+}
