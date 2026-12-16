@@ -42,7 +42,39 @@
   line(-edge,0,edge,0,'#70c7ff',2);
   if(spot+need<100)line(-edge,need,edge,need,'#f5d573',2);
  }
- function paintPlayers(ctx,timeline,pose,motion,w,h,camera,locomotion=null){
+ // Display-only contact pose. World anchors never move and no future replay frame is read.
+ const CONTACT={free:0,block:1,cut:2,broken:3,tackle:4,runnerThrough:5,runnerDown:6};
+ function createRunPose(size=22){
+  return {kind:new Uint8Array(size),partner:new Int8Array(size),weight:new Float32Array(size)};
+ }
+ function sampleRunPose(timeline,time,positions,out){
+  const {kind,partner,weight}=out;
+  kind.fill(CONTACT.free);partner.fill(-1);weight.fill(0);
+  if(!timeline.blocksAt)return out;
+  const gap=(a,b)=>Math.hypot(positions[a*2]-positions[b*2],positions[a*2+1]-positions[b*2+1]);
+  const write=(i,k,j,w)=>{
+   if(k<kind[i]||k===kind[i]&&partner[i]>=0&&j>=0&&gap(i,partner[i])<=gap(i,j))return;
+   kind[i]=k;partner[i]=j;weight[i]=w;
+  };
+  const blocks=timeline.blocksAt(time),earlier=blocks.length?timeline.blocksAt(time-.05):[];
+  for(const [a,b] of blocks){
+   const w=earlier.some(([i,j])=>i===a&&j===b)?1:.65;
+   write(a,CONTACT.block,b,w);write(b,CONTACT.block,a,w);
+  }
+  const runner=timeline.play.owner;
+  for(const e of timeline.events){
+   const age=time-e.at;if(age< -1e-8||age>.34)continue;
+   const w=clamp(1-age/.34,0,1);
+   if(e.kind==='cut')write(runner,CONTACT.cut,-1,w*.85);
+   else if(e.kind==='broken'){
+    write(e.defender,CONTACT.broken,runner,w);write(runner,CONTACT.runnerThrough,-1,w*.8);
+   }else{
+    write(e.defender,CONTACT.tackle,runner,w);write(runner,CONTACT.runnerDown,e.defender,w);
+   }
+  }
+  return out;
+ }
+ function paintPlayers(ctx,timeline,pose,motion,w,h,camera,locomotion=null,contact=null){
   // Painter order: farthest downfield first, foreground players on top.
   // Both Canvas and GPU sprite paths use the same stable depth order.
   const order=Array.from({length:timeline.entities.length},(_,i)=>i).sort((a,b)=>pose[b*2+1]-pose[a*2+1]||a-b);
@@ -50,19 +82,30 @@
    const e=timeline.entities[i],j=i*2,p=project(pose[j],pose[j+1],w,h,camera);
    if(p.y<-20||p.y>h+20||p.x<-20||p.x>w+20)continue;
    const k=i*8,vx=locomotion?locomotion[k]:motion[j],vz=locomotion?locomotion[k+1]:motion[j+1],speed=locomotion?locomotion[k+2]:Math.hypot(vx,vz),next=project(pose[j]+vx*.08,pose[j+1]+vz*.08,w,h,camera);
-   const angle=locomotion||speed>.15?Math.atan2(next.y-p.y,next.x-p.x):e.team==='offense'?-Math.PI/2:Math.PI/2;
-   const r=(e.id==='QB'?7.3:5.8)*p.scale,stretch=clamp(speed/10,0,1)*.23;
-   const plant=locomotion?locomotion[k+6]:0,stride=locomotion?locomotion[k+7]:0,phase=locomotion?locomotion[k+5]*2*Math.PI/2.2:0,swing=Math.sin(phase)*stride;
+   let angle=locomotion||speed>.15?Math.atan2(next.y-p.y,next.x-p.x):e.team==='offense'?-Math.PI/2:Math.PI/2;
+   const kind=contact?.kind[i]||0,partner=contact?.partner[i]??-1,weight=contact?.weight[i]||0;
+   const braced=kind===CONTACT.block||kind===CONTACT.tackle,down=kind===CONTACT.runnerDown,offBalance=kind===CONTACT.broken,cut=kind===CONTACT.cut||kind===CONTACT.runnerThrough;
+   if(partner>=0&&partner!==i){
+    const b=project(pose[partner*2],pose[partner*2+1],w,h,camera),dx=b.x-p.x,dy=b.y-p.y;
+    if(Math.hypot(dx,dy)>.001){
+     const facing=Math.atan2(dy,dx)+(offBalance||down?Math.PI:0);
+     angle+=Math.atan2(Math.sin(facing-angle),Math.cos(facing-angle))*weight;
+    }
+   }
+   const r=(e.id==='QB'?7.3:5.8)*p.scale,stretch=clamp(speed/10,0,1)*.23*(braced?1-.75*weight:1);
+   const livePlant=locomotion?locomotion[k+6]:0,plant=braced||cut?Math.max(livePlant,weight):livePlant;
+   const stride=(locomotion?locomotion[k+7]:0)*(braced||down||offBalance?1-.9*weight:cut?1-.5*weight:1);
+   const phase=locomotion?locomotion[k+5]*2*Math.PI/2.2:0,swing=Math.sin(phase)*stride;
    ctx.fillStyle='#10251eaa';ctx.beginPath();ctx.ellipse(p.x+1,p.y+2,r*1.1,r*.72,0,0,Math.PI*2);ctx.fill();
-   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
-   if(locomotion){
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle+(offBalance?.34*weight:0));
+   if(locomotion||braced||down||offBalance){
     // Feet and arms are schematic gait cues, anchored to the physics position.
     const spread=r*(.42+.19*plant);ctx.fillStyle=e.team==='offense'?'#829c99':'#963b49';
-    for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(-r*(.50+side*swing*.43),side*spread,r*.34,r*.22,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(r*side*swing*.38,side*r*.88,r*.28,r*.19,0,0,Math.PI*2);ctx.fill();}
+    for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(-r*(.50+side*swing*.43),side*spread,r*.34,r*.22,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(braced?r*(.45+weight*.72):r*side*swing*.38,side*r*(braced?.62:.88),r*(braced?.4:.28),r*.19,0,0,Math.PI*2);ctx.fill();}
    }
    ctx.fillStyle=e.id==='QB'?'#ffd374':e.team==='offense'?'#f3f7f5':'#ed7175';
-   ctx.beginPath();ctx.ellipse(0,0,r*(1+stretch)*(1-.18*plant),r*.83*(1+.10*plant),0,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle=e.team==='offense'?'#263b34':'#7f2630';ctx.beginPath();ctx.ellipse(r*.55,0,r*.35,r*.44,0,0,Math.PI*2);ctx.fill();ctx.restore();
+   ctx.beginPath();ctx.ellipse(0,0,r*(1+stretch)*(1-.18*plant+(down?.48*weight:0)),r*.83*(1+.10*plant-(down?.30*weight:offBalance?.08*weight:0)),0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=e.team==='offense'?'#263b34':'#7f2630';ctx.beginPath();ctx.ellipse(r*(.55+(braced?.19*weight:down?.22*weight:0)),0,r*.35,r*.44,0,0,Math.PI*2);ctx.fill();ctx.restore();
   }
  }
  function paintBall(ctx,ball,w,h,camera){
@@ -77,7 +120,7 @@
   if(!timeline.blocksAt)return;
   const at=i=>project(pose[i*2],pose[i*2+1],w,h,camera);
   const segment=(a,b,color,width)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();};
-  for(const [i,j] of timeline.blocksAt(time))segment(at(i),at(j),'#f4c870da',2.8);
+  for(const [i,j] of timeline.blocksAt(time)){const a=at(i),b=at(j);segment({x:a.x,y:a.y+5},{x:b.x,y:b.y+5},'#f4c870c0',2.15);}
   for(const e of timeline.events){
    const age=time-e.at;if(age< -1e-8||age>(e.kind==='cut'?.30:.42))continue;
    const origin=project(e.x,e.z,w,h,camera);
@@ -87,7 +130,7 @@
    }else{
     const other=at(e.defender),color=e.kind==='broken'?'#8df5c5d9':'#ff8779e8';
     segment(origin,other,color,3.2);
-    ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(origin.x,origin.y,9,6,0,0,Math.PI*2);ctx.fill();
+    for(const side of [-1,1])segment({x:origin.x+side*8,y:origin.y+5},{x:origin.x+side*10,y:origin.y+1},color,1.65);
    }
   }
  }
@@ -96,6 +139,6 @@
   for(let y=Math.max(10,Math.ceil((camera.spot+camera.top-camera.depth)/10)*10);y<=Math.min(90,camera.spot+camera.top);y+=10)labels.push({z:y-camera.spot,value:String(Math.min(y,100-y))});
   return labels;
  }
- const api={cameraFor,project,sampleMotion,paintField,paintPlayers,paintBall,paintRunEvidence,yardLabels};
+ const api={cameraFor,project,sampleMotion,paintField,paintPlayers,paintBall,paintRunEvidence,createRunPose,sampleRunPose,CONTACT,yardLabels};
  if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2Scene=api;
 })(typeof window!=='undefined'?window:globalThis);
