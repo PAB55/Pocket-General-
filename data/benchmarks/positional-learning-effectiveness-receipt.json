@@ -1,0 +1,133 @@
+{
+  "sourceBlob": "16d6e80544fc4851b69ce7d49457711badbbb95a2ab6f4fddf98f3d3f40e5cad",
+  "workerBlob": "c241d081955ce4b8bbe785ea6959e193b2e87f7fdd327d256e20ac40cf6ac380",
+  "auditBlob": "1c311789bce59ac89056e2d45e3e46c37c93b7b08cf9e7e6a25b762edf2e9fae",
+  "schema": 1,
+  "scope": "Synthetic physical gap-policy search; same seeds, disjoint training/evaluation identifiers; arcade EP; not NFL calibration.",
+  "passive": {
+    "training": 72,
+    "observations": 69,
+    "policy": {
+      "gap-congested": {
+        "inside": 0,
+        "outside": -0.002185291964128862,
+        "hold": 0
+      },
+      "gap-open": {
+        "inside": 0,
+        "outside": -0.07644609735732302,
+        "hold": 0
+      }
+    },
+    "evaluation": {
+      "baseline": {
+        "n": 36,
+        "epa": 0.014758412040130175,
+        "yards": 3.361111111111111,
+        "negative": 0.1111111111111111,
+        "explosive": 0.027777777777777776,
+        "failedMesh": 0
+      },
+      "candidate": {
+        "n": 36,
+        "epa": 0.014758412040130175,
+        "yards": 3.361111111111111,
+        "negative": 0.1111111111111111,
+        "explosive": 0.027777777777777776,
+        "failedMesh": 0
+      },
+      "delta": 0,
+      "lower95": 0,
+      "upper95": 0,
+      "traceChanges": 0
+    }
+  },
+  "exploration": {
+    "trainingScenarios": 36,
+    "trainingEvaluations": 144,
+    "selection": [
+      {
+        "arm": "inside",
+        "n": 36,
+        "epa": 0.05542987922519474,
+        "yards": 5.638888888888889,
+        "negative": 0.1388888888888889,
+        "explosive": 0.08333333333333333,
+        "failedMesh": 0
+      },
+      {
+        "arm": "hold",
+        "n": 36,
+        "epa": 0.02248803331183792,
+        "yards": 5.222222222222222,
+        "negative": 0.19444444444444445,
+        "explosive": 0.08333333333333333,
+        "failedMesh": 0
+      },
+      {
+        "arm": "neutral",
+        "n": 36,
+        "epa": -0.07190016767532142,
+        "yards": 4.361111111111111,
+        "negative": 0.19444444444444445,
+        "explosive": 0.05555555555555555,
+        "failedMesh": 0
+      },
+      {
+        "arm": "outside",
+        "n": 36,
+        "epa": -0.2684610905243506,
+        "yards": 2.361111111111111,
+        "negative": 0.19444444444444445,
+        "explosive": 0.027777777777777776,
+        "failedMesh": 0
+      }
+    ],
+    "selected": "inside",
+    "policy": {
+      "gap-open": {
+        "inside": 0.45,
+        "outside": -0.45,
+        "hold": -0.45
+      },
+      "gap-congested": {
+        "inside": 0.45,
+        "outside": -0.45,
+        "hold": -0.45
+      }
+    },
+    "evaluation": {
+      "baseline": {
+        "n": 48,
+        "epa": -0.2166115709141716,
+        "yards": 2.125,
+        "negative": 0.20833333333333334,
+        "explosive": 0,
+        "failedMesh": 0
+      },
+      "candidate": {
+        "n": 48,
+        "epa": -0.14639818025838802,
+        "yards": 2.5416666666666665,
+        "negative": 0.1875,
+        "explosive": 0,
+        "failedMesh": 0
+      },
+      "delta": 0.0702133906557837,
+      "lower95": -0.030164588960530217,
+      "upper95": 0.17059137027209764,
+      "traceChanges": 12
+    }
+  },
+  "checks": {
+    "sample": false,
+    "positiveLowerBound": false,
+    "practicalEffect": true,
+    "negativeGuard": true,
+    "meshGuard": true,
+    "nontrivialPolicy": true
+  },
+  "shadowEligible": false,
+  "releaseEligible": false,
+  "trainingAuthorized": false
+}
