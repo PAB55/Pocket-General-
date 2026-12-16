@@ -1,9 +1,6 @@
 name: Pocket General regression tests
 on:
   pull_request:
-  push:
-    branches:
-      - audit/full-game-adaptive-learning
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,3 +32,4 @@ jobs:
           node scripts/individual_ball_contact_learning_audit.cjs
           node scripts/confidence_contact_progression_audit.cjs
           node scripts/full_game_learning_audit.cjs
+          node scripts/decision_risk_decomposition_audit_test.cjs
