@@ -62,11 +62,19 @@
    ctx.fillStyle=e.team==='offense'?'#263b34':'#7f2630';ctx.beginPath();ctx.ellipse(r*.55,0,r*.35,r*.44,0,0,Math.PI*2);ctx.fill();ctx.restore();
   }
  }
+ function paintBall(ctx,ball,w,h,camera){
+  const p=project(ball[0],ball[1],w,h,camera),r=Math.max(2.2,3.2*p.scale),y=p.y-Math.max(0,ball[2])*4*p.scale;
+  if(p.x<-15||p.x>w+15||y<-15||p.y>h+15)return;
+  ctx.fillStyle='#10251e88';ctx.beginPath();ctx.ellipse(p.x,p.y,r*1.2,r*.58,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f8e8cc';ctx.beginPath();ctx.ellipse(p.x,y,r*1.25,r*.87,-.35,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#8c491f';ctx.beginPath();ctx.ellipse(p.x,y,r,r*.65,-.35,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff3df';ctx.beginPath();ctx.ellipse(p.x,y,r*.46,r*.15,-.35,0,Math.PI*2);ctx.fill();
+ }
  function yardLabels(camera){
   const labels=[];
   for(let y=Math.max(10,Math.ceil((camera.spot+camera.top-camera.depth)/10)*10);y<=Math.min(90,camera.spot+camera.top);y+=10)labels.push({z:y-camera.spot,value:String(Math.min(y,100-y))});
   return labels;
  }
- const api={cameraFor,project,sampleMotion,paintField,paintPlayers,yardLabels};
+ const api={cameraFor,project,sampleMotion,paintField,paintPlayers,paintBall,yardLabels};
  if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2Scene=api;
 })(typeof window!=='undefined'?window:globalThis);
