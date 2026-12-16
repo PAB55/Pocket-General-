@@ -18,6 +18,7 @@ jobs:
       - name: Production physics and learning regressions
         run: |
           set -eu
+          node scripts/run_play_menu_test.cjs
           node scripts/worker_parity_test.cjs
           node scripts/individual_defender_reactions_test.cjs
           node scripts/coverage_responsibility_test.cjs
@@ -30,6 +31,9 @@ jobs:
           node scripts/fixed_throw_defense_test.cjs
           node scripts/individual_ball_contact_recorder_test.cjs
           node scripts/individual_ball_contact_learning_audit.cjs
+          node scripts/contact_progression_bounds_test.cjs
+          node scripts/contact_audit_parity_test.cjs
           node scripts/confidence_contact_progression_audit.cjs
+          node scripts/full_game_learning_test.cjs
           node scripts/full_game_learning_audit.cjs
           node scripts/decision_risk_decomposition_audit_test.cjs

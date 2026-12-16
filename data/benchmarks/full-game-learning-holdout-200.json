@@ -1,5 +1,6 @@
 {
-  "sourceCommit": "999fe32fb75c8dd2fa289c086ddcc74f1229ff0a3c30aadaafdfd0caee053bfd",
+  "auditSHA256": "c4422211e05c59771fce37133035f47c2ea3cf7950ad8b5c3dd58ca70ee5568e",
+  "optimizerSHA256": "25a64147eb805e653ab6344a4bfacd79269ee9abd768ae81993ed59128c659ad",
   "seed": 200,
   "results": {
     "neutral": {
@@ -54,6 +55,7 @@
         "passes": 40,
         "choices": 40,
         "recorded": 0,
+        "defenderOddsChanged": 0,
         "defenders": 8,
         "experienced": 0
       }
@@ -110,6 +112,7 @@
         "passes": 40,
         "choices": 40,
         "recorded": 0,
+        "defenderOddsChanged": 0,
         "defenders": 8,
         "experienced": 0
       }
@@ -166,11 +169,14 @@
         "passes": 40,
         "choices": 40,
         "recorded": 0,
+        "defenderOddsChanged": 0,
         "defenders": 8,
         "experienced": 0
       }
     }
   },
+  "neutralParity": true,
+  "defenderTreatmentExercised": false,
   "freeze": true,
   "deploy": false
 }

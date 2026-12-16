@@ -26,6 +26,22 @@ function confidenceSkill(history){
  for(let k=0;k<24;k++){const {g,h,A,B,C,loss}=stats(u,v),det=A*C-B*B,du=active[0]?(active[1]?(C*g-B*h)/det:g/A):0,dv=active[1]?(active[0]?(A*h-B*g)/det:h/C):0;
   let moved=false;for(let step=1;step>=1/1024;step/=2){const x=cl(u+du*step,lo,hi),y=cl(v+dv*step,lo,hi);if(Math.abs(x-u)+Math.abs(y-v)<1e-9)break;if(stats(x,y).loss<=loss+1e-12){u=x;v=y;moved=true;break;}}if(!moved)break;
  }
+ // Projecting both Newton steps can stall with one coordinate still free.
+ const passesBoundCheck=(x,d)=>x<=lo+1e-9?d<=1e-7:x>=hi-1e-9?d>=-1e-7:Math.abs(d)<=1e-7;
+ const maximizeOne=(derivative)=>{
+  if(derivative(lo)<=0)return lo;
+  if(derivative(hi)>=0)return hi;
+  let a=lo,b=hi;
+  for(let i=0;i<36;i++){const mid=(a+b)/2;if(derivative(mid)>0)a=mid;else b=mid;}
+  return (a+b)/2;
+ };
+ const {g,h}=stats(u,v);
+ if((active[0]&&!passesBoundCheck(u,g))||(active[1]&&!passesBoundCheck(v,h))){
+  // Maximizing over the bounded tip coordinate preserves concavity in pick.
+  const bestTip=x=>active[1]?maximizeOne(y=>stats(x,y).h):0;
+  u=active[0]?maximizeOne(x=>stats(x,bestTip(x)).g):0;
+  v=bestTip(u);
+ }
  return {pick:Math.exp(u),tip:Math.exp(v)};
 }
 module.exports={createContactHistory,recordContact,confidenceSkill};

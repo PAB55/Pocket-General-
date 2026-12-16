@@ -1,5 +1,7 @@
 {
-  "sourceCommit": "7dc2fcc21abdd5157111c61e2dab938b41247f94226e77849a36e3f66329d284",
+  "comparisonCommit": "7dc2fcc21abdd5157111c61e2dab938b41247f94226e77849a36e3f66329d284",
+  "workerSHA256": "d98367fcbef0b3922560555f0a60121a246d0f195d6232228a5f8e018b1bef86",
+  "auditSHA256": "9cc7b294e655cedf68b1cc8fb64c33d032acfbdfea53c26f00e161cc3785f3b1",
   "checks": 25,
   "seed": 99185,
   "scenarios": 18,
@@ -10,28 +12,28 @@
       "attempts": 240,
       "picks": 12,
       "completions": 130,
-      "meanForecast": 0.048543923586241246,
+      "meanForecast": 0.04854392358621498,
       "opportunities": 118
     },
     "neutral": {
       "attempts": 240,
       "picks": 12,
       "completions": 130,
-      "meanForecast": 0.048543923586241246,
+      "meanForecast": 0.04854392358621498,
       "opportunities": 118
     },
     "high": {
       "attempts": 240,
       "picks": 14,
       "completions": 130,
-      "meanForecast": 0.05617246909531897,
+      "meanForecast": 0.056172469095289515,
       "opportunities": 118
     },
     "low": {
       "attempts": 240,
       "picks": 11,
       "completions": 131,
-      "meanForecast": 0.04034393814075336,
+      "meanForecast": 0.040343938140730805,
       "opportunities": 118
     }
   },
