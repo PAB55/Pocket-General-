@@ -1,0 +1,66 @@
+'use strict';
+(function(scope){
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ // Same perspective transform as the existing GPU field shader.
+ function cameraFor(mode,qz,spot){
+  if(!['wide','qb'].includes(mode)||!Number.isFinite(qz)||!Number.isFinite(spot))throw Error('Invalid camera');
+  const depth=mode==='wide'?60:48;
+  const low=mode==='wide'?-14:clamp(qz-9,-19,-5);
+  return {top:low+depth,depth,spot};
+ }
+ function project(x,z,w,h,camera){
+  const u=(camera.top-z)/camera.depth,den=1-.32*u;
+  return {x:w/2+x*((w-4)/(160/3))*.70/den,y:h*.68*u/den,scale:.68/den};
+ }
+ function sampleMotion(timeline,time,pose,prior,next,out){
+  const lo=Math.max(0,time-.05),hi=Math.min(timeline.limit,time+.05);
+  timeline.sampleInto(time,pose);timeline.sampleInto(lo,prior);timeline.sampleInto(hi,next);
+  const dt=hi-lo;
+  for(let i=0;i<pose.length/2;i++){
+   const j=i*2,vx=dt>0?(next[j]-prior[j])/dt:0,vz=dt>0?(next[j+1]-prior[j+1])/dt:0;
+   out[j]=vx;out[j+1]=vz;
+  }
+  return out;
+ }
+ function paintField(ctx,w,h,camera,need=8){
+  const p=(x,z)=>project(x,z,w,h,camera),edge=80/3,low=camera.top-camera.depth,spot=camera.spot;
+  ctx.fillStyle='#293e35';ctx.fillRect(0,0,w,h);
+  function quad(a,b,c,d,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(a.x,a.y);for(const v of [b,c,d])ctx.lineTo(v.x,v.y);ctx.closePath();ctx.fill();}
+  function line(x1,z1,x2,z2,color,width=1){const a=p(x1,z1),b=p(x2,z2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+  const start=Math.max(-10,Math.floor((spot+low)/5)*5),end=Math.min(110,Math.ceil((spot+camera.top)/5)*5);
+  for(let y=start;y<end;y+=5){
+   const a=Math.max(y,spot+low)-spot,b=Math.min(y+5,spot+camera.top)-spot;
+   if(b<=a)continue;
+   quad(p(-edge,a),p(edge,a),p(edge,b),p(-edge,b),y<0||y>=100?'#24543c':Math.abs(y/5)%2?'#326e4d':'#2b6546');
+  }
+  for(let y=Math.max(0,Math.ceil(spot+low));y<=Math.min(100,spot+camera.top);y++){
+   const z=y-spot;
+   if(y%5===0)line(-edge,z,edge,z,'#e8f1e5',y%10===0?1.6:1);
+   for(const x of [-26,-3.083,3.083,26])line(x-.4,z,x+.4,z,'#d2e2d2',.75);
+  }
+  for(const x of [-edge,edge])line(x,Math.max(-10-spot,low),x,Math.min(110-spot,camera.top),'#f0f5e9',2);
+  line(-edge,0,edge,0,'#70c7ff',2);
+  if(spot+need<100)line(-edge,need,edge,need,'#f5d573',2);
+ }
+ function paintPlayers(ctx,timeline,pose,motion,w,h,camera){
+  for(let i=0;i<timeline.entities.length;i++){
+   const e=timeline.entities[i],j=i*2,p=project(pose[j],pose[j+1],w,h,camera);
+   if(p.y<-20||p.y>h+20||p.x<-20||p.x>w+20)continue;
+   const vx=motion[j],vz=motion[j+1],speed=Math.hypot(vx,vz),next=project(pose[j]+vx*.08,pose[j+1]+vz*.08,w,h,camera);
+   const angle=speed>.15?Math.atan2(next.y-p.y,next.x-p.x):e.team==='offense'?-Math.PI/2:Math.PI/2;
+   const r=(e.id==='QB'?7.3:5.8)*p.scale,stretch=clamp(speed/10,0,1)*.23;
+   ctx.fillStyle='#10251eaa';ctx.beginPath();ctx.ellipse(p.x+1,p.y+2,r*1.1,r*.72,0,0,Math.PI*2);ctx.fill();
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
+   ctx.fillStyle=e.id==='QB'?'#ffd374':e.team==='offense'?'#f3f7f5':'#ed7175';
+   ctx.beginPath();ctx.ellipse(0,0,r*(1+stretch),r*.83,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=e.team==='offense'?'#263b34':'#7f2630';ctx.beginPath();ctx.ellipse(r*.55,0,r*.35,r*.44,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+ }
+ function yardLabels(camera){
+  const labels=[];
+  for(let y=Math.max(10,Math.ceil((camera.spot+camera.top-camera.depth)/10)*10);y<=Math.min(90,camera.spot+camera.top);y+=10)labels.push({z:y-camera.spot,value:String(Math.min(y,100-y))});
+  return labels;
+ }
+ const api={cameraFor,project,sampleMotion,paintField,paintPlayers,yardLabels};
+ if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2Scene=api;
+})(typeof window!=='undefined'?window:globalThis);
