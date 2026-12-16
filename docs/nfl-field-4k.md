@@ -1,0 +1,5 @@
+# NFL-style Broadcast field and 4K review
+
+Broadcast is the default field style unless a player explicitly saves Read View. It retains the on-field football player art, directionally correct yard numbers, end-zone markings, narrow inbounds hash marks, and orange pylons. The shared goalpost uses the [NFL's 18-foot-6-inch spread and 10-foot crossbar](https://operations.nfl.com/rules-officiating/2026-nfl-rulebook); the All-22 view compresses vertical height for perspective. Read View has compact jersey-and-helmet player icons in the receiver colors. Helmet cam continues to use the full football models.
+
+Toggle **4K Review** above the field to arm high detail. A paused All-22 grade or Film Room frame renders at **3840 × 3456** canvas pixels, preserving the game's field aspect ratio; helmet review uses the corresponding tall aspect ratio. Field paint regenerates on a denser canvas at that resolution. The on-screen size still depends on the device. Live snaps and active replays use the existing adaptive resolution instead of forcing 4K every frame. No simulation, scoring, route, or coverage behavior changes.
