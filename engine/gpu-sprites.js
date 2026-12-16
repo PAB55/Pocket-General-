@@ -36,17 +36,17 @@
   float yard=uField.x-uField.y*u;
   float px=den/(sx*0.70);
   float py=uField.y*0.68/pow(0.68+0.32*v,2.0)/uSize.y;
-  vec3 turf=mix(vec3(.169,.447,.318),vec3(.180,.463,.333),mod(floor(yard/5.0),2.0));
+  vec3 turf=mix(vec3(.195,.427,.233),vec3(.220,.463,.255),mod(floor(yard/5.0),2.0));
   vec2 ground=vec2(x,yard);
   float grain=hash(floor(ground*vec2(15.0,24.0)))-.5;
   float nap=softNoise(ground*vec2(1.7,3.4))-.5;
   float wear=softNoise(ground*vec2(.18,.32))-.5;
-  turf+=vec3(grain*.017+nap*.012+wear*.014);
+  turf+=vec3(grain*.023+nap*.019+wear*.018);
   turf+=vec3(.020,.033,.024)*(1.0-v);turf*=1.0-.055*smoothstep(18.0,27.0,ax);
   vec3 col=mix(vec3(.32,.38,.46),vec3(.15,.21,.29),v);
   if(ax<=26.666667 && yard>=-10.0 && yard<=110.0){
    col=turf;
-   if(yard<0.0 || yard>100.0)col=turf*.89;
+   if(yard<0.0 || yard>100.0)col=mix(turf*.60,vec3(.082,.172,.202),.72);
    float yardMark=abs(yard-floor(yard+.5)),five=abs(yard-5.0*floor(yard/5.0+.5));
    float boundary=mark(abs(ax-26.666667),.85*px,.55*px);
    float endline=max(mark(abs(yard+10.0),.65*py,.4*py),mark(abs(yard-110.0),.65*py,.4*py));
@@ -54,8 +54,8 @@
    if(yard>=0.0 && yard<=100.0){
     float goal=max(mark(abs(yard),1.1*py,.4*py),mark(abs(yard-100.0),1.1*py,.4*py));
     float stripe=mark(five,.40*py,.45*py);
-    float hashX=min(abs(ax-3.083),abs(ax-26.066667));
-    float hashes=mark(yardMark,.30*py,.35*py)*mark(hashX,.40,.35*px);
+    float hashX=min(abs(ax-3.416667),abs(ax-26.055556));
+    float hashes=mark(yardMark,.30*py,.35*py)*mark(hashX,.333333,.35*px);
     paint=max(paint,max(goal,max(stripe,hashes*.72)));
    }
    col=mix(col,vec3(.95,.97,.92),paint*.92);
@@ -64,9 +64,9 @@
   }else if(yard>=-10.0 && yard<=110.0 && ax>26.666667){
    float off=ax-26.666667;
    col=vec3(.188,.286,.263);
-   if(off<.75)col=vec3(.729,.788,.741);
-   else if(off<1.15)col=vec3(.325,.412,.357);
-   col=mix(col,vec3(.145,.243,.212),mark(abs(off-1.15),.45*px,.45*px));
+   if(off<2.0)col=mix(vec3(.78,.79,.73),vec3(.70,.73,.68),v);
+   else if(off<2.33)col=vec3(.32,.39,.33);
+   col=mix(col,vec3(.135,.220,.185),mark(abs(off-2.33),.45*px,.45*px));
   }else{float rear=max(yard-110.0,-10.0-yard),row=rear*1.15;float tier=floor(row);col=mix(vec3(.105,.145,.22),vec3(.19,.24,.32),mod(tier,2.0));vec2 seat=vec2((x+40.0)*1.65,row);vec2 sf=fract(seat);float h=hash(floor(seat));if(sf.x>.18&&sf.x<.72&&sf.y>.18&&sf.y<.70)col=mix(col,h>.77?vec3(.89,.73,.39):vec3(.68,.74,.80),.65);if(fract(row)<.13)col*=.65;if(rear<.42)col=vec3(.77,.82,.84);}
   gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
  }`;
@@ -98,6 +98,7 @@
   const ctx={fillStyle:'#fff',strokeStyle:'#fff',lineWidth:1,lineCap:'butt',
    save(){stack.push([m.slice(),this.fillStyle,this.strokeStyle,this.lineWidth,this.lineCap]);},
    restore(){let s=stack.pop();if(s){[m,this.fillStyle,this.strokeStyle,this.lineWidth,this.lineCap]=s;}},
+   transform(a,b,c,d,x,y){m=multiply(m,[a,b,c,d,x,y]);},
    translate(x,y){m=multiply(m,[1,0,0,1,x,y]);},scale(x,y){m=multiply(m,[x,0,0,y,0,0]);},
    rotate(a){let c=Math.cos(a),s=Math.sin(a);m=multiply(m,[c,s,-s,c,0,0]);},
    beginPath(){shape=null;pen=null;},

@@ -950,7 +950,7 @@ html{background:#0c1020;color-scheme:dark;overscroll-behavior-y:none}
 <template id="vhelmetassist"><div class="helmet-assist"><span class="helmet-pocket" id="vhelmetpocket" hidden></span><div id="vhelmetscan" class="helmet-scan" role="group" aria-label="Helmet view direction" hidden><button type="button" data-pan="-17" aria-pressed="false">Look left</button><button type="button" data-pan="0" aria-pressed="true">Center</button><button type="button" data-pan="17" aria-pressed="false">Look right</button></div></div></template>
 <script src="./engine/performance.js"></script>
 <script src="./engine/hybrid-defense.js?v=2"></script>
-<script src="./engine/gpu-sprites.js?v=657"></script>
+<script src="./engine/gpu-sprites.js?v=693"></script>
 <script src="./engine/helmet-gpu.js?v=1"></script>
 <script src="./data/schedules/2026.js"></script>
 <script src="./data/preloaded-2026.js"></script>
@@ -3609,9 +3609,9 @@ function drawStadiumSides(){
  for(let side of [-1,1]){
   // Quiet, narrow sideline apron: no seating or bulky retaining walls inside the tactical view.
    stadiumStrip(side,half,half+14,bottom,top,'#304943');
-   stadiumStrip(side,half,half+.75,bottom,top,'#bac9bd');
-   stadiumStrip(side,half+.75,half+1.15,bottom,top,'#53695b');
-   line(P(side*(half+1.15),bottom),P(side*(half+1.15),top),'#253e36',1);
+   stadiumStrip(side,half,half+2,bottom,top,'#bdc3b3');
+   stadiumStrip(side,half+2,half+2.33,bottom,top,'#53695b');
+   line(P(side*(half+2.33),bottom),P(side*(half+2.33),top),'#253e36',1);
 
  }
   sideStadiumKey=key;
@@ -3621,8 +3621,8 @@ function drawStadiumSides(){
 // Yard numerals are original, font-independent paint stencils, not screen-space UI labels.
 const yardStencilCache=new Map();
 function yardNumberLayout(yard,side){
- const half=80/3,base=side*(half-12),inward=-side;
- return {value:String(Math.min(yard,100-yard)),centerX:base+inward*1.25,centerZ:yard,angle:0,width:3.65,height:2.5,arrow:yard===50?0:(yard<50?-1:1)};
+ const half=80/3,height=2,width=3.65;
+ return {value:String(Math.min(yard,100-yard)),centerX:side*(half-12-height/2),centerZ:yard,side,width,height,arrow:yard===50?0:(yard<50?-1:1)};
 }
 function yardNumberStamp(value){
  if(yardStencilCache.has(value))return yardStencilCache.get(value);
@@ -3636,7 +3636,7 @@ function yardNumberStamp(value){
  '4':[[[0,0],[2,0],[2,4],[4,4],[4,0],[6,0],[6,10],[4,10],[4,6],[0,6]]],
  '5':[[[0,0],[6,0],[6,2],[2,2],[2,4],[5,4],[6,5],[6,9],[5,10],[0,10],[0,8],[4,8],[4,6],[0,6]]]
  };
- ctx.fillStyle='#f1f2e8';
+ ctx.fillStyle='#edf0e3e8';
  for(let i=0;i<value.length;i++){
   const parts=glyphs[value[i]];ctx.beginPath();
   for(const poly of parts){poly.forEach(([x,y],j)=>{const xx=3+i*51+x*6.5,yy=2+y*6;j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)});ctx.closePath();}
@@ -3644,13 +3644,53 @@ function yardNumberStamp(value){
  }
  yardStencilCache.set(value,c);return c;
 }
+// Paint lies on the turf plane: project both axes, not a screen-space label.
+function paintOnTurf(ctx,img,x,z,ux,uz,vx,vz){
+ const a=project(P(x-ux/2-vx/2,z-uz/2-vz/2)),b=project(P(x+ux/2-vx/2,z+uz/2-vz/2)),c=project(P(x-ux/2+vx/2,z-uz/2+vz/2));
+ if([a,b,c].some(q=>q.visible===false||!Number.isFinite(q.x)||!Number.isFinite(q.y)))return;
+ const abx=b.x-a.x,aby=b.y-a.y,acx=c.x-a.x,acy=c.y-a.y;
+ if(Math.abs(abx*acy-aby*acx)<3||Math.hypot(abx,aby)>W*1.8||Math.hypot(acx,acy)>H*1.8)return;
+ ctx.save();ctx.transform(abx,aby,acx,acy,a.x,a.y);ctx.drawImage(img,0,0,1,1);ctx.restore();
+}
 function drawYardNumber(ctx,yard,side,los){
- const n=yardNumberLayout(yard,side),p=project(P(n.centerX,yard-los));
- const a=project(P(n.centerX,yard-los-n.width/2)),b=project(P(n.centerX,yard-los+n.width/2));
- const l=project(P(n.centerX-n.height/2,yard-los)),r=project(P(n.centerX+n.height/2,yard-los));
- const w=Math.abs(a.y-b.y),h=Math.abs(l.x-r.x),markW=h*1.56,markH=Math.min(w*.74,markW*.82);
- ctx.save();ctx.translate(p.x,p.y+markH*.56+1);ctx.rotate(n.angle);ctx.drawImage(yardNumberStamp(n.value),-markW/2,-markH/2,markW,markH);ctx.restore();
- if(n.arrow){const z=yard-los+n.arrow*2.55,q=project(P(n.centerX,z)),tip=project(P(n.centerX,z+n.arrow*.53)),left=project(P(n.centerX-.30,z)),right=project(P(n.centerX+.30,z));ctx.save();ctx.strokeStyle='#f1f2e8';ctx.lineWidth=Math.max(.8,p.k*1.25);ctx.beginPath();ctx.moveTo(left.x,left.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();ctx.beginPath();ctx.moveTo(right.x,right.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();ctx.restore();}
+ const n=yardNumberLayout(yard,side),z=yard-los;
+ paintOnTurf(ctx,yardNumberStamp(n.value),n.centerX,z,0,side*n.width,side*n.height,0);
+ if(!n.arrow)return;
+ const x=n.centerX-side*.25,base=z+n.arrow*2.04,tip=base+n.arrow*.70,pts=[P(x-.24,base),P(x+.24,base),P(x,tip)].map(project);
+ if(pts.some(p=>p.visible===false))return;
+ ctx.save();ctx.strokeStyle='#edf0e3dd';ctx.lineWidth=Math.max(.7,pts[2].k);
+ for(let j=0;j<2;j++){ctx.beginPath();ctx.moveTo(pts[j].x,pts[j].y);ctx.lineTo(pts[2].x,pts[2].y);ctx.stroke();}ctx.restore();
+}
+const turfBrandCache=new Map();
+function turfBrand(kind){
+ if(turfBrandCache.has(kind))return turfBrandCache.get(kind);
+ const tile=document.createElement('canvas');tile.width=120;tile.height=kind==='crest'?100:32;const c=tile.getContext('2d');
+ c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+ if(kind==='crest'){
+  const outline=[[20,16],[100,16],[100,53],[88,70],[60,90],[32,70],[20,53]];
+  c.beginPath();outline.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+  c.fillStyle='#162f297a';c.fill();c.strokeStyle='#dad5a87d';c.lineWidth=3;c.stroke();
+  c.font='900 43px system-ui';c.fillStyle='#e6dfb59e';c.fillText('PG',60,45);
+ }else{
+  c.font='900 11.5px system-ui';c.lineWidth=1;c.strokeStyle='#efe5c8c0';c.fillStyle='#d2c39d';c.strokeText('POCKET GENERAL',60,16);c.fillText('POCKET GENERAL',60,16);
+ }
+ turfBrandCache.set(kind,tile);return tile;
+}
+function drawFieldBrand(ctx,los,low,high){
+ if(low<=50-los&&high>=50-los)paintOnTurf(ctx,turfBrand('crest'),0,50-los,13.5,0,0,-10);
+ for(const [z,dir] of [[-los-5,-1],[105-los,1]])if(z>=low&&z<=high)paintOnTurf(ctx,turfBrand('end'),0,z,38*dir,0,0,-6*dir);
+}
+function drawGoalPylons(ctx,los,low,high){
+ for(const yard of [0,100])for(const side of [-1,1]){
+  const z=yard-los+(yard===0?-.10:.10);if(z<low||z>high)continue;
+  const p=project(P(side*(80/3+.09),z)),q=project(P(side*(80/3+.22),z));
+  if(p.visible===false||q.visible===false||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
+  const scale=Math.max(.90,Math.min(5.5,Math.abs(q.x-p.x)*2.35)),height=scale*2.45;
+  ctx.fillStyle='#14281770';ctx.fillRect(p.x-scale*.7,p.y-1,scale*2,1.5);
+  ctx.fillStyle='#a54720';ctx.fillRect(p.x-scale*.55,p.y-height,scale*1.12,height);
+  ctx.fillStyle='#fa8c35';ctx.fillRect(p.x-scale*.55,p.y-height,scale*.78,height);
+  ctx.fillStyle='#ffc081';ctx.fillRect(p.x-scale*.55,p.y-height,scale*1.12,Math.max(.55,scale*.36));
+ }
 }
 function paintArcadeField(){
  const los=s[3],top=viewTop(),bottom=viewBottom(),end=100-los,left=-los;
@@ -3659,9 +3699,10 @@ function paintArcadeField(){
  // Keep the end zone visible with at most a two-yard rear apron.
  stadiumRear(end+10,top);
  g.save();g.beginPath();let sideY0=cl(project(P(0,high)).y,0,H),sideY1=cl(project(P(0,low)).y,0,H);g.rect(0,sideY0,W,Math.max(0,sideY1-sideY0));g.clip();drawStadiumSides();g.restore();
- for(let y=Math.floor((los+start)/5)*5;y<los+stop;y+=5){let z=y-los;band(Math.max(start,z),Math.min(stop,z+5),Math.floor(y/5)%2?'#2b7251':'#2e7655');}
- if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),'#28684c');if(bottom<left)band(Math.max(bottom,left-10),Math.min(top,left),'#28684c');
+ for(let y=Math.floor((los+start)/5)*5;y<los+stop;y+=5){let z=y-los;band(Math.max(start,z),Math.min(stop,z+5),Math.floor(y/5)%2?'#326d3b':'#387741');}
+ if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),'#1b3740');if(bottom<left)band(Math.max(bottom,left-10),Math.min(top,left),'#1b3740');
  g.save();g.beginPath();for(let [j,p] of [P(-half,low),P(-half,high),P(half,high),P(half,low)].entries()){let q=project(p);if(j)g.lineTo(q.x,q.y);else g.moveTo(q.x,q.y);}g.closePath();g.clip();
+ drawFieldBrand(g,los,low,high);
  // Fine, deterministic grass strokes anchored to world yards. No circular wear patches.
  for(let yard=Math.max(-10,Math.floor(los+bottom));yard<=Math.min(110,Math.ceil(los+top));yard++){
   let r=rng(hash32('grass-grain-v652:'+yard));
@@ -3673,14 +3714,14 @@ function paintArcadeField(){
  for(let y=Math.max(0,Math.ceil(los+bottom));y<=Math.min(100,Math.floor(los+top));y++){
   let z=y-los,p=project(P(0,z));
   if(y%5===0)line(P(-half,z),P(half,z),'#e8f1e0b8',y===0||y===100?2.2:Math.max(.65,1.15*p.k));
-  else for(let x of [-half+.6,-3.083,3.083,half-.6])line(P(x-.40,z),P(x+.40,z),'#e6f0e4a6',Math.max(.55,.78*p.k));
+  else for(let x of [-half+11/18,-41/12,41/12,half-11/18])line(P(x-1/3,z),P(x+1/3,z),'#e6f0e4a6',Math.max(.55,.78*p.k));
   if(y%10===0&&y>0&&y<100)for(let side of [-1,1])drawYardNumber(g,y,side,los);
  }
  if(end>=bottom&&end<=top)line(P(-half,end),P(half,end),'#f6f8ed',2.3);
  if(end+10>=bottom&&end+10<=top)line(P(-half,end+10),P(half,end+10),'#f6f8ed',1.6);
  if(0>=bottom&&0<=top)line(P(-half,0),P(half,0),'#81cbf4',2.5);
  if(s[2]>=bottom&&s[2]<=top&&s[2]<end)line(P(-half,s[2]),P(half,s[2]),'#f2d477',2.5);
- if(los<80&&top>end+3&&bottom<end+7){let p=project(P(0,end+5));text('POCKET GENERAL',p.x,p.y,'#d5bc79',16*p.k);}
+ drawGoalPylons(g,los,low,high);
  stadiumGoalpost(end+10);
 }
 function paintField(){if(!helmet){paintArcadeField();return;}
@@ -3697,15 +3738,15 @@ function paintField(){if(!helmet){paintArcadeField();return;}
  for(let y=Math.floor((los+start)/5)*5;y<los+stop;y+=5){let z=y-los;band(Math.max(start,z),Math.min(stop,z+5),Math.floor(y/5)%2?'#2f653c':'#366f43');}
  if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),'#193d47');
  if(bottom<left)band(Math.max(bottom,left-10),Math.min(top,left),'#193d47');
- let low=Math.max(bottom,left-10),high=Math.min(top,end+10);
+ let low=Math.max(bottom,left-10),high=Math.min(top,end+10);drawFieldBrand(g,los,low,high);
  // sidelines and actual five-yard stripes in absolute field coordinates
  line(P(-half,low),P(-half,high),'#f4f6e9',2.6);line(P(half,low),P(half,high),'#f4f6e9',2.6);
  for(let y=Math.max(0,Math.ceil(los+bottom));y<=Math.min(100,Math.floor(los+top));y++){
  let z=y-los;if(y%5===0){line(P(-half,z),P(half,z),'#edf2e5db',y===0||y===100?2.7:1.05);}
- else{for(let x of [-half+0.55,-3.083,3.083,half-.55])line(P(x-.43,z),P(x+.43,z),'#e6eee0a0',.9);}
- if(!helmet&&y%10===0&&y>0&&y<100){for(let x of [-19.8,19.8]){let a=project(P(x,z));g.save();g.translate(a.x,a.y-10);g.rotate(x<0?Math.PI/2:-Math.PI/2);text(Math.min(y,100-y),0,0,'#f5f7eade',16);g.restore();}}
+ else{for(let x of [-half+11/18,-41/12,41/12,half-11/18])line(P(x-1/3,z),P(x+1/3,z),'#e6eee0a0',.9);}
+ if(y%10===0&&y>0&&y<100)for(const side of [-1,1])drawYardNumber(g,y,side,los);
  }
- if(!helmet&&end<top&&end+3<top){let a=project(P(0,end+4.9));g.save();g.translate(a.x,a.y);g.font='900 25px system-ui';g.textAlign='center';g.textBaseline='middle';g.letterSpacing='2px';g.fillStyle='#b9deeea0';g.fillText('POCKET GENERAL',0,0);g.restore();}
+ drawGoalPylons(g,los,low,high);
  if(end>=bottom&&end<=top)line(P(-half,end),P(half,end),'#fffbed',3);
  if(0>=bottom&&0<=top){line(P(-half,0),P(half,0),'#66c8ff',2.0);if(!helmet){let a=project(P(-half,0));rect(a.x+4,a.y+4,29,14,'#0c3957');text('LOS',a.x+18,a.y+11,'#c6edff',9);}}
  if(s[2]<end&&s[2]>=bottom&&s[2]<=top){line(P(-half,s[2]),P(half,s[2]),'#ffda72',2.1);if(!helmet){let a=project(P(half,s[2]));rect(a.x-57,a.y-17,53,15,'#563e16');text('1ST DOWN',a.x-30,a.y-9,'#ffe3a2',8);}}
@@ -3717,7 +3758,7 @@ function paintGPUField(){
  let batch=gpuLayers.batch,los=s[3],bottom=viewBottom(),top=viewTop(),end=100-los;
  if(!batch.setField({top:los+top,depth:VIEW_YARDS,los,first:los+s[2]}))return false;
  for(let yard=Math.max(10,Math.ceil((los+bottom)/10)*10);yard<=Math.min(90,los+top);yard+=10)for(let side of [-1,1])drawYardNumber(batch.ctx,yard,side,los);
- if(los<80&&top>end+3&&bottom<end+7){let p=project(P(0,end+5));batch.fieldText('POCKET GENERAL',p.x,p.y,172*p.k,24*p.k);}
+ drawFieldBrand(batch.ctx,los,bottom,top);drawGoalPylons(batch.ctx,los,bottom,top);
  if(end+10>=bottom&&end+10<=top){let p=project(P(0,end+10)),r=p.k,y=p.y-2*r,cross=y-22*r,high=cross-21*r,ctx=batch.ctx;ctx.save();ctx.lineWidth=Math.max(1.4,2.6*r);ctx.strokeStyle='#f0c75b';ctx.lineCap='round';for(const [a,b,c,d] of [[p.x,y,p.x,cross],[p.x-21*r,high,p.x-21*r,cross],[p.x-21*r,cross,p.x+21*r,cross],[p.x+21*r,cross,p.x+21*r,high]]){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();}ctx.restore();}
  return true;
 }
@@ -3726,7 +3767,7 @@ function field(){
  if(gpuFrameActive&&$('vrenderer').value==='auto'&&paintGPUField()){gpuFieldActive=true;g=gpuLayers.overlayContext;rendererStatus('WebGL · field + batched player sprites');return;}
  if(gpuFrameActive)rendererStatus('WebGL · batched player sprites / Canvas field');
  // Keep a screen-space cache for the static pocket; recache only as camera moves.
- let key=['stadium-v657',s[3],s[2],cv.width,cv.height,cameraLow.toFixed(4),VIEW_YARDS].join(':');
+ let key=['stadium-v693',s[3],s[2],cv.width,cv.height,cameraLow.toFixed(4),VIEW_YARDS].join(':');
  if(key!==cacheKey){
   paintArcadeField();
   if(fieldCache.width!==cv.width||fieldCache.height!==cv.height){fieldCache.width=cv.width;fieldCache.height=cv.height;}
