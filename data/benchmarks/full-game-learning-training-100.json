@@ -1,18 +1,10 @@
 {
-  "sourceCommit": "c9b5890fe57e4e8099fe9e67c14f5b353fd36f9e81db6d9ab5befb17dd7d9cde",
   "trainingSeeds": [
     100,
     101
   ],
-  "paritySeed": 0,
-  "neutralParity": true,
-  "metrics": {
-    "passes": 64,
-    "choices": 64,
-    "recorded": 18,
-    "defenders": 8,
-    "experienced": 0
-  },
+  "auditSHA256": "c4422211e05c59771fce37133035f47c2ea3cf7950ad8b5c3dd58ca70ee5568e",
+  "optimizerSHA256": "25a64147eb805e653ab6344a4bfacd79269ee9abd768ae81993ed59128c659ad",
   "games": [
     {
       "score": 44,
@@ -116,199 +108,13 @@
       "broken": 4
     }
   ],
-  "snapshot": {
-    "schema": 1,
-    "qb": {
-      "long": {
-        "intermediate": {
-          "n": 7,
-          "mean": 0.6433333333333333
-        },
-        "quick": {
-          "n": 30,
-          "mean": 0.5462857142857142
-        },
-        "deep": {
-          "n": 2,
-          "mean": 0.6428571428571429
-        }
-      },
-      "red": {
-        "quick": {
-          "n": 7,
-          "mean": 0.5483333333333335
-        },
-        "intermediate": {
-          "n": 2,
-          "mean": 0.5257142857142857
-        }
-      },
-      "short": {
-        "quick": {
-          "n": 5,
-          "mean": 0.546
-        }
-      },
-      "normal": {
-        "intermediate": {
-          "n": 3,
-          "mean": 0.5875
-        },
-        "quick": {
-          "n": 8,
-          "mean": 0.5969230769230769
-        }
-      }
-    },
-    "defenders": {
-      "coverage:4": {
-        "schema": 1,
-        "rows": [
-          {
-            "id": "100:6",
-            "pick": 0.07129634742372304,
-            "tip": 0.06459941260547361,
-            "outcome": "miss"
-          },
-          {
-            "id": "100:66",
-            "pick": 0.03540959337375175,
-            "tip": 0.09574808669003065,
-            "outcome": "miss"
-          },
-          {
-            "id": "101:25",
-            "pick": 0.1567752198052031,
-            "tip": 0.11717273761632085,
-            "outcome": "miss"
-          },
-          {
-            "id": "101:41",
-            "pick": 0.09696690792574945,
-            "tip": 0.05573124712865155,
-            "outcome": "miss"
-          }
-        ]
-      },
-      "rush:3": {
-        "schema": 1,
-        "rows": [
-          {
-            "id": "100:36",
-            "pick": 0.0002127409726645064,
-            "tip": 0.0551595278752894,
-            "outcome": "miss"
-          },
-          {
-            "id": "100:41",
-            "pick": 0.0003533542427442894,
-            "tip": 0.12915873393731928,
-            "outcome": "miss"
-          },
-          {
-            "id": "101:4",
-            "pick": 0.00018019047619047615,
-            "tip": 0.013998983016574993,
-            "outcome": "miss"
-          },
-          {
-            "id": "101:35",
-            "pick": 0.00016971428571428568,
-            "tip": 0.01625135599679955,
-            "outcome": "miss"
-          },
-          {
-            "id": "101:56",
-            "pick": 0.000234571920220201,
-            "tip": 0.0461782817485331,
-            "outcome": "miss"
-          }
-        ]
-      },
-      "rush:1": {
-        "schema": 1,
-        "rows": [
-          {
-            "id": "100:47",
-            "pick": 0.00013828571428571427,
-            "tip": 0.014483895577400464,
-            "outcome": "miss"
-          },
-          {
-            "id": "101:5",
-            "pick": 0.0002272007519195422,
-            "tip": 0.18067478510280285,
-            "outcome": "miss"
-          },
-          {
-            "id": "101:63",
-            "pick": 0.00010685714285714283,
-            "tip": 0.01103299018206237,
-            "outcome": "miss"
-          }
-        ]
-      },
-      "coverage:6": {
-        "schema": 1,
-        "rows": [
-          {
-            "id": "100:48",
-            "pick": 0.14258879672618494,
-            "tip": 0.05779663712065236,
-            "outcome": "miss"
-          }
-        ]
-      },
-      "coverage:1": {
-        "schema": 1,
-        "rows": [
-          {
-            "id": "100:48",
-            "pick": 0.15805098394556075,
-            "tip": 0.15330499810585768,
-            "outcome": "miss"
-          },
-          {
-            "id": "101:9",
-            "pick": 0.11692245431991172,
-            "tip": 0.06243807649350281,
-            "outcome": "miss"
-          }
-        ]
-      },
-      "rush:5": {
-        "schema": 1,
-        "rows": [
-          {
-            "id": "100:62",
-            "pick": 0.0010240311215800304,
-            "tip": 0.11637079433443993,
-            "outcome": "miss"
-          }
-        ]
-      },
-      "rush:0": {
-        "schema": 1,
-        "rows": [
-          {
-            "id": "101:5",
-            "pick": 0.0001173333333333333,
-            "tip": 0.028622209875255874,
-            "outcome": "miss"
-          }
-        ]
-      },
-      "rush:2": {
-        "schema": 1,
-        "rows": [
-          {
-            "id": "101:63",
-            "pick": 0.0003758609777544599,
-            "tip": 0.19187608929517186,
-            "outcome": "miss"
-          }
-        ]
-      }
-    }
-  }
+  "metrics": {
+    "passes": 64,
+    "choices": 64,
+    "recorded": 18,
+    "defenderOddsChanged": 0,
+    "defenders": 8,
+    "experienced": 0
+  },
+  "deploy": false
 }

@@ -14,7 +14,7 @@ function experiment(lab,worker,prior,seed,n){
  for(let i=0;i<n;i++){
   const q=lab.scenario("individual-ball:"+seed+":"+i,true),v=lab.input(q,schemes[i%6]),release=[1,2,3][Math.floor(i/6)%3],job={kind:"throw-probe",release};
   for(const [j,t] of v.scenarioInfo.defensiveTraits.cv.entries())t.id="db:"+j;
-  const b=worker.calculateSimulation(v,job);if(prior&&!equal(b,prior.calculateSimulation(v,job)))throw Error("Default probe drift");parity++;
+  const b=worker.calculateSimulation(v,job);if(prior){if(!equal(b,prior.calculateSimulation(v,job)))throw Error("Default probe drift");parity++;}
   if(!b.available)continue;open++;
   rows.baseline.push(...b.candidates);
   for(const [k,l] of Object.entries({neutral:ledger(8,20,72),high:ledger(16,20,64),low:ledger(2,20,78)})){
@@ -29,4 +29,4 @@ function experiment(lab,worker,prior,seed,n){
  return {seed,scenarios:n,open,defaultParity:parity,arms:Object.fromEntries(Object.entries(rows).map(([k,a])=>[k,stats(a)])),scope:"Synthetic uniform skill fixtures, not evidence of learned improvement or real NFL calibration",deploy:false};
 }
 module.exports={verify,experiment};
-if(require.main===module){const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..'),worker=require('../engine/simulation-worker.js'),source=fs.readFileSync(path.join(root,'index.html'),'utf8'),lab=require('./diverse_physics_lab.cjs').createDiverseLab(source,worker,require('./physics_self_play.cjs').createLab);console.log(JSON.stringify({checks:verify(worker),...experiment(lab,worker,null,Number(process.argv[2]||99185),Number(process.argv[3]||18))},null,2));}
+if(require.main===module){const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..'),worker=require('../engine/simulation-worker.js'),source=fs.readFileSync(path.join(root,'index.html'),'utf8'),lab=require('./diverse_physics_lab.cjs').createDiverseLab(source,worker,require('./physics_self_play.cjs').createLab);console.log(JSON.stringify({checks:verify(worker),...experiment(lab,worker,process.argv[4]?require(path.resolve(process.argv[4])):null,Number(process.argv[2]||99185),Number(process.argv[3]||18))},null,2));}

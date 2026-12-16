@@ -4,7 +4,7 @@ function collect(lab,worker,prior,seed,n){
  for(let i=0;i<n;i++){
   const q=lab.scenario("contact-pool:"+seed+":"+i,true),v=lab.input(q,schemes[i%6]),job={kind:"throw-probe",release:[1,2,3][Math.floor(i/6)%3]};
   const a=worker.calculateSimulation(v,job);
-  if(prior&&JSON.stringify(a)!==JSON.stringify(prior.calculateSimulation(v,job)))throw Error("Probe parity");parity++;
+  if(prior){if(JSON.stringify(a)!==JSON.stringify(prior.calculateSimulation(v,job)))throw Error("Probe parity");parity++;}
   if(!a.available)continue;open++;
   const b=worker.calculateSimulation(v,{...job,evidence:true});
   for(let j=0;j<b.candidates.length;j++){
@@ -28,8 +28,9 @@ function longitudinal(worker,train,test,seeds,players=12,checkpoints=[50,200,800
  for(const world of ["neutral","heterogeneous"])for(const n of checkpoints){
   const accum=Object.fromEntries(["baseline","fixedExpectation","adaptiveExpectation","guarded"].map(k=>[k,{brier:0,log:0,mae:0,n:0,players:0,capped:0}]));let cases=0;
   for(const seed of seeds){
-   const r=rng(seed),t=rng(seed^0x9e3779b9);
    for(let i=0;i<players;i++){
+    // Key by player as well as seed so a larger checkpoint extends the same history.
+    const r=rng(seed^Math.imul(i+1,0x45d9f3b)),t=rng(seed^Math.imul(i+1,0x9e3779b9)^0x5f356495);
     const truth=world==="neutral"?{pick:1,tip:1}:[{pick:.8,tip:1.2},{pick:1.2,tip:.8},{pick:1,tip:1}][i%3],fixed=empty(),adaptive=empty();
     for(let j=0;j<n;j++){
      const p=train[Math.floor(r()*train.length)],y=draw(r,worker.individualContactOdds(p,truth));
@@ -50,4 +51,4 @@ function longitudinal(worker,train,test,seeds,players=12,checkpoints=[50,200,800
  return {seeds,players,checkpoints,holdout,reports,deploy:false,scope:"Independent synthetic contact outcomes conditioned on actual worker opportunity odds; fixed latent skill injected, not observed NFL data or longitudinal game self-play. Frozen holdout."};
 }
 module.exports={collect,longitudinal};
-if(require.main===module){const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..'),worker=require('../engine/simulation-worker.js'),source=fs.readFileSync(path.join(root,'index.html'),'utf8'),lab=require('./diverse_physics_lab.cjs').createDiverseLab(source,worker,require('./physics_self_play.cjs').createLab);const train=collect(lab,worker,null,99186,24),test=collect(lab,worker,null,99187,24);console.log(JSON.stringify({training:{...train,pool:train.pool.length},testing:{...test,pool:test.pool.length},...longitudinal(worker,train.pool,test.pool,[99188,99189,99190,99191,99192,99193,99194,99195])},null,2));}
+if(require.main===module){const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..'),worker=require('../engine/simulation-worker.js'),source=fs.readFileSync(path.join(root,'index.html'),'utf8'),lab=require('./diverse_physics_lab.cjs').createDiverseLab(source,worker,require('./physics_self_play.cjs').createLab);const prior=process.argv[2]?require(path.resolve(process.argv[2])):null,train=collect(lab,worker,prior,99186,24),test=collect(lab,worker,prior,99187,24);console.log(JSON.stringify({training:{...train,pool:train.pool.length},testing:{...test,pool:test.pool.length},...longitudinal(worker,train.pool,test.pool,[99188,99189,99190,99191,99192,99193,99194,99195])},null,2));}
