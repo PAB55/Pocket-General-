@@ -68,7 +68,7 @@
    if(off<2.0)col=mix(vec3(.78,.79,.73),vec3(.70,.73,.68),v);
    else if(off<2.33)col=vec3(.32,.39,.33);
    col=mix(col,vec3(.135,.220,.185),mark(abs(off-2.33),.45*px,.45*px));
-  }else{float rear=max(yard-110.0,-10.0-yard),row=rear*1.15;float tier=floor(row);col=mix(vec3(.105,.145,.22),vec3(.19,.24,.32),mod(tier,2.0));vec2 seat=vec2((x+40.0)*1.65,row);vec2 sf=fract(seat);float h=hash(floor(seat));if(sf.x>.18&&sf.x<.72&&sf.y>.18&&sf.y<.70)col=mix(col,h>.77?vec3(.89,.73,.39):vec3(.68,.74,.80),.65);if(fract(row)<.13)col*=.65;if(rear<.42)col=vec3(.77,.82,.84);}
+  }else{float rear=max(yard-110.0,-10.0-yard),row=rear*1.15;float tier=floor(row);col=mix(vec3(.105,.145,.22),vec3(.19,.24,.32),mod(tier,2.0));vec2 seat=vec2((x+40.0)*1.65,row);vec2 sf=fract(seat);float h=hash(floor(seat));if(sf.x>.18&&sf.x<.72&&sf.y>.18&&sf.y<.70)col=mix(col,h>.77?vec3(.89,.73,.39):vec3(.68,.74,.80),.65);if(fract(row)<.13)col*=.65;if(rear<4.0&&ax<28.666667)col=rear<2.0?vec3(.785,.812,.757):vec3(.165,.255,.224);}
   gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
  }`;
  function createSpriteBatch(canvas,doc){

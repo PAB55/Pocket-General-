@@ -7,8 +7,8 @@ const {endZonePaintLayout, endZonePaintTile}=new Function('document',code+';retu
 });
 for(const los of [1,25,50,92,99]){
  const front=endZonePaintLayout(los,100-los,110-los),back=endZonePaintLayout(los,-10-los,-los);
- assert.equal(front.length,4);assert.equal(back.length,4);
- assert.deepEqual(front.map(a=>a.kind),['POCKET','GENERAL','hash','hash']);
+ assert.equal(front.length,2);assert.equal(back.length,2);
+ assert.deepEqual(front.map(a=>a.kind),['POCKET','GENERAL']);
  assert(front.every(p=>p.w>0&&p.h<0&&p.z===105-los));
  assert(back.every(p=>p.w<0&&p.h>0&&p.z===-5-los));
  for(const p of [...front,...back]){
@@ -21,7 +21,7 @@ for(const los of [1,25,50,92,99]){
  }
  assert.deepEqual(endZonePaintLayout(los,5-los,95-los),[]);
 }
-assert.equal(endZonePaintLayout(90,17,18).length,4); // Partially visible crop
+assert.equal(endZonePaintLayout(90,17,18).length,2); // Partially visible crop
 assert.equal(endZonePaintLayout(90,19,20).length,0);
 assert(src.includes('drawEndZonePaint(ctx,los,low,high);'));
 console.log('Both end zones, paint orientation, dimensions, partial crops and 4K / WebGL textures passed.');

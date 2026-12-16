@@ -971,7 +971,7 @@ html{background:#0c1020;color-scheme:dark;overscroll-behavior-y:none}
 <template id="vhelmetassist"><div class="helmet-assist"><span class="helmet-pocket" id="vhelmetpocket" hidden></span><div id="vhelmetscan" class="helmet-scan" role="group" aria-label="Helmet view direction" hidden><button type="button" data-pan="-17" aria-pressed="false">Look left</button><button type="button" data-pan="0" aria-pressed="true">Center</button><button type="button" data-pan="17" aria-pressed="false">Look right</button></div></div></template>
 <script src="./engine/performance.js"></script>
 <script src="./engine/hybrid-defense.js?v=2"></script>
-<script src="./engine/gpu-sprites.js?v=696"></script>
+<script src="./engine/gpu-sprites.js?v=697"></script>
 <script src="./engine/helmet-gpu.js?v=1"></script>
 <script src="./data/schedules/2026.js"></script>
 <script src="./data/preloaded-2026.js"></script>
@@ -3455,10 +3455,12 @@ function samplePosition(key,i,time){let n=cl(time/DT,0,sim.length-1),j=Math.floo
 
 const FIELD_YARDS=100, END_ZONE=10, NORTH_YARDS=58, BACKFIELD_YARDS=8, REAR_MARGIN=2;
 const half=80/3, sx=(W-16)/(2*half), sy=sx;let cameraLow=0,VIEW_YARDS=58;
-function tacticalDepth(los,qbZ=-5){const back=los>=80?5:BACKFIELD_YARDS;return Math.min(NORTH_YARDS,Math.max(los>=80?22:28,FIELD_YARDS+END_ZONE+REAR_MARGIN-los-qbZ+back));}
+// Camera room behind the painted end line, not extra playable yards. Fixed for the whole snap.
+function rearCameraMargin(los){return REAR_MARGIN+9*Math.max(0,Math.min(1,(los-70)/10));}
+function tacticalDepth(los,qbZ=-5){const back=los>=80?5:BACKFIELD_YARDS;return Math.min(NORTH_YARDS,Math.max(los>=80?22:28,FIELD_YARDS+END_ZONE+rearCameraMargin(los)-los-qbZ+back));}
 function readCameraDepth(los,qbZ,compact,review=false){return tacticalDepth(los,qbZ);}
 // The simulation stores z relative to the snap; adding LOS converts it into absolute field yards.
-function cameraWindow(los,focus){let min=-END_ZONE,max=Math.max(min,FIELD_YARDS+END_ZONE+REAR_MARGIN-VIEW_YARDS),back=los>=80?5:BACKFIELD_YARDS,start=cl(los+qb(0).z-back,min,max);return cl(Math.max(start,los+focus-VIEW_YARDS*.64),min,max)-los}
+function cameraWindow(los,focus){let min=-END_ZONE,max=Math.max(min,FIELD_YARDS+END_ZONE+rearCameraMargin(los)-VIEW_YARDS),back=los>=80?5:BACKFIELD_YARDS,start=cl(los+qb(0).z-back,min,max);return cl(Math.max(start,los+focus-VIEW_YARDS*.64),min,max)-los}
 function sampleRunner(e,at){let n=cl((at-e.catchAt)/DT,0,e.runFrames.length-1),j=Math.floor(n),u=n-j,a=e.runFrames[j],b=e.runFrames[Math.min(j+1,e.runFrames.length-1)],p=e.i<0||e.result==='INTERCEPTION'?a.runner:a.rx[e.i],q=e.i<0||e.result==='INTERCEPTION'?b.runner:b.rx[e.i];return P(mix(p.x,q.x,u),mix(p.z,q.z,u))}
 function focusAt(e,at){if(e?.runFrames&&at>=e.catchAt)return sampleRunner(e,at).z;if(e&&e.i>=0&&at>=e.release){let u=cl(at-e.release,0,e.end-e.release);return visibleBall(e,u).p.z}return Math.max(qb(0).z,qb(at).z)}
 // Time-domain exponential smoothing: repeatable on any refresh rate and while scrubbing replay.
@@ -3763,24 +3765,18 @@ function refreshStadiumPaint(){
 }
 function endZonePaintLayout(los,low,high,theme){
  // Inset the stencils from both goal/end lines and the two sidelines.
- return [[-5-los,-1],[105-los,1]].filter(([z])=>z+3.2>=low&&z-3.2<=high).flatMap(([z,dir])=>{
-  const art=theme?.names?[[theme.names[dir>0?1:0],0,40,6.6],['hash',-23.4,3.3,4.4],['hash',23.4,3.3,4.4]]:
-   [['POCKET',-11.15,19.6,6.4],['GENERAL',9.95,21.4,6.4],['hash',-23.55,3.4,4.4],['hash',23.55,3.4,4.4]];
+ return [[-5-los,-1],[105-los,1]].filter(([z])=>z+2.6>=low&&z-2.6<=high).flatMap(([z,dir])=>{
+  const art=theme?.names?[[theme.names[dir>0?1:0],0,34,5.2]]:
+   [['POCKET',-9.25,16,5.2],['GENERAL',8.45,18,5.2]];
   return art.map(([kind,x,w,h])=>({kind,x:x*dir,z,w:w*dir,h:-h*dir}));
  });
 }
 function endZonePaintTile(kind,hd=false,accent='#c5a364'){
  const key=kind+':'+accent+(hd?':4k':'');
  if(endZonePaintTiles.has(key))return endZonePaintTiles.get(key);
- const scale=hd?3:1,tile=document.createElement('canvas'),w=kind==='hash'?48:120,h=64;
+ const scale=hd?3:1,tile=document.createElement('canvas'),w=120,h=64;
  tile.width=w*scale;tile.height=h*scale;
  const c=tile.getContext('2d');c.scale(scale,scale);c.lineJoin='round';
- if(kind==='hash'){
-  c.fillStyle=accent+'e2';
-  for(let x of [2,17,32]){
-   c.beginPath();c.moveTo(x+12,8);c.lineTo(x+20,8);c.lineTo(x+6,56);c.lineTo(x,56);c.closePath();c.fill();
-  }
- }else{
   c.font='900 56px system-ui';c.textAlign='center';c.textBaseline='alphabetic';
   const width=c.measureText(kind).width||1;
   c.save();c.translate(60,0);c.scale(112/width,1.18);
@@ -3791,7 +3787,6 @@ function endZonePaintTile(kind,hd=false,accent='#c5a364'){
   c.globalCompositeOperation='source-atop';c.fillStyle='#294a4335';
   for(let i=0;i<210;i++){const x=(i*37.17)%120,y=(i*19.31)%64;c.fillRect(x,y,1.15,.68);}
   c.globalCompositeOperation='source-over';
- }
  endZonePaintTiles.set(key,tile);return tile;
 }
 function drawEndZonePaint(ctx,los,low,high){
@@ -3805,8 +3800,8 @@ function drawFieldBrand(ctx,los,low,high){
  drawEndZonePaint(ctx,los,low,high);
 }
 function drawGoalPylons(ctx,los,low,high){
- for(const yard of [0,100])for(const side of [-1,1]){
-  const z=yard-los+(yard===0?-.10:.10);if(z<low||z>high)continue;
+ for(const yard of [-END_ZONE,0,FIELD_YARDS,FIELD_YARDS+END_ZONE])for(const side of [-1,1]){
+  const z=yard-los+(yard===0?-.10:yard===FIELD_YARDS?.10:0);if(z<low||z>high)continue;
   const p=project(P(side*(80/3+.09),z)),q=project(P(side*(80/3+.22),z));
   if(p.visible===false||q.visible===false||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;
   const scale=Math.max(.90,Math.min(5.5,Math.abs(q.x-p.x)*2.35)),height=scale*2.45;
@@ -3816,12 +3811,23 @@ function drawGoalPylons(ctx,los,low,high){
   ctx.fillStyle='#ffc081';ctx.fillRect(p.x-scale*.55,p.y-height,scale*1.12,Math.max(.55,scale*.36));
  }
 }
+function paintEndApron(los,bottom,top){
+ const rearA=-los-END_ZONE,rearB=FIELD_YARDS-los+END_ZONE;
+ const stripe=(a,b,color)=>{
+  a=Math.max(a,bottom);b=Math.min(b,top);if(b<=a)return;
+  poly([P(-half-2,a),P(half+2,a),P(half+2,b),P(-half-2,b)],color);
+ };
+ // Six-foot white rear border. The access apron beyond it is not playable.
+ stripe(rearA-4,rearA-2,'#2a4139');stripe(rearB+2,rearB+4,'#2a4139');
+ stripe(rearA-2,rearA,'#c8cfc1');stripe(rearB,rearB+2,'#c8cfc1');
+}
 function paintArcadeField(){
  const los=s[3],top=viewTop(),bottom=viewBottom(),end=100-los,left=-los;
  const low=Math.max(bottom,left-10),high=Math.min(top,end+10),start=Math.max(left,bottom),stop=Math.min(end,top);
  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#344a43');bg.addColorStop(1,'#263e35');rect(0,0,W,H,bg);
  // Keep the end zone visible with at most a two-yard rear apron.
- stadiumRear(end+10,top);
+ stadiumRear(end+END_ZONE,top);
+ paintEndApron(los,bottom,top);
  g.save();g.beginPath();let sideY0=cl(project(P(0,high)).y,0,H),sideY1=cl(project(P(0,low)).y,0,H);g.rect(0,sideY0,W,Math.max(0,sideY1-sideY0));g.clip();drawStadiumSides();g.restore();
  for(let y=Math.floor((los+start)/5)*5;y<los+stop;y+=5){let z=y-los;band(Math.max(start,z),Math.min(stop,z+5),Math.floor(y/5)%2?'#326d3b':'#387741');}
  if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),activeStadiumTheme?.fill||'#14323a');if(bottom<left)band(Math.max(bottom,left-10),Math.min(top,left),activeStadiumTheme?.fill||'#14323a');
@@ -3842,14 +3848,14 @@ function paintArcadeField(){
   if(y%10===0&&y>0&&y<100)for(let side of [-1,1])fieldNumerals(g,y,side,los);
  }
  if(end>=bottom&&end<=top)line(P(-half,end),P(half,end),'#f6f8ed',2.3);
- if(end+10>=bottom&&end+10<=top)line(P(-half,end+10),P(half,end+10),'#f6f8ed',1.6);
+ for(const rear of [left-END_ZONE,end+END_ZONE])if(rear>=bottom&&rear<=top)line(P(-half,rear),P(half,rear),'#f6f8ed',1.6);
  if(0>=bottom&&0<=top)line(P(-half,0),P(half,0),'#81cbf4',2.5);
  if(s[2]>=bottom&&s[2]<=top&&s[2]<end)line(P(-half,s[2]),P(half,s[2]),'#f2d477',2.5);
  drawGoalPylons(g,los,low,high);
  drawRegulationGoalpost(g,end+10,bottom,top);
 }
 function paintField(){if(!helmet){paintArcadeField();return;}
- let los=s[3], top=helmet?Math.min(100-los+10,80):viewTop(), bottom=helmet?Math.max(-los-10,visualQB(t).z-30):viewBottom(), end=100-los, left=-los;
+ let los=s[3], top=helmet?Math.min(FIELD_YARDS-los+END_ZONE+2,80):viewTop(), bottom=helmet?Math.max(-los-10,visualQB(t).z-30):viewBottom(), end=100-los, left=-los;
  rect(0,0,W,H,'#172d2d');if(!helmet){rect(0,0,W,H,'#172a23');rect(7,0,W-14,H,'#31513b');}
  const horizon=helmetViewCamera.horizon;
  // Layered sky and stadium bowl anchored to the physical horizon.
@@ -3858,6 +3864,7 @@ function paintField(){if(!helmet){paintArcadeField();return;}
  let bowl=g.createLinearGradient(0,horizon-48,0,horizon);bowl.addColorStop(0,'#5d7480');bowl.addColorStop(1,'#243c42');g.fillStyle=bowl;g.fillRect(0,horizon-37,W,37);
  for(let tier=0;tier<3;tier++){let yy=horizon-33+tier*10;rect(0,yy,W,1,'#b3c4bf77');for(let i=0;i<68;i++){let x=((i*17.31+tier*11-pan*2)%W+W)%W;rect(x,yy+3+(i%3),1.7,1.8,i%5===0?'#d3dfdf':'#8b9fa1');}}
  rect(0,horizon-5,W,5,'#344e42');
+ paintEndApron(los,bottom,top);
  let start=Math.max(left,bottom), stop=Math.min(end,top);
  for(let y=Math.floor((los+start)/5)*5;y<los+stop;y+=5){let z=y-los;band(Math.max(start,z),Math.min(stop,z+5),Math.floor(y/5)%2?'#2f653c':'#366f43');}
  if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),activeStadiumTheme?.fill||'#14323a');
@@ -3891,7 +3898,7 @@ function field(){
  if(gpuFrameActive&&$('vrenderer').value==='auto'&&paintGPUField()){gpuFieldActive=true;g=gpuLayers.overlayContext;rendererStatus('WebGL · field + batched player sprites');return;}
  if(gpuFrameActive)rendererStatus('WebGL · batched player sprites / Canvas field');
  // Keep a screen-space cache for the static pocket; recache only as camera moves.
- let key=['stadium-v696',activeStadiumTheme?.key,$('vfieldstyle').value,s[3],s[2],cv.width,cv.height,cameraLow.toFixed(4),VIEW_YARDS].join(':');
+ let key=['stadium-v697',activeStadiumTheme?.key,$('vfieldstyle').value,s[3],s[2],cv.width,cv.height,cameraLow.toFixed(4),VIEW_YARDS].join(':');
  if(key!==cacheKey){
   paintArcadeField();
   if(fieldCache.width!==cv.width||fieldCache.height!==cv.height){fieldCache.width=cv.width;fieldCache.height=cv.height;}
