@@ -17,7 +17,7 @@ function validateLeague(league){
  }
 }
 function validConfig(c){
- return c&&integer(c.seed,1,100000000)&&integer(c.rounds,1,31)&&integer(c.repetitions,1,16)&&integer(c.seasons,1,50)&&integer(c.startYear,1,10000)&&integer(c.budget,30,180)&&(c.defensiveLearning===undefined||typeof c.defensiveLearning==='boolean');
+ return c&&integer(c.seed,1,100000000)&&integer(c.rounds,1,31)&&integer(c.repetitions,1,16)&&integer(c.seasons,1,50)&&integer(c.startYear,1,10000)&&integer(c.budget,30,180)&&(c.defensiveLearning===undefined||typeof c.defensiveLearning==='boolean')&&(c.receiverCoordination===undefined||typeof c.receiverCoordination==='boolean');
 }
 function totalJobs(c){return c.rounds*c.repetitions*c.seasons*32;}
 function validate(checkpoint,pin){
@@ -45,7 +45,7 @@ function advance(source,worker,pin,checkpoint,limit=1){
  for(let n=0;n<limit;n++){
   const job=nextJob(next);if(!job)break;
   const club=next.league.clubs[job.def],context={year:job.year,week:job.week,team:job.def,opp:job.off,roster:club.roster,depth:club.depth,cpuLeague:next.league,quarter:1,seconds:900};
-  const input={...api.opponentPhysicsInput(context,job.spot,job.seed,job.budget,true),cpuOptionRoutes:true,...(next.config.defensiveLearning===true?{cpuDefensiveLearning:true}:{})},before=JSON.stringify(input),receipt=worker.simulateOpponentDrive(input);
+  const input={...api.opponentPhysicsInput(context,job.spot,job.seed,job.budget,true),cpuOptionRoutes:true,...(next.config.defensiveLearning===true?{cpuDefensiveLearning:true}:{}),...(next.config.receiverCoordination===true?{receiverCoordination:'shared-option-v1'}:{})},before=JSON.stringify(input),receipt=worker.simulateOpponentDrive(input);
   if(JSON.stringify(input)!==before||!api.validOpponentPhysics(receipt,input))throw Error('Rejected physical training receipt '+job.id);
   // Tighten attribution for the persistent path, including exact snap index and actual scheme.
   const unique=new Set(),snap=v=>{if(typeof v?.snapId!=='string'||!v.snapId.startsWith(job.seed+':'))return -1;const s=v.snapId.slice(String(job.seed).length+1),i=Number(s);return integer(i,0,receipt.snaps-1)&&String(i)===s?i:-1;};

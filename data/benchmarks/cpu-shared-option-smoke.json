@@ -1,0 +1,50 @@
+{
+  "sourceHead": "d1cf29b07b9d8dad0283be54ec4b97297c361a6e9331e9f43551231890d529a8",
+  "result": {
+    "checks": 125,
+    "baseline": {
+      "drives": 32,
+      "snaps": 99,
+      "points": 45,
+      "yards": 577,
+      "sacks": 0,
+      "picks": 2,
+      "optionObservations": 22,
+      "signals": 0,
+      "targets": 0
+    },
+    "shared": {
+      "drives": 32,
+      "snaps": 101,
+      "points": 45,
+      "yards": 591,
+      "sacks": 0,
+      "picks": 1,
+      "optionObservations": 54,
+      "signals": 76,
+      "targets": 1
+    },
+    "baselineReceiverMemory": {
+      "WR": {
+        "players": 20,
+        "observations": 20
+      },
+      "TE": {
+        "players": 2,
+        "observations": 2
+      }
+    },
+    "sharedReceiverMemory": {
+      "WR": {
+        "players": 43,
+        "observations": 43
+      },
+      "TE": {
+        "players": 11,
+        "observations": 11
+      }
+    },
+    "scope": "Synthetic same-schedule training smoke, both arms option-enabled; shared shallow stem with observed QB read preference, no default activation or calibrated efficacy claim",
+    "deploy": false
+  }
+}
