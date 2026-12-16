@@ -42,17 +42,23 @@
   line(-edge,0,edge,0,'#70c7ff',2);
   if(spot+need<100)line(-edge,need,edge,need,'#f5d573',2);
  }
- function paintPlayers(ctx,timeline,pose,motion,w,h,camera){
+ function paintPlayers(ctx,timeline,pose,motion,w,h,camera,locomotion=null){
   for(let i=0;i<timeline.entities.length;i++){
    const e=timeline.entities[i],j=i*2,p=project(pose[j],pose[j+1],w,h,camera);
    if(p.y<-20||p.y>h+20||p.x<-20||p.x>w+20)continue;
-   const vx=motion[j],vz=motion[j+1],speed=Math.hypot(vx,vz),next=project(pose[j]+vx*.08,pose[j+1]+vz*.08,w,h,camera);
-   const angle=speed>.15?Math.atan2(next.y-p.y,next.x-p.x):e.team==='offense'?-Math.PI/2:Math.PI/2;
+   const k=i*8,vx=locomotion?locomotion[k]:motion[j],vz=locomotion?locomotion[k+1]:motion[j+1],speed=locomotion?locomotion[k+2]:Math.hypot(vx,vz),next=project(pose[j]+vx*.08,pose[j+1]+vz*.08,w,h,camera);
+   const angle=locomotion||speed>.15?Math.atan2(next.y-p.y,next.x-p.x):e.team==='offense'?-Math.PI/2:Math.PI/2;
    const r=(e.id==='QB'?7.3:5.8)*p.scale,stretch=clamp(speed/10,0,1)*.23;
+   const plant=locomotion?locomotion[k+6]:0,stride=locomotion?locomotion[k+7]:0,phase=locomotion?locomotion[k+5]*2*Math.PI/2.2:0,swing=Math.sin(phase)*stride;
    ctx.fillStyle='#10251eaa';ctx.beginPath();ctx.ellipse(p.x+1,p.y+2,r*1.1,r*.72,0,0,Math.PI*2);ctx.fill();
    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
+   if(locomotion){
+    // Feet and arms are schematic gait cues, anchored to the physics position.
+    const spread=r*(.42+.19*plant);ctx.fillStyle=e.team==='offense'?'#829c99':'#963b49';
+    for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(-r*(.50+side*swing*.43),side*spread,r*.34,r*.22,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(r*side*swing*.38,side*r*.88,r*.28,r*.19,0,0,Math.PI*2);ctx.fill();}
+   }
    ctx.fillStyle=e.id==='QB'?'#ffd374':e.team==='offense'?'#f3f7f5':'#ed7175';
-   ctx.beginPath();ctx.ellipse(0,0,r*(1+stretch),r*.83,0,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.ellipse(0,0,r*(1+stretch)*(1-.18*plant),r*.83*(1+.10*plant),0,0,Math.PI*2);ctx.fill();
    ctx.fillStyle=e.team==='offense'?'#263b34':'#7f2630';ctx.beginPath();ctx.ellipse(r*.55,0,r*.35,r*.44,0,0,Math.PI*2);ctx.fill();ctx.restore();
   }
  }
