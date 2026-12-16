@@ -3459,7 +3459,7 @@ function readTag(label,x,y,r){
 }
 
 // Shared player proportions, independently animated from the deterministic world state.
-function playerRadius(a){return helmet?cl(12*a.k,.85,115):12.2*(.65+.35*Math.max(.78,a.k));}
+function playerRadius(a){return helmet?cl(17.5*a.k,.85,115):12.2*(.65+.35*Math.max(.78,a.k));}
 function defenderLabel(j,l,p,count){if(l)return '';let role=modeledRole(s[5],j,count);if(role)return role==='robber'?'S':role==='drop edge'?'DE':'LB';if(deepRole(s[5],j,count))return Math.abs(p.x)>17?'CB':'S';return Math.abs(p.x)>16?'CB':Math.abs(p.x)>8?'NB':'LB';}
 const spriteCache=new Map();
 function spriteBody(def,color,role,uniform=null,back=false){
@@ -3634,14 +3634,19 @@ function tacticalTagSpec(name,rank,pre,helmetView){
  let shown=name,label=rank?(pre?rank+' · '+shown:rank+' '+shown):shown;
  return {label,w:helmetView?Math.max(30,label.length*6.3+14):Math.max(23,label.length*6.0+9),h:helmetView?21:17};
 }
+function helmetReceiverVisible(tag,obstacles,width,height){
+ const x=tag.x,y=tag.y-tag.r*1.75;if(x<18||x>width-18||y<18||y>height-22)return false;
+ return !obstacles.some(o=>o.i!==tag.i&&o.depth<tag.depth-.4&&x>o.x+o.w*.16&&x<o.x+o.w*.84&&y>o.y+o.h*.07&&y<o.y+o.h*.92);
+}
 function drawReceiverTags(){
  const pre=phase==='pre'||phase==='motion'||phase==='film'&&teachStage>=0;
- for(let tag of placeReceiverTags(receiverTags,playerObstacles,W,H,pre)){
+ const tags=helmet?receiverTags.filter(tag=>helmetReceiverVisible(tag,playerObstacles,W,H)):receiverTags;
+ for(let tag of placeReceiverTags(tags,playerObstacles,W,H,pre)){
   let {box:b,color,label,selected,i}=tag,cx=b.x+b.w/2,cy=b.y+b.h/2;
   if(Math.hypot(cx-tag.x,cy-tag.y)>tag.r*2.9){g.beginPath();g.moveTo(tag.x,tag.y-tag.r*.7);g.lineTo(cx,cy);g.strokeStyle=color;g.lineWidth=1.1;g.stroke();}
   g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,b.h/2);g.fillStyle=color;g.fill();g.strokeStyle=selected?'#ffe3a0':'#ffffff66';g.lineWidth=selected?2:1.2;g.stroke();
   text(label,cx,cy,'#fff',helmet?(pre?11:10.5):9.5);
-  hits.push({x:cx,y:cy,i});
+  hits.push({x:cx,y:cy,i});if(helmet)hits.push({x:tag.x,y:tag.y-tag.r*1.75,i});
  }
 }
 // Neutral route-break landmarks are derived only from the called route, not defender positions.
@@ -3657,22 +3662,22 @@ function drawReadLandmarks(frame){
 function player(p,def,i=-1,l=false,isqb=false,defRole='',pose=null){
  let a=project(p),r=playerRadius(a),x=a.x,y=a.y,eligible=!def&&i>=0&&!isBlocker(i),selected=eligible&&i===pick,live=phase==='live'||phase==='choose',pre=phase==='pre'||phase==='motion'||phase==='film'&&teachStage>=0;
  if(helmet&&(!a.visible||helmetOffscreen(x,y,r,W,H)))return;
- if(x<-r||x>W+r||y<-r||y>H+r){if(helmet||!eligible||!live)return;x=cl(x,16,W-16);y=cl(y,helmet?150:22,H-8);}
+ if(!helmet&&(x<-r||x>W+r||y<-r||y>H+r)){if(!eligible||!live)return;x=cl(x,16,W-16);y=cl(y,helmet?150:22,H-8);}
  let color=eligible?receiverColors[i]:null,role=def?defRole:isqb?'QB':i>=0?(receiverDisplayName(i)==='Slot'?'SL':receiverDisplayName(i)):'';
  if(selected){circle(x,y+r*.15,r*1.48,null,'#ffe29a',2.0);circle(x,y+r*.15,r*1.75,null,'#ffe29a55',1.0);}
  let uniform=uniformVisual(def?gameBoard?.def:gameBoard?.off,def);if(helmet)footballSprite(x,y,r,def,color,role,pose,p,uniform);else tacticalSprite(x,y,r,def,color,role,pose,uniform,p);
- playerObstacles.push(helmet?{x:x-r*1.05,y:y-r*2.55,w:r*2.1,h:r*2.8}:{x:x-r*1.1,y:y-r*2.5,w:r*2.2,h:r*2.95});
+ playerObstacles.push(helmet?{x:x-r*1.05,y:y-r*2.55,w:r*2.1,h:r*2.8,depth:a.depth,i:eligible?i:-1}:{x:x-r*1.1,y:y-r*2.5,w:r*2.2,h:r*2.95});
  if(eligible&&(pre||live||phase==='film')){
   let n=helmet||eliteMode()&&phase!=='film'?0:frameReadRanks.indexOf(i)+1,name=receiverDisplayName(i),{label,w,h}=tacticalTagSpec(name,n,pre,helmet);
-  receiverTags.push({i,x,y,r,color,label,w,h,selected});
-  hits.push({x,y:y-r*1.2,i});
+  receiverTags.push({i,x,y,r,color,label,w,h,selected,depth:a.depth});
+  if(!helmet)hits.push({x,y:y-r*1.2,i});
  }
  if(isqb&&live)circle(x+4,y-5,2.4,'#a96338','#ffe5b3',.75);
 }
 // Flight effects consume the resolved trajectory only; they never influence a catch or defender.
 function screenBall(e,elapsed){
  let sample=visibleBall(e,elapsed),p=project(sample.p),height=Math.max(0,sample.height);
- return {x:p.x,y:p.y-(helmet?height*Math.min(24,p.k*18):height*5.1*p.k),groundY:p.y,k:p.k};
+ return {x:p.x,y:p.y-(helmet?height*28*p.k:height*5.1*p.k),groundY:p.y,k:p.k,...(helmet?{visible:p.visible}:{})};
 }
 const ballSpriteCache=new Map();
 function paintFootball(paint,r,spin,scale=1){
@@ -3694,11 +3699,12 @@ function flightVisualStyle(type){
 }
 function drawFlight(e,time){
  let paint=gpuFrameActive?gpuLayers.batch.ctx:g,elapsed=cl(time-e.release,0,Math.max(0,e.end-e.release)),now=screenBall(e,elapsed),prev=screenBall(e,Math.max(0,elapsed-.035)),style=flightVisualStyle(e.type),begin=Math.max(0,elapsed-style.trail),span=elapsed-begin;
- if(span>.001){for(let j=0;j<8;j++){let a=screenBall(e,begin+span*j/8),b=screenBall(e,begin+span*(j+1)/8),alpha=(j+1)/8*.44;paint.beginPath();paint.moveTo(a.x,a.y);paint.lineTo(b.x,b.y);paint.strokeStyle=gpuFrameActive?'#ffe5a4'+Math.round(alpha*255).toString(16).padStart(2,'0'):'rgba(255,229,164,'+alpha+')';paint.lineWidth=.7+(j+1)/8*style.width;paint.lineCap='round';paint.stroke();}}
+ if(span>.001){for(let j=0;j<8;j++){let a=screenBall(e,begin+span*j/8),b=screenBall(e,begin+span*(j+1)/8),alpha=(j+1)/8*.44;if(helmet&&(!a.visible||!b.visible))continue;paint.beginPath();paint.moveTo(a.x,a.y);paint.lineTo(b.x,b.y);paint.strokeStyle=gpuFrameActive?'#ffe5a4'+Math.round(alpha*255).toString(16).padStart(2,'0'):'rgba(255,229,164,'+alpha+')';paint.lineWidth=.7+(j+1)/8*style.width;paint.lineCap='round';paint.stroke();}}
  if(!helmet){paint.beginPath();paint.ellipse(now.x,now.groundY,4*now.k,2*now.k,0,0,Math.PI*2);paint.fillStyle='#12291c66';paint.fill();}
+ if(helmet&&!now.visible)return;
  let angle=Math.atan2(now.y-prev.y,now.x-prev.x);
  if(!helmet){paint.fillStyle='#fff2bc35';paint.beginPath();paint.arc(now.x,now.y,4.0*now.k,0,Math.PI*2);paint.fill();}
- drawFootball(now.x,now.y,cl(style.radius*now.k,3.1,5.2),angle,Math.sin(elapsed*45));
+ drawFootball(now.x,now.y,helmet?cl(4.4*now.k,.8,22):cl(style.radius*now.k,3.1,5.2),angle,Math.sin(elapsed*45));
 }
 function playFeedback(label,detail,tone='neutral'){
  let el=$('vplayevent');el.hidden=false;el.dataset.tone=tone;el.replaceChildren();
@@ -3767,7 +3773,7 @@ function drawFrame(){let changed=hudPhase!==phase,now=performance.now(),hudDue=c
  let pose=(key,j,p,seed,opponents)=>{let moving=animate&&(!preMoving||key==='cv'||key==='ru'),m=playerMotion(p,moving?prior[key]?.[j]:null,moving&&prevAt>olderAt?older[key]?.[j]:null,dt,olderDt,poseTime,seed,contactActive&&opponents?closestContact(p,opponents):null);Object.assign(m,eventPose(animationEvent,t,key,j,f0.cv.length));if(tackle&&tackle.key===key&&tackle.i===j){m.contact=tackle.carrier;m.engaged=true;m.tackle=Math.max(m.tackle,tackle.blend*.55);}if(preMoving){m.run=cl(m.pace/6.5,0,.60);m.cycle=poseTime*10+seed*.8;m.accel=0;m.turn=0;m.plant=0;m.preSnap=true;if(m.pace<.15){m.run=0;m.pace=0;}}return m;};
  let ps=f0.cv.map((p,j)=>({p,d:true,pose:pose('cv',j,p,j),role:defenderLabel(j,false,sim[0].cv[j]||p,f0.cv.length)})).concat(f0.ru.map((p,j)=>({p,d:true,l:true,pose:pose('ru',j,p,j+7,blockers)})),f0.ol.map((p,j)=>({p,l:true,pose:pose('ol',j,p,j+12,f0.ru)})),f0.rx.map((p,i)=>({p,i,pose:pose('rx',i,p,i+17,isBlocker(i)?f0.ru:null)})));
  // Preserve actual positions. Draw receivers last so their labels remain legible.
- if(gpuFrameActive)g=gpuLayers.overlayContext;drawReadLandmarks(f0);ps.sort((a,b)=>(helmet?helmetDepth(b.p,helmetViewCamera)-helmetDepth(a.p,helmetViewCamera):b.p.z-a.p.z)||Number(!!b.d)-Number(!!a.d)).forEach(a=>player(a.p,a.d,a.i??-1,a.l,false,a.role||'',a.pose));if(!helmet){let qbAnimate=animate&&phase!=='motion'&&!preMoving,qp=playerMotion(q,qbAnimate?visualQB(prevAt):null,qbAnimate&&prevAt>olderAt?visualQB(olderAt):null,dt,olderDt,poseTime,23);Object.assign(qp,eventPose(animationEvent,t,'qb',-1,f0.cv.length));if(tackle?.key==='qb'){qp.contact=tackle.carrier;qp.engaged=true;qp.tackle=tackle.blend*.55;}player(q,false,-1,false,true,'',qp);}drawStadiumAtmosphere();drawReceiverTags();if(phase==='film'&&teachStage>=0)drawTeachOverlay(f0);if(analysisArt.read)drawFilmRead();let f=benchView||analysisArt.coverage||analysisArt.read||phase==='film'&&teachStage>=0&&teachStage<3?null:['film','post','done'].includes(phase)?record:flight;if(f&&f.runFrames&&t>=f.catchAt){let p=project(f.result==='INTERCEPTION'||f.result==='HANDOFF'?sampleRunner(f,t):f.i<0?q:f0.rx[f.i]);drawFootball(p.x+4*p.k,p.y-4*p.k,cl(2.7*p.k,2.3,4),-.5);}else if(f&&f.i>=0&&t>=f.release){drawFlight(f,t);}if(gpuFrameActive&&!gpuLayers.batch.flush())throw Error('GPU sprite layer unavailable');if(helmet)drawHelmetVisor();if(phase==='film'&&teachStage<0&&filmAlt&&(benchView||Math.abs(t-(record.release??0))<.035)){line(filmAlt.from,filmAlt.target,'#ffd775',2.5,[5,3]);let a=project(filmAlt.target);circle(a.x,a.y,13,null,'#ffe18c',2);text(benchView?'PRE-SNAP BEST':'ALT',a.x,a.y-18,'#ffe18c',10);}if((phase==='live'||phase==='choose')&&!helmet){let qp=project(q),space=pocketSpace(t),room=cl((limit-t)/Math.max(.1,limit),0,1);g.save();circle(qp.x,qp.y,15.5,null,'#0d291f99',3);g.beginPath();g.arc(qp.x,qp.y,15.5,-Math.PI/2,-Math.PI/2+2*Math.PI*room);g.strokeStyle=focusPlay()?'#ffffffd9':space<2?'#ff806b':space<3.5?'#f6cb69':'#b9e1a4';g.lineWidth=focusPlay()?2.2:3.5;g.lineCap='round';g.stroke();g.restore();}if(hudDue){let shown=phase==='pre'||phase==='motion'?0:phase==='choose'?release:phase==='scramble'?flight.catchAt:Math.min(t,(phase==='film'||phase==='post'?record:flight)?.release??limit),space=pocketSpace(shown),room=cl((space-CONTACT)/6,0,1);$('vclock').textContent=phase==='pre'&&eliteMode()?Math.ceil(eliteClock(now,eliteState).seconds)+'s':shown.toFixed(1);if(phase==='pre'&&eliteMode())$('vconcept').textContent=elitePreviewStage(now,eliteState)==='full'?s[0]:elitePreviewStage(now,eliteState)==='stem'?'STEMS ONLY':'HIDDEN';$('vclock').style.color=phase==='choose'?'#ffdb80':space<2?'#ff9e8d':'#e9c675';$('vbar').style.width=100*room+'%';$('vbar').style.background=space<2?'#e36d60':space<3.5?'#e6b95f':'#a8c17c';$('vtag').textContent=(helmet?'HELMET':'ALL-22')+' / '+(phase==='choose'?'READ LOCKED':phase==='film'?(benchView?'BENCHMARK':'REPLAY'):phase==='motion'?'PRE-SNAP MOTION':phase==='yac'?'RUN AFTER CATCH':phase==='scramble'?'QB SCRAMBLE':phase.toUpperCase());}}
+ if(gpuFrameActive)g=gpuLayers.overlayContext;drawReadLandmarks(f0);ps.sort((a,b)=>(helmet?helmetDepth(b.p,helmetViewCamera)-helmetDepth(a.p,helmetViewCamera):b.p.z-a.p.z)||Number(!!b.d)-Number(!!a.d)).forEach(a=>player(a.p,a.d,a.i??-1,a.l,false,a.role||'',a.pose));if(!helmet){let qbAnimate=animate&&phase!=='motion'&&!preMoving,qp=playerMotion(q,qbAnimate?visualQB(prevAt):null,qbAnimate&&prevAt>olderAt?visualQB(olderAt):null,dt,olderDt,poseTime,23);Object.assign(qp,eventPose(animationEvent,t,'qb',-1,f0.cv.length));if(tackle?.key==='qb'){qp.contact=tackle.carrier;qp.engaged=true;qp.tackle=tackle.blend*.55;}player(q,false,-1,false,true,'',qp);}drawStadiumAtmosphere();drawReceiverTags();if(phase==='film'&&teachStage>=0)drawTeachOverlay(f0);if(analysisArt.read)drawFilmRead();let f=benchView||analysisArt.coverage||analysisArt.read||phase==='film'&&teachStage>=0&&teachStage<3?null:['film','post','done'].includes(phase)?record:flight;if(f&&f.runFrames&&t>=f.catchAt){let p=project(f.result==='INTERCEPTION'||f.result==='HANDOFF'?sampleRunner(f,t):f.i<0?q:f0.rx[f.i]);if(!helmet||p.visible)drawFootball(p.x+4*p.k,p.y-4*p.k,helmet?cl(4.4*p.k,.8,22):cl(2.7*p.k,2.3,4),-.5);}else if(f&&f.i>=0&&t>=f.release){drawFlight(f,t);}if(gpuFrameActive&&!gpuLayers.batch.flush())throw Error('GPU sprite layer unavailable');if(helmet)drawHelmetVisor();if(phase==='film'&&teachStage<0&&filmAlt&&(benchView||Math.abs(t-(record.release??0))<.035)){line(filmAlt.from,filmAlt.target,'#ffd775',2.5,[5,3]);let a=project(filmAlt.target);circle(a.x,a.y,13,null,'#ffe18c',2);text(benchView?'PRE-SNAP BEST':'ALT',a.x,a.y-18,'#ffe18c',10);}if((phase==='live'||phase==='choose')&&!helmet){let qp=project(q),space=pocketSpace(t),room=cl((limit-t)/Math.max(.1,limit),0,1);g.save();circle(qp.x,qp.y,15.5,null,'#0d291f99',3);g.beginPath();g.arc(qp.x,qp.y,15.5,-Math.PI/2,-Math.PI/2+2*Math.PI*room);g.strokeStyle=focusPlay()?'#ffffffd9':space<2?'#ff806b':space<3.5?'#f6cb69':'#b9e1a4';g.lineWidth=focusPlay()?2.2:3.5;g.lineCap='round';g.stroke();g.restore();}if(hudDue){let shown=phase==='pre'||phase==='motion'?0:phase==='choose'?release:phase==='scramble'?flight.catchAt:Math.min(t,(phase==='film'||phase==='post'?record:flight)?.release??limit),space=pocketSpace(shown),room=cl((space-CONTACT)/6,0,1);$('vclock').textContent=phase==='pre'&&eliteMode()?Math.ceil(eliteClock(now,eliteState).seconds)+'s':shown.toFixed(1);if(phase==='pre'&&eliteMode())$('vconcept').textContent=elitePreviewStage(now,eliteState)==='full'?s[0]:elitePreviewStage(now,eliteState)==='stem'?'STEMS ONLY':'HIDDEN';$('vclock').style.color=phase==='choose'?'#ffdb80':space<2?'#ff9e8d':'#e9c675';$('vbar').style.width=100*room+'%';$('vbar').style.background=space<2?'#e36d60':space<3.5?'#e6b95f':'#a8c17c';$('vtag').textContent=(helmet?'HELMET':'ALL-22')+' / '+(phase==='choose'?'READ LOCKED':phase==='film'?(benchView?'BENCHMARK':'REPLAY'):phase==='motion'?'PRE-SNAP MOTION':phase==='yac'?'RUN AFTER CATCH':phase==='scramble'?'QB SCRAMBLE':phase.toUpperCase());}}
 
 let controlVisibilityRAF=0,viewportVisibilityRAF=0;
 function controlScrollDelta(bottom,visibleTop,visibleHeight,clearance){return Math.max(0,Math.ceil(bottom-(visibleTop+visibleHeight-clearance)))}
@@ -3902,6 +3908,7 @@ function choose(i){
  if(physicsPending||phase!=='live'||pendingRunMesh||!Number.isInteger(i)||i<0||i>=ids.length||isBlocker(i))return;
  // Lock to the last rendered frame, not an unseen fractional step.
  if(pocketClosed())return closePocket();
+ if(helmet&&!hits.some(h=>h.i===i)){msg('Turn your helmet toward a visible receiver.');return;}
  if(!availableReceiver(i,t)){msg('Receiver has not released yet. Read another receiver or wait for the outlet.');return;}
  if(directThrowMode()){pick=i;refreshReceiverSelection();msg('Target: '+safeHistory(receiverDisplayName(i))+' · choose a throw now.');draw();return;}
  cancelAnimationFrame(raf);window.PGPerf?.pause();phase='choose';pick=i;release=t;root.dataset.phase='choose';targets(false);adjustButtons([]);
