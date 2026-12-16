@@ -2131,7 +2131,7 @@ function leagueHubHTML(c){
 function oppPoints(c){return opponentThrough(c,4)}
 function saveCamp(){if(camp){campaigns[camp.kind]=camp;persist(CAMPKEY,campaigns)}}
 function recordStats(st,e){let add=(k,v=1)=>{st[k]=(st[k]||0)+v;};add('advancedSnaps');let kick=['PUNT','FIELD GOAL'].includes(e.result),rush=['SCRAMBLE','QB RUN','HANDOFF'].includes(e.result),td=!kick&&['COMPLETE','SCRAMBLE','QB RUN','HANDOFF'].includes(e.result)&&e.gain>=goal();if(!kick){let down=s[1],converted=e.gain>=s[2]&&e.result!=='INTERCEPTION';if(down==='3rd'){add('thirdAttempts');if(converted)add('thirdConversions');}if(down==='4th'){add('fourthAttempts');if(converted)add('fourthConversions');}if(s[3]>=80){add('redZoneSnaps');if(td)add('redZoneTD');}}if(e.result==='SACK')add('sackYards',Math.max(0,-e.gain));if(rush){if(e.gain>=20)add('explosiveRushes');if(e.gain<0)add('negativeRushes');}if(e.result==='COMPLETE'){if(e.gain>=20)add('explosivePasses');if(Number.isFinite(e.yac)&&Number.isFinite(e.catchGain)){add('yacCount');add('yacSum',e.yac);add('catchYards',e.catchGain);}}st.snaps++;st.classifiedSnaps=(st.classifiedSnaps||0)+1;if(['PUNT','FIELD GOAL'].includes(e.result))st.kicks=(st.kicks||0)+1;else st.scrimmageSnaps=(st.scrimmageSnaps||0)+1;if(e.epa){st.epaCount=(st.epaCount||0)+1;st.epaSum=(st.epaSum||0)+e.epa.value;st.epaEmpirical=(st.epaEmpirical||0)+Number(e.epa.method==='historical');}if(e.benchmark){st.benchmarkCount=(st.benchmarkCount||0)+1;st.benchmarkNear=(st.benchmarkNear||0)+Number(Number.isFinite(e.decisionValue)?e.decisionValue>=e.benchmark.best.decisionValue-.15:e.score>=e.benchmark.best.score-5);st.benchmarkGap=(st.benchmarkGap||0)+e.benchmark.best.score-e.score;}st.points+=e.score;st.first+=Number(e.gain>=s[2]);st.extensions+=Number(extended);st.eyes+=Number(eyes.length>0);st.adjustments+=Number(protectionChanged||motionLog.length>0||aud>0||Object.keys(hot).length>0);if(e.result==='SACK')st.sacks++;if(e.result==='SCRAMBLE'||e.result==='QB RUN'||e.result==='HANDOFF'){let kind=e.result==='SCRAMBLE'?'scramble':e.result==='QB RUN'?'designedQB':'handoff';st.rushAtt++;st.rushYds+=e.gain;st.rushTD+=Number(e.gain>=goal());st[kind+'Att']=(st[kind+'Att']||0)+1;st[kind+'Yds']=(st[kind+'Yds']||0)+e.gain;st[kind+'TD']=(st[kind+'TD']||0)+Number(e.gain>=goal());}if(e.result==='THROW AWAY')st.away++;if(['COMPLETE','INCOMPLETE','INTERCEPTION','THROW AWAY'].includes(e.result))st.attempts++;if(e.result==='COMPLETE'){st.completions++;st.passYds+=e.gain;st.td+=Number(e.gain>=goal())}if(e.result==='INTERCEPTION')st.picks++;if(e.i>=0&&['COMPLETE','INCOMPLETE','INTERCEPTION'].includes(e.result)){st.readCount++;st.releaseSum+=e.release;st.depthSum+=(e.intendedTarget||e.target).z;st.tight+=Number((e.styleSeparation??e.sep)<=1);st.deep+=Number((e.intendedTarget||e.target).z>=20);st.quick+=Number(e.release<=2.5);st[e.type]++;st.readPts+=e.read;st.timingPts+=e.timing;st.passPts+=e.pass;st.eyePts+=e.eyeScore;st.situationPts+=e.chains;st.optimal+=Number(!e.best||footballReadValue(e)>=footballReadValue(e.best)-.15);}}
-function adjustedRouteLabel(i,at){if(!extended||side===0||at<ex+.24)return routeName(i);let roles=scrambleRoles(frameAt(ex).rx,ids.map((_,j)=>j).filter(j=>!isBlocker(j)),side);return roles[i]?'scramble '+roles[i]:routeName(i);}
+function adjustedRouteLabel(i,at){if(!extended||side===0||at<ex+(scenarioInfo?.playerRollout===true?scrambleBreakDelay(i):.24))return routeName(i);let origin=scenarioInfo?.playerRollout===true?sim[Math.floor(ex/DT)].rx:frameAt(ex).rx,roles=scrambleRoles(origin,ids.map((_,j)=>j).filter(j=>!isBlocker(j)),side,scenarioInfo?.playerRollout===true);return roles[i]?'scramble '+roles[i]:routeName(i);}
 function captureSnapReview(e){
  let pass=a=>a&&a.i>=0?{i:a.i,name:receiverDisplayName(a.i),route:adjustedRouteLabel(a.i,a.release),type:a.type,release:a.release,prob:a.prob,risk:a.risk,sep:a.sep,score:a.score,from:a.from?{...a.from}:null,target:a.target?{...a.target}:null}:null;
  let best=pass(e.best),ref=pass(e.benchmark?.best),actual=pass(e);
@@ -2497,7 +2497,7 @@ function requestOpponentPhysics(e,done){
  phase='opponent';actions([]);msg('<b>Opponent possession</b> · simulating the drive.');
  let worker=null,timer=null,settled=false;
  const finish=result=>{if(settled)return;settled=true;clearTimeout(timer);worker?.terminate();if(camp!==original||record!==e||phase!=='opponent')return;phase='post';if(validOpponentPhysics(result,input))e.opponentResolver=(c,spot,key,available)=>{if(spot===input.spot&&key===input.seed&&available===input.available&&c.quarter===input.quarter&&c.seconds===input.seconds)return result;e.opponentPhysicsFallback=true;return opponentPossession(c,spot,key,available);};else e.opponentPhysicsFallback=true;try{done();}catch(err){recoverGameplay(err);}};
- try{worker=new Worker('./engine/simulation-worker.js?v=689');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input,job:{kind:'opponent-drive'}});}catch{finish(null);}
+ try{worker=new Worker('./engine/simulation-worker.js?v=690');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input,job:{kind:'opponent-drive'}});}catch{finish(null);}
  return true;
 }
 // Actual resolved flight opportunities only; preserve the denominator and expected odds.
@@ -2571,7 +2571,7 @@ function requestCPUWeeklyTraining(c,done){
  phase='opponent';actions([]);msg('<b>League training</b> · evaluating one CPU possession.');
  let worker=null,timer=null,settled=false;
  const finish=receipt=>{if(settled)return;settled=true;clearTimeout(timer);worker?.terminate();if(camp!==c||phase!=='opponent')return;phase='done';try{if(receipt&&commitCPUWeeklyTraining(c,plan,receipt))saveCamp();}catch(err){console.warn('Weekly training skipped',err);}done();};
- try{worker=new Worker('./engine/simulation-worker.js?v=689');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input:plan.input,job:{kind:'opponent-drive'}});}catch{finish(null);}
+ try{worker=new Worker('./engine/simulation-worker.js?v=690');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input:plan.input,job:{kind:'opponent-drive'}});}catch{finish(null);}
  return true;
 }
 function advanceCampaign(){if(!camp?.pending||phase==='opponent')return;if(!requestCPUWeeklyTraining(camp,advanceCampaignCore))advanceCampaignCore();}
@@ -2677,7 +2677,7 @@ let trajectoryWorker=null,trajectorySerial=0,trajectoryPending=new Map();
 function requestTrajectory(input,accept,fail=()=>{},job=null){
  if(typeof Worker==='undefined')return false;
  try{
-  if(!trajectoryWorker){trajectoryWorker=new Worker('./engine/simulation-worker.js?v=689');trajectoryWorker.onmessage=e=>{let m=e.data||{},pending=trajectoryPending.get(m.id);if(!pending)return;trajectoryPending.delete(m.id);if(m.ok)pending.accept(m.result,m.computeMs);else pending.fail();};trajectoryWorker.onerror=()=>{let requests=[...trajectoryPending.values()];trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;for(const p of requests)p.fail();};}
+  if(!trajectoryWorker){trajectoryWorker=new Worker('./engine/simulation-worker.js?v=690');trajectoryWorker.onmessage=e=>{let m=e.data||{},pending=trajectoryPending.get(m.id);if(!pending)return;trajectoryPending.delete(m.id);if(m.ok)pending.accept(m.result,m.computeMs);else pending.fail();};trajectoryWorker.onerror=()=>{let requests=[...trajectoryPending.values()];trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;for(const p of requests)p.fail();};}
   let id=++trajectorySerial;trajectoryPending.clear();trajectoryPending.set(id,{accept,fail});trajectoryWorker.postMessage({id,input,job},job?[job.timeline.frames.buffer]:[]);return true;
  }catch{trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;return false;}
 }
@@ -2923,7 +2923,7 @@ function routeStep(p,i,time,q){
  let a=plan(i),j=Math.min(p.wp,a.length-1),w=a[j],target=P(w[0]*mir,w[1]),max=RECEIVERS[i][5]*(.95+.10*noise(1091+i*29)),acc=(14+RECEIVERS[i][1])*(.92+.16*noise(1093+i*31));
  let modeledCompetitive=difficulty>1.05&&!scenarioInfo?.tracking,skill=RECEIVERS[i][1];if(!scenarioInfo?.tracking)acc*=snapAcceleration(time,i===4?.55:.42,i===4?.30:.38);
  if(modeledCompetitive&&time<.55&&i!==4&&man()&&defenseVariant(scenarioInfo).name==='PRESS / INSIDE'){let initial=sim[0],factor=pressReleaseFactor(time,initial.rx[i],initial.cv[i],skill);max*=factor;acc*=factor;}
- if(extended&&side!==0&&time>=ex+.24+(i%3)*.045){target=scrambleTarget(p,i,time);if(dist(p,target)<.25&&Math.hypot(p.vx,p.vz)<.65){p.vx=0;p.vz=0;return;}move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;}
+ if(extended&&side!==0&&(scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking?time>=ex+.16&&(time>=ex+.33||time>=ex+scrambleBreakDelay(i)):time>=ex+.24+(i%3)*.045)){target=scrambleTarget(p,i,time);if(dist(p,target)<.25&&Math.hypot(p.vx,p.vz)<.65){p.vx=0;p.vz=0;return;}move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;}
  // Route stems are followed until the break point; advance on crossing its plane as well as proximity.
  if(hot[i]==='OPTION'&&j>=a.length-1&&!scenarioInfo?.tracking){
   if(!p.optionTarget){
@@ -2961,13 +2961,13 @@ function baseQB(time){
  let origin=track?bdbPoint(track,0,0):P(0,-5);if(typeof calledRun!=='undefined'&&calledRun?.sneak)return P(0,-.9);let fake=['fake','rpo'].includes(passStyle);
  return P(origin.x+(fake?Math.sin(Math.PI*cl(time/.52,0,1))*.65:0),origin.z-(passStyle==='rpo'?1.1:2.1)*(1-Math.exp(-Math.max(0,time-(fake?.32:0))*3)));
 }
-function rolloutDistance(u,top){let acc=19,max=top*.94,run=max/acc;return Math.min(15,u<run?.5*acc*u*u:max*(u-run)+.5*acc*run*run);}
+function rolloutDistance(u,top,player=false){let acc=player?24:19,max=top*.94,run=max/acc;return Math.min(15,u<run?.5*acc*u*u:max*(u-run)+.5*acc*run*run);}
 function qpos(time){
  if(!extended||time<=ex)return baseQB(time);
  let base=baseQB(ex),u=time-ex,top=PROFILES[selectedQB][6];
  if(side===0)return P(base.x,Math.min(-.75,base.z+Math.min(3.2,.5*9*u*u,top*.62*u)));
  // Arc behind the tackle, gain width first, then climb toward the line with eyes downfield.
- let lateral=rolloutDistance(u,top),retreat=.95*Math.sin(Math.PI*cl(u/.95,0,1)),climb=Math.min(4.0,.5*7*Math.max(0,u-.65)**2);
+ let player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,lateral=rolloutDistance(u,top,player),retreat=(player?.78:.95)*Math.sin(Math.PI*cl(u/.95,0,1)),climb=Math.min(4.0,.5*7*Math.max(0,u-(player?.55:.65))**2);
  return P(cl(base.x+side*lateral,-24,24),Math.min(-.85,base.z-retreat+climb));
 }
 // Read only the current and previous frames. Automatic Extend always rolls left or right.
@@ -2975,7 +2975,7 @@ function pocketEscapeDirection(q,frame,rollOnly=false,previous=null){
  let candidates=(rollOnly?[-1,1]:[0,-1,1]).map(dir=>{
  let score=Infinity;
  for(let u of [.25,.50,.85,1.2]){
-  let lateral=dir*rolloutDistance(u,PROFILES[selectedQB][6]),z=dir?q.z-.95*Math.sin(Math.PI*cl(u/.95,0,1))+Math.min(4,.5*7*Math.max(0,u-.65)**2):Math.min(-.85,q.z+Math.min(3.2,.5*9*u*u));
+  let player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,lateral=dir*rolloutDistance(u,PROFILES[selectedQB][6],player),z=dir?q.z-(player?.78:.95)*Math.sin(Math.PI*cl(u/.95,0,1))+Math.min(4,.5*7*Math.max(0,u-(player?.55:.65))**2):Math.min(-.85,q.z+Math.min(3.2,.5*9*u*u));
   let at=P(cl(q.x+lateral,-24,24),Math.min(-.85,z));
   for(let [i,d] of frame.ru.entries()){
    let old=previous?.ru[i],vx=old?cl((d.x-old.x)/.12,-8,8):0,vz=old?cl((d.z-old.z)/.12,-8,8):0;
@@ -2986,15 +2986,26 @@ function pocketEscapeDirection(q,frame,rollOnly=false,previous=null){
  return {dir,score:score+(dir===0?.25:0)-Math.max(0,Math.abs(q.x+dir*12)-21)};
  });return candidates.sort((a,b)=>b.score-a.score)[0].dir;
 }
-function scrambleRoles(initial,eligible,rollSide){
+function scrambleRoles(initial,eligible,rollSide,player=false){
  // One short outlet, one deep receiver, a comeback, and staggered crossing lanes.
  let order=eligible.slice().sort((a,b)=>initial[a].z-initial[b].z||a-b),roles={};
  if(!order.length)return roles;
- let outlet=order.includes(4)?4:order[0];roles[outlet]='outlet';order=order.filter(i=>i!==outlet);
+ // Offer the QB a nearby, reachable outlet instead of dragging the back across the formation.
+ let outlet=player?order.slice().sort((i,j)=>{
+  const cost=p=>Math.hypot((p.x-rollSide*8)*.9,(p.z-3.5)*1.15);
+  return cost(initial[i])-cost(initial[j])||i-j;
+ })[0]:order.includes(4)?4:order[0];roles[outlet]='outlet';order=order.filter(i=>i!==outlet);
  if(order.length)roles[order.pop()]='deep';
  if(order.length>1){let comeback=order.slice().sort((a,b)=>Math.abs(initial[a].x-rollSide*20)-Math.abs(initial[b].x-rollSide*20)||initial[b].z-initial[a].z)[0];roles[comeback]='comeback';order=order.filter(i=>i!==comeback);}
  for(let [k,i] of order.entries())roles[i]=k===0?'cross':'backside';
  return roles;
+}
+function scrambleBreakDelay(i){
+ const player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking;
+ if(!player)return .24+(i%3)*.045;
+ const initial=sim[Math.min(sim.length-1,Math.floor(ex/DT))].rx;
+ const roles=scrambleRoles(initial,ids.map((_,j)=>j).filter(j=>!isBlocker(j)),side,true);
+ return roles[i]==='outlet'?.16:.24+(i%3)*.045;
 }
 function scrambleAnchor(role,rollSide,depth){
  let end=depth+6,scale=Math.min(1,end/30),z=v=>cl(v*scale,1.2,end-.7);
@@ -3005,10 +3016,10 @@ function positionalActionBias(profile,context,fromX,toX){
  return Number.isFinite(v)?cl(v,-.45,.45):0;
 }
 function scrambleTarget(p,i,time){
- let origin=sim[Math.min(sim.length-1,Math.floor(ex/DT))],eligible=ids.map((_,j)=>j).filter(j=>!isBlocker(j)),roles=scrambleRoles(origin.rx,eligible,side),role=roles[i]||'cross';
+ let origin=sim[Math.min(sim.length-1,Math.floor(ex/DT))],eligible=ids.map((_,j)=>j).filter(j=>!isBlocker(j)),player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,roles=scrambleRoles(origin.rx,eligible,side,player),role=roles[i]||'cross';
  // Receivers recognize the rollout after a short delay and re-evaluate spaced windows at intervals.
  if(p.drill&&time<p.drill.until)return p.drill.target;
- let readLag=scenarioInfo?.hybridReceiverReads?cl(.20-(cl(RECEIVERS[i][8]??75,55,99)-75)*.004,.10,.30):.20,delayed=sim[Math.max(0,Math.floor((time-readLag)/DT))],policyContext='scramble'+(Math.min(...delayed.cv.concat(delayed.ru).map(d=>dist(d,p)))<3.5?'-congested':'-open'),anchor=scrambleAnchor(role,side,goal()),best=null;let start=origin.rx[i],q=qpos(Math.max(ex,time-readLag));if(role==='deep')anchor.z=cl(Math.max(anchor.z,start.z+6),1,goal()+5.5);if(role==='comeback')anchor.z=cl(Math.min(anchor.z,Math.max(5,start.z-3)),1,goal()+5.5);if(role==='outlet')anchor.x=cl(q.x+side*7,-23,23);
+ let readLag=scenarioInfo?.hybridReceiverReads?cl(.20-(cl(RECEIVERS[i][8]??75,55,99)-75)*.004,.10,.30):.20,delayed=sim[Math.max(0,Math.floor((time-readLag)/DT))],policyContext='scramble'+(Math.min(...delayed.cv.concat(delayed.ru).map(d=>dist(d,p)))<3.5?'-congested':'-open'),anchor=scrambleAnchor(role,side,goal()),best=null;let start=origin.rx[i],q=qpos(Math.max(ex,time-readLag));if(role==='deep')anchor.z=cl(Math.max(anchor.z,start.z+6),1,goal()+5.5);if(role==='comeback')anchor.z=cl(Math.min(anchor.z,Math.max(5,start.z-3)),1,goal()+5.5);if(role==='outlet'){anchor.x=cl(q.x+side*7,-23,23);if(player)anchor.z=cl(start.z,2,Math.min(6,goal()+3));}
  for(let dx of [-3,0,3])for(let dz of [-2,0,2]){
   let target=P(cl(anchor.x+dx,-24.5,24.5),cl(anchor.z+dz,1,goal()+5.5));
   let clearance=Math.min(...delayed.cv.map(d=>dist(d,target)),...delayed.ru.map(d=>dist(d,target)+1));
@@ -4139,7 +4150,7 @@ function releaseSelected(type){
  cancelAnimationFrame(raf);release=t;phase='choose';throwBall(type);
 }
 function liveControls(){
- targets(true);if(directThrowMode()){adjustButtons(['bullet','touch','lob'].map(type=>[type.toUpperCase(),()=>releaseSelected(type)]));for(let b of $('vadjust').children)b.dataset.trajectory=b.textContent.toLowerCase();actions([['EXTEND PLAY',()=>extend(null)],['SCRAMBLE',run],['THROW AWAY',away]]);$('vactions').children[0].disabled=extended;refreshReceiverSelection();return;}if(focusPlay()){adjustButtons([]);actions([[extended?'EXTENDED':'EXTEND PLAY',()=>extend(null)],['SCRAMBLE',run],...(passStyle==='rpo'?[['HAND OFF',handoff,true]]:[])]);let [extendButton,runButton,handoffButton]=$('vactions').children;extendButton.dataset.focusExtend='true';extendButton.disabled=extended;extendButton.setAttribute('aria-label',extended?'Play extension used':'Extend play: find a safe escape lane');runButton.dataset.focusRun='true';runButton.setAttribute('aria-label','Scramble: quarterback run');if(handoffButton)handoffButton.dataset.focusHandoff='true';$('vtargetlabel').textContent='TAP A RECEIVER';$('vphaselabel').textContent=extended&&side!==0?'Scramble drill':'Find your receiver';return;}let choices=directThrowMode()?['bullet','touch','lob'].map(type=>[type.toUpperCase(),()=>releaseSelected(type)]):[];
+ targets(true);if(directThrowMode()){adjustButtons(['bullet','touch','lob'].map(type=>[type.toUpperCase(),()=>releaseSelected(type)]));for(let b of $('vadjust').children)b.dataset.trajectory=b.textContent.toLowerCase();actions([['EXTEND PLAY',()=>extend(null)],['SCRAMBLE',run],['THROW AWAY',away]]);$('vactions').children[0].disabled=extended;refreshReceiverSelection();return;}if(focusPlay()){adjustButtons([]);actions([[extended?(side<0?'ROLLING LEFT':side>0?'ROLLING RIGHT':'POCKET CLIMB'):'EXTEND PLAY',()=>extend(null)],['SCRAMBLE',run],...(passStyle==='rpo'?[['HAND OFF',handoff,true]]:[])]);let [extendButton,runButton,handoffButton]=$('vactions').children;extendButton.dataset.focusExtend='true';extendButton.disabled=extended;extendButton.setAttribute('aria-label',extended?(side<0?'Rolling left':side>0?'Rolling right':'Stepping up in the pocket'):'Extend play: roll out of the pocket');runButton.dataset.focusRun='true';runButton.setAttribute('aria-label','Scramble: quarterback run');if(handoffButton)handoffButton.dataset.focusHandoff='true';$('vtargetlabel').textContent='TAP A RECEIVER';$('vphaselabel').textContent=extended&&side!==0?'Scramble drill':'Find your receiver';return;}let choices=directThrowMode()?['bullet','touch','lob'].map(type=>[type.toUpperCase(),()=>releaseSelected(type)]):[];
  if($('veyes').value==='on')choices.push(['LOOK LEFT',()=>look(-1)],['LOOK RIGHT',()=>look(1)]);
  adjustButtons(choices);
  let movement=[['← SLIDE',()=>extend(-1)],['↑ CLIMB',()=>extend(0)],['SLIDE →',()=>extend(1)]];
@@ -4154,7 +4165,9 @@ function look(dir){if(physicsPending||phase!=='live')return;if(pocketClosed())re
 function snap(){if(phase!=='pre'||eliteMode()&&eliteState.start===null)return;if(protection.extra>=1&&!canProtect(4)||protection.extra>=2&&!canProtect(2)){msg('Protection requires RB / TE near the formation. Adjust protection or alignment.');return}if(motionLog.length&&!settledLegal(s[6].map(a=>a[0]))){msg('Formation must be set with two eligible ends before the snap.');return;}window.PGPerf?.markSnap(performance.now());settlePreShift();$('vgamesettings').open=false;lockedBenchmark=null;benchmarkSnapshot={sim,limit,contactTime,eyes:eyes.slice(),extended,ex,side};startReferenceRequest();if(pendingHistoricalKey)usedScripts.add(pendingHistoricalKey);snapLiveRate=1;phase='live';$('vscouting').hidden=true;$('vseason').disabled=true;document.querySelectorAll('#pg5 .setup select').forEach(x=>x.disabled=true);pick=-1;clearPlayFeedback();unlockArcadeAudio();arcadeCue('snap');msg(eliteMode()?'Select your receiver, then the throw type. The rush keeps coming.':'Read the coverage. Tap a receiver to freeze the play, then choose your throw.');liveControls();t=0;resetPlaybackClock();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);}function sync(){t=advancePlayback(performance.now());}
 function extend(dir){
  if(physicsPending||phase!=='live'||pendingRunMesh||extended||![-1,0,1,null].includes(dir))return;
- if(pocketClosed())return closePocket();if(dir===null)dir=pocketEscapeDirection(qb(t),frameAt(t),true,frameAt(Math.max(0,t-.12)));
+ if(pocketClosed())return closePocket();
+ if(dir!==0&&!scenarioInfo?.tracking&&!calledRun&&passStyle==='standard')scenarioInfo={...scenarioInfo,playerRollout:true};
+ if(dir===null)dir=pocketEscapeDirection(qb(t),frameAt(t),true,frameAt(Math.max(0,t-.12)));
  extended=true;ex=t;side=dir;
  rebuildLive(ex,()=>{msg(dir===0?'<b>Step up.</b> Stay behind the line and keep reading.':('<b>Roll '+(dir<0?'left':'right')+'.</b> Receivers are breaking off routes to find space.'));
  liveControls();});
@@ -4206,7 +4219,7 @@ function startReferenceRequest(){
  cancelReferenceRequest();if(calledRun||!benchmarkSnapshot||typeof Worker==='undefined')return;
  const snapshot=benchmarkSnapshot,request={snapshot,worker:null,ready:false,result:null,computeMs:0};
  try{
-  const worker=request.worker=new Worker('./engine/simulation-worker.js?v=689');referenceRequest=request;
+  const worker=request.worker=new Worker('./engine/simulation-worker.js?v=690');referenceRequest=request;
   worker.onmessage=event=>{if(referenceRequest!==request||benchmarkSnapshot!==snapshot)return;let m=event.data||{};worker.terminate();request.worker=null;if(m.id===1&&m.ok&&validReferenceResult(m.result,snapshot.limit)){request.ready=true;request.result=m.result;request.computeMs=m.computeMs;}};
   worker.onerror=()=>{worker.terminate();if(referenceRequest===request)referenceRequest=null;};
   const input={...simulationInput(),reviewEP:snapEPTable?[...snapEPTable]:null,reviewClock:gameBoard?{...gameBoard}:null,reviewClockPolicy:clockPolicy},timeline=packLiveTimeline();

@@ -175,7 +175,7 @@ function routeStep(p,i,time,q){
  let a=plan(i),j=Math.min(p.wp,a.length-1),w=a[j],target=P(w[0]*mir,w[1]),max=RECEIVERS[i][5]*(.95+.10*noise(1091+i*29)),acc=(14+RECEIVERS[i][1])*(.92+.16*noise(1093+i*31));
  let modeledCompetitive=difficulty>1.05&&!scenarioInfo?.tracking,skill=RECEIVERS[i][1];if(!scenarioInfo?.tracking)acc*=snapAcceleration(time,i===4?.55:.42,i===4?.30:.38);
  if(modeledCompetitive&&time<.55&&i!==4&&man()&&defenseVariant(scenarioInfo).name==='PRESS / INSIDE'){let initial=sim[0],factor=pressReleaseFactor(time,initial.rx[i],initial.cv[i],skill);max*=factor;acc*=factor;}
- if(extended&&side!==0&&time>=ex+.24+(i%3)*.045){target=scrambleTarget(p,i,time);if(dist(p,target)<.25&&Math.hypot(p.vx,p.vz)<.65){p.vx=0;p.vz=0;return;}move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;}
+ if(extended&&side!==0&&(scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking?time>=ex+.16&&(time>=ex+.33||time>=ex+scrambleBreakDelay(i)):time>=ex+.24+(i%3)*.045)){target=scrambleTarget(p,i,time);if(dist(p,target)<.25&&Math.hypot(p.vx,p.vz)<.65){p.vx=0;p.vz=0;return;}move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;}
  // Route stems are followed until the break point; advance on crossing its plane as well as proximity.
  if(hot[i]==='OPTION'&&j>=a.length-1&&!scenarioInfo?.tracking){
   if(!p.optionTarget){
@@ -212,24 +212,35 @@ function baseQB(time){
  let origin=track?bdbPoint(track,0,0):P(0,-5);if(typeof calledRun!=='undefined'&&calledRun?.sneak)return P(0,-.9);let fake=['fake','rpo'].includes(passStyle);
  return P(origin.x+(fake?Math.sin(Math.PI*cl(time/.52,0,1))*.65:0),origin.z-(passStyle==='rpo'?1.1:2.1)*(1-Math.exp(-Math.max(0,time-(fake?.32:0))*3)));
 }
-function rolloutDistance(u,top){let acc=19,max=top*.94,run=max/acc;return Math.min(15,u<run?.5*acc*u*u:max*(u-run)+.5*acc*run*run);}
+function rolloutDistance(u,top,player=false){let acc=player?24:19,max=top*.94,run=max/acc;return Math.min(15,u<run?.5*acc*u*u:max*(u-run)+.5*acc*run*run);}
 function qpos(time){
  if(!extended||time<=ex)return baseQB(time);
  let base=baseQB(ex),u=time-ex,top=PROFILES[selectedQB][6];
  if(side===0)return P(base.x,Math.min(-.75,base.z+Math.min(3.2,.5*9*u*u,top*.62*u)));
  // Arc behind the tackle, gain width first, then climb toward the line with eyes downfield.
- let lateral=rolloutDistance(u,top),retreat=.95*Math.sin(Math.PI*cl(u/.95,0,1)),climb=Math.min(4.0,.5*7*Math.max(0,u-.65)**2);
+ let player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,lateral=rolloutDistance(u,top,player),retreat=(player?.78:.95)*Math.sin(Math.PI*cl(u/.95,0,1)),climb=Math.min(4.0,.5*7*Math.max(0,u-(player?.55:.65))**2);
  return P(cl(base.x+side*lateral,-24,24),Math.min(-.85,base.z-retreat+climb));
 }
-function scrambleRoles(initial,eligible,rollSide){
+function scrambleRoles(initial,eligible,rollSide,player=false){
  // One short outlet, one deep receiver, a comeback, and staggered crossing lanes.
  let order=eligible.slice().sort((a,b)=>initial[a].z-initial[b].z||a-b),roles={};
  if(!order.length)return roles;
- let outlet=order.includes(4)?4:order[0];roles[outlet]='outlet';order=order.filter(i=>i!==outlet);
+ // Offer the QB a nearby, reachable outlet instead of dragging the back across the formation.
+ let outlet=player?order.slice().sort((i,j)=>{
+  const cost=p=>Math.hypot((p.x-rollSide*8)*.9,(p.z-3.5)*1.15);
+  return cost(initial[i])-cost(initial[j])||i-j;
+ })[0]:order.includes(4)?4:order[0];roles[outlet]='outlet';order=order.filter(i=>i!==outlet);
  if(order.length)roles[order.pop()]='deep';
  if(order.length>1){let comeback=order.slice().sort((a,b)=>Math.abs(initial[a].x-rollSide*20)-Math.abs(initial[b].x-rollSide*20)||initial[b].z-initial[a].z)[0];roles[comeback]='comeback';order=order.filter(i=>i!==comeback);}
  for(let [k,i] of order.entries())roles[i]=k===0?'cross':'backside';
  return roles;
+}
+function scrambleBreakDelay(i){
+ const player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking;
+ if(!player)return .24+(i%3)*.045;
+ const initial=sim[Math.min(sim.length-1,Math.floor(ex/DT))].rx;
+ const roles=scrambleRoles(initial,ids.map((_,j)=>j).filter(j=>!isBlocker(j)),side,true);
+ return roles[i]==='outlet'?.16:.24+(i%3)*.045;
 }
 function scrambleAnchor(role,rollSide,depth){
  let end=depth+6,scale=Math.min(1,end/30),z=v=>cl(v*scale,1.2,end-.7);
@@ -240,10 +251,10 @@ function positionalActionBias(profile,context,fromX,toX){
  return Number.isFinite(v)?cl(v,-.45,.45):0;
 }
 function scrambleTarget(p,i,time){
- let origin=sim[Math.min(sim.length-1,Math.floor(ex/DT))],eligible=ids.map((_,j)=>j).filter(j=>!isBlocker(j)),roles=scrambleRoles(origin.rx,eligible,side),role=roles[i]||'cross';
+ let origin=sim[Math.min(sim.length-1,Math.floor(ex/DT))],eligible=ids.map((_,j)=>j).filter(j=>!isBlocker(j)),player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,roles=scrambleRoles(origin.rx,eligible,side,player),role=roles[i]||'cross';
  // Receivers recognize the rollout after a short delay and re-evaluate spaced windows at intervals.
  if(p.drill&&time<p.drill.until)return p.drill.target;
- let readLag=scenarioInfo?.hybridReceiverReads?cl(.20-(cl(RECEIVERS[i][8]??75,55,99)-75)*.004,.10,.30):.20,delayed=sim[Math.max(0,Math.floor((time-readLag)/DT))],policyContext='scramble'+(Math.min(...delayed.cv.concat(delayed.ru).map(d=>dist(d,p)))<3.5?'-congested':'-open'),anchor=scrambleAnchor(role,side,goal()),best=null;let start=origin.rx[i],q=qpos(Math.max(ex,time-readLag));if(role==='deep')anchor.z=cl(Math.max(anchor.z,start.z+6),1,goal()+5.5);if(role==='comeback')anchor.z=cl(Math.min(anchor.z,Math.max(5,start.z-3)),1,goal()+5.5);if(role==='outlet')anchor.x=cl(q.x+side*7,-23,23);
+ let readLag=scenarioInfo?.hybridReceiverReads?cl(.20-(cl(RECEIVERS[i][8]??75,55,99)-75)*.004,.10,.30):.20,delayed=sim[Math.max(0,Math.floor((time-readLag)/DT))],policyContext='scramble'+(Math.min(...delayed.cv.concat(delayed.ru).map(d=>dist(d,p)))<3.5?'-congested':'-open'),anchor=scrambleAnchor(role,side,goal()),best=null;let start=origin.rx[i],q=qpos(Math.max(ex,time-readLag));if(role==='deep')anchor.z=cl(Math.max(anchor.z,start.z+6),1,goal()+5.5);if(role==='comeback')anchor.z=cl(Math.min(anchor.z,Math.max(5,start.z-3)),1,goal()+5.5);if(role==='outlet'){anchor.x=cl(q.x+side*7,-23,23);if(player)anchor.z=cl(start.z,2,Math.min(6,goal()+3));}
  for(let dx of [-3,0,3])for(let dz of [-2,0,2]){
   let target=P(cl(anchor.x+dx,-24.5,24.5),cl(anchor.z+dz,1,goal()+5.5));
   let clearance=Math.min(...delayed.cv.map(d=>dist(d,target)),...delayed.ru.map(d=>dist(d,target)+1));
@@ -518,7 +529,7 @@ function pocketEscapeDirection(q,frame,rollOnly=false,previous=null){
  let candidates=(rollOnly?[-1,1]:[0,-1,1]).map(dir=>{
  let score=Infinity;
  for(let u of [.25,.50,.85,1.2]){
-  let lateral=dir*rolloutDistance(u,PROFILES[selectedQB][6]),z=dir?q.z-.95*Math.sin(Math.PI*cl(u/.95,0,1))+Math.min(4,.5*7*Math.max(0,u-.65)**2):Math.min(-.85,q.z+Math.min(3.2,.5*9*u*u));
+  let player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,lateral=dir*rolloutDistance(u,PROFILES[selectedQB][6],player),z=dir?q.z-(player?.78:.95)*Math.sin(Math.PI*cl(u/.95,0,1))+Math.min(4,.5*7*Math.max(0,u-(player?.55:.65))**2):Math.min(-.85,q.z+Math.min(3.2,.5*9*u*u));
   let at=P(cl(q.x+lateral,-24,24),Math.min(-.85,z));
   for(let [i,d] of frame.ru.entries()){
    let old=previous?.ru[i],vx=old?cl((d.x-old.x)/.12,-8,8):0,vz=old?cl((d.z-old.z)/.12,-8,8):0;
