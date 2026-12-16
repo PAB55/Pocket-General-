@@ -46,7 +46,7 @@
   vec3 col=mix(vec3(.32,.38,.46),vec3(.15,.21,.29),v);
   if(ax<=26.666667 && yard>=-10.0 && yard<=110.0){
    col=turf;
-   if(yard<0.0 || yard>100.0)col=mix(turf*.60,vec3(.082,.172,.202),.72);
+   if(yard<0.0 || yard>100.0)col=vec3(.078,.196,.227)+vec3(grain*.014+nap*.021+wear*.025);
    float yardMark=abs(yard-floor(yard+.5)),five=abs(yard-5.0*floor(yard/5.0+.5));
    float boundary=mark(abs(ax-26.666667),.85*px,.55*px);
    float endline=max(mark(abs(yard+10.0),.65*py,.4*py),mark(abs(yard-110.0),.65*py,.4*py));

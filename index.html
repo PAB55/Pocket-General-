@@ -971,7 +971,7 @@ html{background:#0c1020;color-scheme:dark;overscroll-behavior-y:none}
 <template id="vhelmetassist"><div class="helmet-assist"><span class="helmet-pocket" id="vhelmetpocket" hidden></span><div id="vhelmetscan" class="helmet-scan" role="group" aria-label="Helmet view direction" hidden><button type="button" data-pan="-17" aria-pressed="false">Look left</button><button type="button" data-pan="0" aria-pressed="true">Center</button><button type="button" data-pan="17" aria-pressed="false">Look right</button></div></div></template>
 <script src="./engine/performance.js"></script>
 <script src="./engine/hybrid-defense.js?v=2"></script>
-<script src="./engine/gpu-sprites.js?v=694"></script>
+<script src="./engine/gpu-sprites.js?v=695"></script>
 <script src="./engine/helmet-gpu.js?v=1"></script>
 <script src="./data/schedules/2026.js"></script>
 <script src="./data/preloaded-2026.js"></script>
@@ -3718,22 +3718,54 @@ function drawYardNumber(ctx,yard,side,los){
 const turfBrandCache=new Map();
 function turfBrand(kind,hd=false){
  const key=kind+(hd?':4k':'');if(turfBrandCache.has(key))return turfBrandCache.get(key);
- const factor=hd?3:1,tile=document.createElement('canvas');tile.width=120*factor;tile.height=(kind==='crest'?100:32)*factor;const c=tile.getContext('2d');if(hd)c.scale(factor,factor);
+ const factor=hd?3:1,tile=document.createElement('canvas');tile.width=120*factor;tile.height=100*factor;const c=tile.getContext('2d');if(hd)c.scale(factor,factor);
  c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
- if(kind==='crest'){
-  const outline=[[20,16],[100,16],[100,53],[88,70],[60,90],[32,70],[20,53]];
+ const outline=[[20,16],[100,16],[100,53],[88,70],[60,90],[32,70],[20,53]];
   c.beginPath();outline.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
   c.fillStyle='#162f297a';c.fill();c.strokeStyle='#dad5a87d';c.lineWidth=3;c.stroke();
   c.font='900 43px system-ui';c.fillStyle='#e6dfb59e';c.fillText('PG',60,45);
- }else{
-  c.font='900 11.5px system-ui';c.lineWidth=1;c.strokeStyle='#efe5c8c0';c.fillStyle='#d2c39d';c.strokeText('POCKET GENERAL',60,16);c.fillText('POCKET GENERAL',60,16);
- }
  turfBrandCache.set(key,tile);return tile;
+}
+const endZonePaintTiles=new Map();
+const END_ZONE_ART=[['POCKET',-11.15,19.6,6.4],['GENERAL',9.95,21.4,6.4],['hash',-23.55,3.4,4.4],['hash',23.55,3.4,4.4]];
+function endZonePaintLayout(los,low,high){
+ // Inset every stencil from the 10-yard goal/end lines and from each sideline.
+ return [[-5-los,-1],[105-los,1]].filter(([z])=>z+3.2>=low&&z-3.2<=high).flatMap(([z,dir])=>END_ZONE_ART.map(([kind,x,w,h])=>({kind,x:x*dir,z,w:w*dir,h:-h*dir})));
+}
+function endZonePaintTile(kind,hd=false){
+ const key=kind+(hd?':4k':'');
+ if(endZonePaintTiles.has(key))return endZonePaintTiles.get(key);
+ const scale=hd?3:1,tile=document.createElement('canvas'),w=kind==='hash'?48:120,h=64;
+ tile.width=w*scale;tile.height=h*scale;
+ const c=tile.getContext('2d');c.scale(scale,scale);c.lineJoin='round';
+ if(kind==='hash'){
+  c.fillStyle='#c5a364b0';
+  for(let x of [2,17,32]){
+   c.beginPath();c.moveTo(x+12,8);c.lineTo(x+20,8);c.lineTo(x+6,56);c.lineTo(x,56);c.closePath();c.fill();
+  }
+ }else{
+  c.font='900 56px system-ui';c.textAlign='center';c.textBaseline='alphabetic';
+  const width=c.measureText(kind).width||1;
+  c.save();c.translate(60,0);c.scale(112/width,1.18);
+  c.strokeStyle='#081c23';c.lineWidth=7;c.strokeText(kind,0,46.5);
+  c.strokeStyle='#c5a364';c.lineWidth=3.8;c.strokeText(kind,0,45);
+  c.fillStyle='#f2ebd4';c.fillText(kind,0,45);c.restore();
+  // Fixed pigment flecks in the paint, never in the surrounding grass.
+  c.globalCompositeOperation='source-atop';c.fillStyle='#294a4335';
+  for(let i=0;i<210;i++){const x=(i*37.17)%120,y=(i*19.31)%64;c.fillRect(x,y,1.15,.68);}
+  c.globalCompositeOperation='source-over';
+ }
+ endZonePaintTiles.set(key,tile);return tile;
+}
+function drawEndZonePaint(ctx,los,low,high){
+ for(const p of endZonePaintLayout(los,low,high)){
+  paintOnTurf(ctx,endZonePaintTile(p.kind,fieldArtHD(ctx)),p.x,p.z,p.w,0,0,p.h);
+ }
 }
 function drawFieldBrand(ctx,los,low,high){
  if(readFieldView())return;
  if(low<=50-los&&high>=50-los)paintOnTurf(ctx,turfBrand('crest',fieldArtHD(ctx)),0,50-los,13.5,0,0,-10);
- for(const [z,dir] of [[-los-5,-1],[105-los,1]])if(z>=low&&z<=high)paintOnTurf(ctx,turfBrand('end',fieldArtHD(ctx)),0,z,38*dir,0,0,-6*dir);
+ drawEndZonePaint(ctx,los,low,high);
 }
 function drawGoalPylons(ctx,los,low,high){
  for(const yard of [0,100])for(const side of [-1,1]){
@@ -3755,7 +3787,7 @@ function paintArcadeField(){
  stadiumRear(end+10,top);
  g.save();g.beginPath();let sideY0=cl(project(P(0,high)).y,0,H),sideY1=cl(project(P(0,low)).y,0,H);g.rect(0,sideY0,W,Math.max(0,sideY1-sideY0));g.clip();drawStadiumSides();g.restore();
  for(let y=Math.floor((los+start)/5)*5;y<los+stop;y+=5){let z=y-los;band(Math.max(start,z),Math.min(stop,z+5),Math.floor(y/5)%2?'#326d3b':'#387741');}
- if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),'#1b3740');if(bottom<left)band(Math.max(bottom,left-10),Math.min(top,left),'#1b3740');
+ if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),'#14323a');if(bottom<left)band(Math.max(bottom,left-10),Math.min(top,left),'#14323a');
  g.save();g.beginPath();for(let [j,p] of [P(-half,low),P(-half,high),P(half,high),P(half,low)].entries()){let q=project(p);if(j)g.lineTo(q.x,q.y);else g.moveTo(q.x,q.y);}g.closePath();g.clip();
  drawFieldBrand(g,los,low,high);
  // Fine, deterministic grass strokes anchored to world yards. No circular wear patches.
@@ -3791,8 +3823,8 @@ function paintField(){if(!helmet){paintArcadeField();return;}
  rect(0,horizon-5,W,5,'#344e42');
  let start=Math.max(left,bottom), stop=Math.min(end,top);
  for(let y=Math.floor((los+start)/5)*5;y<los+stop;y+=5){let z=y-los;band(Math.max(start,z),Math.min(stop,z+5),Math.floor(y/5)%2?'#2f653c':'#366f43');}
- if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),'#193d47');
- if(bottom<left)band(Math.max(bottom,left-10),Math.min(top,left),'#193d47');
+ if(top>end)band(Math.max(bottom,end),Math.min(top,end+10),'#14323a');
+ if(bottom<left)band(Math.max(bottom,left-10),Math.min(top,left),'#14323a');
  let low=Math.max(bottom,left-10),high=Math.min(top,end+10);drawFieldBrand(g,los,low,high);
  // sidelines and actual five-yard stripes in absolute field coordinates
  line(P(-half,low),P(-half,high),'#f4f6e9',2.6);line(P(half,low),P(half,high),'#f4f6e9',2.6);
@@ -3822,7 +3854,7 @@ function field(){
  if(gpuFrameActive&&$('vrenderer').value==='auto'&&paintGPUField()){gpuFieldActive=true;g=gpuLayers.overlayContext;rendererStatus('WebGL · field + batched player sprites');return;}
  if(gpuFrameActive)rendererStatus('WebGL · batched player sprites / Canvas field');
  // Keep a screen-space cache for the static pocket; recache only as camera moves.
- let key=['stadium-v694',$('vfieldstyle').value,s[3],s[2],cv.width,cv.height,cameraLow.toFixed(4),VIEW_YARDS].join(':');
+ let key=['stadium-v695',$('vfieldstyle').value,s[3],s[2],cv.width,cv.height,cameraLow.toFixed(4),VIEW_YARDS].join(':');
  if(key!==cacheKey){
   paintArcadeField();
   if(fieldCache.width!==cv.width||fieldCache.height!==cv.height){fieldCache.width=cv.width;fieldCache.height=cv.height;}
