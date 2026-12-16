@@ -1,0 +1,27 @@
+{
+  "sourceCommit": "90062a07f769a8efaf23e4ca483239e11b472abe1573c412bcdfeb653e63cf85",
+  "baseline": "afc1d8d5668f1bfbb8b4223d6445a38b24de9876ee7cf9544aa4530c94b616d2",
+  "checks": 1208,
+  "poses": 8,
+  "scenarios": 240,
+  "visibleFaces": 13397,
+  "maxFaces": 75,
+  "canvasCalls": 92770,
+  "physicsParity": {
+    "parityCases": 24,
+    "framesPerCase": 721,
+    "kernelFunctions": 71,
+    "passCases": 72,
+    "runCases": 72,
+    "continuations": 29,
+    "outcomes": {
+      "COMPLETE": 23,
+      "INCOMPLETE": 43,
+      "INTERCEPTION": 6
+    },
+    "workerProtocol": true,
+    "telemetry": true
+  },
+  "defaultGameEqual": true,
+  "scope": "JS mesh geometry and mocked Canvas drawing, not device pixels or FPS"
+}
