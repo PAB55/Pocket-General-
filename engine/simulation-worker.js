@@ -610,9 +610,9 @@ function resolvePassFlight(e,forecast=false){
    if(result==='INTERCEPTION')break;
    if(wrReach&&catching&&!blocked){
     let nearest=Math.min(...defenders.map(p=>dist(p,receiver))),chance=receiverCatchChance(nearest,reach,e.pressure,RECEIVERS[e.i][2],PROFILES[selectedQB][3],extended&&side!==0,Math.max(0,e.target.z));
-    if(forecast)forecastCatch=survival*chance*execution;
+    if(e.captureCatchAttempt)e.catchAttempt={elapsed,reach,separation:nearest,height:z,chance};if(forecast)forecastCatch=survival*chance*execution;
     if(forecast||catchRoll<chance){result='COMPLETE';reason='CATCH';catchAt=at;catchPoint=ball;break}
-    blocked=true;reason=nearest<1.4?'CONTESTED PASS BREAKUP':'DROPPED PASS';deflection={at:elapsed,point:ball,height:z};
+    blocked=true;reason=nearest<1.4?'CONTESTED PASS BREAKUP':e.offTarget?'OFF TARGET · DIFFICULT CATCH':nearest<3||reach>.85?'DIFFICULT CATCH · INCOMPLETE':'DROPPED PASS';deflection={at:elapsed,point:ball,height:z};
    }
   }
   if(z<=0&&elapsed>0){catchAt=at;break}
@@ -1124,9 +1124,9 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
   if(at>=limit)return {release:at,available:false,contactTime,limit,candidates:[]};
   const candidates=[],from=qb(at),pressure=pocketSpace(at);
   for(let i=0;i<5;i++)if(availableReceiver(i,at))for(const type of ['bullet','touch','lob']){
-   const make=()=>{const aim=leadThrow(from,type,at,time=>route(i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);return {i,type,release:at,from,...aim,pressure,reactions:passReactions(at,aim.travel,aim.target)};};
+   const make=()=>{const aim=leadThrow(from,type,at,time=>route(i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);return {i,type,release:at,from,...aim,pressure,reactions:passReactions(at,aim.travel,aim.target),captureCatchAttempt:job.diagnostics===true};};
    const forecast=resolvePassFlight(make(),true),actual=resolvePassFlight(make());
-   candidates.push({receiver:i,type,pickRisk:forecast.forecastRisk,catchChance:forecast.forecastCatch,result:actual.result,offTarget:!!actual.offTarget,contact:actual.passContact??null,opportunities:actual.contactOpportunities?.length??0,...(job.evidence===true?{evidence:actual.contactOpportunities??[]}: {}),...(job.diagnostics===true?{diagnostics:{pressure,releaseSeparation:Math.min(...frameAt(at).cv.concat(frameAt(at).ru).map(d=>dist(d,route(i,at)))),targetDepth:forecast.target.z,travel:forecast.travel,executionChance:actual.executionChance,forecastReachable:forecast.result==='COMPLETE',forecastCatchSeparation:forecast.actualSeparation??null,deadReason:actual.deadReason}}:{})});
+   candidates.push({receiver:i,type,pickRisk:forecast.forecastRisk,catchChance:forecast.forecastCatch,result:actual.result,offTarget:!!actual.offTarget,contact:actual.passContact??null,opportunities:actual.contactOpportunities?.length??0,...(job.evidence===true?{evidence:actual.contactOpportunities??[]}: {}),...(job.diagnostics===true?{diagnostics:{pressure,releaseSeparation:Math.min(...frameAt(at).cv.concat(frameAt(at).ru).map(d=>dist(d,route(i,at)))),targetDepth:forecast.target.z,travel:forecast.travel,executionChance:actual.executionChance,forecastReachable:forecast.result==='COMPLETE',forecastCatchSeparation:forecast.actualSeparation??null,deadReason:actual.deadReason,actualAttempt:actual.catchAttempt??null,forecastAttempt:forecast.catchAttempt??null}}:{})});
   }
   return {release:at,available:true,contactTime,limit,candidates};
  }
