@@ -1,0 +1,176 @@
+{
+  "sourceCommit": "999fe32fb75c8dd2fa289c086ddcc74f1229ff0a3c30aadaafdfd0caee053bfd",
+  "seed": 200,
+  "results": {
+    "neutral": {
+      "games": [
+        {
+          "score": 24,
+          "opp": 16,
+          "offSnaps": 64,
+          "oppSnaps": 66,
+          "attempts": 40,
+          "completions": 25,
+          "passYds": 245,
+          "rushYds": 169,
+          "rushAtt": 23,
+          "td": 3,
+          "picks": 0,
+          "sacks": 1,
+          "clock": 3600,
+          "rushing": [
+            4,
+            2,
+            11,
+            0,
+            5,
+            0,
+            1,
+            50,
+            1,
+            7,
+            0,
+            1,
+            -4
+          ],
+          "scrambles": [
+            26,
+            -1,
+            28
+          ],
+          "designed": [
+            0,
+            0,
+            0,
+            10,
+            12,
+            -1,
+            17
+          ],
+          "broken": 2
+        }
+      ],
+      "metrics": {
+        "passes": 40,
+        "choices": 40,
+        "recorded": 0,
+        "defenders": 8,
+        "experienced": 0
+      }
+    },
+    "offense": {
+      "games": [
+        {
+          "score": 24,
+          "opp": 16,
+          "offSnaps": 64,
+          "oppSnaps": 66,
+          "attempts": 40,
+          "completions": 25,
+          "passYds": 245,
+          "rushYds": 169,
+          "rushAtt": 23,
+          "td": 3,
+          "picks": 0,
+          "sacks": 1,
+          "clock": 3600,
+          "rushing": [
+            4,
+            2,
+            11,
+            0,
+            5,
+            0,
+            1,
+            50,
+            1,
+            7,
+            0,
+            1,
+            -4
+          ],
+          "scrambles": [
+            26,
+            -1,
+            28
+          ],
+          "designed": [
+            0,
+            0,
+            0,
+            10,
+            12,
+            -1,
+            17
+          ],
+          "broken": 2
+        }
+      ],
+      "metrics": {
+        "passes": 40,
+        "choices": 40,
+        "recorded": 0,
+        "defenders": 8,
+        "experienced": 0
+      }
+    },
+    "both": {
+      "games": [
+        {
+          "score": 24,
+          "opp": 16,
+          "offSnaps": 64,
+          "oppSnaps": 66,
+          "attempts": 40,
+          "completions": 25,
+          "passYds": 245,
+          "rushYds": 169,
+          "rushAtt": 23,
+          "td": 3,
+          "picks": 0,
+          "sacks": 1,
+          "clock": 3600,
+          "rushing": [
+            4,
+            2,
+            11,
+            0,
+            5,
+            0,
+            1,
+            50,
+            1,
+            7,
+            0,
+            1,
+            -4
+          ],
+          "scrambles": [
+            26,
+            -1,
+            28
+          ],
+          "designed": [
+            0,
+            0,
+            0,
+            10,
+            12,
+            -1,
+            17
+          ],
+          "broken": 2
+        }
+      ],
+      "metrics": {
+        "passes": 40,
+        "choices": 40,
+        "recorded": 0,
+        "defenders": 8,
+        "experienced": 0
+      }
+    }
+  },
+  "freeze": true,
+  "deploy": false
+}

@@ -1,0 +1,40 @@
+{
+  "sourceCommit": "7dc2fcc21abdd5157111c61e2dab938b41247f94226e77849a36e3f66329d284",
+  "checks": 25,
+  "seed": 99185,
+  "scenarios": 18,
+  "open": 16,
+  "defaultParity": 18,
+  "arms": {
+    "baseline": {
+      "attempts": 240,
+      "picks": 12,
+      "completions": 130,
+      "meanForecast": 0.048543923586241246,
+      "opportunities": 118
+    },
+    "neutral": {
+      "attempts": 240,
+      "picks": 12,
+      "completions": 130,
+      "meanForecast": 0.048543923586241246,
+      "opportunities": 118
+    },
+    "high": {
+      "attempts": 240,
+      "picks": 14,
+      "completions": 130,
+      "meanForecast": 0.05617246909531897,
+      "opportunities": 118
+    },
+    "low": {
+      "attempts": 240,
+      "picks": 11,
+      "completions": 131,
+      "meanForecast": 0.04034393814075336,
+      "opportunities": 118
+    }
+  },
+  "scope": "Synthetic uniform skill fixtures, not evidence of learned improvement or real NFL calibration",
+  "deploy": false
+}

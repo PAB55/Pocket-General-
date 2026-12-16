@@ -1,0 +1,35 @@
+name: Pocket General regression tests
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pocket-general-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Native Node runtime
+        run: node --version
+      - name: Production physics and learning regressions
+        run: |
+          set -eu
+          node scripts/worker_parity_test.cjs
+          node scripts/individual_defender_reactions_test.cjs
+          node scripts/coverage_responsibility_test.cjs
+          node scripts/individual_learning_integrity_test.cjs
+          node scripts/full_game_smoke_test.cjs --games=1 --seed=0 --imperfect --franchise
+      - name: Shadow-only adaptive engine tests
+        run: |
+          set -eu
+          node scripts/observed_leverage_test.cjs
+          node scripts/fixed_throw_defense_test.cjs
+          node scripts/individual_ball_contact_recorder_test.cjs
+          node scripts/individual_ball_contact_learning_audit.cjs
+          node scripts/confidence_contact_progression_audit.cjs
+          node scripts/full_game_learning_audit.cjs
+          node scripts/decision_risk_decomposition_audit_test.cjs

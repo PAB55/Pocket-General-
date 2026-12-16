@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'..','engine','simulation-worker.js'),'utf8');
+const lines=source.split('\n'),i=lines.findIndex(l=>l.startsWith('function observedLeverage(')),j=lines.findIndex((l,k)=>k>i&&l==='}');
+assert.ok(i>=0&&j>i);
+const observed=new Function('return '+lines.slice(i,j+1).join('\n'))();
+const t={x:2,z:9},p={x:2,z:8},prior={x:2,z:7},old={x:2,z:6},o={room:40,man:false,deep:true,rating:95,left:-5,right:5};
+const strong=observed(t,p,prior,old,o),weak=observed(t,p,prior,old,{...o,rating:55});
+assert.ok(strong.z>weak.z&&weak.z>t.z);
+assert.deepEqual(observed(t,p,prior,{x:2,z:8},o),t,'Reversal must not extrapolate');
+assert.deepEqual(observed(t,p,p,p,o),t,'Stationary player must not extrapolate');
+assert.ok(observed(t,{x:2,z:6},{x:2,z:7},{x:2,z:8},o).z>=t.z,'Deep responsibility');
+assert.ok(observed({x:4.99,z:9},{x:3,z:8},{x:2,z:8},{x:1,z:8},o).x<=5,'Zone boundary');
+assert.deepEqual(observed(t,p,null,old,o),t,'Missing history');
+assert.deepEqual(observed(t,p,{x:NaN,z:7},old,o),t,'Invalid history');
+assert.deepEqual(t,{x:2,z:9},'No mutation');
+console.log('Observed-motion leverage geometry and rating checks passed.');

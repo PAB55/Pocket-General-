@@ -1,0 +1,1063 @@
+{
+  "seeds": [
+    0,
+    24,
+    48
+  ],
+  "gamesPerCohort": 2,
+  "maxSnapsPerGame": 8,
+  "schema": 1,
+  "games": 6,
+  "passCalls": 48,
+  "windows": [
+    {
+      "release": 1,
+      "passCalls": 48,
+      "available": 48,
+      "closed": 0,
+      "availability": 1,
+      "all": {
+        "attempts": 699,
+        "completions": 369,
+        "interceptions": 20,
+        "completionRate": 0.5278969957081545,
+        "interceptionRate": 0.02861230329041488,
+        "meanForecastRisk": 0.0359270974777336
+      },
+      "minRisk": {
+        "attempts": 48,
+        "completions": 39,
+        "interceptions": 0,
+        "completionRate": 0.8125,
+        "interceptionRate": 0,
+        "meanForecastRisk": 0
+      },
+      "maxRisk": {
+        "attempts": 48,
+        "completions": 18,
+        "interceptions": 9,
+        "completionRate": 0.375,
+        "interceptionRate": 0.1875,
+        "meanForecastRisk": 0.18916858378980628
+      },
+      "meanPocketSpace": 7.193719726210546
+    },
+    {
+      "release": 2,
+      "passCalls": 48,
+      "available": 48,
+      "closed": 0,
+      "availability": 1,
+      "all": {
+        "attempts": 699,
+        "completions": 376,
+        "interceptions": 32,
+        "completionRate": 0.5379113018597997,
+        "interceptionRate": 0.045779685264663805,
+        "meanForecastRisk": 0.05110574154341693
+      },
+      "minRisk": {
+        "attempts": 48,
+        "completions": 41,
+        "interceptions": 0,
+        "completionRate": 0.8541666666666666,
+        "interceptionRate": 0,
+        "meanForecastRisk": 0
+      },
+      "maxRisk": {
+        "attempts": 48,
+        "completions": 10,
+        "interceptions": 12,
+        "completionRate": 0.20833333333333334,
+        "interceptionRate": 0.25,
+        "meanForecastRisk": 0.22049812609705313
+      },
+      "meanPocketSpace": 5.79663519332486
+    },
+    {
+      "release": 3,
+      "passCalls": 48,
+      "available": 46,
+      "closed": 2,
+      "availability": 0.9583333333333334,
+      "all": {
+        "attempts": 669,
+        "completions": 353,
+        "interceptions": 39,
+        "completionRate": 0.5276532137518685,
+        "interceptionRate": 0.05829596412556054,
+        "meanForecastRisk": 0.04638831767514712
+      },
+      "minRisk": {
+        "attempts": 46,
+        "completions": 38,
+        "interceptions": 0,
+        "completionRate": 0.8260869565217391,
+        "interceptionRate": 0,
+        "meanForecastRisk": 0
+      },
+      "maxRisk": {
+        "attempts": 46,
+        "completions": 15,
+        "interceptions": 10,
+        "completionRate": 0.32608695652173914,
+        "interceptionRate": 0.21739130434782608,
+        "meanForecastRisk": 0.24669033097879536
+      },
+      "meanPocketSpace": 3.3990875805339127
+    },
+    {
+      "release": 4,
+      "passCalls": 48,
+      "available": 5,
+      "closed": 43,
+      "availability": 0.10416666666666667,
+      "all": {
+        "attempts": 75,
+        "completions": 37,
+        "interceptions": 7,
+        "completionRate": 0.49333333333333335,
+        "interceptionRate": 0.09333333333333334,
+        "meanForecastRisk": 0.07112247671047668
+      },
+      "minRisk": {
+        "attempts": 5,
+        "completions": 2,
+        "interceptions": 0,
+        "completionRate": 0.4,
+        "interceptionRate": 0,
+        "meanForecastRisk": 0
+      },
+      "maxRisk": {
+        "attempts": 5,
+        "completions": 1,
+        "interceptions": 1,
+        "completionRate": 0.2,
+        "interceptionRate": 0.2,
+        "meanForecastRisk": 0.280202105085762
+      },
+      "meanPocketSpace": 1.678822696882778
+    }
+  ],
+  "allFourMatchedCalls": 5,
+  "matchedWindows": [
+    {
+      "release": 1,
+      "passCalls": 5,
+      "available": 5,
+      "closed": 0,
+      "availability": 1,
+      "all": {
+        "attempts": 75,
+        "completions": 38,
+        "interceptions": 2,
+        "completionRate": 0.5066666666666667,
+        "interceptionRate": 0.02666666666666667,
+        "meanForecastRisk": 0.03913480739110788
+      },
+      "minRisk": {
+        "attempts": 5,
+        "completions": 5,
+        "interceptions": 0,
+        "completionRate": 1,
+        "interceptionRate": 0,
+        "meanForecastRisk": 0
+      },
+      "maxRisk": {
+        "attempts": 5,
+        "completions": 2,
+        "interceptions": 0,
+        "completionRate": 0.4,
+        "interceptionRate": 0,
+        "meanForecastRisk": 0.22974843532892802
+      },
+      "meanPocketSpace": 7.024727294103842
+    },
+    {
+      "release": 2,
+      "passCalls": 5,
+      "available": 5,
+      "closed": 0,
+      "availability": 1,
+      "all": {
+        "attempts": 75,
+        "completions": 45,
+        "interceptions": 1,
+        "completionRate": 0.6,
+        "interceptionRate": 0.013333333333333334,
+        "meanForecastRisk": 0.05109039234616534
+      },
+      "minRisk": {
+        "attempts": 5,
+        "completions": 3,
+        "interceptions": 0,
+        "completionRate": 0.6,
+        "interceptionRate": 0,
+        "meanForecastRisk": 0
+      },
+      "maxRisk": {
+        "attempts": 5,
+        "completions": 1,
+        "interceptions": 0,
+        "completionRate": 0.2,
+        "interceptionRate": 0,
+        "meanForecastRisk": 0.18618773599543237
+      },
+      "meanPocketSpace": 5.500856664822553
+    },
+    {
+      "release": 3,
+      "passCalls": 5,
+      "available": 5,
+      "closed": 0,
+      "availability": 1,
+      "all": {
+        "attempts": 75,
+        "completions": 40,
+        "interceptions": 4,
+        "completionRate": 0.5333333333333333,
+        "interceptionRate": 0.05333333333333334,
+        "meanForecastRisk": 0.044495865025255356
+      },
+      "minRisk": {
+        "attempts": 5,
+        "completions": 4,
+        "interceptions": 0,
+        "completionRate": 0.8,
+        "interceptionRate": 0,
+        "meanForecastRisk": 0
+      },
+      "maxRisk": {
+        "attempts": 5,
+        "completions": 1,
+        "interceptions": 0,
+        "completionRate": 0.2,
+        "interceptionRate": 0,
+        "meanForecastRisk": 0.24025611160635005
+      },
+      "meanPocketSpace": 4.214846617024213
+    },
+    {
+      "release": 4,
+      "passCalls": 5,
+      "available": 5,
+      "closed": 0,
+      "availability": 1,
+      "all": {
+        "attempts": 75,
+        "completions": 37,
+        "interceptions": 7,
+        "completionRate": 0.49333333333333335,
+        "interceptionRate": 0.09333333333333334,
+        "meanForecastRisk": 0.07112247671047668
+      },
+      "minRisk": {
+        "attempts": 5,
+        "completions": 2,
+        "interceptions": 0,
+        "completionRate": 0.4,
+        "interceptionRate": 0,
+        "meanForecastRisk": 0
+      },
+      "maxRisk": {
+        "attempts": 5,
+        "completions": 1,
+        "interceptions": 1,
+        "completionRate": 0.2,
+        "interceptionRate": 0.2,
+        "meanForecastRisk": 0.280202105085762
+      },
+      "meanPocketSpace": 1.678822696882778
+    }
+  ],
+  "byCoverage": {
+    "Cover 0 blitz": [
+      {
+        "release": 1,
+        "passCalls": 7,
+        "available": 7,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 84,
+          "completions": 52,
+          "interceptions": 0,
+          "completionRate": 0.6190476190476191,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0.04549914895117689
+        },
+        "minRisk": {
+          "attempts": 7,
+          "completions": 6,
+          "interceptions": 0,
+          "completionRate": 0.8571428571428571,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 7,
+          "completions": 5,
+          "interceptions": 0,
+          "completionRate": 0.7142857142857143,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0.23418893565581925
+        },
+        "meanPocketSpace": 6.407802081899666
+      },
+      {
+        "release": 2,
+        "passCalls": 7,
+        "available": 7,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 84,
+          "completions": 49,
+          "interceptions": 2,
+          "completionRate": 0.5833333333333334,
+          "interceptionRate": 0.023809523809523808,
+          "meanForecastRisk": 0.03410512781110152
+        },
+        "minRisk": {
+          "attempts": 7,
+          "completions": 6,
+          "interceptions": 0,
+          "completionRate": 0.8571428571428571,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 7,
+          "completions": 3,
+          "interceptions": 1,
+          "completionRate": 0.42857142857142855,
+          "interceptionRate": 0.14285714285714285,
+          "meanForecastRisk": 0.15893298766614114
+        },
+        "meanPocketSpace": 5.417022166493065
+      },
+      {
+        "release": 3,
+        "passCalls": 7,
+        "available": 7,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 84,
+          "completions": 36,
+          "interceptions": 8,
+          "completionRate": 0.42857142857142855,
+          "interceptionRate": 0.09523809523809523,
+          "meanForecastRisk": 0.05553066990200605
+        },
+        "minRisk": {
+          "attempts": 7,
+          "completions": 4,
+          "interceptions": 0,
+          "completionRate": 0.5714285714285714,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 7,
+          "completions": 2,
+          "interceptions": 3,
+          "completionRate": 0.2857142857142857,
+          "interceptionRate": 0.42857142857142855,
+          "meanForecastRisk": 0.23225389030190083
+        },
+        "meanPocketSpace": 3.493469888887065
+      },
+      {
+        "release": 4,
+        "passCalls": 7,
+        "available": 0,
+        "closed": 7,
+        "availability": 0,
+        "all": {
+          "attempts": 0,
+          "completions": 0,
+          "interceptions": 0,
+          "completionRate": null,
+          "interceptionRate": null,
+          "meanForecastRisk": null
+        },
+        "minRisk": {
+          "attempts": 0,
+          "completions": 0,
+          "interceptions": 0,
+          "completionRate": null,
+          "interceptionRate": null,
+          "meanForecastRisk": null
+        },
+        "maxRisk": {
+          "attempts": 0,
+          "completions": 0,
+          "interceptions": 0,
+          "completionRate": null,
+          "interceptionRate": null,
+          "meanForecastRisk": null
+        },
+        "meanPocketSpace": null
+      }
+    ],
+    "Cover 1": [
+      {
+        "release": 1,
+        "passCalls": 8,
+        "available": 8,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 120,
+          "completions": 66,
+          "interceptions": 5,
+          "completionRate": 0.55,
+          "interceptionRate": 0.041666666666666664,
+          "meanForecastRisk": 0.04171725090370508
+        },
+        "minRisk": {
+          "attempts": 8,
+          "completions": 8,
+          "interceptions": 0,
+          "completionRate": 1,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 8,
+          "completions": 2,
+          "interceptions": 2,
+          "completionRate": 0.25,
+          "interceptionRate": 0.25,
+          "meanForecastRisk": 0.20315765843406905
+        },
+        "meanPocketSpace": 7.454634169928734
+      },
+      {
+        "release": 2,
+        "passCalls": 8,
+        "available": 8,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 120,
+          "completions": 51,
+          "interceptions": 6,
+          "completionRate": 0.425,
+          "interceptionRate": 0.05,
+          "meanForecastRisk": 0.06072225922797611
+        },
+        "minRisk": {
+          "attempts": 8,
+          "completions": 7,
+          "interceptions": 0,
+          "completionRate": 0.875,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 8,
+          "completions": 0,
+          "interceptions": 2,
+          "completionRate": 0,
+          "interceptionRate": 0.25,
+          "meanForecastRisk": 0.25850486299130493
+        },
+        "meanPocketSpace": 6.008817010714608
+      },
+      {
+        "release": 3,
+        "passCalls": 8,
+        "available": 7,
+        "closed": 1,
+        "availability": 0.875,
+        "all": {
+          "attempts": 105,
+          "completions": 52,
+          "interceptions": 6,
+          "completionRate": 0.49523809523809526,
+          "interceptionRate": 0.05714285714285714,
+          "meanForecastRisk": 0.05917405280821481
+        },
+        "minRisk": {
+          "attempts": 7,
+          "completions": 7,
+          "interceptions": 0,
+          "completionRate": 1,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 7,
+          "completions": 4,
+          "interceptions": 1,
+          "completionRate": 0.5714285714285714,
+          "interceptionRate": 0.14285714285714285,
+          "meanForecastRisk": 0.30483796063108787
+        },
+        "meanPocketSpace": 3.0368134003778935
+      },
+      {
+        "release": 4,
+        "passCalls": 8,
+        "available": 0,
+        "closed": 8,
+        "availability": 0,
+        "all": {
+          "attempts": 0,
+          "completions": 0,
+          "interceptions": 0,
+          "completionRate": null,
+          "interceptionRate": null,
+          "meanForecastRisk": null
+        },
+        "minRisk": {
+          "attempts": 0,
+          "completions": 0,
+          "interceptions": 0,
+          "completionRate": null,
+          "interceptionRate": null,
+          "meanForecastRisk": null
+        },
+        "maxRisk": {
+          "attempts": 0,
+          "completions": 0,
+          "interceptions": 0,
+          "completionRate": null,
+          "interceptionRate": null,
+          "meanForecastRisk": null
+        },
+        "meanPocketSpace": null
+      }
+    ],
+    "Cover 2": [
+      {
+        "release": 1,
+        "passCalls": 8,
+        "available": 8,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 120,
+          "completions": 55,
+          "interceptions": 3,
+          "completionRate": 0.4583333333333333,
+          "interceptionRate": 0.025,
+          "meanForecastRisk": 0.03922529922468354
+        },
+        "minRisk": {
+          "attempts": 8,
+          "completions": 5,
+          "interceptions": 0,
+          "completionRate": 0.625,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 8,
+          "completions": 1,
+          "interceptions": 2,
+          "completionRate": 0.125,
+          "interceptionRate": 0.25,
+          "meanForecastRisk": 0.1922646789431727
+        },
+        "meanPocketSpace": 7.236056756258367
+      },
+      {
+        "release": 2,
+        "passCalls": 8,
+        "available": 8,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 120,
+          "completions": 66,
+          "interceptions": 6,
+          "completionRate": 0.55,
+          "interceptionRate": 0.05,
+          "meanForecastRisk": 0.05921296153406586
+        },
+        "minRisk": {
+          "attempts": 8,
+          "completions": 8,
+          "interceptions": 0,
+          "completionRate": 1,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 8,
+          "completions": 0,
+          "interceptions": 2,
+          "completionRate": 0,
+          "interceptionRate": 0.25,
+          "meanForecastRisk": 0.24713202927276856
+        },
+        "meanPocketSpace": 5.77679321650054
+      },
+      {
+        "release": 3,
+        "passCalls": 8,
+        "available": 8,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 120,
+          "completions": 74,
+          "interceptions": 7,
+          "completionRate": 0.6166666666666667,
+          "interceptionRate": 0.058333333333333334,
+          "meanForecastRisk": 0.04463332669728917
+        },
+        "minRisk": {
+          "attempts": 8,
+          "completions": 6,
+          "interceptions": 0,
+          "completionRate": 0.75,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 8,
+          "completions": 2,
+          "interceptions": 2,
+          "completionRate": 0.25,
+          "interceptionRate": 0.25,
+          "meanForecastRisk": 0.2661298162372159
+        },
+        "meanPocketSpace": 3.456828728702845
+      },
+      {
+        "release": 4,
+        "passCalls": 8,
+        "available": 1,
+        "closed": 7,
+        "availability": 0.125,
+        "all": {
+          "attempts": 15,
+          "completions": 9,
+          "interceptions": 0,
+          "completionRate": 0.6,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0.06438983115270928
+        },
+        "minRisk": {
+          "attempts": 1,
+          "completions": 0,
+          "interceptions": 0,
+          "completionRate": 0,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 1,
+          "completions": 0,
+          "interceptions": 0,
+          "completionRate": 0,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0.24398662965836648
+        },
+        "meanPocketSpace": 2.22798465569482
+      }
+    ],
+    "Cover 2 Man": [
+      {
+        "release": 1,
+        "passCalls": 8,
+        "available": 8,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 120,
+          "completions": 62,
+          "interceptions": 4,
+          "completionRate": 0.5166666666666667,
+          "interceptionRate": 0.03333333333333333,
+          "meanForecastRisk": 0.03983639686201503
+        },
+        "minRisk": {
+          "attempts": 8,
+          "completions": 4,
+          "interceptions": 0,
+          "completionRate": 0.5,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 8,
+          "completions": 2,
+          "interceptions": 1,
+          "completionRate": 0.25,
+          "interceptionRate": 0.125,
+          "meanForecastRisk": 0.19958128833248082
+        },
+        "meanPocketSpace": 7.452902982197699
+      },
+      {
+        "release": 2,
+        "passCalls": 8,
+        "available": 8,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 120,
+          "completions": 59,
+          "interceptions": 5,
+          "completionRate": 0.49166666666666664,
+          "interceptionRate": 0.041666666666666664,
+          "meanForecastRisk": 0.040027543404577905
+        },
+        "minRisk": {
+          "attempts": 8,
+          "completions": 6,
+          "interceptions": 0,
+          "completionRate": 0.75,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 8,
+          "completions": 1,
+          "interceptions": 1,
+          "completionRate": 0.125,
+          "interceptionRate": 0.125,
+          "meanForecastRisk": 0.1917614235339811
+        },
+        "meanPocketSpace": 5.960821460999434
+      },
+      {
+        "release": 3,
+        "passCalls": 8,
+        "available": 7,
+        "closed": 1,
+        "availability": 0.875,
+        "all": {
+          "attempts": 105,
+          "completions": 43,
+          "interceptions": 4,
+          "completionRate": 0.4095238095238095,
+          "interceptionRate": 0.0380952380952381,
+          "meanForecastRisk": 0.03101330181728372
+        },
+        "minRisk": {
+          "attempts": 7,
+          "completions": 6,
+          "interceptions": 0,
+          "completionRate": 0.8571428571428571,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 7,
+          "completions": 2,
+          "interceptions": 0,
+          "completionRate": 0.2857142857142857,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0.2132141539598966
+        },
+        "meanPocketSpace": 3.0627944210146105
+      },
+      {
+        "release": 4,
+        "passCalls": 8,
+        "available": 1,
+        "closed": 7,
+        "availability": 0.125,
+        "all": {
+          "attempts": 15,
+          "completions": 3,
+          "interceptions": 2,
+          "completionRate": 0.2,
+          "interceptionRate": 0.13333333333333333,
+          "meanForecastRisk": 0.06923315692303683
+        },
+        "minRisk": {
+          "attempts": 1,
+          "completions": 0,
+          "interceptions": 0,
+          "completionRate": 0,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 1,
+          "completions": 1,
+          "interceptions": 0,
+          "completionRate": 1,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0.20088218152130521
+        },
+        "meanPocketSpace": 1.2116963513281032
+      }
+    ],
+    "Cover 3": [
+      {
+        "release": 1,
+        "passCalls": 9,
+        "available": 9,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 135,
+          "completions": 57,
+          "interceptions": 7,
+          "completionRate": 0.4222222222222222,
+          "interceptionRate": 0.05185185185185185,
+          "meanForecastRisk": 0.03797024284516613
+        },
+        "minRisk": {
+          "attempts": 9,
+          "completions": 8,
+          "interceptions": 0,
+          "completionRate": 0.8888888888888888,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 9,
+          "completions": 3,
+          "interceptions": 3,
+          "completionRate": 0.3333333333333333,
+          "interceptionRate": 0.3333333333333333,
+          "meanForecastRisk": 0.21253365407542993
+        },
+        "meanPocketSpace": 7.359033317967889
+      },
+      {
+        "release": 2,
+        "passCalls": 9,
+        "available": 9,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 135,
+          "completions": 84,
+          "interceptions": 6,
+          "completionRate": 0.6222222222222222,
+          "interceptionRate": 0.044444444444444446,
+          "meanForecastRisk": 0.05406635617518341
+        },
+        "minRisk": {
+          "attempts": 9,
+          "completions": 8,
+          "interceptions": 0,
+          "completionRate": 0.8888888888888888,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 9,
+          "completions": 3,
+          "interceptions": 3,
+          "completionRate": 0.3333333333333333,
+          "interceptionRate": 0.3333333333333333,
+          "meanForecastRisk": 0.23219581158328934
+        },
+        "meanPocketSpace": 5.938359516949847
+      },
+      {
+        "release": 3,
+        "passCalls": 9,
+        "available": 9,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 135,
+          "completions": 80,
+          "interceptions": 7,
+          "completionRate": 0.5925925925925926,
+          "interceptionRate": 0.05185185185185185,
+          "meanForecastRisk": 0.0489229391580798
+        },
+        "minRisk": {
+          "attempts": 9,
+          "completions": 7,
+          "interceptions": 0,
+          "completionRate": 0.7777777777777778,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 9,
+          "completions": 3,
+          "interceptions": 2,
+          "completionRate": 0.3333333333333333,
+          "interceptionRate": 0.2222222222222222,
+          "meanForecastRisk": 0.24774940479718102
+        },
+        "meanPocketSpace": 3.6086486715950192
+      },
+      {
+        "release": 4,
+        "passCalls": 9,
+        "available": 2,
+        "closed": 7,
+        "availability": 0.2222222222222222,
+        "all": {
+          "attempts": 30,
+          "completions": 18,
+          "interceptions": 3,
+          "completionRate": 0.6,
+          "interceptionRate": 0.1,
+          "meanForecastRisk": 0.06077291342488064
+        },
+        "minRisk": {
+          "attempts": 2,
+          "completions": 1,
+          "interceptions": 0,
+          "completionRate": 0.5,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 2,
+          "completions": 0,
+          "interceptions": 1,
+          "completionRate": 0,
+          "interceptionRate": 0.5,
+          "meanForecastRisk": 0.3226431167445175
+        },
+        "meanPocketSpace": 1.78114136760367
+      }
+    ],
+    "Cover 4": [
+      {
+        "release": 1,
+        "passCalls": 8,
+        "available": 8,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 120,
+          "completions": 77,
+          "interceptions": 1,
+          "completionRate": 0.6416666666666667,
+          "interceptionRate": 0.008333333333333333,
+          "meanForecastRisk": 0.013930468350758915
+        },
+        "minRisk": {
+          "attempts": 8,
+          "completions": 8,
+          "interceptions": 0,
+          "completionRate": 1,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 8,
+          "completions": 5,
+          "interceptions": 1,
+          "completionRate": 0.625,
+          "interceptionRate": 0.125,
+          "meanForecastRisk": 0.09599219749541449
+        },
+        "meanPocketSpace": 7.132985144502399
+      },
+      {
+        "release": 2,
+        "passCalls": 8,
+        "available": 8,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 120,
+          "completions": 67,
+          "interceptions": 7,
+          "completionRate": 0.5583333333333333,
+          "interceptionRate": 0.058333333333333334,
+          "meanForecastRisk": 0.05302994015893141
+        },
+        "minRisk": {
+          "attempts": 8,
+          "completions": 6,
+          "interceptions": 0,
+          "completionRate": 0.75,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 8,
+          "completions": 3,
+          "interceptions": 3,
+          "completionRate": 0.375,
+          "interceptionRate": 0.375,
+          "meanForecastRisk": 0.22530378854519023
+        },
+        "meanPocketSpace": 5.61283061948458
+      },
+      {
+        "release": 3,
+        "passCalls": 8,
+        "available": 8,
+        "closed": 0,
+        "availability": 1,
+        "all": {
+          "attempts": 120,
+          "completions": 68,
+          "interceptions": 7,
+          "completionRate": 0.5666666666666667,
+          "interceptionRate": 0.058333333333333334,
+          "meanForecastRisk": 0.04115783356010079
+        },
+        "minRisk": {
+          "attempts": 8,
+          "completions": 8,
+          "interceptions": 0,
+          "completionRate": 1,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 8,
+          "completions": 2,
+          "interceptions": 2,
+          "completionRate": 0.25,
+          "interceptionRate": 0.25,
+          "meanForecastRisk": 0.21710375221275413
+        },
+        "meanPocketSpace": 3.6342521073281326
+      },
+      {
+        "release": 4,
+        "passCalls": 8,
+        "available": 1,
+        "closed": 7,
+        "availability": 0.125,
+        "all": {
+          "attempts": 15,
+          "completions": 7,
+          "interceptions": 2,
+          "completionRate": 0.4666666666666667,
+          "interceptionRate": 0.13333333333333333,
+          "meanForecastRisk": 0.10044356862687605
+        },
+        "minRisk": {
+          "attempts": 1,
+          "completions": 1,
+          "interceptions": 0,
+          "completionRate": 1,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0
+        },
+        "maxRisk": {
+          "attempts": 1,
+          "completions": 0,
+          "interceptions": 0,
+          "completionRate": 0,
+          "interceptionRate": 0,
+          "meanForecastRisk": 0.31085548076010316
+        },
+        "meanPocketSpace": 1.3921497421836266
+      }
+    ]
+  },
+  "limitations": [
+    "Fixed release times on synthetic pass calls, including potential scramble or sack outcomes; no alternative play calls.",
+    "Closed pocket windows are unavailable, not realized interceptions or automatically counted sacks.",
+    "Survivor bias: compare matchedWindows for the same calls available at all four times; this subset is not representative.",
+    "Candidates and release times share plays; descriptive rates are correlated.",
+    "Forecast risk ranking is not EPA or an optimal-read policy. No NFL tracking or human calibration."
+  ],
+  "sourceBlob": "567397afb018ddde90335d3b1e501abfdff1725edf4a87611a4dafff7fe07033"
+}
