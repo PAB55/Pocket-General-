@@ -1138,6 +1138,37 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
   const state=decisionState();normalizeSack(e,state.spot);const ep=calculateEPA(e,state,null);
   return {...(input.offensiveLearning?{offensiveEvidence:physicalOffenseEvidence(e)}:{}),...(job.learningTrace===true?{learningTrace:{i:e.i,result:e.result,release:null,end:e.end,runFrames:e.runFrames??null,learnedCuts:e.learnedCuts??null,runBlockSamples:e.runBlockSamples??null}}:{}),policy:calledRun.name,result:e.result,gain:e.gain,epa:ep?.value??0,epaMethod:ep?.method??null,conversion:e.result==='HANDOFF'&&e.gain>=state.need,td:e.result==='HANDOFF'&&e.gain+state.spot>=100,failedMesh:!!e.failedMesh,blocks:e.runBlockSamples?.length||0,playerRoleEvidence:physicalDefenseEvidence(e),end:e.end,deadReason:e.deadReason??null};
  }
+ // Opt-in completed play export. Resolve the actual throw once, then replay recorded frames.
+ if(job?.kind==='render-pass-timeline'){
+  if(!Number.isInteger(job.receiver)||job.receiver<0||job.receiver>=5||!['bullet','touch','lob'].includes(job.type)||!Number.isInteger(job.releaseTick)||job.releaseTick<30||job.releaseTick>480||calledRun||scenarioInfo?.tracking)throw Error('Invalid replay pass request');
+  buildSim();
+  const at=job.releaseTick*DT,initial=sim[0],entities=[{id:'QB',team:'offense',role:'QB'},...ids.map(id=>({id,team:'offense',role:id})),...initial.ol.map((_,i)=>({id:'OL'+i,team:'offense',role:'OL'})),...initial.ru.map((_,i)=>({id:'RU'+i,team:'defense',role:'RUSH'})),...initial.cv.map((_,i)=>({id:'CV'+i,team:'defense',role:'COVER'}))];
+  let e=null,release=null,arrival=null,owner=0,terminal=limit,result=contactTime===null?'PLAY DEAD':'SACK',reason=result,gain=contactTime===null?0:Math.round(qb(limit).z);
+  if(at<limit&&availableReceiver(job.receiver,at)){
+   const i=job.receiver,type=job.type,from=qb(at),aim=leadThrow(from,type,at,time=>route(i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);
+   e=resolvePassFlight({i,type,release:at,from,...aim,pressure:pocketSpace(at),reactions:passReactions(at,aim.travel,aim.target),gain:0});
+   release=at;arrival=e.end;
+   if(e.result==='COMPLETE'){owner=1+i;runAfterCatch(e);}
+   else if(e.result==='INTERCEPTION'){owner=e.pickDef<initial.cv.length?11+initial.ru.length+e.pickDef:11+e.pickDef-initial.cv.length;runInterception(e);}
+   else owner=-1;
+   terminal=e.end;result=e.result;reason=e.deadReason;gain=e.gain;
+  }else if(at<limit){throw Error('Receiver unavailable at release');}
+  const count=Math.ceil(terminal/DT)+1,positions=new Float32Array(count*44),ball=new Float32Array(count*3);
+  for(let j=0;j<count;j++){
+   const time=Math.min(terminal,j*DT);let frame=frameAt(time),q=qb(time);
+   if(e&&time>=release){
+    if(e.runFrames&&time>=arrival-1e-9){const k=Math.min(e.runFrames.length-1,Math.max(0,Math.round((time-arrival)/DT)));frame=e.runFrames[k];q=frame.qb||qb(arrival);}
+    else{frame=flightSample(e,time);q=qb(Math.min(time,arrival));}
+   }
+   const players=[q,...frame.rx,...frame.ol,...frame.ru,...frame.cv];let offset=j*44;for(const p of players){positions[offset++]=p.x;positions[offset++]=p.z;}
+   let b,h;
+   if(release===null||time<release){b=q;h=2.15;}
+   else if(owner>=0&&time>=arrival-1e-9){b=players[owner];h=1.2;}
+   else{const visual=visibleBall(e,Math.max(0,time-release));b=visual.p;h=visual.height;}
+   ball.set([b.x,b.z,h],j*3);
+  }
+  return {version:2,hz:60,spot:s[3],limit:terminal,contactTime,entities,positions,ball,play:{release,arrival,owner,result,reason,gain,returnYards:e?.returnYards??null,receiver:job.receiver,type:job.type}};
+ }
  // Explicit renderer-neutral read-only export. The normal worker protocol is unchanged.
  if(job?.kind==='render-timeline'){
   buildSim();
