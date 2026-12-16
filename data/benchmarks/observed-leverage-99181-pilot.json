@@ -1,0 +1,26 @@
+{
+  "sourceCommit": "4d18588cdaade7f3e647ddc86878cb32278b083ceccddb0c0146a6f6fe4262f8",
+  "seed": 99181,
+  "scenarios": 30,
+  "defaultParity": 30,
+  "baseline": {
+    "dropbacks": 30,
+    "attempts": 30,
+    "picks": 0,
+    "completions": 22,
+    "sacks": 0,
+    "epa": 0.8670445963062291,
+    "catchSeparation": 4.596271362221677
+  },
+  "candidate": {
+    "dropbacks": 30,
+    "attempts": 30,
+    "picks": 0,
+    "completions": 22,
+    "sacks": 0,
+    "epa": 0.5974014363044535,
+    "catchSeparation": 4.344371886948468
+  },
+  "deploy": false,
+  "scope": "Synthetic holdout, crossed coverage and QB styles; no empirical calibration"
+}
