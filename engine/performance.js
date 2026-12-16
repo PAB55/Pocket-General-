@@ -3,7 +3,7 @@
  // Bounded, local-only telemetry. Percentiles are computed on demand, never during gameplay.
  function createPerformanceMonitor(capacity=600){
   const samples=new Map();let lastFrame=null,lastPhase=null,lastBackend=null,snapAt=null,workerUses=0;
-  const backends=['gpu-field','gpu-sprites','canvas-all22','canvas-helmet'];
+  const backends=['gpu-field','gpu-sprites','gpu-helmet','canvas-all22','canvas-helmet'];
   const record=(name,ms)=>{if(!Number.isFinite(ms)||ms<0)return;let b=samples.get(name);if(!b){b={values:new Float64Array(capacity),count:0,next:0};samples.set(name,b);}b.values[b.next]=ms;b.next=(b.next+1)%capacity;b.count=Math.min(capacity,b.count+1);if(name==='workerCommit')workerUses++;};
   const frame=(now,phase,backend=null)=>{if(!Number.isFinite(now))return;let key=backends.includes(backend)?backend:null;if(lastFrame!==null&&lastPhase===phase&&lastBackend===key&&now>=lastFrame){record('frameInterval',now-lastFrame);if(key)record('frame:'+key,now-lastFrame);}lastFrame=now;lastPhase=phase;lastBackend=key;};
   const draw=(ms,phase,backend)=>{record('draw',ms);if(backends.includes(backend)&&['live','flight','yac','scramble'].includes(phase))record('draw:'+backend,ms);};
