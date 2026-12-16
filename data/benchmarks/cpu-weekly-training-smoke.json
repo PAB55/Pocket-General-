@@ -1,0 +1,18 @@
+{
+  "sourceHead": "fe0e6f2eddc779856242d6064c56fa224e3a3df729295e5e517b73d90da5f0ad",
+  "result": {
+    "checks": 15,
+    "firstJob": {
+      "off": "TEN",
+      "def": "ATL",
+      "snaps": 2,
+      "observations": 15
+    },
+    "nextJob": {
+      "off": "TB",
+      "def": "BAL"
+    },
+    "scope": "Actual worker plus extracted browser transaction; browser event lifecycle and mobile runtime not executed; opt-in default off",
+    "deploy": false
+  }
+}
