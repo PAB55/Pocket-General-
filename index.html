@@ -2880,6 +2880,7 @@ const runConcepts={
 };
 function runMenu(){
  if(phase!=='pre'||!isCampaign())return;
+ setPlayMenu(true);
  const groups={'ZONE':['INSIDE ZONE','MID ZONE','OUTSIDE ZONE','SPLIT ZONE','DUO'],'GAP':['POWER','COUNTER','ISO','TRAP','WHAM'],'PERIMETER':['TOSS','SWEEP','PIN & PULL','LEAD OUTSIDE'],'CHANGEUP':['DRAW'],'QUARTERBACK':['QB POWER','QB DRAW','QB SNEAK','QB SWEEP','ZONE READ','POWER READ']};
  adjustButtons(Object.entries(groups).map(([group,names])=>[group,()=>{adjustButtons(names.map(name=>[name,()=>{adjustButtons([['LEFT',()=>callRunBall(name,-1)],['RIGHT',()=>callRunBall(name,1)],['BACK',runMenu]]);msg(name+' · Choose direction against the defensive front.');}]).concat([['BACK',runMenu]]));}]).concat([['BACK',preControls]]));
  msg('Run playbook · choose a family, concept and direction.');
