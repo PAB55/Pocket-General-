@@ -589,6 +589,7 @@ html,body{width:100%;min-height:100%;margin:0;-webkit-text-size-adjust:100%;text
 #pg5 .quick-review[hidden],#pg5[data-phase]:not([data-phase="post"]) .quick-review{display:none}
 #pg5 .quick-review .review-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #pg5 .quick-review .review-head strong{font-size:25px;color:#e8c978}
+#pg5 .daily-reveal{padding:12px 14px;margin:10px 0;background:#101e2b;border:1px solid #41586a;border-radius:10px;color:#f1f5f4}#pg5 .daily-reveal-kicker{display:block;color:#b7c5cf;font-size:10px;letter-spacing:.12em;font-weight:800}#pg5 .daily-reveal-outcome{display:block;font-size:clamp(23px,6vw,32px);line-height:1.1;margin:5px 0;color:#e8c978}#pg5 .daily-reveal[data-tone='negative'] .daily-reveal-outcome{color:#ff9a88}#pg5 .daily-reveal[data-tone='positive'] .daily-reveal-outcome{color:#9edfb4}#pg5 .daily-reveal-detail{margin:0 0 10px;font-size:14px;color:#e1e8eb}#pg5 .daily-reveal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#pg5 .daily-reveal-grid>div{min-width:0;padding:7px 8px;border-top:1px solid #33495b}#pg5 .daily-reveal-grid small{display:block;color:#a9bac7;font-size:10px;line-height:1.25;letter-spacing:.04em}#pg5 .daily-reveal-grid b{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere;margin-top:3px}
 #pg5 .quick-review p{font-size:13px;line-height:1.45;margin:6px 0}
 #pg5 .quick-review small{font-size:10px;color:#a6bab0}
 #pg5 .quick-review button{font-size:11px;min-height:36px;padding:4px 8px;background:#192d25;border-color:#486157}
@@ -2088,6 +2089,24 @@ function conciseCoaching(e,review){
  if(!advice.length)advice.push(e.result==='COMPLETE'?'Keep using the coverage to anticipate the next window.':'A sound read can still end in an incompletion.');
  return lead+' '+advice.slice(0,2).join(' ');
 }
+// Daily Five reveals only completed-play facts; recommendations are explicitly modeled.
+function dailyPlayReveal(r,e){
+ const yards=Number.isFinite(r.gain)?r.gain:0,run=['SCRAMBLE','HANDOFF','QB RUN'].includes(r.result),pass=r.result==='COMPLETE',td=(run||pass)&&yards>=100-r.spot;
+ let outcome=e.returnTD?'PICK SIX':r.deadReason==='SAFETY'?'SAFETY':td?'TOUCHDOWN':r.result==='INCOMPLETE'&&r.passContact?.kind==='tip'?(r.passContact.rusher&&r.passContact.nearLine?'BATTED PASS':'PASS DEFLECTED'):r.result;
+ let detail=pass||run||r.result==='SACK'?(yards>0?'+':'')+yards+' yd'+(pass&&Number.isFinite(r.yac)?' · '+r.yac+' YAC':''):r.result==='INTERCEPTION'&&Number.isFinite(e.returnYards)?e.returnYards+' return yd':r.result==='INCOMPLETE'&&e.offTarget?'Off-target throw':r.deadReason||'Play over';
+ if(!td&&(pass||run)&&yards>=r.need)detail+=' · First down';
+ const describe=a=>a?a.name+' · '+a.route+' · '+String(a.type).toUpperCase()+(Number.isFinite(a.release)?' · '+a.release.toFixed(2)+'s':''):'';
+ let recommended=r.best||r.reference;
+ return {outcome,detail,coverage:r.coverage+(r.variant?' · '+r.variant:''),concept:r.concept,actual:describe(r.actual)||(run?r.concept:r.result),recommendation:describe(recommended)||'No passing recommendation available',recommendationLabel:r.best?'BEST MODELED READ AT RELEASE':r.reference?'SAMPLED EARLIER REFERENCE':'PASSING REFERENCE',tone:r.result==='INTERCEPTION'||r.result==='SACK'||r.deadReason==='SAFETY'?'negative':td?'gold':pass||run?'positive':'neutral'};
+}
+function appendDailyReveal(el,r,e){
+ const v=dailyPlayReveal(r,e),box=document.createElement('section');box.className='daily-reveal';box.dataset.tone=v.tone;box.setAttribute('aria-label','Completed play reveal');
+ const add=(parent,tag,cls,value)=>{const node=document.createElement(tag);if(cls)node.className=cls;node.textContent=value;parent.append(node);return node;};
+ add(box,'small','daily-reveal-kicker','PLAY REVEAL');add(box,'strong','daily-reveal-outcome',v.outcome);add(box,'p','daily-reveal-detail',v.detail);
+ const grid=add(box,'div','daily-reveal-grid','');
+ for(const [label,value] of [['DEFENSE',v.coverage],['PLAY CONCEPT',v.concept],['YOUR DECISION',v.actual],[v.recommendationLabel,v.recommendation]]){const cell=add(grid,'div','','');add(cell,'small','',label);add(cell,'b','',value);}
+ el.append(box);
+}
 function quickReview(e){
  let r=captureSnapReview(e),b=r.best||r.reference,el=$('vquickreview');
  el.hidden=false;el.replaceChildren();
@@ -2096,7 +2115,7 @@ function quickReview(e){
  let p=document.createElement('p');p.textContent=conciseCoaching(e,r)+(e.delayPenalty?' Delay-of-game deduction: '+e.delayPenalty+' points.':'');p.className='snap-coaching';
  let grade=document.createElement('button');grade.type='button';grade.textContent='See the grade';grade.className='see-grade';bindGameButton(grade,()=>{let target=$('vcoach');let details=target.querySelector('details.snap-detail');if(details)details.open=true;target.scrollIntoView({block:'start',behavior:'smooth'});});
  let note=document.createElement('small');note.textContent='Open Teach Tape to review coverage, the recommended read and your throw. Coverage areas are schematic modeled assignments, not exact defender reach.';
- let margin=commandMargin(e);el.append(head,p);if(focusPlay()&&mode==='daily'){const compact=document.createElement('small');compact.textContent=sessionStats.completions+'/'+sessionStats.attempts+' C/A · '+sessionStats.passYds+' YDS · '+gameRating(sessionStats)+' RTG · '+epaAggregate(sessionStats)+' EPA';el.append(compact);}el.append(grade);if(margin&&!((focusPlay()||eliteMode())&&mode==='daily')){let card=document.createElement('div');card.className='command-margin';card.innerHTML='<small>DECISION MARGIN · SAME RELEASE</small><strong>'+margin.gap.toFixed(2)+' <span>pts</span></strong><p>'+(margin.match?'Highest modeled passing option selected.':margin.gap<=.15?'Comparable to the highest-value pass.':'Modeled football value left on the field.')+'</p><small>Your '+epaFmt(margin.chosen)+' · best '+epaFmt(margin.reference)+' · estimate, not outcome</small>';el.append(card);}if(e.clockDetail){let d=e.clockDetail,clock=document.createElement('p');clock.className='clock-review';clock.textContent='Game clock: '+d.snap+'s play'+(d.between?' · '+d.between+'s between plays':'')+(d.opponent?' · '+d.opponent+'s opponent possession'+(d.opponentSnaps?' / '+d.opponentSnaps+' snaps':'')+(d.possession?' ('+d.possession+')':''):'')+(d.periodBreak?' · '+d.periodBreak:'')+(Number.isFinite(d.nextSpot)?' · next ball '+(d.nextSpot<=50?'OWN '+d.nextSpot:'OPP '+(100-d.nextSpot)):'')+' → Q'+d.toQuarter+' '+scoreTime(d.toSeconds)+'.';el.append(clock);if(d.opponentSource==='physics'&&d.opponentPlayLog?.length){const detail=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('ol');summary.textContent='Opponent drive · '+d.opponentPlayLog.length+' physical snaps';detail.append(summary,list);for(const p of d.opponentPlayLog){const li=document.createElement('li');li.textContent=['','1st','2nd','3rd','4th'][p.down]+' & '+p.need+' · '+p.call+' · '+p.result+' · '+p.gain+' yd';list.append(li);}el.append(detail);}else if(e.opponentPhysicsFallback){const info=document.createElement('small');info.textContent='Opponent physics unavailable · statistical fallback used.';el.append(info);}}if(!((focusPlay()||eliteMode())&&mode==='daily'))el.append(note);
+ let margin=commandMargin(e);el.append(head);if(mode==='daily')appendDailyReveal(el,r,e);el.append(p);if(focusPlay()&&mode==='daily'){const compact=document.createElement('small');compact.textContent=sessionStats.completions+'/'+sessionStats.attempts+' C/A · '+sessionStats.passYds+' YDS · '+gameRating(sessionStats)+' RTG · '+epaAggregate(sessionStats)+' EPA';el.append(compact);}el.append(grade);if(margin&&!((focusPlay()||eliteMode())&&mode==='daily')){let card=document.createElement('div');card.className='command-margin';card.innerHTML='<small>DECISION MARGIN · SAME RELEASE</small><strong>'+margin.gap.toFixed(2)+' <span>pts</span></strong><p>'+(margin.match?'Highest modeled passing option selected.':margin.gap<=.15?'Comparable to the highest-value pass.':'Modeled football value left on the field.')+'</p><small>Your '+epaFmt(margin.chosen)+' · best '+epaFmt(margin.reference)+' · estimate, not outcome</small>';el.append(card);}if(e.clockDetail){let d=e.clockDetail,clock=document.createElement('p');clock.className='clock-review';clock.textContent='Game clock: '+d.snap+'s play'+(d.between?' · '+d.between+'s between plays':'')+(d.opponent?' · '+d.opponent+'s opponent possession'+(d.opponentSnaps?' / '+d.opponentSnaps+' snaps':'')+(d.possession?' ('+d.possession+')':''):'')+(d.periodBreak?' · '+d.periodBreak:'')+(Number.isFinite(d.nextSpot)?' · next ball '+(d.nextSpot<=50?'OWN '+d.nextSpot:'OPP '+(100-d.nextSpot)):'')+' → Q'+d.toQuarter+' '+scoreTime(d.toSeconds)+'.';el.append(clock);if(d.opponentSource==='physics'&&d.opponentPlayLog?.length){const detail=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('ol');summary.textContent='Opponent drive · '+d.opponentPlayLog.length+' physical snaps';detail.append(summary,list);for(const p of d.opponentPlayLog){const li=document.createElement('li');li.textContent=['','1st','2nd','3rd','4th'][p.down]+' & '+p.need+' · '+p.call+' · '+p.result+' · '+p.gain+' yd';list.append(li);}el.append(detail);}else if(e.opponentPhysicsFallback){const info=document.createElement('small');info.textContent='Opponent physics unavailable · statistical fallback used.';el.append(info);}}if(!((focusPlay()||eliteMode())&&mode==='daily'))el.append(note);
 }
 function updateTracking(e){recordStats(sessionStats,e);sessionPlays.push({result:e.result,gain:e.gain,epa:e.epa?.value??null,score:e.score,grade:e.gradeParts?GRADE_SPEC.map(([label,k,max])=>({label,score:e[k],max})):null,review:captureSnapReview(e)});recordStats(lifetime,e);persist(STATKEY,lifetime);if(isCampaign()&&camp){recordStats(camp.stats,e);recordStats(camp.gameStats,e);earnRoster(camp,e)}}
 
@@ -3438,21 +3457,22 @@ function playerMotion(p,prev,older,dt,olderDt,clock,seed,contact=null){
  let brake=cl((oldPace-pace)/Math.max(.08,dt)/22,0,1),accel=cl((pace-oldPace)/Math.max(.08,dt)/22,0,1);
  let heading=pace>.2?{x:vx/pace,z:vz/pace}:{x:0,z:1};
  let plant=cl(Math.abs(turn)*.8+brake*.65,0,1)*cl(pace/3,0,1);
- let run=cl(pace/8.5,0,1),cycle=clock*19+seed*1.73;
+ let run=cl(pace/8.5,0,1),cycle=clock*17.5+seed*1.73;
  let engaged=!!contact;
  return {pace,heading,turn,plant,run,cycle,accel,engaged,contact,clock};
 }
 // Animation envelopes use the resolved play event; no changes to contact physics.
 function eventPose(e,at,key,i,cvCount){
- const empty={catchBlend:0,carry:false,tackle:0};
+ const empty={catchBlend:0,carry:false,tackle:0,throwBlend:0};
  if(!e||!Number.isFinite(at))return empty;
+ if(key==='qb'&&e.i>=0&&Number.isFinite(e.release)){const elapsed=at-e.release;if(elapsed>=0&&elapsed<=.30)return {...empty,throwBlend:Math.sin(Math.PI*(.25+.75*elapsed/.30))};}
  const target=e.result==='INTERCEPTION'?(Number.isInteger(e.pickDef)&&(key==='cv'&&i===e.pickDef||key==='ru'&&i===e.pickDef-cvCount&&e.pickDef>=cvCount)):e.result==='HANDOFF'?key==='rx'&&i===4:e.i>=0?key==='rx'&&i===e.i:key==='qb';
  if(!target)return empty;
  const caught=e.result==='COMPLETE'||e.result==='INTERCEPTION',catchAt=Number.isFinite(e.catchAt)?e.catchAt:caught?e.end:null;
- const catchBlend=caught&&Number.isFinite(catchAt)?cl(1-Math.abs(at-catchAt)/.20,0,1):0;
+ const catchBlend=caught&&Number.isFinite(catchAt)?cl(1-Math.abs(at-catchAt)/(at<catchAt?.24:.32),0,1):0;
  const carry=Number.isFinite(e.catchAt)&&at>=e.catchAt&&!!e.runFrames;
- const tackle=(e.deadReason==='TACKLED'||e.result==='SACK')&&Number.isFinite(e.end)?cl((at-e.end+.14)/.14,0,1):0;
- return {catchBlend,carry,tackle};
+ const tackle=(e.deadReason==='TACKLED'||e.result==='SACK')&&Number.isFinite(e.end)?cl((at-e.end+.24)/.24,0,1):0;
+ return {catchBlend,carry,tackle,throwBlend:0};
 }
 // Animate only a nearby opponent at the resolved tackle, without changing play outcomes.
 function visualTackleContact(e,at,f,q){
@@ -3493,7 +3513,7 @@ function footballSprite(x,y,r,def,color,role,pose=null,p=null,uniform=null){
  paint.lineWidth=2.8;paint.strokeStyle=uniform?.jersey||(def?'#263f64':'#d5e2d9');
  for(let side of [-1,1]){
   let ax=side*7+lean*.45,ay=-10+bodyY,reach=engaged?3.0+side*Math.sin(m.cycle*.85)*2.1:side*-step*2.6;
-  let hx=ax+dx*reach+side*.6,hy=ay+3+dy*reach;if(carry){hx=side*3+lean*.4;hy=ay+5;}if(catchBlend){hx=mix(hx,side*3.4,catchBlend);hy=mix(hy,-18+bodyY,catchBlend);}
+  let hx=ax+dx*reach+side*.6,hy=ay+3+dy*reach;if(carry){hx=side*3+lean*.4;hy=ay+5;}if(catchBlend){hx=mix(hx,side*3.4,catchBlend);hy=mix(hy,-18+bodyY,catchBlend);}if(m.throwBlend&&side===1){hx=mix(hx,5+lean*.4,m.throwBlend);hy=mix(hy,-21+bodyY,m.throwBlend);}
   let elbowX=ax+(hx-ax)*.5+side*.65,elbowY=ay+(hy-ay)*.5+(engaged?-1.0:1.0);
   paint.beginPath();paint.moveTo(ax,ay);paint.lineTo(elbowX,elbowY);paint.stroke();
   paint.beginPath();paint.moveTo(elbowX,elbowY);paint.lineTo(hx,hy);paint.stroke();
@@ -3534,9 +3554,10 @@ function tacticalBody(def,uniform){
 }
 function tacticalSprite(x,y,r,def,color,role,pose=null,uniform=null,p=null){
  const paint=gpuFrameActive?gpuLayers.batch.ctx:g,m=pose||{},heading=m.heading||{x:0,z:1},run=m.run||0,plant=m.plant||0,event=tacticalEventVisual(m);
+ const mix=(a,b,u)=>a+(b-a)*u;
  const stroke=(x,y,u,v,c,w)=>{paint.beginPath();paint.moveTo(x,y);paint.lineTo(u,v);paint.strokeStyle=c;paint.lineWidth=w;paint.lineCap='round';paint.stroke();};
  const oval=(x,y,rx,ry,c)=>{paint.beginPath();paint.ellipse(x,y,rx,ry,0,0,Math.PI*2);paint.fillStyle=c;paint.fill();};
- let engaged=!!m.contact&&!!p,dx=heading.x,dy=-heading.z;if(engaged){let gap=dist(p,m.contact);if(gap>.05){dx=(m.contact.x-p.x)/gap;dy=-(m.contact.z-p.z)/gap;}}let effort=engaged?.55+.45*run:run,step=Math.sin(m.cycle||0)*effort*(1-plant*.7)*(engaged?.5:1),bob=Math.abs(step)*(engaged?.32:.85),lean=dx*effort*(engaged?2.2:1.3),crouch=engaged?1.65:plant*.7,tackleLean=event.tackle*(dx<0?-1:1)*.95;
+ let engaged=!!m.contact&&!!p,dx=heading.x,dy=-heading.z;if(engaged){let gap=dist(p,m.contact);if(gap>.05){dx=(m.contact.x-p.x)/gap;dy=-(m.contact.z-p.z)/gap;}}let effort=engaged?.55+.45*run:run,step=Math.sin(m.cycle||0)*effort*(1-plant*.7)*(engaged?.5:1),bob=Math.abs(step)*(engaged?.32:.85),lean=dx*effort*(engaged?2.2:1.3),crouch=engaged?1.65:plant*.7,tackleLean=event.tackle*(dx<0?-1:1)*1.20;
  const u=uniform||{pants:def?'#89949d':'#ccd4cf',edge:'#14232b',jersey:def?'#17253e':'#e0e7de'};
  paint.save();paint.translate(x,y);paint.scale(r/9.2,r/9.2);
  if(event.catchRing)oval(0,-4,10+event.catchRing*3,6+event.catchRing*2,'#efd27466');
@@ -3547,7 +3568,7 @@ function tacticalSprite(x,y,r,def,color,role,pose=null,uniform=null,p=null){
   let stride=side*step,hip=side*(3+(engaged?1.0:plant*.65)),fx=hip+stride*dx*4,fy=1+stride*dy*4;
   let kneeX=hip+(fx-hip)*.52+side*.45,kneeY=(-5+crouch+fy)*.5-Math.max(0,stride)*1.35;stroke(hip,-5+crouch,kneeX,kneeY,u.edge,4.1);stroke(kneeX,kneeY,fx,fy,u.edge,4.1);stroke(hip,-5+crouch,kneeX,kneeY,u.pants,2.8);stroke(kneeX,kneeY,fx,fy,u.pants,2.8);stroke(fx-.8,fy,fx+1,fy,'#18252b',2.1);
   let handX=side*7+lean-side*step*dx*2,handY=-5-bob+side*step*dy*2;if(engaged){handX=side*4.8+dx*3.5+lean;handY=-8+dy*3.5+crouch;}if(event.carry){handX=side*3.5+lean;handY=-6+crouch;}
-  if(event.catchRing){handX=mix(handX,side*3.5,event.catchRing);handY=mix(handY,-15-bob,event.catchRing);}
+  if(event.catchRing){handX=mix(handX,side*3.5,event.catchRing);handY=mix(handY,-16-bob,event.catchRing);}if(m.throwBlend&&side===1){handX=mix(handX,5+lean,m.throwBlend);handY=mix(handY,-20-bob,m.throwBlend);}
   let ax=side*6+lean,ay=-11-bob+crouch,elbowX=mix(ax,handX,.5)+side*.65,elbowY=mix(ay,handY,.5)+1.1;stroke(ax,ay,elbowX,elbowY,u.edge,3.5);stroke(elbowX,elbowY,handX,handY,u.edge,3.5);stroke(ax,ay,elbowX,elbowY,u.jersey,2.4);stroke(elbowX,elbowY,handX,handY,u.jersey,2.4);oval(handX,handY,1.15,1.25,'#e3c2a2');
  }
  paint.save();paint.translate(lean,-bob+crouch+event.tackle*3.2);paint.rotate(dx*effort*.12+tackleLean);paint.drawImage(tacticalBody(def,uniform),-12,-22.4,24,24);paint.restore();
