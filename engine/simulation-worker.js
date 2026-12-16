@@ -390,7 +390,7 @@ function pocketEscapeDirection(q,frame,rollOnly=false,previous=null){
 function decisionState(){return {down:['','1st','2nd','3rd','4th'].indexOf(s[1]),need:s[2],spot:s[3],clock:typeof gameBoard==='undefined'?null:gameBoard}}
 function ballAt(e,elapsed){let u=elapsed/e.travel;return P(mix(e.from.x,e.target.x,u),mix(e.from.z,e.target.z,u))}
 function passReactions(at,travel,target){
- let releaseFrame=frameAt(at),prior=frameAt(Math.max(0,at-.12)),q=qb(at);return releaseFrame.cv.map((d,i)=>{let vx=(d.x-prior.cv[i].x)/.12,vz=(d.z-prior.cv[i].z)/.12,dx=target.x-d.x,dz=target.z-d.z,range=Math.hypot(dx,dz),toward=(vx*dx+vz*dz)/Math.max(1,range),turn=Math.max(0,-toward)/10,deep=deepRole(s[5],i,releaseFrame.cv.length),manLocked=man()&&i<5&&!isBlocker(i),assignment=manLocked?releaseFrame.rx[i]:null;let eyesAway=manLocked?cl((vz*(d.z-q.z)+vx*(d.x-q.x))/(Math.max(1,Math.hypot(vx,vz))*Math.max(1,dist(d,q))),0,1):0;let delay=defenseIQ(difficulty).breakDelay+.075+turn*.25+noise(1113+i*19)*.055+eyesAway*.22;let speed=(i%2?9.7:10.3)*(.94+.12*noise(1117+i*17));let assignmentPenalty=manLocked&&dist(assignment,d)<2.5&&dist(assignment,target)>9?.28:0,depthPenalty=deep&&target.z<d.z-9?.12:0;delay+=assignmentPenalty+depthPenalty;if(coverageModel==='leverage-v1'){const rating=cl(scenarioInfo?.defensiveTraits?.cv?.[i]?.rating??75,55,99);delay=cl(delay-(rating-75)*.004-.035,.10,.95);speed*=cl(1+(rating-75)*.003,.94,1.07);}return {i,d:range,delay,speed,weight:range<6?1:.8,eta:range/Math.max(1,speed)+delay-.04*Math.max(0,toward)};}).filter(x=>x.eta<travel+.65).sort((a,b)=>a.eta-b.eta).slice(0,difficulty>1.05?3:2);
+ let releaseFrame=frameAt(at),prior=frameAt(Math.max(0,at-.12)),q=qb(at);return releaseFrame.cv.map((d,i)=>{let vx=(d.x-prior.cv[i].x)/.12,vz=(d.z-prior.cv[i].z)/.12,dx=target.x-d.x,dz=target.z-d.z,range=Math.hypot(dx,dz),toward=(vx*dx+vz*dz)/Math.max(1,range),turn=Math.max(0,-toward)/10,deep=deepRole(s[5],i,releaseFrame.cv.length),manLocked=man()&&i<5&&!isBlocker(i),assignment=manLocked?releaseFrame.rx[i]:null;let eyesAway=manLocked?cl((vz*(d.z-q.z)+vx*(d.x-q.x))/(Math.max(1,Math.hypot(vx,vz))*Math.max(1,dist(d,q))),0,1):0;let delay=defenseIQ(difficulty).breakDelay+.075+turn*.25+noise(1113+i*19)*.055+eyesAway*.22;let speed=(i%2?9.7:10.3)*(.94+.12*noise(1117+i*17));let assignmentPenalty=manLocked&&dist(assignment,d)<2.5&&dist(assignment,target)>9?.28:0,depthPenalty=deep&&target.z<d.z-9?.12:0;delay+=assignmentPenalty+depthPenalty;if(coverageModel==='leverage-v1'){const rating=cl(scenarioInfo?.defensiveTraits?.cv?.[i]?.rating??75,55,99);delay=cl(delay-(rating-75)*.004-.035,.10,.95);speed*=cl(1+(rating-75)*.003,.94,1.07);}else if(difficulty>1.05&&!scenarioInfo?.tracking){const trait=scenarioInfo?.defensiveTraits?.cv?.[i],raw=trait?.rating;if(trait?.id&&Number.isFinite(raw)&&raw!==75){const rating=cl(raw,55,99);delay+=cl(-(rating-75)*.003,-.072,.060);speed*=cl(1+(rating-75)*.003,.94,1.07);}}return {i,d:range,delay,speed,weight:range<6?1:.8,eta:range/Math.max(1,speed)+delay-.04*Math.max(0,toward)};}).filter(x=>x.eta<travel+.65).sort((a,b)=>a.eta-b.eta).slice(0,difficulty>1.05?3:2);
 }
 function capturePlayers(at){
  let f=frameAt(at),prev=frameAt(Math.max(0,at-DT));
@@ -428,7 +428,7 @@ function resolvePassFlight(e,forecast=false){
  const players=capturePlayers(e.release),frames=[],speed=RECEIVERS[e.i][5],reactionMap=new Map(e.reactions.map(x=>[x.i,x]));
  let result='INCOMPLETE',reason='INCOMPLETE · DEAD BALL',catchAt=null,pickDef=null,catchPoint=null,deflection=null;
  const contactSeed=4110+e.i*97+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*39,catchRoll=noise(7120+e.i*67+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*47),contacted=new Set();
- let steps=Math.ceil((e.ground+.8)/DT),blocked=false,forecastRisk=0,forecastCatch=0,forecastTip=0,forecastPickPoint=null,largestPick=0,survival=1,passContact=null;
+ let steps=Math.ceil((e.ground+.8)/DT),blocked=false,forecastRisk=0,forecastCatch=0,forecastTip=0,forecastPickPoint=null,largestPick=0,survival=1,passContact=null,contactOpportunities=[];
  for(let k=0;k<=steps;k++){
   let elapsed=k*DT,at=e.release+elapsed,visual=visibleBall({...e,deflection},elapsed),ball=visual.p,z=visual.height,receiver=players.rx[e.i],defenders=players.cv.concat(players.ru);
   frames.push(copyFrame(players));
@@ -448,7 +448,7 @@ function resolvePassFlight(e,forecast=false){
      let p=survival*odds.pick;forecastRisk+=p;forecastTip+=survival*odds.tip;survival*=Math.max(0,1-odds.pick-odds.tip);
      if(p>largestPick){largestPick=p;forecastPickPoint=ball;}
     }else{
-     let roll=noise(contactSeed+d.i*173);
+     let roll=noise(contactSeed+d.i*173);contactOpportunities.push({defender:d.i,rusher:d.rusher,pickChance:odds.pick,tipChance:odds.tip,outcome:roll<odds.pick?'pick':roll<odds.pick+odds.tip?'tip':'miss'});
      if(roll<odds.pick){result='INTERCEPTION';reason='INTERCEPTION';pickDef=d.i;catchAt=at;catchPoint=ball;passContact={kind:'pick',rusher:d.rusher,nearLine,defender:d.i,at:elapsed,point:ball};break;}
      if(roll<odds.pick+odds.tip){blocked=true;reason=d.rusher&&nearLine?'BATTED AT LINE':'PASS DEFLECTED';deflection={at:elapsed,point:ball,height:z};passContact={kind:'tip',rusher:d.rusher,nearLine,defender:d.i,at:elapsed,point:ball};break;}
     }
@@ -487,7 +487,7 @@ function resolvePassFlight(e,forecast=false){
    move(p,target,v,acc,through,key==='rx'?26.65:26.4);
   });
  }
- if(forecast){e.forecastRisk=cl(forecastRisk,0,1);e.forecastCatch=cl(forecastCatch,0,1-e.forecastRisk);e.forecastTip=cl(forecastTip,0,1-e.forecastRisk-e.forecastCatch);e.forecastPickPoint=forecastPickPoint;}if(e.offTarget&&result==='INCOMPLETE'&&reason==='INCOMPLETE · DEAD BALL')reason='OFF TARGET · INCOMPLETE';else if(result==='INCOMPLETE'&&reason==='INCOMPLETE · DEAD BALL')reason='NO REACHABLE CATCH · TIMING / TRAJECTORY';e.passContact=passContact;e.airFrames=frames;e.end=catchAt??e.release+(frames.length-1)*DT;e.result=result;e.deadReason=reason;e.pickDef=pickDef;e.pickPoint=catchPoint;e.catchPoint=catchPoint;e.deflection=deflection;e.gain=0;
+ if(forecast){e.forecastRisk=cl(forecastRisk,0,1);e.forecastCatch=cl(forecastCatch,0,1-e.forecastRisk);e.forecastTip=cl(forecastTip,0,1-e.forecastRisk-e.forecastCatch);e.forecastPickPoint=forecastPickPoint;}if(e.offTarget&&result==='INCOMPLETE'&&reason==='INCOMPLETE · DEAD BALL')reason='OFF TARGET · INCOMPLETE';else if(result==='INCOMPLETE'&&reason==='INCOMPLETE · DEAD BALL')reason='NO REACHABLE CATCH · TIMING / TRAJECTORY';e.passContact=passContact;e.contactOpportunities=contactOpportunities;e.airFrames=frames;e.end=catchAt??e.release+(frames.length-1)*DT;e.result=result;e.deadReason=reason;e.pickDef=pickDef;e.pickPoint=catchPoint;e.catchPoint=catchPoint;e.deflection=deflection;e.gain=0;
  if(result==='COMPLETE'){e.gain=cl(Math.round(frames.at(-1).rx[e.i].z),-s[3],goal());e.catchPosition={...frames.at(-1).rx[e.i]};e.actualSeparation=Math.min(...frames.at(-1).cv.concat(frames.at(-1).ru).map(d=>dist(d,e.catchPosition)));}
  return e;
 }
