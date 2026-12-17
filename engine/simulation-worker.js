@@ -611,7 +611,17 @@ function passContactOdds({rusher,nearLine,engaged,distance,height,elapsed,speed,
  let l=snapCalibration?.league,d=calibrationTeam(isCampaign()&&camp?opponent(camp):scenarioInfo?.defense,'defense');if(l)pick*=cl((d?.interception??l.interception)/.025,.70,1.30);let tip=(.06+.46*center)*(receiverReach?1:.75)*(.6+.4*fast);
  return {pick:cl(pick,0,.78),tip:cl(tip,0,1-cl(pick,0,.78))};
 }
-function releaseAccuracy(depth,pressure,accuracy,offPlatform,type,level){let deep=Math.max(0,depth-12),stress=Math.max(0,2.2-pressure),longBullet=type==='bullet'?Math.max(0,depth-28)*.002:0;return cl((level>1.05?.945:.985)+cl(accuracy,-10,10)*.0025-deep*(level>1.05?.0050:.0030)-stress*(level>1.05?.085:.045)-(offPlatform?.060:0)-longBullet,.45,.995);}
+// A manual rollout does not cost the full moving-throw penalty before the QB
+// has moved, or after he settles. Use only observed QB motion before release.
+function releaseMovement(at){
+ if(!extended||side===0)return 0;
+ if(scenarioInfo?.playerRollout!==true||scenarioInfo?.tracking)return 1;
+ const prior=Math.max(0,at-5*DT);
+ if(!(at>prior))return 0;
+ const here=qb(at),back=qb(prior);
+ return cl((dist(here,back)/(at-prior)-.65)/4.2,0,1);
+}
+function releaseAccuracy(depth,pressure,accuracy,offPlatform,type,level){let deep=Math.max(0,depth-12),stress=Math.max(0,2.2-pressure),longBullet=type==='bullet'?Math.max(0,depth-28)*.002:0;return cl((level>1.05?.945:.985)+cl(accuracy,-10,10)*.0025-deep*(level>1.05?.0050:.0030)-stress*(level>1.05?.085:.045)-(.060*offPlatform)-longBullet,.45,.995);}
 function receiverCatchChance(separation,reach,pressure,hands,accuracy,offPlatform,depth=0){
  const competitive=difficulty>1.05,rookie=difficulty<.95,contest=cl((separation-.55)/(competitive?3.05:rookie?2.1:2.65),0,1);
  const league=snapCalibration?.league,def=calibrationTeam(isCampaign()&&camp?opponent(camp):scenarioInfo?.defense,'defense'),adjust=league?cl(((def?.completion??league.completion)-.65)*.35,-.035,.035):0;
@@ -622,7 +632,7 @@ function receiverCatchChance(separation,reach,pressure,hands,accuracy,offPlatfor
  return cl(mix(tight,clean,contest)-reachPenalty,.10,.985);
 }
 function resolvePassFlight(e,forecast=false){
- const execution=releaseAccuracy(Math.max(0,e.target.z),e.pressure,PROFILES[selectedQB][3],extended&&side!==0,e.type,difficulty);e.executionChance=execution;
+ const execution=releaseAccuracy(Math.max(0,e.target.z),e.pressure,PROFILES[selectedQB][3],releaseMovement(e.release),e.type,difficulty);e.executionChance=execution;
  if(!forecast&&noise(8251+e.i*137+Math.round(e.release*100)*3+({bullet:1,touch:2,lob:3}[e.type])*71)>=execution){let dx=e.target.x-e.from.x,dz=e.target.z-e.from.z,len=Math.hypot(dx,dz)||1,sign=noise(8267+e.i*43)<.5?-1:1,miss=.85+Math.pow(noise(8279+e.i*31+Math.round(e.release*100)),1.6)*3.3;e.intendedTarget={...e.target};e.target=P(e.target.x+sign*dz/len*miss,e.target.z-sign*dx/len*miss);e.reactions=passReactions(e.release,e.travel,e.target);e.offTarget=true;}
  const players=capturePlayers(e.release),frames=[],speed=RECEIVERS[e.i][5],reactionMap=new Map(e.reactions.map(x=>[x.i,x]));
  // For clean, on-target passes, do not force an early fringe attempt while the ball is still closing.
