@@ -1,12 +1,47 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-function verify(s,profile){
- const a=s.split('\n'),get=n=>{const i=a.findIndex(l=>l.startsWith('function '+n+'('));if(i<0)throw Error(n);return a[i].endsWith('}')?a[i]:a.slice(i,a.findIndex((l,j)=>j>i&&l==='}')+1).join('\n')};
- const api=new Function('const cl=(v,a,b)=>Math.max(a,Math.min(b,v));'+['rankQBStyles','rankQBPerformance','qbStyleSample','gameRating'].map(get).join('\n')+';return {rankQBStyles,rankQBPerformance,qbStyleSample}')();
- const good={attempts:5,completions:5,passYds:85,td:2,picks:0,readCount:5,releaseSum:12,tight:1,depthSum:40},bad={...good,completions:1,passYds:4,td:0,picks:3},r=api.rankQBStyles(api.qbStyleSample(good).u,profile.qbs,profile.qbTeams,5);
- assert(r.length>=24);const high=api.rankQBPerformance(good,r)[0],low=api.rankQBPerformance(bad,r)[0];assert(high.name!==low.name);assert(high.referenceRating>low.referenceRating);assert.equal(api.rankQBPerformance({...good,attempts:0},r).length,0);
- const replay=api.rankQBPerformance(good,r)[0];assert.equal(replay.name,high.name);assert.equal(api.qbStyleSample({readCount:0},[]),null);
- assert(s.includes('performanceMatch?.name||m?.name'));assert(s.includes('e.styleSeparation=Number.isFinite'));assert(s.includes('sessionStats=blankStats();sessionHistory=[];sessionPlays=[]'));
- return {passed:true,references:r.length,high:{name:high.name,rating:high.rating,reference:high.referenceRating},low:{name:low.name,rating:low.rating,reference:low.referenceRating},style:r[0].name,deterministic:true};
+const root=path.resolve(__dirname,'..');
+function verify(source,reference){
+ const lines=source.split('\n'),get=n=>{
+  const i=lines.findIndex(l=>l.startsWith('function '+n+'('));if(i<0)throw Error(n);
+  return lines[i].endsWith('}')?lines[i]:lines.slice(i,lines.findIndex((l,j)=>j>i&&l==='}')+1).join('\n');
+ };
+ const api=new Function('const cl=(v,a,b)=>Math.max(a,Math.min(b,v));'+
+  ['dailyQBReference','dailyDepthExamples','qbStyleSample','gameRating','dailyStyleReady'].map(get).join('\n')+
+  '\nreturn {dailyQBReference,dailyDepthExamples,dailyStyleReady,gameRating}')();
+ const stats={snaps:5,attempts:5,completions:3,passYds:34,td:0,picks:1,sacks:0,away:1,readCount:4,releaseSum:5,depthSum:32};
+ const m=api.dailyQBReference(stats,reference);
+ assert.equal(m.band,'intermediate');assert.equal(m.reference,reference.cohorts['4'].intermediate);
+ assert.equal(m.rating,api.gameRating({...stats,attempts:4}));
+ assert.notEqual(m.rating,api.gameRating(stats),'session rating includes throwaway');
+ for(const [depth,band] of [[-2,'short'],[5.999,'short'],[6,'intermediate'],[11.999,'intermediate'],[12,'vertical']]){
+  const n=api.dailyQBReference({...stats,depthSum:depth*4},reference);
+  assert.equal(n.band,band);assert.equal(n.reference,reference.cohorts[4][band]);
+ }
+ assert.equal(api.dailyQBReference({...stats,readCount:0},reference).reference,null);
+ assert.equal(api.dailyQBReference({...stats,readCount:2},reference).reference,null);
+ assert.equal(api.dailyQBReference(stats,null).reference,null);
+ assert.equal(api.dailyQBReference({...stats,readCount:5},reference).count,5);
+ assert.equal(api.dailyQBReference({...stats,readCount:6},reference).reference,null);
+ assert.equal(api.dailyQBReference({...stats,depthSum:Infinity},reference).reference,null);
+ assert.deepEqual(api.dailyDepthExamples(7,{B:[0,0,7.6],A:[0,0,6.8],C:[0,0,9],D:[0,0,7.9]}).map(x=>x.name),['A','B']);
+ assert.deepEqual(api.dailyDepthExamples(20,{A:[0,0,7]}),[]);
+ for(let n=0;n<5;n++)assert.equal(api.dailyStyleReady('daily',n),false);
+ assert.equal(api.dailyStyleReady('daily',5),true);
+ assert(source.includes('if(final)return dailyQBComparison(stats)'));
+ assert(!source.includes('CLOSEST PERFORMANCE REFERENCE'));
+ let cells=0;
+ for(const n of [3,4,5])for(const x of Object.values(reference.cohorts[n])){
+  assert(x.windows>=100); cells++;
+  for(const k of ['completions','yards','rating']){
+   assert.equal(x[k].length,3);assert(x[k].every(Number.isFinite));assert(x[k][0]<=x[k][1]&&x[k][1]<=x[k][2]);
+  }
+  assert(x.completions[2]<=n&&x.completions[0]>=0&&x.rating[0]>=0&&x.rating[2]<=158.3);
+ }
+ return {matchedCohorts:cells,nflTargets:reference.eligibleTargets,exactTargetCount:true,throwawaysExcluded:true,sessionRatingUnchanged:true,noOnePlayMatch:true};
 }
-module.exports=verify;if(require.main===module){const root=path.join(__dirname,'..');console.log(verify(fs.readFileSync(path.join(root,'index.html'),'utf8'),JSON.parse(fs.readFileSync(path.join(root,'data/profiles/2026.json'),'utf8')).profile));}
+module.exports=verify;
+if(require.main===module){
+ const ref=new Function('const window={};'+fs.readFileSync(path.join(root,'data/benchmarks/qb-five-reference.js'),'utf8')+';return window.PG_QB_FIVE_REFERENCE')();
+ console.log(verify(fs.readFileSync(path.join(root,'index.html'),'utf8'),ref));
+}

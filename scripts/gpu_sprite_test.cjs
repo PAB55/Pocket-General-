@@ -65,7 +65,7 @@ function verifySprites(source,renderer){
  const radius=new Function('const helmet=false,cl=(x,a,b)=>Math.max(a,Math.min(b,x));'+lines.find(x=>x.startsWith('function playerRadius('))+';return playerRadius;')();
  check(radius({k:1})===12.2&&radius({k:.78})>11&&radius({k:1})/10>1.2,'Player scale');
  const ready=new Function(lines.find(x=>x.startsWith('function dailyStyleReady('))+';return dailyStyleReady;')();for(let n=0;n<5;n++)check(!ready('daily',n),'Premature QB report');check(ready('daily',5)&&ready('season',1),'QB report suppressed');
- check(source.includes("if(!dailyStyleReady(mode,sessionStats.snaps))")&&source.includes("mode==='daily'?'':comparison(sessionHistory"),'Final-only gating missing');
+ check(source.includes("el.hidden=!dailyStyleReady(mode,sessionStats.snaps)")&&source.includes("mode==='daily'?'':comparison(sessionHistory"),'Final-only gating missing');
  return {frames:6,playersPerFrame:22,drawCalls:calls.draws,atlasUploads:calls.uploads,tacticalPlayers:22,tacticalQuads,eventQuads,visualChecks:5,contextLoss:true,fallback:true,projectionCases,teamCount:art.teams.length,teamAndCameraChecks:12,filmOverlayCases:overlayCases+5,tallProjectionCases:tallCases,edgeInputCases:edgeInputCases+2,fieldTaper:far/near,atlasRollover:true,finalStyleGate:true};
 }
 module.exports=verifySprites;
