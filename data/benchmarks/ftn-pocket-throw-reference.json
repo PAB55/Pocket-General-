@@ -13,6 +13,73 @@
     "missing_location_depth_or_hit": 3850,
     "uncharted": 61
   },
+  "routine_reference_scope": "0–18 air yards, catchable, uncontested, no recorded QB hit (not a pressure or movement label).",
+  "routine_reference": [
+    {
+      "season": "2024",
+      "pocket": "in",
+      "catchable_uncontested": 6411,
+      "chart_drops": 335,
+      "completed": 5994,
+      "interceptions": 14
+    },
+    {
+      "season": "2024",
+      "pocket": "out",
+      "catchable_uncontested": 858,
+      "chart_drops": 40,
+      "completed": 804,
+      "interceptions": 1
+    },
+    {
+      "season": "2025",
+      "pocket": "in",
+      "catchable_uncontested": 6261,
+      "chart_drops": 357,
+      "completed": 5805,
+      "interceptions": 26
+    },
+    {
+      "season": "2025",
+      "pocket": "out",
+      "catchable_uncontested": 960,
+      "chart_drops": 65,
+      "completed": 872,
+      "interceptions": 3
+    },
+    {
+      "season": "2026",
+      "pocket": "in",
+      "catchable_uncontested": 4770,
+      "chart_drops": 275,
+      "completed": 4424,
+      "interceptions": 5
+    },
+    {
+      "season": "2026",
+      "pocket": "out",
+      "catchable_uncontested": 723,
+      "chart_drops": 39,
+      "completed": 669,
+      "interceptions": 2
+    },
+    {
+      "season": "pooled",
+      "pocket": "in",
+      "catchable_uncontested": 17442,
+      "chart_drops": 967,
+      "completed": 16223,
+      "interceptions": 45
+    },
+    {
+      "season": "pooled",
+      "pocket": "out",
+      "catchable_uncontested": 2541,
+      "chart_drops": 144,
+      "completed": 2345,
+      "interceptions": 6
+    }
+  ],
   "groups": [
     {
       "season": "2024",

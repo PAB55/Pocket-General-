@@ -1,9 +1,12 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {fixture}=require('./open_pocket_audit.cjs');
-const source=fs.readFileSync(path.join(__dirname,'../engine/simulation-worker.js'),'utf8');
+const source=pocketOnly(fs.readFileSync(path.join(__dirname,'../engine/simulation-worker.js'),'utf8'));
+function pocketOnly(src){
+ return src.replace(/^ \/\/ Once an accurate pass[^]*?^ const cleanWindow=difficulty>1\.05&&catchContext/m,' const cleanWindow=difficulty>1.05&&!extended');
+}
 function previous(src){
- return src.replace(/^\/\/ Routine catches[^]*?^function resolvePassFlight\(/m,'function resolvePassFlight(')
+ return pocketOnly(src).replace(/^\/\/ Routine catches[^]*?^function resolvePassFlight\(/m,'function resolvePassFlight(')
   .replace('cleanWaitUntil=null,routineWaitStart=null;','cleanWaitUntil=null;')
   .replace(/^    \/\/ If a truly wide-open[^]*?^    const stillClosing=/m,'    const stillClosing=')
   .replace('if(!stillClosing&&!routineWait){','if(!stillClosing){')
@@ -49,7 +52,7 @@ function run(base,candidate,seed,n=56){
  assert(r.gains>=r.losses);
  return {...r,baselineRoutineChance:r.baselineRoutineChance/r.routineCatchN,candidateRoutineChance:r.candidateRoutineChance/r.routineCatchN};
 }
-module.exports={previous,run};
+module.exports={pocketOnly,previous,run};
 if(require.main===module){
  const fn=source.slice(source.indexOf('function routineCatchChance('),source.indexOf('function resolvePassFlight('));
  const chance=new Function('const cl=(x,l,h)=>Math.max(l,Math.min(h,x));'+fn+';return routineCatchChance')();
