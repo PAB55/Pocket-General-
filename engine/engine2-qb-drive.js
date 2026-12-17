@@ -1,6 +1,7 @@
 'use strict';
 (function(scope){
  const downs=['','1st','2nd','3rd','4th'];
+ const runs=Object.freeze(['INSIDE ZONE','OUTSIDE ZONE','POWER','COUNTER']);
  const distance=spot=>Math.min(10,100-spot);
  const deck=[
   ['MESH','Cover 3',0,['hitch','cross','cross','corner','check']],
@@ -21,12 +22,12 @@
  const concept=d=>deck[d.plays%deck.length][0];
  function after(d,play){
   if(!valid(d)||d.ending)throw Error('Invalid drive state');
-  if(!play||!['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','PLAY DEAD'].includes(play.result)||!Number.isFinite(play.gain))throw Error('Invalid drive play');
-  const result=play.result,gain=result==='COMPLETE'||result==='SACK'?Math.round(play.gain):0,next=d.spot+gain;
+  if(!play||!['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','HANDOFF','PLAY DEAD'].includes(play.result)||!Number.isFinite(play.gain))throw Error('Invalid drive play');
+  const result=play.result,advanced=['COMPLETE','SACK','HANDOFF'].includes(result),gain=advanced?Math.round(play.gain):0,next=d.spot+gain;
   let ending=null,spot=d.spot,down=d.down,need=d.need;
   if(result==='INTERCEPTION')ending='INTERCEPTION';
-  else if(next>=100&&result==='COMPLETE')ending='TOUCHDOWN';
-  else if(next<=0&&(result==='SACK'||result==='COMPLETE'))ending='SAFETY';
+  else if(next>=100&&(result==='COMPLETE'||result==='HANDOFF'))ending='TOUCHDOWN';
+  else if(next<=0&&advanced)ending='SAFETY';
   else if(gain>=d.need){spot=next;down=1;need=distance(spot);}
   else if(d.down===4){spot=Math.max(1,next);ending='TURNOVER ON DOWNS';}
   else {spot=Math.max(1,next);down=d.down+1;need=Math.min(100-spot,d.need-gain);}
@@ -52,7 +53,12 @@
    names.map((r,i)=>route(r,[-22,-9,9,22,4][i],i,room)),layouts[coverage].map(p=>p.slice()),''],
    scenarioInfo:{...base.scenarioInfo,rush:4,variant}};
  }
+ function runInput(d,name,direction,demo,demoRun){
+  if(!runs.includes(name)||![-1,1].includes(direction))throw Error('Invalid designed run');
+  const base=input(d,demo),run=demoRun(name,direction,base.seedPlay);
+  return {...base,s:[name,...base.s.slice(1)],passStyle:run.passStyle,calledRun:{...run.calledRun}};
+ }
  const describe=d=>downs[d.down]+' & '+d.need+' · '+(d.spot<50?'OWN '+d.spot:d.spot===50?'50':'OPP '+(100-d.spot));
- const api={after,input,start,concept,describe};
+ const api={after,input,runInput,runs,start,concept,describe};
  if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2QBDrive=api;
 })(typeof window!=='undefined'?window:globalThis);

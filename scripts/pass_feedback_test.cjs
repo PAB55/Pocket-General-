@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const worker=require('../engine/simulation-worker.js'),{fixture}=require('./open_pocket_audit.cjs');
 function verify(source,worker,fixture){
- const start=source.indexOf('function passFeedbackRows(e){'),end=source.indexOf('function coachHTML(e){',start);
+ const start=source.indexOf('function actualPassExplanation(e){'),end=source.indexOf('function coachHTML(e){',start);
  if(start<0||end<0)throw Error('Pass feedback helpers not found');
  const {passFeedbackRows,passFeedbackHTML}=new Function(source.slice(start,end)+'return {passFeedbackRows,passFeedbackHTML};')();
  let assertions=0,attempts=0,unreachable=0,completed=0,missedAttempts=0,noAttempts=0;

@@ -27,4 +27,6 @@ The snapshot is a fixed pocket pass against a simulated defense. The other repla
 
 Select **Clip → Playable QB drive** and **Build drive** to start at your own 35. After each play, review it or choose **Build next snap**. The ball spot and down-and-distance advance once per result; replaying or scrubbing a snap never advances the drive. Gain the required yards for a new first down. The possession ends on a touchdown, safety, interception, or turnover on downs.
 
-The passing concepts rotate through Mesh, Smash, Stick, Verticals, Flood and Dagger against four modeled coverage families. Each snap uses its updated field position and first-down marker. This is a lab passing drive, not a full game with kick decisions, clock management, audibles, or opponent possessions. The regular game and worker are unchanged.
+The passing concepts rotate through Mesh, Smash, Stick, Verticals, Flood and Dagger against four modeled coverage families. Each snap uses its updated field position and first-down marker. This is a lab offensive drive, not a full game with kick decisions, clock management, audibles, or opponent possessions. The regular game and worker are unchanged.
+
+Before a drive snap, use **Drive play** to choose Pass, Inside Zone, Outside Zone, Power or Counter. Designed runs accept a left or right call, then resolve the actual handoff at the snap. Both run and pass results use the same down, distance and field-position rules. There is no manual ballcarrier control in this preview.

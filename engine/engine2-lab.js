@@ -6,7 +6,7 @@
  let backend='canvas',buildTimer=null,drawTimes=[];
  const qbAPI=window.PGEngine2QB,driveAPI=window.PGEngine2QBDrive;
  const playable=kind=>kind==='qb-play'||kind==='qb-drive'&&!!driveAPI;
- let drive=null,snapDrive=null,drivePending=false;
+ let drive=null,snapDrive=null,drivePending=false,snapRun=null;
  const snapNeed=()=>snapDrive?.need||8;
  function finalizeDrive(){
   if(drivePending&&drive&&timeline?.play){
@@ -23,13 +23,17 @@
   const driveBoard=$('qb-drive-board'),driveMode=kind==='qb-drive';
   driveBoard.hidden=!driveMode;
   if(driveMode){
+   const call=$('drive-play'),side=$('drive-side'),canCall=!qbActive()&&!$('load').disabled;
+   call.disabled=!canCall;side.disabled=!canCall;
+   $('drive-side-label').hidden=call.value==='pass';
    const d=drive||driveAPI.start(),label=qbPhase==='failed'?'Retry snap':d.ending?'Start new drive':d.plays?'Build next snap':'Build drive';
    if($('qb-build').textContent!==label)$('qb-build').textContent=label;
    const situation=$('qb-drive-situation'),recap=$('qb-drive-recap');
    const shown=qbPhase==='result'?d:(snapDrive||d);
    const header=d.ending?'DRIVE OVER · '+d.ending:driveAPI.describe(shown)+' · SNAP '+(shown.plays+1);
    const last=d.last?d.last.result+' · '+(d.last.gain>0?'+':'')+d.last.gain+' yd':'Drive starts at your 35.';
-   const detail=d.ending?d.plays+' snap(s) · '+last:('Play call: '+driveAPI.concept(shown)+' · '+last);
+   const nextCall=call.value==='pass'?driveAPI.concept(shown):call.value+(Number(side.value)<0?' LEFT':' RIGHT');
+   const detail=d.ending?d.plays+' snap(s) · '+last:('Play call: '+nextCall+' · '+last);
    if(situation.textContent!==header)situation.textContent=header;
    if(recap.textContent!==detail)recap.textContent=detail;
   }else if($('qb-build').textContent!=='Build QB snap')$('qb-build').textContent='Build QB snap';
@@ -44,11 +48,12 @@
    b.disabled=qbPhase!=='live'||!qbAPI.select(time,timeline?.limit,i);
    b.setAttribute('aria-pressed',String(qbChoice?.receiver===i));
   }
-  const help={idle:'Build the snap to start.',ready:'Snap, read the defense, then tap a receiver.',live:'Tap a receiver to freeze the play.',choose:'Read frozen: '+(qbAPI.names[qbChoice?.receiver]||'')+'. Choose a throw or resume the read.',resolving:'Resolving the snap…',flight:'Play in progress…',result:driveMode?(drive?.ending?'Drive complete. Review the last play or start a new drive.':'Snap complete. Review the play or build the next snap.'):'Snap complete. Replay, scrub, or build another snap.',failed:'Build the snap to retry.'}[qbPhase];
+  const help={idle:'Build the snap to start.',ready:snapRun?'Snap to run the designed handoff.':'Snap, read the defense, then tap a receiver.',live:'Tap a receiver to freeze the play.',choose:'Read frozen: '+(qbAPI.names[qbChoice?.receiver]||'')+'. Choose a throw or resume the read.',resolving:'Resolving the snap…',flight:'Play in progress…',result:driveMode?(drive?.ending?'Drive complete. Review the last play or start a new drive.':'Snap complete. Review the play or build the next snap.'):'Snap complete. Replay, scrub, or build another snap.',failed:'Build the snap to retry.'}[qbPhase];
   if($('qb-help').textContent!==help)$('qb-help').textContent=help;
  }
  function snapQB(){
   if(qbPhase!=='ready'||!timeline)return;
+  if(snapRun){load({kind:'render-run-timeline'},0);return;}
   qbPhase='live';qbChoice=null;time=0;resetSamples();playing=true;last=null;started=null;
   $('load').disabled=true;$('seek').disabled=true;$('play').disabled=true;$('pause').disabled=true;
   updateQB();raf=requestAnimationFrame(tick);
@@ -109,7 +114,7 @@
   activeModels=accelerated?'depth-tested 3D':'Canvas 3D';
  }
  function drawQBLabels(ctx,cam){
-  if(qbPhase!=='ready'&&qbPhase!=='live'&&qbPhase!=='choose')return;
+  if(snapRun||qbPhase!=='ready'&&qbPhase!=='live'&&qbPhase!=='choose')return;
   ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
   for(let i=0;i<qbAPI.names.length;i++){
    const j=(1+i)*2,p=scene.project(pose[j],pose[j+1],W,H,cam);
@@ -172,8 +177,13 @@ if(started===null)started=now-time*1000;if(last!==null&&now>last){intervals.push
   if(!shot){
    timeline=null;contactPose=null;$('run-summary').hidden=true;ball=null;pose=prior=next=motion=track=locomotion=null;
    gpu.hidden=true;modelLayer.hidden=true;artLayer.hidden=true;time=0;
-   if(driveMode){if(!drive||drive.ending)drive=driveAPI.start();snapDrive=drive;drivePending=false;qbInput=driveAPI.input(snapDrive,api.demoInput);}
-   else{drive=snapDrive=null;drivePending=false;qbInput=isQB?api.demoInput(0):null;}
+   snapRun=null;
+   if(driveMode){
+    if(!drive||drive.ending)drive=driveAPI.start();snapDrive=drive;drivePending=false;
+    const name=$('drive-play').value,direction=Number($('drive-side').value);
+    if(name==='pass')qbInput=driveAPI.input(snapDrive,api.demoInput);
+    else{snapRun={name,direction};qbInput=driveAPI.runInput(snapDrive,name,direction,api.demoInput,api.demoRunInput);}
+   }else{drive=snapDrive=null;drivePending=false;qbInput=isQB?api.demoInput(0):null;}
    qbPhase='idle';qbChoice=null;
   }else qbPhase='resolving';
   resetSamples();$('load').disabled=true;$('play').disabled=true;$('seek').disabled=true;
@@ -189,7 +199,7 @@ if(started===null)started=now-time*1000;if(last!==null&&now>last){intervals.push
     if(id!==request||e.data?.id!==id)return;if(!e.data.ok)return fail(e.data.error);
     try{
      const receipt=e.data.result,candidate=receipt?.version===3?api.createRunTimeline(receipt):receipt?.version===2?api.createPlayTimeline(receipt):api.createTimeline(receipt);
-     if(isQB&&receipt.version!==(shot?2:1))throw Error('Unexpected playable timeline');
+     if(isQB&&receipt.version!==(shot?.kind==='render-run-timeline'?3:shot?2:1))throw Error('Unexpected playable timeline');
      const candidateTrack=biomechanics.buildMotionTrack(candidate);releaseWorker();timeline=candidate;
      ball=timeline.createBall?.()||null;pose=timeline.createPose();prior=timeline.createPose();next=timeline.createPose();motion=timeline.createPose();
      track=candidateTrack;locomotion=track.createPose();contactPose=timeline.blocksAt?scene.createRunPose():null;
@@ -210,12 +220,14 @@ if(started===null)started=now-time*1000;if(last!==null&&now>last){intervals.push
  }
  $('clip').onchange=()=>{
   const kind=$('clip').value,hadQB=qbPhase!=='idle'||!!qbInput;
-  if(hadQB||playable(kind)){stop();request++;releaseWorker();timeline=null;qbPhase='idle';qbChoice=null;qbInput=null;drive=snapDrive=null;drivePending=false;selectRenderer();$('status').textContent='Ready';$('seek').disabled=$('play').disabled=true;$('load').disabled=false;draw();}
+  if(hadQB||playable(kind)){stop();request++;releaseWorker();timeline=null;qbPhase='idle';qbChoice=null;qbInput=null;drive=snapDrive=null;snapRun=null;drivePending=false;selectRenderer();$('status').textContent='Ready';$('seek').disabled=$('play').disabled=true;$('load').disabled=false;draw();}
   $('run-controls').hidden=kind!=='run';$('movement').disabled=kind==='run'||playable(kind);
   for(const id of ['receiver','throwtype','release'])$(id).disabled=kind!=='pass';
   updateQB();
  };
  if(qbAPI){
+  const changeDriveCall=()=>{if(qbPhase==='ready'&&$('clip').value==='qb-drive')load();else updateQB();};
+  $('drive-play').onchange=changeDriveCall;$('drive-side').onchange=changeDriveCall;
   $('qb-build').onclick=()=>{if(!qbActive())load();};$('qb-snap').onclick=snapQB;$('qb-resume').onclick=resumeQB;
   for(const b of $('qb-targets').querySelectorAll('button'))b.onclick=()=>chooseQB(Number(b.dataset.target));
   for(const b of $('qb-passes').querySelectorAll('[data-pass]'))b.onclick=()=>throwQB(b.dataset.pass);
