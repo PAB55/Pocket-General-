@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "base": "a6184342ef04",
+  "design": {
+    "sets": [
+      "holdout-red-v1",
+      "holdout-blue-v1"
+    ],
+    "casesPerCoverage": 18,
+    "schemes": [
+      "Cover 1",
+      "Cover 2",
+      "Cover 3",
+      "Cover 4",
+      "Cover 0 blitz",
+      "Cover 2 Man"
+    ],
+    "releases": [
+      0.85,
+      1.35,
+      2,
+      2.65
+    ],
+    "missMagnitudesQuantiles": [
+      0.25,
+      0.75
+    ],
+    "signs": [
+      -1,
+      1
+    ]
+  },
+  "data": {
+    "holdout-red-v1": {
+      "releases": 382,
+      "worlds": 108,
+      "parity": 330,
+      "all": {
+        "n": 5730,
+        "picks": 235,
+        "predBase": 0.04099595552475253,
+        "predNew": 0.041972102165977576,
+        "brierBase": 0.033930396242987014,
+        "brierNew": 0.03392965459800482,
+        "logBase": 0.12953484110769398,
+        "logNew": 0.11700039472352623,
+        "zero": 3445,
+        "zeroPicks": 9,
+        "zeroOffTargetPicks": 9,
+        "zeroPicksResolved": 9,
+        "zeroNonPicksAboveOnePct": 114,
+        "stillZeroNewPicks": 0
+      },
+      "underPressure": {
+        "n": 375,
+        "picks": 18,
+        "predBase": 0.04954984627266437,
+        "predNew": 0.050548925045638814,
+        "brierBase": 0.03660700057166349,
+        "brierNew": 0.03680487316698679,
+        "logBase": 0.11814621024994428,
+        "logNew": 0.12124157346569726,
+        "zero": 222,
+        "zeroPicks": 0,
+        "zeroOffTargetPicks": 0,
+        "zeroPicksResolved": 0,
+        "zeroNonPicksAboveOnePct": 30,
+        "stillZeroNewPicks": 0
+      },
+      "openPocket": {
+        "n": 5355,
+        "picks": 217,
+        "predBase": 0.04039694356761585,
+        "predNew": 0.04137148431726179,
+        "brierBase": 0.033742958965068515,
+        "brierNew": 0.0337283087598408,
+        "logBase": 0.13033236427700431,
+        "logNew": 0.11670339341104903,
+        "zero": 3223,
+        "zeroPicks": 9,
+        "zeroOffTargetPicks": 9,
+        "zeroPicksResolved": 9,
+        "zeroNonPicksAboveOnePct": 84,
+        "stillZeroNewPicks": 0
+      },
+      "realizedOffTarget": {
+        "n": 400,
+        "picks": 20,
+        "predBase": 0.04227374927980999,
+        "predNew": 0.043178528395391644,
+        "brierBase": 0.0459510747833487,
+        "brierNew": 0.04556768831891327,
+        "logBase": 0.4098918105340447,
+        "logNew": 0.20764316495278834,
+        "zero": 253,
+        "zeroPicks": 9,
+        "zeroOffTargetPicks": 9,
+        "zeroPicksResolved": 9,
+        "zeroNonPicksAboveOnePct": 14,
+        "stillZeroNewPicks": 0
+      },
+      "meanAbsRiskChange": 0.0026953363569146424,
+      "pairedBrierDelta95": [
+        -0.00006551650843730067,
+        0.00006771095750629567
+      ],
+      "nodeExtraMsPerRelease": {
+        "median": 32.89057299999695,
+        "p95": 51.23915899999997
+      },
+      "gate": {
+        "brierImproves": false,
+        "pressureBrierImproves": false,
+        "openPocketBrierNoWorse": true,
+        "missedZeroPicksLower": true,
+        "liveLatencyVerified": false
+      }
+    },
+    "holdout-blue-v1": {
+      "releases": 383,
+      "worlds": 108,
+      "parity": 315,
+      "all": {
+        "n": 5745,
+        "picks": 250,
+        "predBase": 0.04019569153316226,
+        "predNew": 0.04114759129768526,
+        "brierBase": 0.03540098445695507,
+        "brierNew": 0.035420921167766996,
+        "logBase": 0.1277103169997453,
+        "logNew": 0.12007982559560382,
+        "zero": 3458,
+        "zeroPicks": 7,
+        "zeroOffTargetPicks": 7,
+        "zeroPicksResolved": 7,
+        "zeroNonPicksAboveOnePct": 147,
+        "stillZeroNewPicks": 0
+      },
+      "underPressure": {
+        "n": 420,
+        "picks": 25,
+        "predBase": 0.05687392230851714,
+        "predNew": 0.058016203687254894,
+        "brierBase": 0.04835351277496522,
+        "brierNew": 0.04836368118247139,
+        "logBase": 0.20801137730290692,
+        "logNew": 0.168582951362072,
+        "zero": 244,
+        "zeroPicks": 2,
+        "zeroOffTargetPicks": 2,
+        "zeroPicksResolved": 2,
+        "zeroNonPicksAboveOnePct": 40,
+        "stillZeroNewPicks": 0
+      },
+      "openPocket": {
+        "n": 5325,
+        "picks": 225,
+        "predBase": 0.038880225443838505,
+        "predNew": 0.039817109193719315,
+        "brierBase": 0.034379376589619065,
+        "brierNew": 0.03440008375815652,
+        "logBase": 0.12137671224343954,
+        "logNew": 0.11625422694360095,
+        "zero": 3214,
+        "zeroPicks": 5,
+        "zeroOffTargetPicks": 5,
+        "zeroPicksResolved": 5,
+        "zeroNonPicksAboveOnePct": 107,
+        "stillZeroNewPicks": 0
+      },
+      "realizedOffTarget": {
+        "n": 477,
+        "picks": 31,
+        "predBase": 0.04863924570657495,
+        "predNew": 0.049050936504129596,
+        "brierBase": 0.05686441992281059,
+        "brierNew": 0.05654750812662834,
+        "logBase": 0.33877110165706037,
+        "logNew": 0.2257718525151611,
+        "zero": 287,
+        "zeroPicks": 7,
+        "zeroOffTargetPicks": 7,
+        "zeroPicksResolved": 7,
+        "zeroNonPicksAboveOnePct": 13,
+        "stillZeroNewPicks": 0
+      },
+      "meanAbsRiskChange": 0.0028844649630915685,
+      "pairedBrierDelta95": [
+        -0.00003479780745153166,
+        0.00007970387432718622
+      ],
+      "nodeExtraMsPerRelease": {
+        "median": 31.101568999998563,
+        "p95": 48.0136590000111
+      },
+      "gate": {
+        "brierImproves": false,
+        "pressureBrierImproves": false,
+        "openPocketBrierNoWorse": false,
+        "missedZeroPicksLower": true,
+        "liveLatencyVerified": false
+      }
+    }
+  },
+  "deploy": false
+}
