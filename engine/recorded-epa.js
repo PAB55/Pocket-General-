@@ -21,11 +21,13 @@ function halfRemaining(clock){
  return Number.isInteger(q)&&q>=1&&q<=4&&Number.isFinite(seconds)&&seconds>0&&seconds<=900
   ?seconds+(q%2?900:0):null;
 }
-function record(state,transition,elapsed){
+function record(state,transition,elapsed,between=0){
  const half=halfRemaining(state.clock);
- if(!transition||half===null||!Number.isFinite(elapsed)||elapsed<0)return null;
+ if(!transition||half===null||!Number.isFinite(elapsed)||elapsed<0||!Number.isFinite(between)||between<0)return null;
  const before=ep(state.down,state.need,state.spot,half);
- const remaining=Math.max(0,half-Math.min(state.clock.seconds,Math.max(1,Math.ceil(elapsed))));
+ const snap=Math.min(state.clock.seconds,Math.max(1,Math.ceil(elapsed)));
+ const legalBetween=transition.points===0&&transition.next?.sign===1&&snap<state.clock.seconds;
+ const remaining=Math.max(0,half-snap-(legalBetween?Math.min(between,state.clock.seconds-snap):0));
  const next=remaining===0?null:transition.next;
  const nextValue=next?ep(next.d,next.n,next.p,remaining):0;
  if(before===null||nextValue===null)return null;

@@ -1,4 +1,4 @@
-# Recorded EPA v3 (regulation)
+# Recorded in-game EPA (regulation)
 
 ## What was wrong
 The earlier fix corrected the sign and scoring transitions. It did not replace
@@ -13,10 +13,13 @@ with down, exact distance, field position and seconds remaining in the half.
 One model evaluates both states. From the original offense's perspective:
 `EPA = signed points scored + next possession sign × next EP − pre-snap EP`.
 The next state comes from the recorded result (including the interception return
-spot). Time advances to the play's end; a half/game expiration has no remaining EP,
-but points still count. Kick spots, seven-point touchdown convention and end-of-play
-clock are still simulator conventions. Between-play runoff, overtime, stadium, and
-timeouts are not modeled as EP features. Missing regulation context is unscored.
+spot). In campaign modes, the same simulated clock policy used by gameplay advances
+EPA through any runoff before the next scrimmage snap on a retained possession.
+If time expires before another play, no EP carries across a half or regulation end;
+points scored still count. Opponent-drive runoff is not attributed to the player's play. Kick spots, seven-point touchdown convention and end-of-play
+clock are still simulator conventions. Overtime, stadium and timeouts are not EP model features. A campaign's timeout
+clock policy still governs whether time runs off before the next snap. Missing regulation context is unscored.
+The post-play card now labels the snap EPA separately from the running total.
 Historical feeds cannot change the source of the recorded model halfway through a
 session. Previous EPA aggregates are preserved separately without changing any
 pass/rush results or statistics.
@@ -37,8 +40,25 @@ for which both nflfastR EP labels reconcile to the published EPA. With the actua
 next-snap state and clock, EPA RMSE was 0.163 vs 0.331 arcade. On the 664 eligible
 possession changes the numbers were 0.394 vs 0.601. This checks fidelity to the
 published reference on that subset; it is not independent next-score calibration,
-and does not validate simulator kick/clock rules or EPA on excluded scoring plays.
-Scoring and terminal rules have separate accounting tests.
+and does not validate simulator kick/clock rules. Scoring and terminal rules
+have separate accounting tests.
+
+Additional 2025 reference diagnostic: 4,127 same-half scoring/kick cases, with
+the observed clock and the actual ensuing snap spot on punts and misses.
+Using the game's modeled start after scores, error vs the prior arcade formula
+fell on TDs (0.716 → 0.296, 1,332), field goals (0.568 → 0.296, 851),
+pick-sixes (0.892 → 0.459, 29), and safeties (1.546 → 0.440, 7). Punt and missed
+FG improvements use the observed successor state, **not** simulated kick
+placement. A 35-yard scoring-kickoff counterfactual is reported independently,
+not selected or deployed based on the reference results. Modern [NFL kickoff
+rules](https://operations.nfl.com/rules-officiating/featured-rules/) can yield a
+35-yard touchback; Pocket General's ordinary scoring kickoff is modeled at the
+25. EPA uses that same actual game spot rather than valuing a possession the game
+doesn't create. Kick simulation and overtime remain separate work.
+
+A 13-case regression directly exercises the campaign clock transition and recorded
+EPA together, including a clock-running final scrimmage play, incompletion,
+timeout, two-minute warning, end of quarter and scoring/possession changes.
 
 Source: [nflverse NFL play-by-play](https://github.com/nflverse/nflverse-data/releases/tag/pbp)
 and [nflfastR expected points](https://nflfastr.com/reference/calculate_expected_points.html).
@@ -52,5 +72,8 @@ python3 scripts/export_ep_training_data.py --output ep-input.jsonl /path/play_by
 node scripts/train_game_ep.cjs ep-input.jsonl report.json
 python3 scripts/recorded_epa_reference.py /path/play_by_play_2025.csv.gz > reference.json
 node scripts/recorded_epa_test.cjs reference.json report.json
+python3 scripts/recorded_scoring_reference.py /path/play_by_play_2025.csv.gz > scoring.json
+node scripts/recorded_scoring_test.cjs scoring.json
+node scripts/campaign_epa_clock_test.cjs
 node scripts/epa_accounting_audit.cjs
 ```

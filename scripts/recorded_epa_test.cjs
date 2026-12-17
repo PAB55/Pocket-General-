@@ -38,7 +38,7 @@ assert.notEqual(later.before,incomplete.before);
 const ma=html.indexOf('function migrateEPAStats('),mb=html.indexOf('function migrateCampaignEPA(',ma);
 const migrate=new Function(html.slice(ma,mb)+';return migrateEPAStats')();
 const old={epaSchema:'v2',epaCount:2,epaSum:3,epaEmpirical:1,legacyEPA:{count:1,sum:2,empirical:0},passYds:40};
-migrate(old);assert.equal(old.epaSchema,'v3');assert.equal(old.epaSum,0);assert.equal(old.passYds,40);
+migrate(old);assert.equal(old.epaSchema,'v4');assert.equal(old.epaSum,0);assert.equal(old.passYds,40);
 assert.deepEqual(old.legacyEPAv2,{count:2,sum:3,empirical:1});assert.equal(old.legacyEPA.sum,2);
 old.epaCount=1;old.epaSum=1.4;migrate(old);assert.equal(old.epaSum,1.4);
 const aRead=calculateRecordedEPA(play('COMPLETE',3,4,{score:0,prob:.01}),s);
