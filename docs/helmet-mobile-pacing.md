@@ -1,0 +1,43 @@
+# Helmet Cam pacing, December 17, 2026
+
+Scope: regular Pocket General in phone-sized touch Chromium with 2× CPU
+throttling. This is a comparative browser run, not a physical iPhone or
+Safari performance claim. Helmet Cam used its standard Canvas renderer;
+Broadcast All-22 used its standard WebGL field renderer.
+
+On the initial three-snap samples at 390×844 and 320×658, active All-22
+live-read frame intervals were about 16.7–16.8 ms at p95. Helmet Cam had
+~33.3 ms p95 during the live read at both sizes. On the 390×844 run,
+Helmet Cam took 17.5 ms p95 to draw a live frame vs 7.2 ms for All-22.
+Player draws averaged 9.26 ms in Helmet Cam; 4.90 ms was spent generating
+helmet-player geometry itself. The field averaged 1.04 ms. This points to
+mesh work, not a turf/map simplification. A separate cold/first-snap
+delay showed up in both views; the active-frame change does not target it.
+
+## Change
+
+Transform shared equipment and limb vertices once per pose. Project them
+only if needed after culling, reuse their projections across adjacent faces,
+and cache color parsing within the pose. No geometry cache persists across
+frames or replays. Colors, depth ordering, screen positions, near clipping,
+and canvas or GPU choice are unchanged. Physics, throw controls, recorded
+and projected EPA, and play outcomes are untouched.
+
+Run `node scripts/helmet_mesh_pacing_audit.cjs` (pinned baseline
+`479d371`, or pass a baseline HTML path) to compare exact face data and
+CPU time across 660 poses. It matched 30,746 faces exactly with no
+change in clipping or ordering. In one run, the median time for a
+matched 660-pose batch fell from 72.64 ms to 48.20 ms. This is model
+generation time only, not the time to draw 660 players on a phone.
+
+A paired 390×844 check with three attempts per build at 1.34 simulated
+seconds found Helmet Cam live-read frame intervals of 33.4 → 16.8 ms p95
+and live-read draw cost of 17.2 → 14.4 ms p95. Flight draw cost was
+17.7 → 13.1 ms p95. Occasional long frames still occurred in both builds.
+This small browser sample does not establish the same frame-rate gain on
+other devices. The optimized mesh also passed the existing Helmet GPU mock
+batch tests and 240 perspective/pose geometry cases.
+
+Keep the measured first-snap delay separate from in-play frame pacing.
+A physical Safari comparison is still required before calling mobile
+smoothness fully qualified or changing the default 3D renderer.
