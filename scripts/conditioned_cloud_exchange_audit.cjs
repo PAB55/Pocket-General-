@@ -2,16 +2,16 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict'),Module=require('node:module');
 const {patch}=require('./conditioned_cloud_exchange_shadow.cjs');
 const root=path.resolve(__dirname,'..'),filename=path.join(root,'engine','simulation-worker.js'),source=fs.readFileSync(filename,'utf8');
-const mature=process.argv.includes('--mature');
-const live=require(filename),shadow=new Module(filename,module);shadow.filename=filename;shadow.paths=Module._nodeModulePaths(path.dirname(filename));shadow._compile(patch(source,{mature}),filename);
+const mature=process.argv.includes('--mature'),seamShade=process.argv.includes('--seam-shade');
+const live=require(filename),shadow=new Module(filename,module);shadow.filename=filename;shadow.paths=Module._nodeModulePaths(path.dirname(filename));shadow._compile(seamShade?require('./reversible_seam_shade_shadow.cjs').patch(source):patch(source,{mature}),filename);
 const lab=require('./diverse_physics_lab.cjs').createDiverseLab(fs.readFileSync(path.join(root,'index.html'),'utf8'),live,require('./physics_self_play.cjs').createLab);
-const cohorts=mature?['cloud-mature-confirm-58a1','cloud-mature-confirm-e307']:['cloud-exchange-holdout-1d8a','cloud-exchange-holdout-6c42'],times=[1.2,1.8,2.4,3.0],policies=['balanced','vertical'];
-const sizes=mature?{twin:32,flat:12,single:12,mixed:24}:{twin:48,flat:18,single:18,mixed:48};
+const cohorts=seamShade?['seam-shade-holdout-49ba','seam-shade-holdout-7e83']:mature?['cloud-mature-confirm-58a1','cloud-mature-confirm-e307']:['cloud-exchange-holdout-1d8a','cloud-exchange-holdout-6c42'],times=[1.2,1.8,2.4,3.0],policies=['balanced','vertical'];
+const sizes=seamShade?{twin:36,flat:14,single:14,mixed:30}:mature?{twin:32,flat:12,single:12,mixed:24}:{twin:48,flat:18,single:18,mixed:48};
 const score=()=>({n:0,comp:0,pick:0,inc:0,other:0}),match=()=>({base:score(),candidate:score(),changed:0,lostComp:0,gainedComp:0});
 const group=()=>({'<20':match(),'20–29':match(),'30+':match(),noPass:match()});
 const bin=v=>!Number.isFinite(v)?'noPass':v<20?'<20':v<30?'20–29':'30+';
 const cell=()=>({windows:0,beforeRelease:0,playsWithAnyExchange:0,holdoutClear:match(),fixed:group(),exchangeWindow:group(),cpuBase:group(),cpuChangedTarget:0,cpuChangedOutcome:0});
-const report={variant:mature?'wait for 10.2 yards of depth':'early exchange',design:{cohorts,sizes,times,policies,meaning:'Matched receiver, release, placement and pass type. CPU policy may reselect in separate trials.',
+const report={variant:seamShade?'reversible safety-only seam shade':mature?'wait for 10.2 yards of depth':'early exchange',design:{cohorts,sizes,times,policies,meaning:'Matched receiver, release, placement and pass type. CPU policy may reselect in separate trials.',
  cohortsDescribe:'Twin: two verticals with no same-side flat. Flat: same two verticals with a sustained flat route on their side. Single: only one same-side vertical. Mixed: unmodified randomized concepts.',
  gate:{minTwinDeepCases:150,minTwinDeepDrop:.025,maxShortDrift:.01,zeroLostClearCompletions:true,flatAndSingleIdentical:true},workerSha256:crypto.createHash('sha256').update(source).digest('hex')},cohorts:{}};
 function make(seed,kind,i,scheme='Cover 2'){
