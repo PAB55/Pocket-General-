@@ -14,11 +14,21 @@
   }
  }
  let qbPhase='idle',qbChoice=null,qbInput=null,qbEscape=null;
+ let rushPast=null,rushNow=null,rushReview=null;
  const qbActive=()=>['live','choose','resolving','flight'].includes(qbPhase);
  function updateQB(){
   if(!qbAPI)return;
   const panel=$('qb-lab'),kind=$('clip').value,on=playable(kind);
-  panel.hidden=!on;if(!on)return;
+  panel.hidden=!on;
+  if(!on){$('qb-rush-review').hidden=true;return;}
+  const review=qbPhase==='result'&&rushReview;
+  $('qb-rush-review').hidden=!review;
+  if(review){
+   const label=(rushReview.sack?'At the sack: ':'At release: ')+rushText(rushReview.read);
+   if($('qb-rush-note').textContent!==label)$('qb-rush-note').textContent=label;
+   const labelButton=rushReview.sack?'View sack':'View release';
+   if($('qb-view-rush').textContent!==labelButton)$('qb-view-rush').textContent=labelButton;
+  }
   panel.dataset.phase=qbPhase;
   const driveBoard=$('qb-drive-board'),driveMode=kind==='qb-drive';
   driveBoard.hidden=!driveMode;
@@ -150,6 +160,35 @@
    ctx.fillStyle=active?'#1d2723':'#ffffff';ctx.fillText(qbAPI.names[i],p.x,p.y-20);
   }
  }
+ function readRush(at){
+  if(!timeline||!qbAPI||at<=0)return {level:'clear',lane:null,rusher:null};
+  const from=Math.max(0,at-.12);
+  timeline.sampleInto(at,rushNow);timeline.sampleInto(from,rushPast);
+  return qbAPI.pressure(timeline.entities,rushNow,rushPast,at-from);
+ }
+ function rushText(read){
+  if(read.level==='clear')return 'Pocket clear';
+  const side=read.lane==='middle'?'up the middle':'from the '+read.lane;
+  return (read.level==='pressure'?'Pressure ':'Closing ')+side;
+ }
+ function drawRush(){
+  if(!qbAPI)return;
+  const cue=$('rush-cue'),marker=$('rush-marker');
+  const live=timeline&&!snapRun&&(qbPhase==='live'||qbPhase==='choose');
+  const reviewing=!live&&qbPhase==='result'&&rushReview&&Math.abs(time-rushReview.at)<.017;
+  if(!live&&!reviewing){cue.hidden=marker.hidden=true;return;}
+  if(reviewing)timeline.sampleInto(rushReview.at,rushNow);
+  const read=reviewing?rushReview.read:readRush(time),text=rushText(read);
+  cue.hidden=false;
+  if(cue.dataset.level!==read.level)cue.dataset.level=read.level;
+  if(cue.textContent!==text)cue.textContent=text;
+  marker.hidden=read.rusher===null;
+  if(!marker.hidden){
+   const cam=scene.cameraFor($('camera').value,rushNow[1],timeline.spot),j=read.rusher*2,p=scene.project(rushNow[j],rushNow[j+1],W,H,cam);
+   marker.dataset.level=read.level;
+   marker.style.left=p.x/W*100+'%';marker.style.top=p.y/H*100+'%';
+  }
+ }
  function draw(forceHud=false){
   const drawStart=performance.now();
   if(!qbActive()&&(!playing||backend==='gpu'))liveRaster=0;
@@ -167,6 +206,7 @@
    }catch{backend='canvas';gpu.hidden=true;canvasDraw(cam);}
   }else{gpu.hidden=true;canvasDraw(cam);}
   if(useMeshes())drawMeshes(cam);else{modelLayer.hidden=true;artLayer.hidden=true;activeModels='markers';}
+  if(!timeline&&qbAPI){$('rush-cue').hidden=$('rush-marker').hidden=true;}
   if(playing){drawTimes.push(Math.max(0,performance.now()-drawStart));if(drawTimes.length>120)drawTimes.shift();}
   updateHUD(forceHud);
  }
@@ -174,7 +214,7 @@
   if(!timeline)return;
   const now=performance.now();
   if(forceHud||!playing||now-lastHud>=100){
-   lastHud=now;updateQB();$('seek').value=String(time);
+   lastHud=now;updateQB();drawRush();$('seek').value=String(time);
    const frame=stats(intervals),draw=stats(drawTimes);
    const summary=$('run-summary');
    if(timeline.blocksAt){
@@ -242,7 +282,7 @@
   if(!shot){
    timeline=null;contactPose=null;$('run-summary').hidden=true;ball=null;pose=prior=next=motion=track=locomotion=null;
    gpu.hidden=true;modelLayer.hidden=true;artLayer.hidden=true;time=0;
-   snapRun=null;
+   snapRun=null;rushReview=null;
    if(driveMode){
     if(!drive||drive.ending)drive=driveAPI.start();snapDrive=drive;drivePending=false;
     const name=$('drive-play').value,direction=Number($('drive-side').value);
@@ -268,6 +308,11 @@
      const candidateTrack=biomechanics.buildMotionTrack(candidate);releaseWorker();timeline=candidate;
      ball=timeline.createBall?.()||null;pose=timeline.createPose();prior=timeline.createPose();next=timeline.createPose();motion=timeline.createPose();
      track=candidateTrack;locomotion=track.createPose();contactPose=timeline.blocksAt?scene.createRunPose():null;
+     rushPast=timeline.createPose();rushNow=timeline.createPose();
+     if(isQB&&shot&&!moving&&!snapRun){
+      const p=timeline.play,sack=p.result==='SACK',at=sack?timeline.limit:p.release;
+      if(at!==null)rushReview={sack,at,read:readRush(at)};
+     }
      if(shot)time=Math.min(fromTime,timeline.limit);
      qbPhase=isQB?(moving?'live':shot?(time<timeline.limit?'flight':'result'):'ready'):'idle';
      if(shot&&!moving&&driveMode){drivePending=true;if(qbPhase==='result')finalizeDrive();}
@@ -295,6 +340,7 @@
   $('drive-play').onchange=changeDriveCall;$('drive-side').onchange=changeDriveCall;
   $('qb-build').onclick=()=>{if(!qbActive())load();};$('qb-snap').onclick=snapQB;$('qb-resume').onclick=resumeQB;
   $('qb-away').onclick=awayQB;
+  $('qb-view-rush').onclick=()=>{if(qbPhase==='result'&&rushReview){stop();time=rushReview.at;resetSamples();draw(true);}};
   for(const b of $('qb-movement').querySelectorAll('[data-move]'))b.onclick=()=>moveQB(Number(b.dataset.move));
   for(const b of $('qb-targets').querySelectorAll('button'))b.onclick=()=>chooseQB(Number(b.dataset.target));
   for(const b of $('qb-passes').querySelectorAll('[data-pass]'))b.onclick=()=>throwQB(b.dataset.pass);
