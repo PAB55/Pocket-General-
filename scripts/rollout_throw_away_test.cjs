@@ -22,7 +22,7 @@ const actionsSource=actionsLine.split('function msg(')[0];
 const exercise=new Function(get('canThrowAway')+'\n'+get('syncRolloutThrowAway')+'\n'+get('syncLiveThrowAway')+'\n'+actionsSource+`
 let x=0,reads=0,phase='live';
 const root={dataset:{}},buttons=[],label={textContent:''};
-const deck={replaceChildren(){buttons.length=0},append(b){buttons.push(b)},querySelector(sel){if(sel!=='[data-live-away]')throw Error(sel);return buttons.find(b=>b.dataset.liveAway)||null}};
+const deck={dataset:{},replaceChildren(){buttons.length=0},append(b){buttons.push(b)},querySelector(sel){if(sel!=='[data-live-away]')throw Error(sel);return buttons.find(b=>b.dataset.liveAway)||null}};
 const $=id=>id==='vactions'?deck:label;
 const document={createElement:()=>({dataset:{},disabled:false,attrs:{},getAttribute(k){return this.attrs[k]},setAttribute(k,v){this.attrs[k]=v}})};
 const qb=()=>{reads++;return {x}},t=0;
@@ -32,6 +32,7 @@ return {actions,syncLiveThrowAway,buttons,away,run,extend,setX:v=>{x=v},reads:()
 `)();
 for(const [name,layout] of [
  ['focus',[['THROW AWAY',exercise.away],['SCRAMBLE',exercise.run]]],
+ ['continuous-focus',[['← ROLL',exercise.extend],['STEP UP',exercise.extend],['ROLL →',exercise.extend],['RUN',exercise.run],['AWAY',exercise.away]]],
  ['full',[['SLIDE',exercise.extend],['QB RUN',exercise.run],['THROW AWAY',exercise.away]]],
  ['elite',[['EXTEND PLAY',exercise.extend],['SCRAMBLE',exercise.run],['THROW AWAY',exercise.away]]]
 ]){
@@ -46,4 +47,4 @@ for(const [name,layout] of [
 exercise.actions([['EXTEND PLAY',exercise.extend],['SCRAMBLE',exercise.run]]);
 const before=exercise.reads();exercise.syncLiveThrowAway();assert.equal(exercise.reads(),before,'no QB computation without a throwaway button');
 assert(source.includes("if(phase==='live')syncLiveThrowAway();"));
-console.log('Throwaway controls share the release boundary in all three live layouts.');
+console.log('Throwaway controls share the release boundary in all live layouts.');
