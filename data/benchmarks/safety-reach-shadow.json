@@ -1,0 +1,169 @@
+{
+  "missingHelp": {
+    "variant": "add missing reachable help",
+    "method": "Identical release, aimed depth, placement, mode and input. Previously unselected zone safeties can react to a reachable path; the redirect variant also permits existing help, but only after its normal delay.",
+    "methodologyLimits": "This is a synthetic offline stress test, not NFL tracking or a human play mix.",
+    "gate": {
+      "minimumAbsoluteCompletionReductionEach": 0.03,
+      "shortPathsMustMatch": true,
+      "minimumPaired30PlusEach": 300
+    },
+    "nPerCohort": 192,
+    "times": [
+      1.15,
+      1.75,
+      2.35,
+      2.95
+    ],
+    "schemes": [
+      "Cover 1",
+      "Cover 2",
+      "Cover 3",
+      "Cover 4",
+      "Cover 0 blitz",
+      "Cover 2 Man"
+    ],
+    "sha256": "b3fa2966f17f04d0688d5cd2352729c1c5e373d46748f7b2dd46bc07c253252a",
+    "cohorts": {
+      "reachable-help-9aa3": {
+        "openWindows": 618,
+        "shortControls": 8571,
+        "deep": 699,
+        "eligibleDeep": 0,
+        "completionsBefore": 411,
+        "completionsAfter": 411,
+        "picksBefore": 24,
+        "picksAfter": 24,
+        "lostCompletions": 0,
+        "gainedCompletions": 0,
+        "newInterceptions": 0,
+        "lostInterceptions": 0,
+        "changedResults": 0,
+        "sharpWindowControls": 10,
+        "changedSharpWindow": 0,
+        "openForecastControls": 145,
+        "changedOpenForecast": 0,
+        "absoluteCompletionReduction": 0,
+        "meetsCompletionGate": false
+      },
+      "reachable-help-34b1": {
+        "openWindows": 625,
+        "shortControls": 8481,
+        "deep": 894,
+        "eligibleDeep": 0,
+        "completionsBefore": 561,
+        "completionsAfter": 561,
+        "picksBefore": 18,
+        "picksAfter": 18,
+        "lostCompletions": 0,
+        "gainedCompletions": 0,
+        "newInterceptions": 0,
+        "lostInterceptions": 0,
+        "changedResults": 0,
+        "sharpWindowControls": 8,
+        "changedSharpWindow": 0,
+        "openForecastControls": 194,
+        "changedOpenForecast": 0,
+        "absoluteCompletionReduction": 0,
+        "meetsCompletionGate": false
+      }
+    },
+    "passes": false
+  },
+  "redirect": {
+    "variant": "add and redirect reachable help",
+    "method": "Identical release, aimed depth, placement, mode and input. Previously unselected zone safeties can react to a reachable path; the redirect variant also permits existing help, but only after its normal delay.",
+    "methodologyLimits": "This is a synthetic offline stress test, not NFL tracking or a human play mix.",
+    "gate": {
+      "minimumAbsoluteCompletionReductionEach": 0.03,
+      "shortPathsMustMatch": true,
+      "minimumPaired30PlusEach": 300
+    },
+    "nPerCohort": 192,
+    "times": [
+      1.15,
+      1.75,
+      2.35,
+      2.95
+    ],
+    "schemes": [
+      "Cover 1",
+      "Cover 2",
+      "Cover 3",
+      "Cover 4",
+      "Cover 0 blitz",
+      "Cover 2 Man"
+    ],
+    "sha256": "b3fa2966f17f04d0688d5cd2352729c1c5e373d46748f7b2dd46bc07c253252a",
+    "cohorts": {
+      "reachable-help-9aa3": {
+        "openWindows": 618,
+        "shortControls": 8571,
+        "deep": 699,
+        "eligibleDeep": 36,
+        "completionsBefore": 411,
+        "completionsAfter": 411,
+        "picksBefore": 24,
+        "picksAfter": 24,
+        "lostCompletions": 2,
+        "gainedCompletions": 2,
+        "newInterceptions": 3,
+        "lostInterceptions": 3,
+        "changedResults": 9,
+        "sharpWindowControls": 10,
+        "changedSharpWindow": 1,
+        "openForecastControls": 145,
+        "changedOpenForecast": 1,
+        "absoluteCompletionReduction": 0,
+        "meetsCompletionGate": false
+      },
+      "reachable-help-34b1": {
+        "openWindows": 625,
+        "shortControls": 8481,
+        "deep": 894,
+        "eligibleDeep": 37,
+        "completionsBefore": 561,
+        "completionsAfter": 558,
+        "picksBefore": 18,
+        "picksAfter": 16,
+        "lostCompletions": 3,
+        "gainedCompletions": 0,
+        "newInterceptions": 1,
+        "lostInterceptions": 3,
+        "changedResults": 7,
+        "sharpWindowControls": 8,
+        "changedSharpWindow": 0,
+        "openForecastControls": 194,
+        "changedOpenForecast": 0,
+        "absoluteCompletionReduction": 0.003355704697986577,
+        "meetsCompletionGate": false
+      }
+    },
+    "passes": false
+  },
+  "releaseEnvelope": {
+    "design": "CPU-selected 30+ yard attempts; bound tests the actual sampled ball trajectory using only defenders in declared deep zone roles. Optimistic constant 12 yd/s, no delay, 1.05 yd reach; not live physics or actual chart data.",
+    "cohorts": {
+      "reachable-help-9aa3": {
+        "attempts": 61,
+        "completed": 44,
+        "noDeepRole": 4,
+        "noDeepRoleComp": 4,
+        "reachable": 41,
+        "reachableComp": 29,
+        "outOfRange": 16,
+        "outOfRangeComp": 11
+      },
+      "reachable-help-34b1": {
+        "attempts": 93,
+        "completed": 67,
+        "noDeepRole": 4,
+        "noDeepRoleComp": 4,
+        "reachable": 73,
+        "reachableComp": 54,
+        "outOfRange": 16,
+        "outOfRangeComp": 9
+      }
+    }
+  }
+}
