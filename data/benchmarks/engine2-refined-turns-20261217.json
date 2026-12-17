@@ -1,0 +1,986 @@
+[
+ {
+  "browser": "chromium",
+  "arm": "classic",
+  "viewport": [
+   390,
+   844
+  ],
+  "complete": true,
+  "matchControl": true,
+  "films": [
+   "run",
+   "15 passes"
+  ],
+  "snaps": [
+   [
+    {
+     "spot": 25,
+     "down": 1,
+     "need": 10,
+     "scenario": "QUICK GAME",
+     "coverage": "Cover 3",
+     "seed": 171734241
+    },
+    {
+     "i": -1,
+     "result": "HANDOFF",
+     "gain": 1,
+     "epa": -0.39442552896751915,
+     "release": null,
+     "run": "INSIDE ZONE RIGHT",
+     "end": 1.3
+    },
+    26,
+    2,
+    9,
+    false
+   ],
+   [
+    {
+     "spot": 26,
+     "down": 2,
+     "need": 9,
+     "scenario": "ANGLE",
+     "coverage": "Cover 1",
+     "seed": 2035444796
+    },
+    {
+     "i": 1,
+     "result": "INCOMPLETE",
+     "gain": 0,
+     "epa": -0.6178983429930831,
+     "release": 1.3,
+     "run": null,
+     "end": 2.4333333333333336
+    },
+    26,
+    3,
+    9,
+    false
+   ],
+   [
+    {
+     "spot": 26,
+     "down": 3,
+     "need": 9,
+     "scenario": "FLOOD",
+     "coverage": "Cover 2",
+     "seed": 2831737395
+    },
+    {
+     "i": 1,
+     "result": "COMPLETE",
+     "gain": 4,
+     "epa": -0.7039354073609806,
+     "release": 1.44,
+     "run": null,
+     "end": 2.4233333333333333
+    },
+    30,
+    4,
+    5,
+    false
+   ],
+   [
+    {
+     "spot": 30,
+     "down": 4,
+     "need": 5,
+     "scenario": "HOSS",
+     "coverage": "Cover 4",
+     "seed": 2017624333
+    },
+    {
+     "i": -1,
+     "result": "SACK",
+     "gain": -7,
+     "epa": -2.9104342328162516,
+     "release": null,
+     "run": null,
+     "end": 3.65
+    },
+    23,
+    5,
+    12,
+    true
+   ]
+  ],
+  "servedBackends": [
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ]
+  ],
+  "stats": {
+   "gpu-field": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-sprites": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-helmet": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-engine2-preview": {
+    "frame": {
+     "n": 339,
+     "p50": 16.700000000000728,
+     "p95": 50.099999999998545,
+     "max": 133.39999999999964,
+     "mean": 23.64565781710914,
+     "over20": 83,
+     "over50": 17
+    },
+    "draw": {
+     "n": 345,
+     "p50": 13.5,
+     "p95": 45,
+     "max": 132.19999999995343,
+     "mean": 18.118260869564004,
+     "over20": 109,
+     "over50": 13
+    }
+   },
+   "canvas-all22": {
+    "frame": null,
+    "draw": null
+   },
+   "canvas-helmet": {
+    "frame": null,
+    "draw": null
+   }
+  }
+ },
+ {
+  "browser": "chromium",
+  "arm": "motion",
+  "viewport": [
+   390,
+   844
+  ],
+  "complete": true,
+  "matchControl": true,
+  "films": [
+   "run",
+   "15 passes"
+  ],
+  "snaps": [
+   [
+    {
+     "spot": 25,
+     "down": 1,
+     "need": 10,
+     "scenario": "QUICK GAME",
+     "coverage": "Cover 3",
+     "seed": 171734241
+    },
+    {
+     "i": -1,
+     "result": "HANDOFF",
+     "gain": 1,
+     "epa": -0.39442552896751915,
+     "release": null,
+     "run": "INSIDE ZONE RIGHT",
+     "end": 1.3
+    },
+    26,
+    2,
+    9,
+    false
+   ],
+   [
+    {
+     "spot": 26,
+     "down": 2,
+     "need": 9,
+     "scenario": "ANGLE",
+     "coverage": "Cover 1",
+     "seed": 2035444796
+    },
+    {
+     "i": 1,
+     "result": "INCOMPLETE",
+     "gain": 0,
+     "epa": -0.6178983429930831,
+     "release": 1.3,
+     "run": null,
+     "end": 2.4333333333333336
+    },
+    26,
+    3,
+    9,
+    false
+   ],
+   [
+    {
+     "spot": 26,
+     "down": 3,
+     "need": 9,
+     "scenario": "FLOOD",
+     "coverage": "Cover 2",
+     "seed": 2831737395
+    },
+    {
+     "i": 1,
+     "result": "COMPLETE",
+     "gain": 4,
+     "epa": -0.7039354073609806,
+     "release": 1.44,
+     "run": null,
+     "end": 2.4233333333333333
+    },
+    30,
+    4,
+    5,
+    false
+   ],
+   [
+    {
+     "spot": 30,
+     "down": 4,
+     "need": 5,
+     "scenario": "HOSS",
+     "coverage": "Cover 4",
+     "seed": 2017624333
+    },
+    {
+     "i": -1,
+     "result": "SACK",
+     "gain": -7,
+     "epa": -2.9104342328162516,
+     "release": null,
+     "run": null,
+     "end": 3.65
+    },
+    23,
+    5,
+    12,
+    true
+   ]
+  ],
+  "servedBackends": [
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ]
+  ],
+  "stats": {
+   "gpu-field": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-sprites": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-helmet": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-engine2-preview": {
+    "frame": {
+     "n": 341,
+     "p50": 16.700000000000273,
+     "p95": 49.899999999999636,
+     "max": 66.70000000000073,
+     "mean": 21.94373607038123,
+     "over20": 85,
+     "over50": 7
+    },
+    "draw": {
+     "n": 347,
+     "p50": 12.699999999953434,
+     "p95": 38.60000000009313,
+     "max": 58.799999999813735,
+     "mean": 16.716714697399496,
+     "over20": 105,
+     "over50": 6
+    }
+   },
+   "canvas-all22": {
+    "frame": null,
+    "draw": null
+   },
+   "canvas-helmet": {
+    "frame": null,
+    "draw": null
+   }
+  }
+ },
+ {
+  "browser": "webkit",
+  "arm": "classic",
+  "viewport": [
+   390,
+   844
+  ],
+  "complete": true,
+  "matchControl": true,
+  "films": [
+   "run",
+   "15 passes"
+  ],
+  "snaps": [
+   [
+    {
+     "spot": 25,
+     "down": 1,
+     "need": 10,
+     "scenario": "QUICK GAME",
+     "coverage": "Cover 3",
+     "seed": 171734241
+    },
+    {
+     "i": -1,
+     "result": "HANDOFF",
+     "gain": 1,
+     "epa": -0.39442552896751915,
+     "release": null,
+     "run": "INSIDE ZONE RIGHT",
+     "end": 1.3
+    },
+    26,
+    2,
+    9,
+    false
+   ],
+   [
+    {
+     "spot": 26,
+     "down": 2,
+     "need": 9,
+     "scenario": "ANGLE",
+     "coverage": "Cover 1",
+     "seed": 2035444796
+    },
+    {
+     "i": 1,
+     "result": "INCOMPLETE",
+     "gain": 0,
+     "epa": -0.6178983429930831,
+     "release": 1.3,
+     "run": null,
+     "end": 2.4333333333333336
+    },
+    26,
+    3,
+    9,
+    false
+   ],
+   [
+    {
+     "spot": 26,
+     "down": 3,
+     "need": 9,
+     "scenario": "FLOOD",
+     "coverage": "Cover 2",
+     "seed": 2831737395
+    },
+    {
+     "i": 1,
+     "result": "COMPLETE",
+     "gain": 4,
+     "epa": -0.7039354073609806,
+     "release": 1.44,
+     "run": null,
+     "end": 2.4233333333333333
+    },
+    30,
+    4,
+    5,
+    false
+   ],
+   [
+    {
+     "spot": 30,
+     "down": 4,
+     "need": 5,
+     "scenario": "HOSS",
+     "coverage": "Cover 4",
+     "seed": 2017624333
+    },
+    {
+     "i": -1,
+     "result": "SACK",
+     "gain": -7,
+     "epa": -2.9104342328162516,
+     "release": null,
+     "run": null,
+     "end": 3.65
+    },
+    23,
+    5,
+    12,
+    true
+   ]
+  ],
+  "servedBackends": [
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ]
+  ],
+  "stats": {
+   "gpu-field": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-sprites": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-helmet": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-engine2-preview": {
+    "frame": {
+     "n": 265,
+     "p50": 26,
+     "p95": 57,
+     "max": 506,
+     "mean": 30.762264150943395,
+     "over20": 196,
+     "over50": 16
+    },
+    "draw": {
+     "n": 271,
+     "p50": 7,
+     "p95": 13,
+     "max": 36,
+     "mean": 7.509225092250922,
+     "over20": 2,
+     "over50": 0
+    }
+   },
+   "canvas-all22": {
+    "frame": null,
+    "draw": null
+   },
+   "canvas-helmet": {
+    "frame": null,
+    "draw": null
+   }
+  }
+ },
+ {
+  "browser": "webkit",
+  "arm": "motion",
+  "viewport": [
+   390,
+   844
+  ],
+  "complete": true,
+  "matchControl": true,
+  "films": [
+   "run",
+   "15 passes"
+  ],
+  "snaps": [
+   [
+    {
+     "spot": 25,
+     "down": 1,
+     "need": 10,
+     "scenario": "QUICK GAME",
+     "coverage": "Cover 3",
+     "seed": 171734241
+    },
+    {
+     "i": -1,
+     "result": "HANDOFF",
+     "gain": 1,
+     "epa": -0.39442552896751915,
+     "release": null,
+     "run": "INSIDE ZONE RIGHT",
+     "end": 1.3
+    },
+    26,
+    2,
+    9,
+    false
+   ],
+   [
+    {
+     "spot": 26,
+     "down": 2,
+     "need": 9,
+     "scenario": "ANGLE",
+     "coverage": "Cover 1",
+     "seed": 2035444796
+    },
+    {
+     "i": 1,
+     "result": "INCOMPLETE",
+     "gain": 0,
+     "epa": -0.6178983429930831,
+     "release": 1.3,
+     "run": null,
+     "end": 2.4333333333333336
+    },
+    26,
+    3,
+    9,
+    false
+   ],
+   [
+    {
+     "spot": 26,
+     "down": 3,
+     "need": 9,
+     "scenario": "FLOOD",
+     "coverage": "Cover 2",
+     "seed": 2831737395
+    },
+    {
+     "i": 1,
+     "result": "COMPLETE",
+     "gain": 4,
+     "epa": -0.7039354073609806,
+     "release": 1.44,
+     "run": null,
+     "end": 2.4233333333333333
+    },
+    30,
+    4,
+    5,
+    false
+   ],
+   [
+    {
+     "spot": 30,
+     "down": 4,
+     "need": 5,
+     "scenario": "HOSS",
+     "coverage": "Cover 4",
+     "seed": 2017624333
+    },
+    {
+     "i": -1,
+     "result": "SACK",
+     "gain": -7,
+     "epa": -2.9104342328162516,
+     "release": null,
+     "run": null,
+     "end": 3.65
+    },
+    23,
+    5,
+    12,
+    true
+   ]
+  ],
+  "servedBackends": [
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ]
+  ],
+  "stats": {
+   "gpu-field": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-sprites": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-helmet": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-engine2-preview": {
+    "frame": {
+     "n": 213,
+     "p50": 34,
+     "p95": 73,
+     "max": 576,
+     "mean": 40.55399061032864,
+     "over20": 178,
+     "over50": 35
+    },
+    "draw": {
+     "n": 219,
+     "p50": 8,
+     "p95": 19,
+     "max": 30,
+     "mean": 9.511415525114156,
+     "over20": 6,
+     "over50": 0
+    }
+   },
+   "canvas-all22": {
+    "frame": null,
+    "draw": null
+   },
+   "canvas-helmet": {
+    "frame": null,
+    "draw": null
+   }
+  }
+ },
+ {
+  "browser": "webkit",
+  "arm": "motion",
+  "viewport": [
+   390,
+   844
+  ],
+  "complete": true,
+  "matchControl": true,
+  "films": [
+   "run",
+   "15 passes"
+  ],
+  "snaps": [
+   [
+    {
+     "spot": 25,
+     "down": 1,
+     "need": 10,
+     "scenario": "QUICK GAME",
+     "coverage": "Cover 3",
+     "seed": 171734241
+    },
+    {
+     "i": -1,
+     "result": "HANDOFF",
+     "gain": 1,
+     "epa": -0.39442552896751915,
+     "release": null,
+     "run": "INSIDE ZONE RIGHT",
+     "end": 1.3
+    },
+    26,
+    2,
+    9,
+    false
+   ],
+   [
+    {
+     "spot": 26,
+     "down": 2,
+     "need": 9,
+     "scenario": "ANGLE",
+     "coverage": "Cover 1",
+     "seed": 2035444796
+    },
+    {
+     "i": 1,
+     "result": "INCOMPLETE",
+     "gain": 0,
+     "epa": -0.6178983429930831,
+     "release": 1.3,
+     "run": null,
+     "end": 2.4333333333333336
+    },
+    26,
+    3,
+    9,
+    false
+   ],
+   [
+    {
+     "spot": 26,
+     "down": 3,
+     "need": 9,
+     "scenario": "FLOOD",
+     "coverage": "Cover 2",
+     "seed": 2831737395
+    },
+    {
+     "i": 1,
+     "result": "COMPLETE",
+     "gain": 4,
+     "epa": -0.7039354073609806,
+     "release": 1.44,
+     "run": null,
+     "end": 2.4233333333333333
+    },
+    30,
+    4,
+    5,
+    false
+   ],
+   [
+    {
+     "spot": 30,
+     "down": 4,
+     "need": 5,
+     "scenario": "HOSS",
+     "coverage": "Cover 4",
+     "seed": 2017624333
+    },
+    {
+     "i": -1,
+     "result": "SACK",
+     "gain": -7,
+     "epa": -2.9104342328162516,
+     "release": null,
+     "run": null,
+     "end": 3.65
+    },
+    23,
+    5,
+    12,
+    true
+   ]
+  ],
+  "servedBackends": [
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ]
+  ],
+  "stats": {
+   "gpu-field": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-sprites": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-helmet": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-engine2-preview": {
+    "frame": {
+     "n": 397,
+     "p50": 16,
+     "p95": 31,
+     "max": 457,
+     "mean": 19.66750629722922,
+     "over20": 75,
+     "over50": 7
+    },
+    "draw": {
+     "n": 403,
+     "p50": 5,
+     "p95": 9,
+     "max": 25,
+     "mean": 5.270471464019852,
+     "over20": 3,
+     "over50": 0
+    }
+   },
+   "canvas-all22": {
+    "frame": null,
+    "draw": null
+   },
+   "canvas-helmet": {
+    "frame": null,
+    "draw": null
+   }
+  }
+ },
+ {
+  "browser": "webkit",
+  "arm": "classic",
+  "viewport": [
+   390,
+   844
+  ],
+  "complete": true,
+  "matchControl": true,
+  "films": [
+   "run",
+   "15 passes"
+  ],
+  "snaps": [
+   [
+    {
+     "spot": 25,
+     "down": 1,
+     "need": 10,
+     "scenario": "QUICK GAME",
+     "coverage": "Cover 3",
+     "seed": 171734241
+    },
+    {
+     "i": -1,
+     "result": "HANDOFF",
+     "gain": 1,
+     "epa": -0.39442552896751915,
+     "release": null,
+     "run": "INSIDE ZONE RIGHT",
+     "end": 1.3
+    },
+    26,
+    2,
+    9,
+    false
+   ],
+   [
+    {
+     "spot": 26,
+     "down": 2,
+     "need": 9,
+     "scenario": "ANGLE",
+     "coverage": "Cover 1",
+     "seed": 2035444796
+    },
+    {
+     "i": 1,
+     "result": "INCOMPLETE",
+     "gain": 0,
+     "epa": -0.6178983429930831,
+     "release": 1.3,
+     "run": null,
+     "end": 2.4333333333333336
+    },
+    26,
+    3,
+    9,
+    false
+   ],
+   [
+    {
+     "spot": 26,
+     "down": 3,
+     "need": 9,
+     "scenario": "FLOOD",
+     "coverage": "Cover 2",
+     "seed": 2831737395
+    },
+    {
+     "i": 1,
+     "result": "COMPLETE",
+     "gain": 4,
+     "epa": -0.7039354073609806,
+     "release": 1.44,
+     "run": null,
+     "end": 2.4233333333333333
+    },
+    30,
+    4,
+    5,
+    false
+   ],
+   [
+    {
+     "spot": 30,
+     "down": 4,
+     "need": 5,
+     "scenario": "HOSS",
+     "coverage": "Cover 4",
+     "seed": 2017624333
+    },
+    {
+     "i": -1,
+     "result": "SACK",
+     "gain": -7,
+     "epa": -2.9104342328162516,
+     "release": null,
+     "run": null,
+     "end": 3.65
+    },
+    23,
+    5,
+    12,
+    true
+   ]
+  ],
+  "servedBackends": [
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ],
+   [
+    "gpu-engine2-preview"
+   ]
+  ],
+  "stats": {
+   "gpu-field": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-sprites": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-helmet": {
+    "frame": null,
+    "draw": null
+   },
+   "gpu-engine2-preview": {
+    "frame": {
+     "n": 354,
+     "p50": 18,
+     "p95": 37,
+     "max": 437,
+     "mean": 22.364406779661017,
+     "over20": 117,
+     "over50": 9
+    },
+    "draw": {
+     "n": 360,
+     "p50": 5,
+     "p95": 9,
+     "max": 18,
+     "mean": 5.558333333333334,
+     "over20": 0,
+     "over50": 0
+    }
+   },
+   "canvas-all22": {
+    "frame": null,
+    "draw": null
+   },
+   "canvas-helmet": {
+    "frame": null,
+    "draw": null
+   }
+  }
+ }
+]

@@ -1,0 +1,11 @@
+# 3D drive movement polish
+
+The public single-surface drive (`?drive3d=1`) uses a render-only refinement. For the exact prior padded models with earlier motion, use `?drive3d=1&engine2motion=classic`. Standard All-22 and the regular renderer were not changed. The existing football physics, ball position, touch targets, EPA, motion routes, and timing remain authoritative.
+
+The player model combines two past movement vectors before turning, so an abrupt slowdown or a reversal does not instantly swap its facing. Hard changes in heading temporarily shorten the model's stride. Block bracing ramps with proximity rather than switching at a fixed weight; the resolved tackle animation eases in from the existing event. There is no new model geometry, and the path depends on the sampled game time, not a mutable per-browser frame clock. This is simplified articulation, not motion capture or a fix to the device frame rate.
+
+- In 12 deterministic replay clips, 31,834 sampled poses. Heading jumps over 45° between 60 Hz samples fell from 257 to 147; jumps over 90° fell from 143 to 59. The measure is model heading, not a measured player rate in the NFL. Synthetic stand-still, stop, cut and reversal cases, contact transition and unchanged position/possession anchors pass.
+- Matched live drives with the earlier padded models and refined motion were exact for football outcomes, yardage, EPA, release time and drive state; run recap and 15 options remain. Touch Chromium p95 was about 50 ms in both arms in concurrent software tests. Linux WebKit was 57 → 73 ms in the concurrent test, then 37 → 31 ms in the reverse-order isolated repeat. Treat pacing as unqualified on physical iPhone; show the prettier motion only in the opt-in preview.
+- For real-device signoff compare the same drive and live pixel resolution, same phone/orientation/power mode, measure idle and active cadence plus any stalls, and inspect whether players plant or rotate unnaturally at snap, rollout and contact. Main gameplay stays on the current renderer.
+
+Reproduce the heading audit with `node scripts/engine2_refined_motion_test.cjs` and the touch drive with `CHROMIUM_PATH=/path/to/headless_shell python scripts/engine2_refined_drive_browser.py chromium classic motion`.
