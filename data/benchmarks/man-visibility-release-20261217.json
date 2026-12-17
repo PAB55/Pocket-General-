@@ -1,0 +1,770 @@
+{
+ "candidateMain": "b75bbe01dd5686ce783e8a10a9dd39e5d06f82f619c42cae65a545c9459172d6",
+ "broad": {
+  "versions": [
+   "V6.95",
+   "V6.96"
+  ],
+  "seedPrefix": "man-visibility-deep-preregister-v1:20261217",
+  "policies": [
+   "balanced",
+   "vertical",
+   "patient",
+   "late"
+  ],
+  "matchedSnaps": 2520,
+  "man": [
+   {
+    "snaps": 2160,
+    "epa": 0.71228,
+    "picks": 74,
+    "complete": 1158,
+    "deep": 388,
+    "deepComplete": 208,
+    "intermediate": 941,
+    "intermediateComplete": 449,
+    "deepPer100": 9.62963,
+    "deepCompletionPct": 53.60825
+   },
+   {
+    "snaps": 2160,
+    "epa": 0.81433,
+    "picks": 66,
+    "complete": 1208,
+    "deep": 388,
+    "deepComplete": 224,
+    "intermediate": 941,
+    "intermediateComplete": 484,
+    "deepPer100": 10.37037,
+    "deepCompletionPct": 57.73196
+   }
+  ],
+  "zone": [
+   {
+    "snaps": 360,
+    "epa": 0.79312,
+    "picks": 11,
+    "complete": 232,
+    "deep": 53,
+    "deepComplete": 37,
+    "intermediate": 128,
+    "intermediateComplete": 73,
+    "deepPer100": 10.27778,
+    "deepCompletionPct": 69.81132
+   },
+   {
+    "snaps": 360,
+    "epa": 0.79312,
+    "picks": 11,
+    "complete": 232,
+    "deep": 53,
+    "deepComplete": 37,
+    "intermediate": 128,
+    "intermediateComplete": 73,
+    "deepPer100": 10.27778,
+    "deepCompletionPct": 69.81132
+   }
+  ],
+  "deepPrimary": {
+   "pointPer100": 0.7407407407407407,
+   "bootstrap5th": 0.4166666666666667,
+   "oneSided95Upper": 1.1111111111111112,
+   "resamples": 10000,
+   "cluster": "scenario within defense scheme"
+  },
+  "verdict": "hold",
+  "gates": {
+   "pointNotHigher": false,
+   "oneSidedUpperAtMostOnePer100": false,
+   "atLeast100DeepAttemptsPerArm": true,
+   "conditionalIncreaseAtMostTwoPoints": false,
+   "picksDropAtMostOnePer100": true,
+   "exactZoneParity": true
+  },
+  "byScheme": {
+   "Cover 0 blitz": [
+    {
+     "snaps": 720,
+     "epa": 0.74448,
+     "picks": 14,
+     "complete": 432,
+     "deep": 25,
+     "deepComplete": 21,
+     "intermediate": 197,
+     "intermediateComplete": 118,
+     "deepPer100": 2.91667,
+     "deepCompletionPct": 84
+    },
+    {
+     "snaps": 720,
+     "epa": 0.77352,
+     "picks": 16,
+     "complete": 437,
+     "deep": 25,
+     "deepComplete": 21,
+     "intermediate": 197,
+     "intermediateComplete": 118,
+     "deepPer100": 2.91667,
+     "deepCompletionPct": 84
+    }
+   ],
+   "Cover 1": [
+    {
+     "snaps": 720,
+     "epa": 0.8375,
+     "picks": 22,
+     "complete": 367,
+     "deep": 203,
+     "deepComplete": 113,
+     "intermediate": 418,
+     "intermediateComplete": 199,
+     "deepPer100": 15.69444,
+     "deepCompletionPct": 55.66502
+    },
+    {
+     "snaps": 720,
+     "epa": 1.01045,
+     "picks": 15,
+     "complete": 393,
+     "deep": 203,
+     "deepComplete": 123,
+     "intermediate": 418,
+     "intermediateComplete": 221,
+     "deepPer100": 17.08333,
+     "deepCompletionPct": 60.59113
+    }
+   ],
+   "Cover 2 Man": [
+    {
+     "snaps": 720,
+     "epa": 0.55484,
+     "picks": 38,
+     "complete": 359,
+     "deep": 160,
+     "deepComplete": 74,
+     "intermediate": 326,
+     "intermediateComplete": 132,
+     "deepPer100": 10.27778,
+     "deepCompletionPct": 46.25
+    },
+    {
+     "snaps": 720,
+     "epa": 0.65902,
+     "picks": 35,
+     "complete": 378,
+     "deep": 160,
+     "deepComplete": 80,
+     "intermediate": 326,
+     "intermediateComplete": 145,
+     "deepPer100": 11.11111,
+     "deepCompletionPct": 50
+    }
+   ],
+   "Cover 2": [
+    {
+     "snaps": 120,
+     "epa": 0.76392,
+     "picks": 4,
+     "complete": 78,
+     "deep": 19,
+     "deepComplete": 14,
+     "intermediate": 51,
+     "intermediateComplete": 30,
+     "deepPer100": 11.66667,
+     "deepCompletionPct": 73.68421
+    },
+    {
+     "snaps": 120,
+     "epa": 0.76392,
+     "picks": 4,
+     "complete": 78,
+     "deep": 19,
+     "deepComplete": 14,
+     "intermediate": 51,
+     "intermediateComplete": 30,
+     "deepPer100": 11.66667,
+     "deepCompletionPct": 73.68421
+    }
+   ],
+   "Cover 3": [
+    {
+     "snaps": 120,
+     "epa": 0.70784,
+     "picks": 2,
+     "complete": 79,
+     "deep": 14,
+     "deepComplete": 9,
+     "intermediate": 30,
+     "intermediateComplete": 16,
+     "deepPer100": 7.5,
+     "deepCompletionPct": 64.28571
+    },
+    {
+     "snaps": 120,
+     "epa": 0.70784,
+     "picks": 2,
+     "complete": 79,
+     "deep": 14,
+     "deepComplete": 9,
+     "intermediate": 30,
+     "intermediateComplete": 16,
+     "deepPer100": 7.5,
+     "deepCompletionPct": 64.28571
+    }
+   ],
+   "Tampa 2": [
+    {
+     "snaps": 120,
+     "epa": 0.9076,
+     "picks": 5,
+     "complete": 75,
+     "deep": 20,
+     "deepComplete": 14,
+     "intermediate": 47,
+     "intermediateComplete": 27,
+     "deepPer100": 11.66667,
+     "deepCompletionPct": 70
+    },
+    {
+     "snaps": 120,
+     "epa": 0.9076,
+     "picks": 5,
+     "complete": 75,
+     "deep": 20,
+     "deepComplete": 14,
+     "intermediate": 47,
+     "intermediateComplete": 27,
+     "deepPer100": 11.66667,
+     "deepCompletionPct": 70
+    }
+   ]
+  },
+  "byPolicy": {
+   "balanced": [
+    {
+     "snaps": 540,
+     "epa": 0.62034,
+     "picks": 11,
+     "complete": 334,
+     "deep": 7,
+     "deepComplete": 6,
+     "intermediate": 124,
+     "intermediateComplete": 64,
+     "deepPer100": 1.11111,
+     "deepCompletionPct": 85.71429
+    },
+    {
+     "snaps": 540,
+     "epa": 0.6755,
+     "picks": 11,
+     "complete": 341,
+     "deep": 7,
+     "deepComplete": 6,
+     "intermediate": 124,
+     "intermediateComplete": 68,
+     "deepPer100": 1.11111,
+     "deepCompletionPct": 85.71429
+    }
+   ],
+   "vertical": [
+    {
+     "snaps": 540,
+     "epa": 0.85065,
+     "picks": 22,
+     "complete": 290,
+     "deep": 110,
+     "deepComplete": 70,
+     "intermediate": 291,
+     "intermediateComplete": 146,
+     "deepPer100": 12.96296,
+     "deepCompletionPct": 63.63636
+    },
+    {
+     "snaps": 540,
+     "epa": 0.97053,
+     "picks": 23,
+     "complete": 306,
+     "deep": 110,
+     "deepComplete": 74,
+     "intermediate": 291,
+     "intermediateComplete": 158,
+     "deepPer100": 13.7037,
+     "deepCompletionPct": 67.27273
+    }
+   ],
+   "patient": [
+    {
+     "snaps": 540,
+     "epa": 0.67298,
+     "picks": 19,
+     "complete": 277,
+     "deep": 103,
+     "deepComplete": 58,
+     "intermediate": 232,
+     "intermediateComplete": 108,
+     "deepPer100": 10.74074,
+     "deepCompletionPct": 56.31068
+    },
+    {
+     "snaps": 540,
+     "epa": 0.78682,
+     "picks": 18,
+     "complete": 292,
+     "deep": 103,
+     "deepComplete": 64,
+     "intermediate": 232,
+     "intermediateComplete": 119,
+     "deepPer100": 11.85185,
+     "deepCompletionPct": 62.13592
+    }
+   ],
+   "late": [
+    {
+     "snaps": 540,
+     "epa": 0.70513,
+     "picks": 22,
+     "complete": 257,
+     "deep": 168,
+     "deepComplete": 74,
+     "intermediate": 294,
+     "intermediateComplete": 131,
+     "deepPer100": 13.7037,
+     "deepCompletionPct": 44.04762
+    },
+    {
+     "snaps": 540,
+     "epa": 0.82447,
+     "picks": 14,
+     "complete": 269,
+     "deep": 168,
+     "deepComplete": 80,
+     "intermediate": 294,
+     "intermediateComplete": 139,
+     "deepPer100": 14.81481,
+     "deepCompletionPct": 47.61905
+    }
+   ]
+  }
+ },
+ "shortOnly": {
+  "versions": [
+   "V6.95",
+   "V6.96"
+  ],
+  "seedPrefix": "man-visibility-short-only-holdout-v2:20261217",
+  "policies": [
+   "balanced",
+   "vertical",
+   "patient",
+   "late"
+  ],
+  "matchedSnaps": 2520,
+  "man": [
+   {
+    "snaps": 2160,
+    "epa": 0.94899,
+    "picks": 75,
+    "complete": 1263,
+    "deep": 411,
+    "deepComplete": 240,
+    "intermediate": 989,
+    "intermediateComplete": 538,
+    "deepPer100": 11.11111,
+    "deepCompletionPct": 58.39416
+   },
+   {
+    "snaps": 2160,
+    "epa": 0.95685,
+    "picks": 75,
+    "complete": 1272,
+    "deep": 411,
+    "deepComplete": 240,
+    "intermediate": 989,
+    "intermediateComplete": 538,
+    "deepPer100": 11.11111,
+    "deepCompletionPct": 58.39416
+   }
+  ],
+  "zone": [
+   {
+    "snaps": 360,
+    "epa": 0.9549,
+    "picks": 9,
+    "complete": 240,
+    "deep": 71,
+    "deepComplete": 53,
+    "intermediate": 132,
+    "intermediateComplete": 81,
+    "deepPer100": 14.72222,
+    "deepCompletionPct": 74.64789
+   },
+   {
+    "snaps": 360,
+    "epa": 0.9549,
+    "picks": 9,
+    "complete": 240,
+    "deep": 71,
+    "deepComplete": 53,
+    "intermediate": 132,
+    "intermediateComplete": 81,
+    "deepPer100": 14.72222,
+    "deepCompletionPct": 74.64789
+   }
+  ],
+  "deepPrimary": {
+   "pointPer100": 0,
+   "bootstrap5th": 0,
+   "oneSided95Upper": 0,
+   "resamples": 10000,
+   "cluster": "scenario within defense scheme"
+  },
+  "verdict": "pass",
+  "gates": {
+   "pointNotHigher": true,
+   "oneSidedUpperAtMostOnePer100": true,
+   "atLeast100DeepAttemptsPerArm": true,
+   "conditionalIncreaseAtMostTwoPoints": true,
+   "picksDropAtMostOnePer100": true,
+   "exactZoneParity": true
+  },
+  "byScheme": {
+   "Cover 0 blitz": [
+    {
+     "snaps": 720,
+     "epa": 1.10301,
+     "picks": 13,
+     "complete": 472,
+     "deep": 24,
+     "deepComplete": 8,
+     "intermediate": 240,
+     "intermediateComplete": 151,
+     "deepPer100": 1.11111,
+     "deepCompletionPct": 33.33333
+    },
+    {
+     "snaps": 720,
+     "epa": 1.09991,
+     "picks": 14,
+     "complete": 471,
+     "deep": 24,
+     "deepComplete": 8,
+     "intermediate": 240,
+     "intermediateComplete": 151,
+     "deepPer100": 1.11111,
+     "deepCompletionPct": 33.33333
+    }
+   ],
+   "Cover 1": [
+    {
+     "snaps": 720,
+     "epa": 1.05921,
+     "picks": 26,
+     "complete": 401,
+     "deep": 202,
+     "deepComplete": 127,
+     "intermediate": 412,
+     "intermediateComplete": 222,
+     "deepPer100": 17.63889,
+     "deepCompletionPct": 62.87129
+    },
+    {
+     "snaps": 720,
+     "epa": 1.07119,
+     "picks": 26,
+     "complete": 407,
+     "deep": 202,
+     "deepComplete": 127,
+     "intermediate": 412,
+     "intermediateComplete": 222,
+     "deepPer100": 17.63889,
+     "deepCompletionPct": 62.87129
+    }
+   ],
+   "Cover 2 Man": [
+    {
+     "snaps": 720,
+     "epa": 0.68476,
+     "picks": 36,
+     "complete": 390,
+     "deep": 185,
+     "deepComplete": 105,
+     "intermediate": 337,
+     "intermediateComplete": 165,
+     "deepPer100": 14.58333,
+     "deepCompletionPct": 56.75676
+    },
+    {
+     "snaps": 720,
+     "epa": 0.69945,
+     "picks": 35,
+     "complete": 394,
+     "deep": 185,
+     "deepComplete": 105,
+     "intermediate": 337,
+     "intermediateComplete": 165,
+     "deepPer100": 14.58333,
+     "deepCompletionPct": 56.75676
+    }
+   ],
+   "Cover 2": [
+    {
+     "snaps": 120,
+     "epa": 1.08708,
+     "picks": 3,
+     "complete": 83,
+     "deep": 30,
+     "deepComplete": 24,
+     "intermediate": 49,
+     "intermediateComplete": 30,
+     "deepPer100": 20,
+     "deepCompletionPct": 80
+    },
+    {
+     "snaps": 120,
+     "epa": 1.08708,
+     "picks": 3,
+     "complete": 83,
+     "deep": 30,
+     "deepComplete": 24,
+     "intermediate": 49,
+     "intermediateComplete": 30,
+     "deepPer100": 20,
+     "deepCompletionPct": 80
+    }
+   ],
+   "Cover 3": [
+    {
+     "snaps": 120,
+     "epa": 0.90448,
+     "picks": 2,
+     "complete": 76,
+     "deep": 17,
+     "deepComplete": 12,
+     "intermediate": 30,
+     "intermediateComplete": 18,
+     "deepPer100": 10,
+     "deepCompletionPct": 70.58824
+    },
+    {
+     "snaps": 120,
+     "epa": 0.90448,
+     "picks": 2,
+     "complete": 76,
+     "deep": 17,
+     "deepComplete": 12,
+     "intermediate": 30,
+     "intermediateComplete": 18,
+     "deepPer100": 10,
+     "deepCompletionPct": 70.58824
+    }
+   ],
+   "Tampa 2": [
+    {
+     "snaps": 120,
+     "epa": 0.87315,
+     "picks": 4,
+     "complete": 81,
+     "deep": 24,
+     "deepComplete": 17,
+     "intermediate": 53,
+     "intermediateComplete": 33,
+     "deepPer100": 14.16667,
+     "deepCompletionPct": 70.83333
+    },
+    {
+     "snaps": 120,
+     "epa": 0.87315,
+     "picks": 4,
+     "complete": 81,
+     "deep": 24,
+     "deepComplete": 17,
+     "intermediate": 53,
+     "intermediateComplete": 33,
+     "deepPer100": 14.16667,
+     "deepCompletionPct": 70.83333
+    }
+   ]
+  },
+  "byPolicy": {
+   "balanced": [
+    {
+     "snaps": 540,
+     "epa": 0.83558,
+     "picks": 14,
+     "complete": 356,
+     "deep": 11,
+     "deepComplete": 8,
+     "intermediate": 140,
+     "intermediateComplete": 84,
+     "deepPer100": 1.48148,
+     "deepCompletionPct": 72.72727
+    },
+    {
+     "snaps": 540,
+     "epa": 0.83761,
+     "picks": 15,
+     "complete": 356,
+     "deep": 11,
+     "deepComplete": 8,
+     "intermediate": 140,
+     "intermediateComplete": 84,
+     "deepPer100": 1.48148,
+     "deepCompletionPct": 72.72727
+    }
+   ],
+   "vertical": [
+    {
+     "snaps": 540,
+     "epa": 0.95209,
+     "picks": 12,
+     "complete": 303,
+     "deep": 113,
+     "deepComplete": 60,
+     "intermediate": 302,
+     "intermediateComplete": 151,
+     "deepPer100": 11.11111,
+     "deepCompletionPct": 53.09735
+    },
+    {
+     "snaps": 540,
+     "epa": 0.94595,
+     "picks": 13,
+     "complete": 305,
+     "deep": 113,
+     "deepComplete": 60,
+     "intermediate": 302,
+     "intermediateComplete": 151,
+     "deepPer100": 11.11111,
+     "deepCompletionPct": 53.09735
+    }
+   ],
+   "patient": [
+    {
+     "snaps": 540,
+     "epa": 0.99288,
+     "picks": 20,
+     "complete": 311,
+     "deep": 113,
+     "deepComplete": 76,
+     "intermediate": 251,
+     "intermediateComplete": 141,
+     "deepPer100": 14.07407,
+     "deepCompletionPct": 67.25664
+    },
+    {
+     "snaps": 540,
+     "epa": 1.00207,
+     "picks": 20,
+     "complete": 314,
+     "deep": 113,
+     "deepComplete": 76,
+     "intermediate": 251,
+     "intermediateComplete": 141,
+     "deepPer100": 14.07407,
+     "deepCompletionPct": 67.25664
+    }
+   ],
+   "late": [
+    {
+     "snaps": 540,
+     "epa": 1.01542,
+     "picks": 29,
+     "complete": 293,
+     "deep": 174,
+     "deepComplete": 96,
+     "intermediate": 296,
+     "intermediateComplete": 162,
+     "deepPer100": 17.77778,
+     "deepCompletionPct": 55.17241
+    },
+    {
+     "snaps": 540,
+     "epa": 1.04175,
+     "picks": 27,
+     "complete": 297,
+     "deep": 174,
+     "deepComplete": 96,
+     "intermediate": 296,
+     "intermediateComplete": 162,
+     "deepPer100": 17.77778,
+     "deepCompletionPct": 55.17241
+    }
+   ]
+  }
+ },
+ "fixedScope": {
+  "pairs": 2670,
+  "checkSame": 1738,
+  "deep": 64,
+  "changed": 30
+ },
+ "rebound": {
+  "throws": 12330,
+  "tips": 429,
+  "receiverAttempts": 83,
+  "receiverCatches": 17,
+  "displacedPicks": 0,
+  "extraForecastCatchMass": 18.429070725232563,
+  "retainedPossession": 12
+ },
+ "browser": [
+  {
+   "size": [
+    390,
+    844
+   ],
+   "states": {
+    "auto1": [
+     975,
+     878,
+     2.5,
+     "COMPLETE"
+    ],
+    "low2": [
+     585,
+     527,
+     1.5,
+     "INCOMPLETE"
+    ],
+    "auto3": [
+     975,
+     878,
+     2.5,
+     "COMPLETE"
+    ]
+   },
+   "filmChoices": 15,
+   "4K": true,
+   "reportVersion": true
+  },
+  {
+   "size": [
+    320,
+    658
+   ],
+   "states": {
+    "auto1": [
+     800,
+     720,
+     2.5,
+     "COMPLETE"
+    ],
+    "low2": [
+     480,
+     432,
+     1.5,
+     "INCOMPLETE"
+    ],
+    "auto3": [
+     800,
+     720,
+     2.5,
+     "COMPLETE"
+    ]
+   },
+   "filmChoices": 15,
+   "4K": true,
+   "reportVersion": true
+  }
+ ]
+}

@@ -5238,6 +5238,7 @@ function resolvePassFlight(e,forecast=false){
  const releaseGap=protectedReleaseGap(e.release,e.pressure);
  const execution=releaseAccuracy(Math.max(0,e.target.z),releaseGap,PROFILES[selectedQB][3],releaseMovement(e.release),e.type,difficulty);e.executionChance=execution;
  if(!forecast&&noise(8251+e.i*137+Math.round(e.release*100)*3+({bullet:1,touch:2,lob:3}[e.type])*71)>=execution){let dx=e.target.x-e.from.x,dz=e.target.z-e.from.z,len=Math.hypot(dx,dz)||1,sign=noise(8267+e.i*43)<.5?-1:1,miss=.85+Math.pow(noise(8279+e.i*31+Math.round(e.release*100)),1.6)*3.3;e.intendedTarget={...e.target};e.target=P(e.target.x+sign*dz/len*miss,e.target.z-sign*dx/len*miss);e.reactions=passReactions(e.release,e.travel,e.target);e.offTarget=true;}
+ const intendedDepth=(e.intendedTarget??e.target).z;
  const players=capturePlayers(e.release),frames=[],speed=RECEIVERS[e.i][5],reactionMap=new Map(e.reactions.map(x=>[x.i,x]));
  // For clean, on-target passes, do not force an early fringe attempt while the ball is still closing.
  // Once an accurate pass is in flight, catch difficulty comes from
@@ -5334,7 +5335,7 @@ function resolvePassFlight(e,forecast=false){
    }else if(key==='cv'&&reactionMap.has(i)&&elapsed>=reactionMap.get(i).delay){
     let remaining=Math.max(0,e.travel-elapsed),react=reactionMap.get(i),seen=Math.max(0,elapsed-.09),lead=Math.min(remaining+.09,.24+elapsed*.72);
     // A trailing man defender initially reads the receiver, not the exact landing point.
-    if(react.manFacingAway&&elapsed<react.delay+.30)lead=Math.min(lead,.32);
+    if(react.manFacingAway&&intendedDepth>=0&&intendedDepth<=18&&elapsed<react.delay+.30)lead=Math.min(lead,.32);
     target=ballAt(e,Math.min(e.travel,seen+lead));v=react.speed;
    if(coverageModel==='intercept-v1'){
     // Observe a delayed flight segment and pursue a reachable interception point.

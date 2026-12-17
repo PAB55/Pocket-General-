@@ -1,0 +1,12 @@
+# Adaptive deep-pass release gate
+
+Frozen before execution. Compare main V6.95 (worker 712, d67ae86b519148913005522566ccd26fccc3e4bee5dfcc265e43cda078356bf4) to prototype V6.96 (worker 713, 3f1cdebdfc1518dabc5a2bcf830118bffdde4d2100e3e70ea1dbd28f8ecb64de). Do not alter either engine or select seeds after examining results. The synthetic stress cohort is not a weighted sample of NFL attempts.
+
+- Hold out 180 independently generated situations for each of Cover 0 blitz, Cover 1, and Cover 2 Man. The same situation is used by four independently evaluated CPU policies (balanced, vertical, patient, late); each policy selects its own receiver, pass type and timing against each build. Zone control: 30 situations each for Cover 2, Cover 3 and Tampa 2. 2,520 paired snaps (2,160 man and 360 zone). A snap ended by sacks or other non-throws remains in the denominator.
+- Primary change: completed passes with intended depth of at least 30 yards per 100 man snaps. Require the prototype point estimate to be <= 0 additional completions and the one-sided paired 95% upper limit to be <= +1 per 100. Cluster resampling within each coverage retains all four trials in the sampled situation. Report both intended 30+ attempts and conditional completions as descriptive guardrails; require at least 100 intended 30+ attempts in each man arm. Require no more than a +2 percentage-point increase in conditional completion rate for 30+ attempts and report 20+ as a secondary check.
+- Zone actual results must be exactly identical; no change in physical sack time in any scenario. Require no more than 1 fewer interception per 100 man snaps at the point estimate. Do not treat reduced picks as a positive release result. A passing test does not establish NFL calibration.
+- If gate fails, keep V6.95 live and report what tripped it. Next step is a separately validated short/intermediate-only rule, not adjusting thresholds after looking at these results.
+
+## Result: broad candidate rejected
+
+2,520 paired CPU snaps; all 360 zone snaps were exact. Against man, both attempted 388 passes of 30+ air yards; V6.95 completed 208 (53.61%) and the broad prototype 224 (57.73%). This is +0.74 deep completions per 100 snaps (paired one-sided 95% upper bound +1.11) and +4.12 points conditional on attempting a deep pass. This failed both safeguards and the no-increase point check. The broad V6.96 prototype was never promoted. See the separate short-only validation.
