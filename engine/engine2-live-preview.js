@@ -5,9 +5,27 @@
  function palette(u){
   return [hex(u.jersey,[230,237,240]),hex(u.helmet,[233,178,65]),hex(u.trim,[190,204,213]),hex(u.pants,[68,86,105]),[224,173,138]];
  }
+ const ease=v=>{const x=clamp(v);return x*x*(3-2*x);};
+ // Use two causal velocity samples. Slowdowns keep the prior heading and hard cuts
+ // turn through the planted foot rather than snapping to the stance heading.
+ function presentationMotion(m,def){
+  const home=def?Math.PI:0,f=m?.facingEvidence;
+  if(!f)return null;
+  const {vx,vz,px,pz,pace,oldPace}=f,has=pace>.035,had=oldPace>.035;
+  const previous=had?Math.atan2(px,pz):home;
+  const current=has?Math.atan2(vx,vz):previous;
+  const raw=current-previous,sin=Math.sin(raw),cos=Math.cos(raw);
+  // Break a near-exact 180° reversal consistently, without trusting noise in sin.
+  const delta=cos<-.9995&&Math.abs(sin)<.032?Math.PI:Math.atan2(sin,cos);
+  const rotate=has?had?.20+.67*ease(pace/Math.max(.10,pace+oldPace)):.75:0;
+  const carry=previous+delta*rotate,confidence=ease(Math.max(pace,oldPace*.64)/.95);
+  const heading=home+Math.atan2(Math.sin(carry-home),Math.cos(carry-home))*confidence;
+  const plant=Math.max(clamp(m.plant),had&&has?.91*ease((Math.abs(delta)-.32)/1.32)*ease(Math.min(pace,oldPace)/4.5):0);
+  return {x:Math.sin(heading),z:Math.cos(heading),plant};
+ }
  // Maps the already-rendered production snapshot to a mesh. The bridge does
  // not read or update the worker, ball, play clock, hit targets or scoring.
- function frame(q,qPose,players,uniforms,time=null,handoffAt=null){
+ function frame(q,qPose,players,uniforms,time=null,handoffAt=null,refinedMotion=false){
   if(!q||!Array.isArray(players)||players.length!==21)return null;
   const records=[{p:q,pose:qPose,qb:true},...players],entities=[],xy=new Float32Array(44),motion=new Float32Array(176),weights=new Float32Array(22),kind=new Uint8Array(22),partner=new Int8Array(22).fill(-1);
   const offense=palette(uniforms.offense),defense=palette(uniforms.defense);
@@ -23,18 +41,22 @@
    const role=a.qb?'QB':a.l?(a.d?'RUSH':'OL'):'SKILL';
    entities.push({id:a.qb?'QB':role+i,team:a.d?'defense':'offense',role,palette:a.d?defense:offense});
    xy[j]=a.p.x;xy[j+1]=a.p.z;
-   const h=m.pace>.2&&m.heading?m.heading:{x:0,z:a.d?-1:1};
+   const revised=refinedMotion?presentationMotion(m,!!a.d):null,h=revised||(m.pace>.2&&m.heading?m.heading:{x:0,z:a.d?-1:1});
    motion[k]=h.x;motion[k+1]=h.z;
    motion[k+5]=Number.isFinite(m.cycle)?m.cycle*(2.2/(2*Math.PI)):0;
-   motion[k+6]=clamp(m.plant);motion[k+7]=clamp(m.run);
+   motion[k+6]=revised?.plant??clamp(m.plant);motion[k+7]=clamp(m.run);
    const contactIndex=m.contact?records.findIndex(x=>x.p===m.contact):-1;
-   if(m.carry&&m.tackle>0){kind[i]=6;weights[i]=clamp(m.tackle);}
+   if(refinedMotion){
+    if(m.tackle>0&&(m.carry||!m.tackleActor)){kind[i]=6;weights[i]=ease(m.tackle);}
+    else if(m.tackleActor>0){kind[i]=4;weights[i]=ease(m.tackleActor);partner[i]=contactIndex;}
+    else if(a.l&&m.engaged&&contactIndex>=0){const d=Math.hypot(a.p.x-m.contact.x,a.p.z-m.contact.z);kind[i]=1;weights[i]=.68*ease((1.95-d)/.82);partner[i]=contactIndex;}
+   }else if(m.carry&&m.tackle>0){kind[i]=6;weights[i]=clamp(m.tackle);}
    else if(m.tackleActor>0){kind[i]=4;weights[i]=clamp(m.tackleActor);partner[i]=contactIndex;}
    else if(m.tackle>.7){kind[i]=6;weights[i]=clamp(m.tackle);}
    else if(a.l&&m.engaged){kind[i]=1;weights[i]=.68;partner[i]=contactIndex;}
   }
   return {timeline:{entities},xy,motion,contact:{kind,partner,weight:weights},action:{owner,showBall:false,exchangeWith:rb,exchange,catching:owner>0?clamp(records[owner].pose?.catchBlend):0,throwing:clamp(qPose?.throwBlend)}};
  }
- const api={frame};
+ const api={frame,presentationMotion};
  if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2LivePreview=api;
 })(typeof window!=='undefined'?window:globalThis);

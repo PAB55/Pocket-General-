@@ -44,7 +44,7 @@
   return out;
  }
  // All lengths are presentation units in yards. No coordinate is written back into the timeline.
- function rig(entity,positions,locomotion,contact,index,action=null,equipment=false){
+ function rig(entity,positions,locomotion,contact,index,action=null,equipment=false,refinedMotion=false){
   const j=index*2,k=index*8,kind=contact?.kind[index]||0,partner=contact?.partner[index]??-1;
   const weight=clamp(contact?.weight[index]||0,0,1),tackling=kind===4?weight:0,braced=kind===1||kind===4?weight:0,down=kind===6?weight:0,stagger=kind===3?weight:0;
   const hx=locomotion?.[k]??0,hz=locomotion?.[k+1]??0;
@@ -64,7 +64,7 @@
   }
   const plant=clamp(Math.max(locomotion?.[k+6]||0,kind===2?weight:0,braced*.8),0,1);
   const stride=clamp(locomotion?.[k+7]||0,0,1)*(1-.88*Math.max(braced,down,stagger));
-  const gait=(locomotion?.[k+5]||0)*2*Math.PI/2.2,swing=Math.sin(gait)*stride;
+  const gait=(locomotion?.[k+5]||0)*2*Math.PI/2.2,swing=Math.sin(gait)*stride*(refinedMotion?1-.60*plant:1);
   const lineman=entity.id?.startsWith('OL')||entity.id?.startsWith('RUSH')||entity.role==='OL'||entity.role==='RUSH';
   const width=lineman?(equipment?1.28:1.22):1,base=.89-(equipment?(lineman?.095:.045):0)-.14*plant-.24*braced-.64*down-.10*stagger+Math.abs(Math.cos(gait))*stride*.045;
   const lean=(equipment&&lineman?.055:0)+braced*.27+down*.62-stagger*.22+stride*.11;
@@ -108,7 +108,7 @@
   return {angle,plant,stride,braced,down,stagger,width,pelvis,torso,head,limbs,ballPoint};
  }
  function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null,frontOnly=false,packedColor=false,appearance=null){
-  const faces=[],silhouettes=[],equipment=appearance==='pads',horizontal=equipment?1.65:1.44,vertical=equipment?1.12:1.25;
+  const faces=[],silhouettes=[],refinedMotion=appearance==='pads-motion',equipment=appearance==='pads'||refinedMotion,horizontal=equipment?1.65:1.44,vertical=equipment?1.12:1.25;
   const pixel=(x,y,z)=>{
    const p=project(x,z,width,height,camera);
    return {x:p.x,y:p.y-y*(width/(160/3))*(.52+p.scale*.95)*vertical,depth:Math.max(1,camera.top-z+24-.5*y)};
@@ -135,7 +135,7 @@
    if(z>camera.top+4||z<camera.top-camera.depth-4)continue;
    const ground=project(x,z,width,height,camera);
    if(ground.x< -24||ground.x>width+24||ground.y< -24||ground.y>height+24)continue;
-   const a=rig(e,positions,locomotion,contact,i,action,equipment),sn=Math.sin(a.angle),cs=Math.cos(a.angle),p=e.palette||(meshPalettes[e.id==='QB'?'qb':e.team]||meshPalettes.offense);
+   const a=rig(e,positions,locomotion,contact,i,action,equipment,refinedMotion),sn=Math.sin(a.angle),cs=Math.cos(a.angle),p=e.palette||(meshPalettes[e.id==='QB'?'qb':e.team]||meshPalettes.offense);
    const vertices=new Map();
    const vertex=p=>{
     let v=vertices.get(p);

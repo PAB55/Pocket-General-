@@ -4056,7 +4056,7 @@ function spriteBody(def,color,role,uniform=null,back=false){
 }
 // Animation derives from recorded positions, never from an independent physics or random clock.
 // Replay, scrub and frozen reads therefore resolve to the same pose at the same instant.
-function playerMotion(p,prev,older,dt,olderDt,clock,seed,contact=null){
+function playerMotion(p,prev,older,dt,olderDt,clock,seed,contact=null,refinedMotion=false){
  let vx=prev?(p.x-prev.x)/dt:0,vz=prev?(p.z-prev.z)/dt:0,pace=Math.hypot(vx,vz);
  let px=older&&prev?(prev.x-older.x)/olderDt:vx,pz=older&&prev?(prev.z-older.z)/olderDt:vz,oldPace=Math.hypot(px,pz);
  let turn=pace>.5&&oldPace>.5?cl((px*vz-pz*vx)/(pace*oldPace),-1,1):0;
@@ -4065,7 +4065,8 @@ function playerMotion(p,prev,older,dt,olderDt,clock,seed,contact=null){
  let plant=cl(Math.abs(turn)*.8+brake*.65,0,1)*cl(pace/3,0,1);
  let run=cl(pace/8.5,0,1),cycle=clock*17.5+seed*1.73;
  let engaged=!!contact;
- return {pace,heading,turn,plant,run,cycle,accel,engaged,contact,clock};
+ const pose={pace,heading,turn,plant,run,cycle,accel,engaged,contact,clock};
+ if(refinedMotion)pose.facingEvidence={vx,vz,px,pz,pace,oldPace};return pose;
 }
 // Animation envelopes use the resolved play event; no changes to contact physics.
 function eventPose(e,at,key,i,cvCount){
@@ -4440,6 +4441,7 @@ function beginSpriteLayer(){
 const engine2Params=new URLSearchParams(window.location?.search||''),engine2DriveRequested=engine2Params.get('drive3d')==='1',engine2Surface=engine2Params.get('engine2surface');
 const engine2PreviewRequested=engine2Params.get('engine2')==='1'||engine2DriveRequested&&engine2Surface!=='regular';
 const engine2SharedSurface=engine2PreviewRequested&&(engine2Surface==='shared'||engine2DriveRequested&&engine2Surface!=='copy');
+const engine2MotionRefinement=engine2DriveRequested&&engine2SharedSurface&&engine2Params.get('engine2style')!=='classic'&&engine2Params.get('engine2motion')!=='classic';
 function engine2DriveScenario(){
  pendingHistoricalKey=null;
  const seed=hash32(['engine2-drive-v1',n,driveSpot,driveDown,driveNeed].join(':'));
@@ -4469,13 +4471,13 @@ function paintEngine2Preview(q,qPose,players,animationEvent){
    if(!batch)throw Error('3D preview unavailable');engine2PreviewGPU={canvas,batch};
   }
   const handoffAt=animationEvent?.result==='HANDOFF'?animationEvent.catchAt:phase==='live'&&pendingRunMesh?.kind==='handoff'?pendingRunMesh.at:null;
-  const data=window.PGEngine2LivePreview.frame(q,qPose,players,{offense:uniformVisual(gameBoard?.off,false),defense:uniformVisual(gameBoard?.def,true)},t,handoffAt);
+  const data=window.PGEngine2LivePreview.frame(q,qPose,players,{offense:uniformVisual(gameBoard?.off,false),defense:uniformVisual(gameBoard?.def,true)},t,handoffAt,engine2MotionRefinement);
   if(!data)return false;
   const cam={top:viewTop(),depth:VIEW_YARDS};
   const projection=(x,z,w,h)=>{const p=all22Project({x,z},w,h,cam.top,cam.depth);return {x:p.x,y:p.y,scale:p.k};};
   const {canvas,batch}=engine2PreviewGPU;
   if(!batch.begin(cv.width,cv.height,{width:W,height:H,near:1}))throw Error('3D preview begin failed');
-  const equipment=engine2DriveRequested&&engine2SharedSurface&&engine2Params.get('engine2style')!=='classic'?'pads':null;
+  const equipment=engine2DriveRequested&&engine2SharedSurface&&engine2Params.get('engine2style')!=='classic'?(engine2MotionRefinement?'pads-motion':'pads'):null;
   const model=window.PGEngine2Players3D.buildFaces(data.timeline,data.xy,data.motion,data.contact,W,H,cam,projection,data.action,false,true,equipment);
   if(!batch.submit(model.faces)||(engine2SharedSurface?!gpuLayers.batch.queueMesh():!batch.flush()))throw Error('3D preview draw failed');
   if(!engine2SharedSurface)g.drawImage(canvas,0,0,W,H);engine2FrameActive=true;rendererStatus('Engine 2.0 · live 3D preview');return true;
@@ -4485,7 +4487,7 @@ if(engine2PreviewRequested){
  const loadPreview=src=>new Promise((resolve,reject)=>{
   const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=reject;document.head.append(script);
  });
- Promise.all([loadPreview('./engine/engine2-live-preview.js?v=2'),loadPreview('./engine/engine2-players3d.js?v=7')]).then(()=>draw()).catch(()=>{engine2PreviewDisabled=true;});
+ Promise.all([loadPreview('./engine/engine2-live-preview.js?v=3'),loadPreview('./engine/engine2-players3d.js?v=8')]).then(()=>draw()).catch(()=>{engine2PreviewDisabled=true;});
 }
 function performanceBackend(){return engine2FrameActive?'gpu-engine2-preview':helmet?(helmetGPUUsed?'gpu-helmet':'canvas-helmet'):gpuStatus==='WebGL · field + batched player sprites'?'gpu-field':gpuStatus==='WebGL · batched player sprites / Canvas field'?'gpu-sprites':'canvas-all22';}
 function draw(){let saved=t,drawStarted=performance.now();try{if(phase==='live')syncLiveThrowAway();if(highFieldReview()&&density<3)resolutionDirty=true;if(ultra&&activeAnimation()&&density>(mobileGame()?mobileDensityCap:3)+.01)resolutionDirty=true;if(phase==='choose')t=release;try{drawFrame();}catch(error){if(!gpuFrameActive)throw error;disableSpriteLayer('GPU render failed; Canvas 2D fallback');g=baseContext;drawFrame();}}finally{g=baseContext;gpuFrameActive=false;gpuFieldActive=false;t=saved;let now=performance.now();captureActiveDraw(now-drawStarted,phase);window.PGPerf?.draw(now-drawStarted,phase,performanceBackend());window.PGPerf?.rendered(now,phase);}}
@@ -4542,12 +4544,12 @@ function drawFrame(){engine2FrameActive=false;let changed=hudPhase!==phase,now=p
  let sample=at=>preMoving?preShiftView(preShift.started+at*1000):phase==='motion'?motionFrame(at):visualFrame(at),prevAt=Math.max(0,poseTime-.08),olderAt=Math.max(0,prevAt-.08),prior=animate?sample(prevAt):f0,older=animate?sample(olderAt):prior,dt=Math.max(.001,poseTime-prevAt),olderDt=Math.max(.001,prevAt-olderAt);
  let blockers=f0.ol.concat(f0.rx.filter((p,i)=>isBlocker(i))),contactActive=animate&&phase!=='motion'&&phase!=='pre'&&poseTime>.16&&!((phase==='film'||phase==='post')&&record?.catchAt!=null&&poseTime>record.catchAt);
  let animationEvent=benchView||phase==='pre'||phase==='motion'?null:['film','post','done'].includes(phase)?record:flight;let tackle=visualTackleContact(animationEvent,t,f0,q);
- let pose=(key,j,p,seed,opponents)=>{if(readFieldView())return null;let moving=animate&&(!preMoving||key==='cv'||key==='ru'),m=playerMotion(p,moving?prior[key]?.[j]:null,moving&&prevAt>olderAt?older[key]?.[j]:null,dt,olderDt,poseTime,seed,contactActive&&opponents?closestContact(p,opponents):null);Object.assign(m,eventPose(animationEvent,t,key,j,f0.cv.length));if(tackle&&tackle.key===key&&tackle.i===j){m.contact=tackle.carrier;m.engaged=true;m.tackleActor=tackle.blend;m.tackle=Math.max(m.tackle,tackle.blend*.55);}if(preMoving){m.run=cl(m.pace/6.5,0,.60);m.cycle=poseTime*10+seed*.8;m.accel=0;m.turn=0;m.plant=0;m.preSnap=true;if(m.pace<.15){m.run=0;m.pace=0;}}return m;};
+ let pose=(key,j,p,seed,opponents)=>{if(readFieldView())return null;let moving=animate&&(!preMoving||key==='cv'||key==='ru'),m=playerMotion(p,moving?prior[key]?.[j]:null,moving&&prevAt>olderAt?older[key]?.[j]:null,dt,olderDt,poseTime,seed,contactActive&&opponents?closestContact(p,opponents):null,engine2MotionRefinement);Object.assign(m,eventPose(animationEvent,t,key,j,f0.cv.length));if(tackle&&tackle.key===key&&tackle.i===j){m.contact=tackle.carrier;m.engaged=true;m.tackleActor=tackle.blend;m.tackle=Math.max(m.tackle,tackle.blend*.55);}if(preMoving){m.run=cl(m.pace/6.5,0,.60);m.cycle=poseTime*10+seed*.8;m.accel=0;m.turn=0;m.plant=0;m.preSnap=true;if(m.pace<.15){m.run=0;m.pace=0;}}return m;};
  let ps=f0.cv.map((p,j)=>({p,d:true,pose:pose('cv',j,p,j),role:defenderLabel(j,false,sim[0].cv[j]||p,f0.cv.length)})).concat(f0.ru.map((p,j)=>({p,d:true,l:true,pose:pose('ru',j,p,j+7,blockers)})),f0.ol.map((p,j)=>({p,l:true,pose:pose('ol',j,p,j+12,f0.ru)})),f0.rx.map((p,i)=>({p,i,pose:pose('rx',i,p,i+17,isBlocker(i)?f0.ru:null)})));
  // Preserve actual positions. Draw receivers last so their labels remain legible.
  if(gpuFrameActive)g=gpuLayers.overlayContext;drawReadLandmarks(f0);
  let qp=null;
- if(!helmet){let qbAnimate=animate&&phase!=='motion'&&!preMoving;qp=playerMotion(q,qbAnimate?visualQB(prevAt):null,qbAnimate&&prevAt>olderAt?visualQB(olderAt):null,dt,olderDt,poseTime,23);Object.assign(qp,eventPose(animationEvent,t,'qb',-1,f0.cv.length));if(qp&&tackle?.key==='qb'){qp.contact=tackle.carrier;qp.engaged=true;qp.tackleActor=tackle.blend;qp.tackle=tackle.blend*.55;}}
+ if(!helmet){let qbAnimate=animate&&phase!=='motion'&&!preMoving;qp=playerMotion(q,qbAnimate?visualQB(prevAt):null,qbAnimate&&prevAt>olderAt?visualQB(olderAt):null,dt,olderDt,poseTime,23,null,engine2MotionRefinement);Object.assign(qp,eventPose(animationEvent,t,'qb',-1,f0.cv.length));if(qp&&tackle?.key==='qb'){qp.contact=tackle.carrier;qp.engaged=true;qp.tackleActor=tackle.blend;qp.tackle=tackle.blend*.55;}}
  const meshBodies=paintEngine2Preview(q,qp,ps,animationEvent);
  ps.sort((a,b)=>(helmet?helmetDepth(b.p,helmetViewCamera)-helmetDepth(a.p,helmetViewCamera):b.p.z-a.p.z)||Number(!!b.d)-Number(!!a.d)).forEach(a=>player(a.p,a.d,a.i??-1,a.l,false,a.role||'',a.pose,meshBodies));finishHelmetGPU();if(!helmet)player(q,false,-1,false,true,'',qp,meshBodies);drawStadiumAtmosphere();drawReceiverTags();if(phase==='film'&&!helmet&&!filmAlt&&record?.sackContact&&Math.abs(t-record.sackContact.at)<.025){teachRing(f0.ru[record.sackContact.rusher],'#ffad93','SACK');}if(phase==='film'&&teachStage>=0)drawTeachOverlay(f0);if(analysisArt.read)drawFilmRead();let f=benchView||analysisArt.coverage||analysisArt.read||phase==='film'&&teachStage>=0&&teachStage<3?null:['film','post','done'].includes(phase)?record:flight;if(f&&f.runFrames&&t>=f.catchAt){let p=project(f.result==='INTERCEPTION'||f.result==='HANDOFF'?sampleRunner(f,t):f.i<0?q:f0.rx[f.i]);if(!helmet||p.visible)drawFootball(p.x+4*p.k,p.y-4*p.k,helmet?cl(4.4*p.k,.8,22):cl(2.7*p.k,2.3,4),-.5);}else if(f&&f.i>=0&&t>=f.release){drawFlight(f,t);}if(phase==='live'||phase==='film'&&!filmAlt)drawSnapFlight(phase==='film'?record?.snapExchange:snapExchange,t);if(gpuFrameActive&&!gpuLayers.batch.flush())throw Error('GPU sprite layer unavailable');if(helmet)drawHelmetVisor();if(phase==='film'&&teachStage<0&&filmAlt&&(benchView||Math.abs(t-(record.release??0))<.035)){line(filmAlt.from,filmAlt.target,'#ffd775',2.5,[5,3]);let a=project(filmAlt.target);circle(a.x,a.y,13,null,'#ffe18c',2);text(benchView?'PRE-SNAP BEST':'ALT',a.x,a.y-18,'#ffe18c',10);}let cue=null;
  if((phase==='live'||phase==='choose')&&!calledRun){
