@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const ui=fs.readFileSync(require.resolve('../index.html'),'utf8');
+function fn(n){
+ const s=ui.indexOf('function '+n+'(');assert(s>=0,n);
+ const nextLine=ui.indexOf('\n',s);
+ if(ui.slice(s,nextLine).endsWith('}'))return ui.slice(s,nextLine);
+ const at=ui.indexOf('\n}',s);assert(at>=nextLine,n);
+ return ui.slice(s,at+2);
+}
+const source=['safeHistory','franchiseTileHTML','leagueLeadersHTML','franchisePlayerStatsHTML','gameRating'].map(fn).join('\n');
+const build=new Function('leagueQBLeaders','cl',source+';return {leagueLeadersHTML,franchisePlayerStatsHTML};');
+const render=c=>build(()=>c,(v,l,h)=>Math.max(l,Math.min(h,v)));
+const invalid={team:'BUF',name:'Team rating',yards:800,attempts:18,completions:20,td:2,picks:1};
+const good={team:'KC',name:'<Visitor QB>',yards:267,attempts:21,completions:17,td:3,picks:1};
+const missing={team:'NYJ',name:'No game',yards:0,attempts:0,completions:0,td:0,picks:0};
+const leaders=render([invalid,good,missing]).leagueLeadersHTML({team:'BUF'});
+assert(!leaders.includes('NaN')&&!leaders.includes('No game'));
+assert(leaders.includes('TEAM TOTAL')&&leaders.includes('&lt;Visitor QB&gt;')&&!leaders.includes('<Visitor QB>'));
+assert(leaders.includes('recorded team totals')&&leaders.includes('modeled box scores'));
+assert(render([]).leagueLeadersHTML({team:'BUF'}).includes('Complete a regular-season game'));
+const qb={name:'<Home QB>',pos:'QB',stats:{attempts:20,catches:16,yards:247,td:2,picks:1,sacks:2}};
+const wr={name:'WR One',pos:'WR',stats:{targets:5,catches:4,yards:88,td:1}};
+const rb={name:'RB One',pos:'RB',stats:{rushAttempts:9,rushYards:67,rushTD:1}};
+const player={team:'BUF',roster:[qb,wr,rb]}, snapshot=JSON.stringify(player);
+const rows=render([]).franchisePlayerStatsHTML(player,true);
+assert(rows.includes('PASSING')&&rows.includes('RUSHING')&&rows.includes('RECEIVING'));
+assert(rows.includes('247')&&rows.includes('88')&&rows.includes('67')&&rows.includes('&lt;Home QB&gt;'));
+assert.equal(JSON.stringify(player),snapshot,'Rendering must not modify franchise player data');
+assert(!render([]).franchisePlayerStatsHTML(player,false).includes('247'));
+console.log('Franchise HQ: valid rating leaders, honest early empty states, escaped names and read-only counting stats.');
