@@ -1,5 +1,5 @@
 'use strict';
-const fs=require('node:fs'),path=require('node:path');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 function verifyWorker(source,worker,perf){
  const declarations=(code,allowed)=>{const count=new Map();for(const m of code.matchAll(/^function (\w+)\(/gm))count.set(m[1],(count.get(m[1])||0)+1);for(const [name,n] of count)if(n>(allowed[name]||1))throw Error('Duplicate function declaration: '+name+' x'+n);};
  declarations(source,{refreshPocket:2});declarations(worker,{flightSample:2});
@@ -75,6 +75,10 @@ function verifyWorker(source,worker,perf){
   if(cases%2){input.preState=reference(input).sim[0];input.preState.cv[0].x+=1.2;}
   const main=reference(input),packed=run.packSimulation(run.calculateSimulation(input)),result=unpack(packed);
   check(result&&JSON.stringify(result)===JSON.stringify(main),'Trajectory parity failed '+scheme+' '+style+' '+campaign);
+  // Reusing an unmoved formation must equal a worker rebuild from its exact frame zero.
+  const fromSameFrame=run.calculateSimulation({...input,preState:main.sim[0]});
+  assert.deepEqual(fromSameFrame,{...main},'Identical-alignment reuse changed a trajectory: '+scheme+' '+style+' '+campaign);
+
   const ref=liveReference(input),timeline=run.packSimulation(main);
   for(const [type,i,release] of [['bullet',1,.85],['touch',2,1.25],['lob',0,1.6]]){
    const from=ref.qb(release),target=ref.route(i,release+1.1),travel=1.1,gravity=10.72,vz=(1.85-2.15+.5*gravity*travel*travel)/travel;
@@ -102,7 +106,7 @@ function verifyWorker(source,worker,perf){
  monitor.markSnap(100);monitor.frame(110,'live');monitor.rendered(117,'live');monitor.frame(126,'live');monitor.frame(176,'live');monitor.frame(192,'live');monitor.frame(208,'live');monitor.pause();monitor.frame(9999,'live');monitor.record('workerCommit',10);
  let m=monitor.snapshot();check(m.frameInterval.n===3&&m.frameInterval.p95===50&&m.snapToFirstDraw.p50===17&&m.workerUses===1,'Performance metrics incorrect');
  monitor.reset();check(monitor.snapshot().frameInterval===null&&monitor.snapshot().workerUses===0,'Reset failed');
- return {parityCases:cases,framesPerCase:721,kernelFunctions:names.length+liveNames.length,passCases,runCases,continuations,outcomes,workerProtocol:true,telemetry:true};
+ return {parityCases:cases,identicalSnapReuseCases:cases,framesPerCase:721,kernelFunctions:names.length+liveNames.length,passCases,runCases,continuations,outcomes,workerProtocol:true,telemetry:true};
 }
 module.exports=verifyWorker;
 if(require.main===module){const root=path.join(__dirname,'..');console.log(verifyWorker(...['index.html','engine/simulation-worker.js','engine/performance.js'].map(p=>fs.readFileSync(path.join(root,p),'utf8'))));}
