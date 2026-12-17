@@ -107,7 +107,7 @@
   }
   return {angle,plant,stride,braced,down,stagger,width,pelvis,torso,head,limbs,ballPoint};
  }
- function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null,frontOnly=false){
+ function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null,frontOnly=false,packedColor=false){
   const faces=[],silhouettes=[];
   const pixel=(x,y,z)=>{
    const p=project(x,z,width,height,camera);
@@ -126,8 +126,9 @@
    }
    if(verts.every(p=>p.x<0)||verts.every(p=>p.x>width)||verts.every(p=>p.y<0)||verts.every(p=>p.y>height))return;
    const s=.72+.28*clamp((nx*-.35+ny*.82+nz*-.44)/area,0,1);
-   const rgb=material.map(n=>Math.round(n*s));
-   faces.push({points:verts,color:'rgb('+rgb.join(',')+')',depth:verts.reduce((n,p)=>n+p.depth,0)/verts.length});
+   const r=Math.round(material[0]*s),g=Math.round(material[1]*s),blue=Math.round(material[2]*s);
+   const color=packedColor?(r<<16)|(g<<8)|blue:'rgb('+r+','+g+','+blue+')';
+   faces.push({points:verts,color,depth:verts.reduce((n,p)=>n+p.depth,0)/verts.length});
   };
   for(const [i,e] of timeline.entities.entries()){
    const x=positions[2*i],z=positions[2*i+1];
