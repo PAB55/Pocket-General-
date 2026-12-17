@@ -1,0 +1,305 @@
+{
+ "notes": "Software GPU against exact V6.96 source. Not iPhone or native Safari performance.",
+ "rows": [
+  {
+   "run": 1,
+   "mode": "auto",
+   "webkit": "27.2",
+   "size": [
+    975,
+    878
+   ],
+   "frame": {
+    "n": 541,
+    "p50": 18,
+    "p95": 39,
+    "max": 620,
+    "mean": 22.349353049907577,
+    "over20": 178,
+    "over50": 16
+   },
+   "draw": {
+    "n": 550,
+    "p50": 2,
+    "p95": 5,
+    "max": 53,
+    "mean": 2.5636363636363635,
+    "over20": 4,
+    "over50": 1
+   },
+   "snapToFirstDraw": {
+    "n": 5,
+    "p50": 35,
+    "p95": 55,
+    "max": 55,
+    "mean": 30,
+    "over20": 3,
+    "over50": 1
+   },
+   "film": 15,
+   "outcomeDifference": {},
+   "playEvidence": [
+    {
+     "result": "COMPLETE",
+     "epa": 1.3432735121306334,
+     "gain": 16,
+     "release": 1.34,
+     "benchmark": 2.594720967799436
+    },
+    {
+     "result": "INCOMPLETE",
+     "epa": -0.4785312933667114,
+     "gain": 0,
+     "release": 1.34,
+     "benchmark": 3.4744659452936126
+    },
+    {
+     "result": "COMPLETE",
+     "epa": 1.428434288471661,
+     "gain": 18,
+     "release": 1.34,
+     "benchmark": 1.8859458920167245
+    },
+    {
+     "result": "COMPLETE",
+     "epa": 0.9130355213434749,
+     "gain": 15,
+     "release": 1.34,
+     "benchmark": 1.5067997782531617
+    },
+    {
+     "result": "COMPLETE",
+     "epa": 1.0618546672841744,
+     "gain": 5,
+     "release": 1.34,
+     "benchmark": 0.3933899546651289
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "mode": "low",
+   "webkit": "27.2",
+   "size": [
+    585,
+    527
+   ],
+   "frame": {
+    "n": 600,
+    "p50": 16,
+    "p95": 25,
+    "max": 54,
+    "mean": 17.26,
+    "over20": 60,
+    "over50": 2
+   },
+   "draw": {
+    "n": 600,
+    "p50": 2,
+    "p95": 3,
+    "max": 15,
+    "mean": 2.1333333333333333,
+    "over20": 0,
+    "over50": 0
+   },
+   "snapToFirstDraw": {
+    "n": 5,
+    "p50": 46,
+    "p95": 49,
+    "max": 49,
+    "mean": 35.2,
+    "over20": 4,
+    "over50": 0
+   },
+   "film": 15,
+   "outcomeDifference": {},
+   "playEvidence": [
+    {
+     "result": "COMPLETE",
+     "epa": 1.3432735121306334,
+     "gain": 16,
+     "release": 1.34,
+     "benchmark": 2.594720967799436
+    },
+    {
+     "result": "INCOMPLETE",
+     "epa": -0.4785312933667114,
+     "gain": 0,
+     "release": 1.34,
+     "benchmark": 3.4744659452936126
+    },
+    {
+     "result": "COMPLETE",
+     "epa": 1.428434288471661,
+     "gain": 18,
+     "release": 1.34,
+     "benchmark": 1.8859458920167245
+    },
+    {
+     "result": "COMPLETE",
+     "epa": 0.9130355213434749,
+     "gain": 15,
+     "release": 1.34,
+     "benchmark": 1.5067997782531617
+    },
+    {
+     "result": "COMPLETE",
+     "epa": 1.0618546672841744,
+     "gain": 5,
+     "release": 1.34,
+     "benchmark": 0.3933899546651289
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "mode": "low",
+   "webkit": "27.2",
+   "size": [
+    585,
+    527
+   ],
+   "frame": {
+    "n": 600,
+    "p50": 16,
+    "p95": 22,
+    "max": 83,
+    "mean": 17.058333333333334,
+    "over20": 38,
+    "over50": 4
+   },
+   "draw": {
+    "n": 600,
+    "p50": 2,
+    "p95": 3,
+    "max": 26,
+    "mean": 2.155,
+    "over20": 2,
+    "over50": 0
+   },
+   "snapToFirstDraw": {
+    "n": 5,
+    "p50": 10,
+    "p95": 56,
+    "max": 56,
+    "mean": 25.6,
+    "over20": 2,
+    "over50": 1
+   },
+   "film": 15,
+   "outcomeDifference": {},
+   "playEvidence": [
+    {
+     "result": "COMPLETE",
+     "epa": 1.3432735121306334,
+     "gain": 16,
+     "release": 1.34,
+     "benchmark": 2.594720967799436
+    },
+    {
+     "result": "INCOMPLETE",
+     "epa": -0.4785312933667114,
+     "gain": 0,
+     "release": 1.34,
+     "benchmark": 3.4744659452936126
+    },
+    {
+     "result": "COMPLETE",
+     "epa": 1.428434288471661,
+     "gain": 18,
+     "release": 1.34,
+     "benchmark": 1.8859458920167245
+    },
+    {
+     "result": "COMPLETE",
+     "epa": 0.9130355213434749,
+     "gain": 15,
+     "release": 1.34,
+     "benchmark": 1.5067997782531617
+    },
+    {
+     "result": "COMPLETE",
+     "epa": 1.0618546672841744,
+     "gain": 5,
+     "release": 1.34,
+     "benchmark": 0.3933899546651289
+    }
+   ]
+  },
+  {
+   "run": 4,
+   "mode": "auto",
+   "webkit": "27.2",
+   "size": [
+    975,
+    878
+   ],
+   "frame": {
+    "n": 593,
+    "p50": 17,
+    "p95": 31,
+    "max": 527,
+    "mean": 19.903878583473862,
+    "over20": 124,
+    "over50": 5
+   },
+   "draw": {
+    "n": 600,
+    "p50": 2,
+    "p95": 4,
+    "max": 13,
+    "mean": 2.2383333333333333,
+    "over20": 0,
+    "over50": 0
+   },
+   "snapToFirstDraw": {
+    "n": 5,
+    "p50": 39,
+    "p95": 64,
+    "max": 64,
+    "mean": 36.4,
+    "over20": 3,
+    "over50": 2
+   },
+   "film": 15,
+   "outcomeDifference": {},
+   "playEvidence": [
+    {
+     "result": "COMPLETE",
+     "epa": 1.3432735121306334,
+     "gain": 16,
+     "release": 1.34,
+     "benchmark": 2.594720967799436
+    },
+    {
+     "result": "INCOMPLETE",
+     "epa": -0.4785312933667114,
+     "gain": 0,
+     "release": 1.34,
+     "benchmark": 3.4744659452936126
+    },
+    {
+     "result": "COMPLETE",
+     "epa": 1.428434288471661,
+     "gain": 18,
+     "release": 1.34,
+     "benchmark": 1.8859458920167245
+    },
+    {
+     "result": "COMPLETE",
+     "epa": 0.9130355213434749,
+     "gain": 15,
+     "release": 1.34,
+     "benchmark": 1.5067997782531617
+    },
+    {
+     "result": "COMPLETE",
+     "epa": 1.0618546672841744,
+     "gain": 5,
+     "release": 1.34,
+     "benchmark": 0.3933899546651289
+    }
+   ]
+  }
+ ]
+}
