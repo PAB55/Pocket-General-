@@ -621,6 +621,23 @@ function releaseMovement(at){
  const here=qb(at),back=qb(prior);
  return cl((dist(here,back)/(at-prior)-.65)/4.2,0,1);
 }
+// Pocket distance alone is not release pressure: an engaged protector
+// directly between the QB and a rusher can buy a little space. Require
+// the same body to have held that lane in both observed frames.
+function protectedReleaseGap(at,rawGap){
+ if(rawGap>=2.2||difficulty<=1.05||scenarioInfo?.tracking||at<.12)return rawGap;
+ const now=frameAt(at),prior=frameAt(at-.10),q=qb(at),pq=qb(at-.10);
+ const blockers=f=>f.ol.concat(f.rx.filter((_,i)=>isBlocker(i)));
+ const a=blockers(now),b=blockers(prior);
+ const screens=(line,passer,rusher,gap)=>line&&dist(line,rusher)<1.25&&dist(line,passer)<gap&&lane(line,passer,rusher)<.58;
+ let gap=Infinity;
+ for(let i=0;i<now.ru.length;i++){
+  const r=now.ru[i],p=prior.ru[i],d=dist(q,r),old=dist(pq,p);
+  const covered=d>=.92&&d<2.2&&a.some((l,j)=>screens(l,q,r,d)&&screens(b[j],pq,p,old));
+  gap=Math.min(gap,covered?Math.min(2.2,d+.55):d);
+ }
+ return Math.max(rawGap,gap);
+}
 function releaseAccuracy(depth,pressure,accuracy,offPlatform,type,level){let deep=Math.max(0,depth-12),stress=Math.max(0,2.2-pressure),longBullet=type==='bullet'?Math.max(0,depth-28)*.002:0;return cl((level>1.05?.945:.985)+cl(accuracy,-10,10)*.0025-deep*(level>1.05?.0050:.0030)-stress*(level>1.05?.085:.045)-(.060*offPlatform)-longBullet,.45,.995);}
 function receiverCatchChance(separation,reach,pressure,hands,accuracy,offPlatform,depth=0){
  const competitive=difficulty>1.05,rookie=difficulty<.95,contest=cl((separation-.55)/(competitive?3.05:rookie?2.1:2.65),0,1);
@@ -632,7 +649,8 @@ function receiverCatchChance(separation,reach,pressure,hands,accuracy,offPlatfor
  return cl(mix(tight,clean,contest)-reachPenalty,.10,.985);
 }
 function resolvePassFlight(e,forecast=false){
- const execution=releaseAccuracy(Math.max(0,e.target.z),e.pressure,PROFILES[selectedQB][3],releaseMovement(e.release),e.type,difficulty);e.executionChance=execution;
+ const releaseGap=protectedReleaseGap(e.release,e.pressure);
+ const execution=releaseAccuracy(Math.max(0,e.target.z),releaseGap,PROFILES[selectedQB][3],releaseMovement(e.release),e.type,difficulty);e.executionChance=execution;
  if(!forecast&&noise(8251+e.i*137+Math.round(e.release*100)*3+({bullet:1,touch:2,lob:3}[e.type])*71)>=execution){let dx=e.target.x-e.from.x,dz=e.target.z-e.from.z,len=Math.hypot(dx,dz)||1,sign=noise(8267+e.i*43)<.5?-1:1,miss=.85+Math.pow(noise(8279+e.i*31+Math.round(e.release*100)),1.6)*3.3;e.intendedTarget={...e.target};e.target=P(e.target.x+sign*dz/len*miss,e.target.z-sign*dx/len*miss);e.reactions=passReactions(e.release,e.travel,e.target);e.offTarget=true;}
  const players=capturePlayers(e.release),frames=[],speed=RECEIVERS[e.i][5],reactionMap=new Map(e.reactions.map(x=>[x.i,x]));
  // For clean, on-target passes, do not force an early fringe attempt while the ball is still closing.
@@ -1195,7 +1213,7 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
   for(let i=0;i<5;i++)if(availableReceiver(i,at))for(const type of ['bullet','touch','lob']){
    const make=()=>{const aim=leadThrow(from,type,at,time=>route(i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);return {i,type,release:at,from,...aim,pressure,reactions:passReactions(at,aim.travel,aim.target),captureCatchAttempt:job.diagnostics===true};};
    const forecast=resolvePassFlight(make(),true),actual=resolvePassFlight(make());
-   candidates.push({receiver:i,type,pickRisk:forecast.forecastRisk,catchChance:forecast.forecastCatch,result:actual.result,offTarget:!!actual.offTarget,contact:actual.passContact??null,opportunities:actual.contactOpportunities?.length??0,...(job.evidence===true?{evidence:actual.contactOpportunities??[]}: {}),...(job.diagnostics===true?{diagnostics:{pressure,releaseSeparation:Math.min(...frameAt(at).cv.concat(frameAt(at).ru).map(d=>dist(d,route(i,at)))),targetDepth:forecast.target.z,travel:forecast.travel,executionChance:actual.executionChance,forecastReachable:forecast.result==='COMPLETE',forecastCatchSeparation:forecast.actualSeparation??null,deadReason:actual.deadReason,actualAttempt:actual.catchAttempt??null,forecastAttempt:forecast.catchAttempt??null}}:{})});
+   candidates.push({receiver:i,type,pickRisk:forecast.forecastRisk,catchChance:forecast.forecastCatch,result:actual.result,offTarget:!!actual.offTarget,contact:actual.passContact??null,opportunities:actual.contactOpportunities?.length??0,...(job.evidence===true?{evidence:actual.contactOpportunities??[]}: {}),...(job.diagnostics===true?{diagnostics:{pressure,releaseSeparation:Math.min(...frameAt(at).cv.concat(frameAt(at).ru).map(d=>dist(d,route(i,at)))),targetDepth:forecast.target.z,travel:forecast.travel,executionChance:actual.executionChance,releaseGap:protectedReleaseGap(at,pressure),forecastReachable:forecast.result==='COMPLETE',forecastCatchSeparation:forecast.actualSeparation??null,deadReason:actual.deadReason,actualAttempt:actual.catchAttempt??null,forecastAttempt:forecast.catchAttempt??null}}:{})});
   }
   return {release:at,available:true,contactTime,limit,candidates};
  }

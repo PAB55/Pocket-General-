@@ -2560,7 +2560,7 @@ function requestOpponentPhysics(e,done){
  phase='opponent';actions([]);msg('<b>Opponent possession</b> · simulating the drive.');
  let worker=null,timer=null,settled=false;
  const finish=result=>{if(settled)return;settled=true;clearTimeout(timer);worker?.terminate();if(camp!==original||record!==e||phase!=='opponent')return;phase='post';if(validOpponentPhysics(result,input))e.opponentResolver=(c,spot,key,available)=>{if(spot===input.spot&&key===input.seed&&available===input.available&&c.quarter===input.quarter&&c.seconds===input.seconds)return result;e.opponentPhysicsFallback=true;return opponentPossession(c,spot,key,available);};else e.opponentPhysicsFallback=true;try{done();}catch(err){recoverGameplay(err);}};
- try{worker=new Worker('./engine/simulation-worker.js?v=703');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input,job:{kind:'opponent-drive'}});}catch{finish(null);}
+ try{worker=new Worker('./engine/simulation-worker.js?v=704');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input,job:{kind:'opponent-drive'}});}catch{finish(null);}
  return true;
 }
 // Actual resolved flight opportunities only; preserve the denominator and expected odds.
@@ -2634,7 +2634,7 @@ function requestCPUWeeklyTraining(c,done){
  phase='opponent';actions([]);msg('<b>League training</b> · evaluating one CPU possession.');
  let worker=null,timer=null,settled=false;
  const finish=receipt=>{if(settled)return;settled=true;clearTimeout(timer);worker?.terminate();if(camp!==c||phase!=='opponent')return;phase='done';try{if(receipt&&commitCPUWeeklyTraining(c,plan,receipt))saveCamp();}catch(err){console.warn('Weekly training skipped',err);}done();};
- try{worker=new Worker('./engine/simulation-worker.js?v=703');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input:plan.input,job:{kind:'opponent-drive'}});}catch{finish(null);}
+ try{worker=new Worker('./engine/simulation-worker.js?v=704');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input:plan.input,job:{kind:'opponent-drive'}});}catch{finish(null);}
  return true;
 }
 function advanceCampaign(){if(!camp?.pending||phase==='opponent')return;if(!requestCPUWeeklyTraining(camp,advanceCampaignCore))advanceCampaignCore();}
@@ -2740,7 +2740,7 @@ let trajectoryWorker=null,trajectorySerial=0,trajectoryPending=new Map();
 function requestTrajectory(input,accept,fail=()=>{},job=null){
  if(typeof Worker==='undefined')return false;
  try{
-  if(!trajectoryWorker){trajectoryWorker=new Worker('./engine/simulation-worker.js?v=703');trajectoryWorker.onmessage=e=>{let m=e.data||{},pending=trajectoryPending.get(m.id);if(!pending)return;trajectoryPending.delete(m.id);if(m.ok)pending.accept(m.result,m.computeMs);else pending.fail();};trajectoryWorker.onerror=()=>{let requests=[...trajectoryPending.values()];trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;for(const p of requests)p.fail();};}
+  if(!trajectoryWorker){trajectoryWorker=new Worker('./engine/simulation-worker.js?v=704');trajectoryWorker.onmessage=e=>{let m=e.data||{},pending=trajectoryPending.get(m.id);if(!pending)return;trajectoryPending.delete(m.id);if(m.ok)pending.accept(m.result,m.computeMs);else pending.fail();};trajectoryWorker.onerror=()=>{let requests=[...trajectoryPending.values()];trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;for(const p of requests)p.fail();};}
   let id=++trajectorySerial;trajectoryPending.clear();trajectoryPending.set(id,{accept,fail});trajectoryWorker.postMessage({id,input,job},job?[job.timeline.frames.buffer]:[]);return true;
  }catch{trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;return false;}
 }
@@ -4724,7 +4724,7 @@ function startReferenceRequest(){
  cancelReferenceRequest();if(calledRun||!benchmarkSnapshot||typeof Worker==='undefined')return;
  const snapshot=benchmarkSnapshot,request={snapshot,worker:null,ready:false,result:null,computeMs:0};
  try{
-  const worker=request.worker=new Worker('./engine/simulation-worker.js?v=703');referenceRequest=request;
+  const worker=request.worker=new Worker('./engine/simulation-worker.js?v=704');referenceRequest=request;
   worker.onmessage=event=>{if(referenceRequest!==request||benchmarkSnapshot!==snapshot)return;let m=event.data||{};worker.terminate();request.worker=null;if(m.id===1&&m.ok&&validReferenceResult(m.result,snapshot.limit)){request.ready=true;request.result=m.result;request.computeMs=m.computeMs;}};
   worker.onerror=()=>{worker.terminate();if(referenceRequest===request)referenceRequest=null;};
   const input={...simulationInput(),reviewEP:snapEPTable?[...snapEPTable]:null,reviewClock:gameBoard?{...gameBoard}:null,reviewClockPolicy:clockPolicy},timeline=packLiveTimeline();
@@ -4915,6 +4915,23 @@ function releaseMovement(at){
  const here=qb(at),back=qb(prior);
  return cl((dist(here,back)/(at-prior)-.65)/4.2,0,1);
 }
+// Pocket distance alone is not release pressure: an engaged protector
+// directly between the QB and a rusher can buy a little space. Require
+// the same body to have held that lane in both observed frames.
+function protectedReleaseGap(at,rawGap){
+ if(rawGap>=2.2||difficulty<=1.05||scenarioInfo?.tracking||at<.12)return rawGap;
+ const now=frameAt(at),prior=frameAt(at-.10),q=qb(at),pq=qb(at-.10);
+ const blockers=f=>f.ol.concat(f.rx.filter((_,i)=>isBlocker(i)));
+ const a=blockers(now),b=blockers(prior);
+ const screens=(line,passer,rusher,gap)=>line&&dist(line,rusher)<1.25&&dist(line,passer)<gap&&lane(line,passer,rusher)<.58;
+ let gap=Infinity;
+ for(let i=0;i<now.ru.length;i++){
+  const r=now.ru[i],p=prior.ru[i],d=dist(q,r),old=dist(pq,p);
+  const covered=d>=.92&&d<2.2&&a.some((l,j)=>screens(l,q,r,d)&&screens(b[j],pq,p,old));
+  gap=Math.min(gap,covered?Math.min(2.2,d+.55):d);
+ }
+ return Math.max(rawGap,gap);
+}
 function releaseAccuracy(depth,pressure,accuracy,offPlatform,type,level){let deep=Math.max(0,depth-12),stress=Math.max(0,2.2-pressure),longBullet=type==='bullet'?Math.max(0,depth-28)*.002:0;return cl((level>1.05?.945:.985)+cl(accuracy,-10,10)*.0025-deep*(level>1.05?.0050:.0030)-stress*(level>1.05?.085:.045)-(.060*offPlatform)-longBullet,.45,.995);}
 function receiverCatchChance(separation,reach,pressure,hands,accuracy,offPlatform,depth=0){
  const competitive=difficulty>1.05,rookie=difficulty<.95,contest=cl((separation-.55)/(competitive?3.05:rookie?2.1:2.65),0,1);
@@ -4926,7 +4943,8 @@ function receiverCatchChance(separation,reach,pressure,hands,accuracy,offPlatfor
  return cl(mix(tight,clean,contest)-reachPenalty,.10,.985);
 }
 function resolvePassFlight(e,forecast=false){
- const execution=releaseAccuracy(Math.max(0,e.target.z),e.pressure,PROFILES[selectedQB][3],releaseMovement(e.release),e.type,difficulty);e.executionChance=execution;
+ const releaseGap=protectedReleaseGap(e.release,e.pressure);
+ const execution=releaseAccuracy(Math.max(0,e.target.z),releaseGap,PROFILES[selectedQB][3],releaseMovement(e.release),e.type,difficulty);e.executionChance=execution;
  if(!forecast&&noise(8251+e.i*137+Math.round(e.release*100)*3+({bullet:1,touch:2,lob:3}[e.type])*71)>=execution){let dx=e.target.x-e.from.x,dz=e.target.z-e.from.z,len=Math.hypot(dx,dz)||1,sign=noise(8267+e.i*43)<.5?-1:1,miss=.85+Math.pow(noise(8279+e.i*31+Math.round(e.release*100)),1.6)*3.3;e.intendedTarget={...e.target};e.target=P(e.target.x+sign*dz/len*miss,e.target.z-sign*dx/len*miss);e.reactions=passReactions(e.release,e.travel,e.target);e.offTarget=true;}
  const players=capturePlayers(e.release),frames=[],speed=RECEIVERS[e.i][5],reactionMap=new Map(e.reactions.map(x=>[x.i,x]));
  // For clean, on-target passes, do not force an early fringe attempt while the ball is still closing.

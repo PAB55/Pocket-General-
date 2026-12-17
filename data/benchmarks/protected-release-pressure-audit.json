@@ -1,0 +1,35 @@
+{
+  "scope": "Paired synthetic throws at fixed windows and near existing pocket closure; not real rates.",
+  "counts": {
+    "572021": {
+      "passOptions": 3060,
+      "shielded": 45,
+      "accuracyChanged": 45,
+      "oldOff": 5,
+      "newOff": 2,
+      "oldCmp": 21,
+      "newCmp": 21,
+      "oldInt": 5,
+      "newInt": 5,
+      "missGain": 3,
+      "missLoss": 0,
+      "pocket": 45,
+      "roll": 0
+    },
+    "934121": {
+      "passOptions": 3060,
+      "shielded": 75,
+      "accuracyChanged": 75,
+      "oldOff": 8,
+      "newOff": 5,
+      "oldCmp": 14,
+      "newCmp": 14,
+      "oldInt": 6,
+      "newInt": 6,
+      "missGain": 3,
+      "missLoss": 0,
+      "pocket": 75,
+      "roll": 0
+    }
+  }
+}
