@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 function verifyEveryThrow(source){
  const start=source.indexOf('function filmComparisonFrame('),end=source.indexOf('function renderEveryThrow(',start);
  assert(start>=0&&end>start);
- const {filmComparisonFrame,filmThrowGroups,filmThrowPercent,filmThrowRiskDifference}=new Function(source.slice(start,end)+';return {filmComparisonFrame,filmThrowGroups,filmThrowPercent,filmThrowRiskDifference};')();
+ const {filmComparisonFrame,filmThrowGroups,filmThrowPercent,filmThrowYardage,filmThrowRiskDifference}=new Function(source.slice(start,end)+';return {filmComparisonFrame,filmThrowGroups,filmThrowPercent,filmThrowYardage,filmThrowRiskDifference};')();
  const pass=(i,type,release=2.2)=>({i,type,release,prob:.55,risk:.16});
  const rows=[pass(4,'touch'),pass(1,'lob'),pass(4,'bullet'),pass(1,'touch'),pass(4,'lob'),pass(1,'bullet')];
  const e={i:1,type:'touch',release:2.2,rankedChoices:[...rows,pass(4,'lob'),pass(3,'bullet',2.1),pass(2,'spike'),pass(-1,'touch'),null]};
@@ -16,6 +16,10 @@ function verifyEveryThrow(source){
  assert.deepEqual(filmThrowGroups({...e,rankedChoices:undefined}),[]);
  assert.deepEqual(filmThrowGroups({...e,rankedChoices:rows.slice(0,1)}).map(g=>g.throws.length),[1]);
  for(const [v,expected] of [[0,'0%'],[.003,'<1%'],[.153,'15%'],[.998,'>99%'],[1,'100%'],[NaN,'—'],[-.02,'—'],[1.02,'—']])assert.equal(filmThrowPercent(v),expected);
+ assert.deepEqual(filmThrowYardage({refined:true,prob:.65,conversionProbability:.65,expectedGain:20}),{first:'65%',explosive:'65%',yards:20});
+ assert.deepEqual(filmThrowYardage({refined:true,prob:.98,conversionProbability:0,expectedGain:2}),{first:'0%',explosive:'0%',yards:2});
+ assert.deepEqual(filmThrowYardage({prob:.4,expectedGain:25}),{first:'—',explosive:'—',yards:null});
+ assert.deepEqual(filmThrowYardage({refined:true,prob:0,conversionProbability:0,expectedGain:0}),{first:'0%',explosive:'0%',yards:null});
  assert.match(filmThrowRiskDifference({risk:.02},{risk:.17}),/15\.0 percentage points less/);
  assert.match(filmThrowRiskDifference({risk:.17},{risk:.02}),/15\.0 percentage points more/);
  assert.match(filmThrowRiskDifference({risk:.17},{risk:.17}),/same modeled/);

@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const assets=require('../engine/engine2-live-preview'),model=require('../engine/engine2-players3d');
+const groups=Array.from({length:21},(_,i)=>({p:{x:i-11,z:i%5},pose:{pace:3,heading:{x:1,z:0},run:.4,plant:.2,cycle:2.8},d:i<11,l:i>=7&&i<16}));
+const q={x:0,z:-6},pose={throwBlend:.6},uniforms={offense:{jersey:'#ffeecc',helmet:'#ffeecb'},defense:{jersey:'#123545'}};
+const before=JSON.stringify([q,pose,groups,uniforms]);
+const f=assets.frame(q,pose,groups,uniforms);
+assert.equal(f.timeline.entities.length,22);assert.equal(f.timeline.entities[0].id,'QB');
+assert.deepEqual(Array.from(f.xy),[q.x,q.z,...groups.flatMap(g=>[g.p.x,g.p.z])]);
+assert.equal(f.action.owner,-1,'Ball must be drawn by the legacy, authoritative rendering path.');
+assert.equal(f.action.throwing,.6);assert.equal(f.motion[8],1);
+assert.deepEqual(f.timeline.entities[1].palette[0],[18,53,69]);
+assert.equal(assets.frame(q,pose,groups.slice(1),uniforms),null,'Unsupported rosters fall back to production rendering.');
+assert.equal(assets.frame({x:0,z:NaN},pose,groups,uniforms),null);
+const faces=model.buildFaces(f.timeline,f.xy,f.motion,f.contact,420,378,{top:40,depth:48},(x,z)=>({x:210+x*6,y:280-z*5,scale:.9}),f.action);
+assert(faces.faces.length>1000);
+assert.equal(JSON.stringify([q,pose,groups,uniforms]),before);
+console.log({entities:22,unchangedCoordinates:true,colorsFromTeams:true,legacyBall:true,unsupportedFallback:true,faces:faces.faces.length});

@@ -134,7 +134,7 @@
    if(z>camera.top+4||z<camera.top-camera.depth-4)continue;
    const ground=project(x,z,width,height,camera);
    if(ground.x< -24||ground.x>width+24||ground.y< -24||ground.y>height+24)continue;
-   const a=rig(e,positions,locomotion,contact,i,action),sn=Math.sin(a.angle),cs=Math.cos(a.angle),p=meshPalettes[e.id==='QB'?'qb':e.team]||meshPalettes.offense;
+   const a=rig(e,positions,locomotion,contact,i,action),sn=Math.sin(a.angle),cs=Math.cos(a.angle),p=e.palette||(meshPalettes[e.id==='QB'?'qb':e.team]||meshPalettes.offense);
    const vertices=new Map();
    const vertex=p=>{
     let v=vertices.get(p);

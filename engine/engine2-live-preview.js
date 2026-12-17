@@ -1,0 +1,31 @@
+'use strict';
+(function(scope){
+ const clamp=(v)=>Math.max(0,Math.min(1,Number.isFinite(v)?v:0));
+ const hex=(s,fallback)=>/^#[\da-f]{6}$/i.test(s||'')?[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)):fallback;
+ function palette(u){
+  return [hex(u.jersey,[230,237,240]),hex(u.helmet,[233,178,65]),hex(u.trim,[190,204,213]),hex(u.pants,[68,86,105]),[224,173,138]];
+ }
+ // Maps the already-rendered production snapshot to a mesh. The bridge does
+ // not read or update the worker, ball, play clock, hit targets or scoring.
+ function frame(q,qPose,players,uniforms){
+  if(!q||!Array.isArray(players)||players.length!==21)return null;
+  const records=[{p:q,pose:qPose,qb:true},...players],entities=[],xy=new Float32Array(44),motion=new Float32Array(176),weights=new Float32Array(22),kind=new Uint8Array(22),partner=new Int8Array(22).fill(-1);
+  const offense=palette(uniforms.offense),defense=palette(uniforms.defense);
+  for(let i=0;i<records.length;i++){
+   const a=records[i],j=i*2,k=i*8,m=a.pose||{};
+   if(!Number.isFinite(a.p?.x)||!Number.isFinite(a.p?.z))return null;
+   const role=a.qb?'QB':a.l?(a.d?'RUSH':'OL'):'SKILL';
+   entities.push({id:a.qb?'QB':role+i,team:a.d?'defense':'offense',role,palette:a.d?defense:offense});
+   xy[j]=a.p.x;xy[j+1]=a.p.z;
+   const h=m.pace>.2&&m.heading?m.heading:{x:0,z:a.d?-1:1};
+   motion[k]=h.x;motion[k+1]=h.z;
+   motion[k+5]=Number.isFinite(m.cycle)?m.cycle*(2.2/(2*Math.PI)):0;
+   motion[k+6]=clamp(m.plant);motion[k+7]=clamp(m.run);
+   if(m.tackle>.7){kind[i]=6;weights[i]=clamp(m.tackle);}
+   else if(a.l&&m.engaged){kind[i]=1;weights[i]=.68;}
+  }
+  return {timeline:{entities},xy,motion,contact:{kind,partner,weight:weights},action:{owner:-1,throwing:clamp(qPose?.throwBlend)}};
+ }
+ const api={frame};
+ if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2LivePreview=api;
+})(typeof window!=='undefined'?window:globalThis);
