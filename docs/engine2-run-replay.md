@@ -22,3 +22,9 @@ The articulated view attaches the rendered football to the recorded holder's han
 Select **Clip → Playable QB snap**, then **Build QB snap** and **Snap ball**. Read the receiver labels (X, H, Y, Z, RB) and tap a receiver button to freeze the read. Choose Bullet, Touch, or Lob, or resume the same read. The lab presents the live pocket in real time, caps browser-stall catch-up, and resolves any selected throw at the same or immediately preceding simulation tick. If you hold it until the pocket closes, it shows the actual simulated sack or dead-ball outcome. Scrubbing and Replay unlock only after the result.
 
 The snapshot is a fixed pocket pass against a simulated defense. The other replay clips are still available. This does not add scramble, audibles or live league state to the prototype, and it does not modify the main game or worker.
+
+### Playable QB drive
+
+Select **Clip → Playable QB drive** and **Build drive** to start at your own 35. After each play, review it or choose **Build next snap**. The ball spot and down-and-distance advance once per result; replaying or scrubbing a snap never advances the drive. Gain the required yards for a new first down. The possession ends on a touchdown, safety, interception, or turnover on downs.
+
+The passing concepts rotate through Mesh, Smash, Stick, Verticals, Flood and Dagger against four modeled coverage families. Each snap uses its updated field position and first-down marker. This is a lab passing drive, not a full game with kick decisions, clock management, audibles, or opponent possessions. The regular game and worker are unchanged.
