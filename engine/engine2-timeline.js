@@ -22,11 +22,12 @@
  // V2 is an explicit resolved-play contract; V1 remains unchanged.
  function createPlayTimeline(receipt){
   const p=receipt?.play,entities=receipt?.entities,positions=receipt?.positions,ball=receipt?.ball,limit=receipt?.limit,hz=60;
-  if(receipt?.version!==2||receipt.hz!==hz||!Number.isFinite(receipt.spot)||receipt.spot<0||receipt.spot>100||!Number.isFinite(limit)||limit<=0||limit>30||!p||!['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','PLAY DEAD'].includes(p.result)||typeof p.reason!=='string'||!Number.isFinite(p.gain)||!Number.isInteger(p.receiver)||p.receiver<0||p.receiver>4||!['bullet','touch','lob'].includes(p.type))throw Error('Invalid resolved play metadata');
+  const away=p?.result==='THROW AWAY',validTarget=away?p.type==='away'&&p.receiver===null&&p.gain===0:Number.isInteger(p?.receiver)&&p.receiver>=0&&p.receiver<=4&&['bullet','touch','lob'].includes(p.type);
+  if(receipt?.version!==2||receipt.hz!==hz||!Number.isFinite(receipt.spot)||receipt.spot<0||receipt.spot>100||!Number.isFinite(limit)||limit<=0||limit>30||!p||!['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','PLAY DEAD','THROW AWAY'].includes(p.result)||typeof p.reason!=='string'||!Number.isFinite(p.gain)||!validTarget)throw Error('Invalid resolved play metadata');
   if(!Array.isArray(entities)||entities.length!==22||entities[0]?.id!=='QB'||new Set(entities.map(e=>e?.id)).size!==22||entities.filter(e=>e?.team==='offense').length!==11||entities.filter(e=>e?.team==='defense').length!==11)throw Error('Invalid resolved roster');
   const count=Math.ceil(limit/(1/hz))+1;
   if(!(positions instanceof Float32Array)||positions.length!==count*44||!positions.every(Number.isFinite)||!(ball instanceof Float32Array)||ball.length!==count*3||!ball.every(Number.isFinite))throw Error('Invalid resolved coordinates');
-  const thrown=['COMPLETE','INCOMPLETE','INTERCEPTION'].includes(p.result);
+  const thrown=away||['COMPLETE','INCOMPLETE','INTERCEPTION'].includes(p.result);
   if(thrown?(!Number.isFinite(p.release)||!Number.isFinite(p.arrival)||p.release<0||p.arrival<p.release||p.arrival>limit+1e-8):p.release!==null||p.arrival!==null)throw Error('Invalid event times');
   if(p.result==='COMPLETE'?p.owner!==p.receiver+1:p.result==='INTERCEPTION'?(!Number.isInteger(p.owner)||entities[p.owner]?.team!=='defense'):p.owner!==(thrown?-1:0))throw Error('Invalid possession owner');
   const roster=Object.freeze(entities.map(e=>Object.freeze({...e}))),play=Object.freeze({...p});

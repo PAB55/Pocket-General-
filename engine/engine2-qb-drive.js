@@ -22,7 +22,7 @@
  const concept=d=>deck[d.plays%deck.length][0];
  function after(d,play){
   if(!valid(d)||d.ending)throw Error('Invalid drive state');
-  if(!play||!['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','HANDOFF','PLAY DEAD'].includes(play.result)||!Number.isFinite(play.gain))throw Error('Invalid drive play');
+  if(!play||!['COMPLETE','INCOMPLETE','INTERCEPTION','SACK','HANDOFF','PLAY DEAD','THROW AWAY'].includes(play.result)||!Number.isFinite(play.gain))throw Error('Invalid drive play');
   const result=play.result,advanced=['COMPLETE','SACK','HANDOFF'].includes(result),gain=advanced?Math.round(play.gain):0,next=d.spot+gain;
   let ending=null,spot=d.spot,down=d.down,need=d.need;
   if(result==='INTERCEPTION')ending='INTERCEPTION';

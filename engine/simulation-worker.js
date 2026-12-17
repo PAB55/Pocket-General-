@@ -1220,13 +1220,33 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
   const yardsAfterAttempt=firstContact?Math.max(0,Math.round(e.runFrames.at(-1).runner.z-firstContact.z)):null;
   return {version:3,hz:60,spot:s[3],limit:terminal,entities,positions,ball,play:{mesh,result:e.result,owner:mesh===null?0:5,reason:e.deadReason||(e.failedMesh?'NO HANDOFF':e.result),gain:e.gain,concept:calledRun.name,direction:calledRun.dir,brokenTackles:e.brokenTackles??0,yardsAfterAttempt},blocks,events};
  }
+ // Branch only the opt-in lab trajectory, using the same protection, pursuit and scramble drill as live play.
+ if(job?.escape!=null&&['render-timeline','render-pass-timeline'].includes(job.kind)){
+  const {tick,direction}=job.escape;
+  if(!Number.isInteger(tick)||tick<30||tick>=480||![-1,0,1].includes(direction)||extended||calledRun||scenarioInfo?.tracking||scenarioInfo?.practiceCoverTwo||scenarioInfo?.practiceCoverThree||passStyle!=='standard')throw Error('Invalid pocket move');
+  if(job.kind==='render-timeline'){
+   buildSim();
+   if(tick*DT>=limit)throw Error('The pocket closed before that move');
+  }else if(job.releaseTick<tick)throw Error('Cannot throw before the pocket move');
+  extended=true;ex=tick*DT;side=direction;
+  if(direction)scenarioInfo={...scenarioInfo,playerRollout:true};
+ }
  // Opt-in completed play export. Resolve the actual throw once, then replay recorded frames.
  if(job?.kind==='render-pass-timeline'){
-  if(!Number.isInteger(job.receiver)||job.receiver<0||job.receiver>=5||!['bullet','touch','lob'].includes(job.type)||!Number.isInteger(job.releaseTick)||job.releaseTick<30||job.releaseTick>480||calledRun||scenarioInfo?.tracking)throw Error('Invalid replay pass request');
+  const away=job.type==='away',validTarget=away?job.receiver===null:Number.isInteger(job.receiver)&&job.receiver>=0&&job.receiver<5&&['bullet','touch','lob'].includes(job.type);
+  if(!validTarget||!Number.isInteger(job.releaseTick)||job.releaseTick<30||job.releaseTick>480||calledRun||scenarioInfo?.tracking)throw Error('Invalid replay pass request');
   buildSim();
   const at=job.releaseTick*DT,initial=sim[0],entities=[{id:'QB',team:'offense',role:'QB'},...ids.map(id=>({id,team:'offense',role:id})),...initial.ol.map((_,i)=>({id:'OL'+i,team:'offense',role:'OL'})),...initial.ru.map((_,i)=>({id:'RU'+i,team:'defense',role:'RUSH'})),...initial.cv.map((_,i)=>({id:'CV'+i,team:'defense',role:'COVER'}))];
   let e=null,release=null,arrival=null,owner=0,terminal=limit,result=contactTime===null?'PLAY DEAD':'SACK',reason=result,gain=contactTime===null?0:Math.round(qb(limit).z);
-  if(at<limit&&availableReceiver(job.receiver,at)){
+  if(away){
+   const from=qb(at);
+   if(!job.escape?.direction||at>=limit||Math.abs(from.x)<=6.5)throw Error('Throw away requires a live QB outside the tackle box');
+   // Deliberately clear the sideline beyond the line of scrimmage. No eligible target or catch roll.
+   const sign=Math.sign(from.x),target=P(sign*(80/3+.04),Math.min(goal()+4,7)),travel=dist(from,target)/27;
+   const gravity=10.72,vz=(.1-2.15+.5*gravity*travel*travel)/travel;
+   e={release:at,from,target,travel,height:u=>Math.max(0,2.15+vz*u-.5*gravity*u*u)};
+   release=at;arrival=terminal=at+travel;owner=-1;result='THROW AWAY';reason='OUTSIDE TACKLE BOX';gain=0;
+  }else if(at<limit&&availableReceiver(job.receiver,at)){
    const i=job.receiver,type=job.type,from=qb(at),aim=leadThrow(from,type,at,time=>route(i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);
    e=resolvePassFlight({i,type,release:at,from,...aim,pressure:pocketSpace(at),reactions:passReactions(at,aim.travel,aim.target),gain:0});
    release=at;arrival=e.end;

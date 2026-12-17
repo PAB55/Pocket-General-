@@ -13,7 +13,7 @@
    drive=driveAPI.after(drive,timeline.play);drivePending=false;
   }
  }
- let qbPhase='idle',qbChoice=null,qbInput=null;
+ let qbPhase='idle',qbChoice=null,qbInput=null,qbEscape=null;
  const qbActive=()=>['live','choose','resolving','flight'].includes(qbPhase);
  function updateQB(){
   if(!qbAPI)return;
@@ -48,7 +48,15 @@
    b.disabled=qbPhase!=='live'||!qbAPI.select(time,timeline?.limit,i);
    b.setAttribute('aria-pressed',String(qbChoice?.receiver===i));
   }
-  const help={idle:'Build the snap to start.',ready:snapRun?'Snap to run the designed handoff.':'Snap, read the defense, then tap a receiver.',live:'Tap a receiver to freeze the play.',choose:'Read frozen: '+(qbAPI.names[qbChoice?.receiver]||'')+'. Choose a throw or resume the read.',resolving:'Resolving the snap…',flight:'Play in progress…',result:driveMode?(drive?.ending?'Drive complete. Review the last play or start a new drive.':'Snap complete. Review the play or build the next snap.'):'Snap complete. Replay, scrub, or build another snap.',failed:'Build the snap to retry.'}[qbPhase];
+  const live=qbPhase==='live',rolling=!!qbEscape?.direction;
+  $('qb-movement').hidden=!live;
+  for(const b of $('qb-movement').querySelectorAll('[data-move]')){
+   b.hidden=!!qbEscape;
+   b.disabled=!live||!!qbEscape||!qbAPI.escape(time,timeline?.limit,Number(b.dataset.move));
+  }
+  $('qb-away').hidden=!rolling;
+  $('qb-away').disabled=!live||!rolling||!awayJob();
+  const help={idle:'Build the snap to start.',ready:snapRun?'Snap to run the designed handoff.':'Snap, read the defense, then tap a receiver.',live:rolling?'Rolling '+(qbEscape.direction<0?'left':'right')+'. Look for a receiver working back to you'+($('qb-away').disabled?'. Get outside to throw it away.':', or throw it away.'):qbEscape?'Stepping up. Keep reading downfield.':'Tap a receiver, or move if the rush closes in.',choose:'Read frozen: '+(qbAPI.names[qbChoice?.receiver]||'')+'. Choose a throw or resume the read.',resolving:'Resolving the snap…',flight:'Play in progress…',result:driveMode?(drive?.ending?'Drive complete. Review the last play or start a new drive.':'Snap complete. Review the play or build the next snap.'):'Snap complete. Replay, scrub, or build another snap.',failed:'Build the snap to retry.'}[qbPhase];
   if($('qb-help').textContent!==help)$('qb-help').textContent=help;
  }
  function snapQB(){
@@ -66,6 +74,22 @@
  function resumeQB(){
   if(qbPhase!=='choose')return;
   qbChoice=null;qbPhase='live';playing=true;last=null;started=null;updateQB();raf=requestAnimationFrame(tick);
+ }
+ function moveQB(direction){
+  if(qbPhase!=='live'||qbEscape)return;
+  const job=qbAPI.escape(time,timeline.limit,direction);if(!job)return;
+  qbEscape=job.escape;load(job,qbEscape.tick/qbAPI.hz,true);
+ }
+ function awayJob(){
+  // Use the exact worker tick, not the interpolated display position near the box boundary.
+  const cue=qbAPI.escape(time,timeline.limit,0);if(!cue)return null;
+  const at=cue.escape.tick/qbAPI.hz;
+  timeline.sampleInto(at,prior);
+  return qbAPI.throwAway(at,timeline.limit,prior[0]);
+ }
+ function awayQB(){
+  if(qbPhase!=='live'||!qbEscape?.direction)return;
+  const job=awayJob();if(job)load(job,job.releaseTick/qbAPI.hz);
  }
  function throwQB(type){
   if(qbPhase!=='choose')return;
@@ -172,7 +196,7 @@ if(started===null)started=now-time*1000;if(last!==null&&now>last){intervals.push
  }
  function play(){if(!timeline||qbActive()||qbPhase==='ready')return;stop();time=0;resetSamples();playing=true;$('pause').disabled=false;raf=requestAnimationFrame(tick);}
  function resetSamples(){intervals=[];drawTimes=[];lastHud=-Infinity;}
- function load(shot=null,fromTime=0){
+ function load(shot=null,fromTime=0,moving=false){
   stop();releaseWorker();const clip=$('clip').value,isQB=playable(clip)&&!!qbAPI,driveMode=clip==='qb-drive'&&!!driveAPI;
   if(!shot){
    timeline=null;contactPose=null;$('run-summary').hidden=true;ball=null;pose=prior=next=motion=track=locomotion=null;
@@ -184,7 +208,7 @@ if(started===null)started=now-time*1000;if(last!==null&&now>last){intervals.push
     if(name==='pass')qbInput=driveAPI.input(snapDrive,api.demoInput);
     else{snapRun={name,direction};qbInput=driveAPI.runInput(snapDrive,name,direction,api.demoInput,api.demoRunInput);}
    }else{drive=snapDrive=null;drivePending=false;qbInput=isQB?api.demoInput(0):null;}
-   qbPhase='idle';qbChoice=null;
+   qbPhase='idle';qbChoice=null;qbEscape=null;
   }else qbPhase='resolving';
   resetSamples();$('load').disabled=true;$('play').disabled=true;$('seek').disabled=true;
   $('status').textContent=shot?'Resolving physical snap…':'Building physical snap…';updateQB();const id=++request;
@@ -193,34 +217,34 @@ if(started===null)started=now-time*1000;if(last!==null&&now>last){intervals.push
    $('load').disabled=false;$('play').disabled=true;$('seek').disabled=true;qbPhase=isQB?'failed':'idle';updateQB();$('status').textContent='Simulation failed: '+message;
   }
   try{
-   worker=new Worker('./engine/simulation-worker.js');
+   worker=new Worker('./engine/simulation-worker.js?v=702');
    worker.onerror=e=>fail(e.message||'worker error');worker.onmessageerror=()=>fail('invalid worker message');
    worker.onmessage=e=>{
     if(id!==request||e.data?.id!==id)return;if(!e.data.ok)return fail(e.data.error);
     try{
      const receipt=e.data.result,candidate=receipt?.version===3?api.createRunTimeline(receipt):receipt?.version===2?api.createPlayTimeline(receipt):api.createTimeline(receipt);
-     if(isQB&&receipt.version!==(shot?.kind==='render-run-timeline'?3:shot?2:1))throw Error('Unexpected playable timeline');
+     if(isQB&&receipt.version!==(shot?.kind==='render-run-timeline'?3:shot&&!moving?2:1))throw Error('Unexpected playable timeline');
      const candidateTrack=biomechanics.buildMotionTrack(candidate);releaseWorker();timeline=candidate;
      ball=timeline.createBall?.()||null;pose=timeline.createPose();prior=timeline.createPose();next=timeline.createPose();motion=timeline.createPose();
      track=candidateTrack;locomotion=track.createPose();contactPose=timeline.blocksAt?scene.createRunPose():null;
      if(shot)time=Math.min(fromTime,timeline.limit);
-     qbPhase=isQB?(shot?(time<timeline.limit?'flight':'result'):'ready'):'idle';
-     if(shot&&driveMode){drivePending=true;if(qbPhase==='result')finalizeDrive();}
+     qbPhase=isQB?(moving?'live':shot?(time<timeline.limit?'flight':'result'):'ready'):'idle';
+     if(shot&&!moving&&driveMode){drivePending=true;if(qbPhase==='result')finalizeDrive();}
      selectRenderer();
-     $('seek').max=String(timeline.limit);$('seek').disabled=qbPhase==='ready'||qbPhase==='flight';
-     $('load').disabled=qbPhase==='flight';$('play').disabled=$('seek').disabled;
-     if(qbPhase==='flight'){playing=true;raf=requestAnimationFrame(tick);}
+     $('seek').max=String(timeline.limit);$('seek').disabled=qbPhase==='ready'||moving||qbPhase==='flight';
+     $('load').disabled=moving||qbPhase==='flight';$('play').disabled=$('seek').disabled;
+     if(moving||qbPhase==='flight'){playing=true;raf=requestAnimationFrame(tick);}
      draw(true);request++;
     }catch(err){fail(err.message);}
    };
    buildTimer=setTimeout(()=>fail('worker timed out; retry Build snap'),BUILD_TIMEOUT_MS);
    worker.postMessage({id,input:isQB?qbInput:clip==='run'?api.demoRunInput($('run-concept').value,Number($('run-direction').value),Number($('run-seed').value)):api.demoInput(Number($('movement').value)),
-    job:shot||(clip==='run'?{kind:'render-run-timeline'}:clip==='pass'?{kind:'render-pass-timeline',receiver:Number($('receiver').value),type:$('throwtype').value,releaseTick:Number($('release').value)}:{kind:'render-timeline'})});
+    job:(shot&&qbEscape?{...shot,escape:qbEscape}:shot)||(clip==='run'?{kind:'render-run-timeline'}:clip==='pass'?{kind:'render-pass-timeline',receiver:Number($('receiver').value),type:$('throwtype').value,releaseTick:Number($('release').value)}:{kind:'render-timeline'})});
   }catch(e){fail(e.message);}
  }
  $('clip').onchange=()=>{
   const kind=$('clip').value,hadQB=qbPhase!=='idle'||!!qbInput;
-  if(hadQB||playable(kind)){stop();request++;releaseWorker();timeline=null;qbPhase='idle';qbChoice=null;qbInput=null;drive=snapDrive=null;snapRun=null;drivePending=false;selectRenderer();$('status').textContent='Ready';$('seek').disabled=$('play').disabled=true;$('load').disabled=false;draw();}
+  if(hadQB||playable(kind)){stop();request++;releaseWorker();timeline=null;qbPhase='idle';qbChoice=null;qbInput=null;qbEscape=null;drive=snapDrive=null;snapRun=null;drivePending=false;selectRenderer();$('status').textContent='Ready';$('seek').disabled=$('play').disabled=true;$('load').disabled=false;draw();}
   $('run-controls').hidden=kind!=='run';$('movement').disabled=kind==='run'||playable(kind);
   for(const id of ['receiver','throwtype','release'])$(id).disabled=kind!=='pass';
   updateQB();
@@ -229,6 +253,8 @@ if(started===null)started=now-time*1000;if(last!==null&&now>last){intervals.push
   const changeDriveCall=()=>{if(qbPhase==='ready'&&$('clip').value==='qb-drive')load();else updateQB();};
   $('drive-play').onchange=changeDriveCall;$('drive-side').onchange=changeDriveCall;
   $('qb-build').onclick=()=>{if(!qbActive())load();};$('qb-snap').onclick=snapQB;$('qb-resume').onclick=resumeQB;
+  $('qb-away').onclick=awayQB;
+  for(const b of $('qb-movement').querySelectorAll('[data-move]'))b.onclick=()=>moveQB(Number(b.dataset.move));
   for(const b of $('qb-targets').querySelectorAll('button'))b.onclick=()=>chooseQB(Number(b.dataset.target));
   for(const b of $('qb-passes').querySelectorAll('[data-pass]'))b.onclick=()=>throwQB(b.dataset.pass);
  }
