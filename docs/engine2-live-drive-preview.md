@@ -1,0 +1,14 @@
+# Engine 2.0 live drive preview · Dec 17
+
+Public preview path: `?drive3d=1`. The regular game URL remains on its original renderer. `?drive3d=1&engine2surface=regular` uses standard All-22 in the same Coach Mode drive; `?drive3d=1&engine2surface=copy` uses the previous 3D drawing path. Links are below the play controls, so moving around the field does not switch renderers. Each opens a new drive with the same starting field position and modeled random seed. Preview Coach plays stay out of regular lifetime stats, historical usage and private throw history.
+
+The default in the preview queues the same 3D player mesh in the existing All-22 GPU canvas, after the field and before sprites. This removes the extra WebGL canvas and per-frame copy into a 2D canvas. UI, receiver reads, football, field markings, camera, pose data, the live worker, and timings/physics are not reimplemented. Canvas fallback remains available and a graphics loss may fall back for the rest of the page. This does not add 4K live rendering or motion-capture quality animation.
+
+## Checks
+
+- Full four-snap drive: an Inside Zone handoff, a pocket throw, a rollout completion with catch continuation, and drive end on downs. Standard and shared 3D matched when snap frames were controlled. The fixed sequence gained 1, 0, 4, and −7 yards, respectively, in the final comparisons. Two phone layouts (390×844, 320×658); Chromium plus Linux WebKit. Normal Daily Five also completed five snaps on the usual All-22 backend without flags.
+- Run teaching tape and all 15 pass alternatives were available. Forced shared WebGL context loss mid-drive in a touch-browser test: Canvas completed the drive with identical outcomes, release times and EPA. Layout-smaller test waits for the pre-snap defense to settle; clicking during a shift is a different football input. No preview snaps were added to normal profile storage.
+- Worker parity: 24 cases of 721 trajectory frames, 72 passes, 72 runs and 29 continuations. 40 mixed drive cases and existing Engine 2.0 3D tests passed.
+- Performance is still exploratory. In one phone-sized Linux WebKit drive the shared path reduced active-frame p95 from 85 to 47 ms; a Chromium run on the shared test machine went from 33 to 67 ms. These are software graphics measurements, not basis to replace the live default. Next: improve player silhouettes and run another controlled renderer comparison at matched quality on physical iPhone Safari. Aim for stable 60 fps on current phones and a steady 30-fps fallback; do not adopt as default until visual quality and actual frame pacing pass.
+
+Reproduce with `CHROMIUM_PATH=/path/to/headless_shell python scripts/engine2_drive_preview_browser.py chromium copy shared lose`. Use `PG_WIDTH=320` to change size and `webkit copy shared` with Playwright WebKit installed to exercise the second engine. Set `PG_REPO_ROOT` to point at the exact checkout under test.
