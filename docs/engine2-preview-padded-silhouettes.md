@@ -1,0 +1,9 @@
+# A more recognizable football silhouette for the 3D drive
+
+Only the single-surface `?drive3d=1` preview uses this appearance. Run `?drive3d=1&engine2style=classic` for the same shared renderer and original body proportions, or `?drive3d=1&engine2surface=regular` for standard All-22. The normal game still uses the existing sprite renderer. Mobile live quality and camera settings are unchanged.
+
+Pads and helmet are wider, linemen lower into a slightly wider stance, and the vertical screen exaggeration is reduced. The football and simulation positions remain authoritative. Changed dimensions are confined to the render rig. Existing model segments are reshaped and recolored rather than subdivided. In a fixed QB projection, the bounding box went from 6.30 × 23.11 to 7.88 × 21.39 in the same screen units. Both styles emitted 122 faces; rendered ground anchors and planted foot heights matched. One is still an articulated, simplified football model, not a motion-capture rig.
+
+Four matched snaps per style in touch Chromium and Linux WebKit: designed run, pocket pass, rollout completion, and turnover on downs. Releases, results, yardage, EPA and resulting drive state matched; Film Room still showed the run recap and all 15 pass alternatives. Chrome 3D frame-interval p95 was 33.2 vs 33.4 ms; WebKit 31 vs 34 ms. One matched drive per arm is a smoke test, not evidence that the change improves pacing. Keep the normal renderer until matched physical iPhone drives, same render pixels, power mode and orientation, meet visual and frame pacing goals.
+
+Acceptance on a device: let the pre-snap defense settle; compare idle cadence, handoff, pocket pass, rollout, and Film Room. Record tap-to-first-visible-frame proxy, p95 frame intervals, count of stalls over 50 ms, and whether route tags and players are readable. Keep 4K for paused review. Current worker 713 remains byte-identical.
