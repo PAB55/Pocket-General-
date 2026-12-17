@@ -2560,7 +2560,7 @@ function requestOpponentPhysics(e,done){
  phase='opponent';actions([]);msg('<b>Opponent possession</b> · simulating the drive.');
  let worker=null,timer=null,settled=false;
  const finish=result=>{if(settled)return;settled=true;clearTimeout(timer);worker?.terminate();if(camp!==original||record!==e||phase!=='opponent')return;phase='post';if(validOpponentPhysics(result,input))e.opponentResolver=(c,spot,key,available)=>{if(spot===input.spot&&key===input.seed&&available===input.available&&c.quarter===input.quarter&&c.seconds===input.seconds)return result;e.opponentPhysicsFallback=true;return opponentPossession(c,spot,key,available);};else e.opponentPhysicsFallback=true;try{done();}catch(err){recoverGameplay(err);}};
- try{worker=new Worker('./engine/simulation-worker.js?v=708');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input,job:{kind:'opponent-drive'}});}catch{finish(null);}
+ try{worker=new Worker('./engine/simulation-worker.js?v=709');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input,job:{kind:'opponent-drive'}});}catch{finish(null);}
  return true;
 }
 // Actual resolved flight opportunities only; preserve the denominator and expected odds.
@@ -2634,7 +2634,7 @@ function requestCPUWeeklyTraining(c,done){
  phase='opponent';actions([]);msg('<b>League training</b> · evaluating one CPU possession.');
  let worker=null,timer=null,settled=false;
  const finish=receipt=>{if(settled)return;settled=true;clearTimeout(timer);worker?.terminate();if(camp!==c||phase!=='opponent')return;phase='done';try{if(receipt&&commitCPUWeeklyTraining(c,plan,receipt))saveCamp();}catch(err){console.warn('Weekly training skipped',err);}done();};
- try{worker=new Worker('./engine/simulation-worker.js?v=708');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input:plan.input,job:{kind:'opponent-drive'}});}catch{finish(null);}
+ try{worker=new Worker('./engine/simulation-worker.js?v=709');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input:plan.input,job:{kind:'opponent-drive'}});}catch{finish(null);}
  return true;
 }
 function advanceCampaign(){if(!camp?.pending||phase==='opponent')return;if(!requestCPUWeeklyTraining(camp,advanceCampaignCore))advanceCampaignCore();}
@@ -2740,7 +2740,7 @@ let trajectoryWorker=null,trajectorySerial=0,trajectoryPending=new Map();
 function requestTrajectory(input,accept,fail=()=>{},job=null){
  if(typeof Worker==='undefined')return false;
  try{
-  if(!trajectoryWorker){trajectoryWorker=new Worker('./engine/simulation-worker.js?v=708');trajectoryWorker.onmessage=e=>{let m=e.data||{},pending=trajectoryPending.get(m.id);if(!pending)return;trajectoryPending.delete(m.id);if(m.ok)pending.accept(m.result,m.computeMs);else pending.fail();};trajectoryWorker.onerror=()=>{let requests=[...trajectoryPending.values()];trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;for(const p of requests)p.fail();};}
+  if(!trajectoryWorker){trajectoryWorker=new Worker('./engine/simulation-worker.js?v=709');trajectoryWorker.onmessage=e=>{let m=e.data||{},pending=trajectoryPending.get(m.id);if(!pending)return;trajectoryPending.delete(m.id);if(m.ok)pending.accept(m.result,m.computeMs);else pending.fail();};trajectoryWorker.onerror=()=>{let requests=[...trajectoryPending.values()];trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;for(const p of requests)p.fail();};}
   let id=++trajectorySerial;trajectoryPending.clear();trajectoryPending.set(id,{accept,fail});trajectoryWorker.postMessage({id,input,job},job?[job.timeline.frames.buffer]:[]);return true;
  }catch{trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;return false;}
 }
@@ -3097,7 +3097,24 @@ const MAX_LIVE=8, CONTACT=.85;
 let contactTime=null;
 function firstContact(horizon,step,pressure){for(let i=Math.ceil(.35/step);i<=Math.floor(horizon/step);i++){let at=i*step;if(pressure(at)<=CONTACT)return at}return null}
 function pocketSpace(at){let q=qb(at),min=Infinity;for(let i=0;i<sim[0].ru.length;i++)min=Math.min(min,dist(samplePosition('ru',i,at),q));return min}
-function refreshPocket(){contactTime=null;let wrap=0;for(let j=Math.ceil(.35/DT);j<=Math.floor(MAX_LIVE/DT);j++){let at=j*DT,q=qb(at),f=frameAt(at),gap=Infinity,nearest=null,rolling=extended&&side!==0&&at>ex;for(const p of f.ru){let d=dist(p,q);if(d<gap){gap=d;nearest=p;}}let reach=rolling?.95:difficulty>1.05?1.12:.92;let shield=gap<reach&&nearest&&f.ol.concat(f.rx.filter((_,i)=>isBlocker(i))).some(b=>dist(b,nearest)<1.25&&dist(b,q)<gap&&lane(b,q,nearest)<.65);wrap=gap<reach&&!shield?wrap+DT:Math.max(0,wrap-DT*2);if(gap<.42||wrap>=(rolling?.13:.10)){contactTime=at;break;}}limit=contactTime??MAX_LIVE;}
+// Tackle contact belongs to a specific rusher. A blocked defender cannot
+// mask another defender, and two defenders cannot share a wrap clock.
+function pocketContactStep(frame,q,reach,hold,clocks){
+ let blockers=null;
+ for(let i=0;i<frame.ru.length;i++){
+  const r=frame.ru[i],gap=dist(r,q);
+  if(gap<.42)return i;
+  let shield=false;
+  if(gap<reach){
+   blockers??=frame.ol.concat(frame.rx.filter((_,j)=>isBlocker(j)));
+   shield=blockers.some(b=>dist(b,r)<1.25&&dist(b,q)<gap&&lane(b,q,r)<.65);
+  }
+  clocks[i]=gap<reach&&!shield?clocks[i]+DT:Math.max(0,clocks[i]-DT*2);
+  if(clocks[i]>=hold)return i;
+ }
+ return -1;
+}
+function refreshPocket(){contactTime=null;let wrap=0;const perRusher=difficulty>1.05&&!scenarioInfo?.tracking?new Float64Array(sim[0].ru.length):null;for(let j=Math.ceil(.35/DT);j<=Math.floor(MAX_LIVE/DT);j++){let at=j*DT,q=qb(at),f=frameAt(at),gap=Infinity,nearest=null,rolling=extended&&side!==0&&at>ex;if(perRusher){if(pocketContactStep(f,q,rolling?.95:1.12,rolling?.13:.10,perRusher)>=0){contactTime=at;break;}continue;}for(const p of f.ru){let d=dist(p,q);if(d<gap){gap=d;nearest=p;}}let reach=rolling?.95:difficulty>1.05?1.12:.92;let shield=gap<reach&&nearest&&f.ol.concat(f.rx.filter((_,i)=>isBlocker(i))).some(b=>dist(b,nearest)<1.25&&dist(b,q)<gap&&lane(b,q,nearest)<.65);wrap=gap<reach&&!shield?wrap+DT:Math.max(0,wrap-DT*2);if(gap<.42||wrap>=(rolling?.13:.10)){contactTime=at;break;}}limit=contactTime??MAX_LIVE;}
 function pocketClosed(){return t>=limit}
 function closePocket(){t=Math.min(t,limit);if(contactTime!==null)return sack();finish({i:-1,result:'PLAY DEAD',gain:0,score:0,end:t});}
 
@@ -3468,7 +3485,7 @@ for(let r of ru)for(let b of blockers){
  if(d<.72&&d>.0001){let push=Math.min(.065,(.72-d)*.35),ux=dx/d,uz=dz/d;r.x+=ux*push;r.z+=uz*push;b.x-=ux*push;b.z-=uz*push;}
 }
 }refreshPocket();}
-function refreshPocket(){contactTime=null;let wrap=0;for(let j=Math.ceil(.35/DT);j<=Math.floor(MAX_LIVE/DT);j++){let at=j*DT,q=qb(at),f=frameAt(at),gap=Infinity,nearest=null,rolling=extended&&side!==0&&at>ex;for(const p of f.ru){let d=dist(p,q);if(d<gap){gap=d;nearest=p;}}let reach=rolling?.95:difficulty>1.05?1.12:.92;let shield=gap<reach&&nearest&&f.ol.concat(f.rx.filter((_,i)=>isBlocker(i))).some(b=>dist(b,nearest)<1.25&&dist(b,q)<gap&&lane(b,q,nearest)<.65);wrap=gap<reach&&!shield?wrap+DT:Math.max(0,wrap-DT*2);if(gap<.42||wrap>=(rolling?.13:.10)){contactTime=at;break;}}limit=contactTime??MAX_LIVE;}
+function refreshPocket(){contactTime=null;let wrap=0;const perRusher=difficulty>1.05&&!scenarioInfo?.tracking?new Float64Array(sim[0].ru.length):null;for(let j=Math.ceil(.35/DT);j<=Math.floor(MAX_LIVE/DT);j++){let at=j*DT,q=qb(at),f=frameAt(at),gap=Infinity,nearest=null,rolling=extended&&side!==0&&at>ex;if(perRusher){if(pocketContactStep(f,q,rolling?.95:1.12,rolling?.13:.10,perRusher)>=0){contactTime=at;break;}continue;}for(const p of f.ru){let d=dist(p,q);if(d<gap){gap=d;nearest=p;}}let reach=rolling?.95:difficulty>1.05?1.12:.92;let shield=gap<reach&&nearest&&f.ol.concat(f.rx.filter((_,i)=>isBlocker(i))).some(b=>dist(b,nearest)<1.25&&dist(b,q)<gap&&lane(b,q,nearest)<.65);wrap=gap<reach&&!shield?wrap+DT:Math.max(0,wrap-DT*2);if(gap<.42||wrap>=(rolling?.13:.10)){contactTime=at;break;}}limit=contactTime??MAX_LIVE;}
 function frameAt(time){let idx=cl(time/DT,0,sim.length-1),a=sim[Math.floor(idx)],b=sim[Math.min(sim.length-1,Math.ceil(idx))],u=idx-Math.floor(idx);return Object.fromEntries(['rx','cv','ru','ol'].map(k=>[k,a[k].map((p,i)=>P(mix(p.x,b[k][i].x,u),mix(p.z,b[k][i].z,u)))]));}
 function samplePosition(key,i,time){let n=cl(time/DT,0,sim.length-1),j=Math.floor(n),u=n-j,a=sim[j][key][i],b=sim[Math.min(j+1,sim.length-1)][key][i];return P(mix(a.x,b.x,u),mix(a.z,b.z,u))}function route(i,time){return samplePosition('rx',i,time);}function cover(time){return frameAt(time).cv;}function qb(time){return qpos(time);}
 
@@ -4724,7 +4741,7 @@ function startReferenceRequest(){
  cancelReferenceRequest();if(calledRun||!benchmarkSnapshot||typeof Worker==='undefined')return;
  const snapshot=benchmarkSnapshot,request={snapshot,worker:null,ready:false,result:null,computeMs:0};
  try{
-  const worker=request.worker=new Worker('./engine/simulation-worker.js?v=708');referenceRequest=request;
+  const worker=request.worker=new Worker('./engine/simulation-worker.js?v=709');referenceRequest=request;
   worker.onmessage=event=>{if(referenceRequest!==request||benchmarkSnapshot!==snapshot)return;let m=event.data||{};worker.terminate();request.worker=null;if(m.id===1&&m.ok&&validReferenceResult(m.result,snapshot.limit)){request.ready=true;request.result=m.result;request.computeMs=m.computeMs;}};
   worker.onerror=()=>{worker.terminate();if(referenceRequest===request)referenceRequest=null;};
   const input={...simulationInput(),reviewEP:snapEPTable?[...snapEPTable]:null,reviewClock:gameBoard?{...gameBoard}:null,reviewClockPolicy:clockPolicy},timeline=packLiveTimeline();

@@ -441,6 +441,23 @@ function observedLeverage(target,past,previous,older,opts){
  // Deep zone cannot jump a route downhill; underneath defenders keep their responsibility.
  return {x:target.x+shift(target.x,dx,opts.left??-25.5,opts.right??25.5),z:target.z+shift(target.z,opts.deep?Math.max(0,dz):dz,opts.man?-8:.8,opts.room+(opts.man||opts.deep?6:5))};
 }
+// Tackle contact belongs to a specific rusher. A blocked defender cannot
+// mask another defender, and two defenders cannot share a wrap clock.
+function pocketContactStep(frame,q,reach,hold,clocks){
+ let blockers=null;
+ for(let i=0;i<frame.ru.length;i++){
+  const r=frame.ru[i],gap=dist(r,q);
+  if(gap<.42)return i;
+  let shield=false;
+  if(gap<reach){
+   blockers??=frame.ol.concat(frame.rx.filter((_,j)=>isBlocker(j)));
+   shield=blockers.some(b=>dist(b,r)<1.25&&dist(b,q)<gap&&lane(b,q,r)<.65);
+  }
+  clocks[i]=gap<reach&&!shield?clocks[i]+DT:Math.max(0,clocks[i]-DT*2);
+  if(clocks[i]>=hold)return i;
+ }
+ return -1;
+}
 function buildSim(){
  function coverTwoCloud(now,prior,older,sign,room,memory=null){
   const clip=(n,a,b)=>Math.min(b,Math.max(a,n)), vertical=[],flat=[];
@@ -565,7 +582,7 @@ for(let r of ru)for(let b of blockers){
  if(d<.72&&d>.0001){let push=Math.min(.065,(.72-d)*.35),ux=dx/d,uz=dz/d;r.x+=ux*push;r.z+=uz*push;b.x-=ux*push;b.z-=uz*push;}
 }
 }refreshPocket();}
-function refreshPocket(){contactTime=null;let wrap=0;for(let j=Math.ceil(.35/DT);j<=Math.floor(MAX_LIVE/DT);j++){let at=j*DT,q=qb(at),f=frameAt(at),gap=Infinity,nearest=null,rolling=extended&&side!==0&&at>ex;for(const p of f.ru){let d=dist(p,q);if(d<gap){gap=d;nearest=p;}}let reach=rolling?.95:difficulty>1.05?1.12:.92;let shield=gap<reach&&nearest&&f.ol.concat(f.rx.filter((_,i)=>isBlocker(i))).some(b=>dist(b,nearest)<1.25&&dist(b,q)<gap&&lane(b,q,nearest)<.65);wrap=gap<reach&&!shield?wrap+DT:Math.max(0,wrap-DT*2);if(gap<.42||wrap>=(rolling?.13:.10)){contactTime=at;break;}}limit=contactTime??MAX_LIVE;}
+function refreshPocket(){contactTime=null;let wrap=0;const perRusher=difficulty>1.05&&!scenarioInfo?.tracking?new Float64Array(sim[0].ru.length):null;for(let j=Math.ceil(.35/DT);j<=Math.floor(MAX_LIVE/DT);j++){let at=j*DT,q=qb(at),f=frameAt(at),gap=Infinity,nearest=null,rolling=extended&&side!==0&&at>ex;if(perRusher){if(pocketContactStep(f,q,rolling?.95:1.12,rolling?.13:.10,perRusher)>=0){contactTime=at;break;}continue;}for(const p of f.ru){let d=dist(p,q);if(d<gap){gap=d;nearest=p;}}let reach=rolling?.95:difficulty>1.05?1.12:.92;let shield=gap<reach&&nearest&&f.ol.concat(f.rx.filter((_,i)=>isBlocker(i))).some(b=>dist(b,nearest)<1.25&&dist(b,q)<gap&&lane(b,q,nearest)<.65);wrap=gap<reach&&!shield?wrap+DT:Math.max(0,wrap-DT*2);if(gap<.42||wrap>=(rolling?.13:.10)){contactTime=at;break;}}limit=contactTime??MAX_LIVE;}
 function frameAt(time){let idx=cl(time/DT,0,sim.length-1),a=sim[Math.floor(idx)],b=sim[Math.min(sim.length-1,Math.ceil(idx))],u=idx-Math.floor(idx);return Object.fromEntries(['rx','cv','ru','ol'].map(k=>[k,a[k].map((p,i)=>P(mix(p.x,b[k][i].x,u),mix(p.z,b[k][i].z,u)))]));}
 function samplePosition(key,i,time){let n=cl(time/DT,0,sim.length-1),j=Math.floor(n),u=n-j,a=sim[j][key][i],b=sim[Math.min(j+1,sim.length-1)][key][i];return P(mix(a.x,b.x,u),mix(a.z,b.z,u))}function route(i,time){return samplePosition('rx',i,time);}function cover(time){return frameAt(time).cv;}function qb(time){return qpos(time);}
 function lane(p,a,b){let dx=b.x-a.x,dz=b.z-a.z,u=((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1);return u>.15&&u<.85?Math.hypot(p.x-a.x-dx*u,p.z-a.z-dz*u):99;}

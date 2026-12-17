@@ -1,0 +1,287 @@
+{
+  "scope": "Matched synthetic contact deadlines; deadline is not actual sack rate across thrown passes.",
+  "totals": {
+    "n": 480,
+    "earlier": 4,
+    "later": 0,
+    "added": 0,
+    "removed": 0,
+    "unchanged": 476,
+    "oldSacks": 480,
+    "newSacks": 480
+  },
+  "boundary": {
+    "prior": 2.4833333333333334,
+    "fixed": 2.466666666666667,
+    "onTime": 2.45
+  },
+  "groups": [
+    {
+      "seed": 913117,
+      "groups": {
+        "pocket": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        },
+        "rollLeft": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        },
+        "rollRight": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        },
+        "stepUp": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 2,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 22,
+          "changes": [
+            {
+              "fixture": 18,
+              "oldContact": 2.5166666666666666,
+              "newContact": 2.466666666666667,
+              "delta": -50
+            },
+            {
+              "fixture": 113,
+              "oldContact": 3.9499999999999997,
+              "newContact": 3.933333333333333,
+              "delta": -17
+            }
+          ]
+        },
+        "legacy": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        }
+      }
+    },
+    {
+      "seed": 1299411,
+      "groups": {
+        "pocket": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        },
+        "rollLeft": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        },
+        "rollRight": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        },
+        "stepUp": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 1,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 23,
+          "changes": [
+            {
+              "fixture": 48,
+              "oldContact": 2.933333333333333,
+              "newContact": 2.9166666666666665,
+              "delta": -17
+            }
+          ]
+        },
+        "legacy": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        }
+      }
+    },
+    {
+      "seed": 1703823,
+      "groups": {
+        "pocket": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        },
+        "rollLeft": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        },
+        "rollRight": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        },
+        "stepUp": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        },
+        "legacy": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        }
+      }
+    },
+    {
+      "seed": 2587289,
+      "groups": {
+        "pocket": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        },
+        "rollLeft": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        },
+        "rollRight": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        },
+        "stepUp": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 1,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 23,
+          "changes": [
+            {
+              "fixture": 118,
+              "oldContact": 2.466666666666667,
+              "newContact": 2.4166666666666665,
+              "delta": -50
+            }
+          ]
+        },
+        "legacy": {
+          "n": 24,
+          "oldSacks": 24,
+          "newSacks": 24,
+          "earlier": 0,
+          "later": 0,
+          "added": 0,
+          "removed": 0,
+          "unchanged": 24,
+          "changes": []
+        }
+      }
+    }
+  ]
+}
