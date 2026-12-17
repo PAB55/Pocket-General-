@@ -2665,7 +2665,7 @@ function requestCPUWeeklyTraining(c,done){
  phase='opponent';actions([]);msg('<b>League training</b> · evaluating one CPU possession.');
  let worker=null,timer=null,settled=false;
  const finish=receipt=>{if(settled)return;settled=true;clearTimeout(timer);worker?.terminate();if(camp!==c||phase!=='opponent')return;phase='done';try{if(receipt&&commitCPUWeeklyTraining(c,plan,receipt))saveCamp();}catch(err){console.warn('Weekly training skipped',err);}done();};
- try{worker=new Worker('./engine/simulation-worker.js?v=710');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input:plan.input,job:{kind:'opponent-drive'}});}catch{finish(null);}
+ try{worker=new Worker('./engine/simulation-worker.js?v=711');worker.onmessage=ev=>finish(ev.data?.ok?ev.data.result:null);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),4500);worker.postMessage({id:1,input:plan.input,job:{kind:'opponent-drive'}});}catch{finish(null);}
  return true;
 }
 function advanceCampaign(){if(!camp?.pending||phase==='opponent')return;if(!requestCPUWeeklyTraining(camp,advanceCampaignCore))advanceCampaignCore();}
@@ -2767,12 +2767,12 @@ function opponentDefensiveTraits(club,scheme,rush,count,against=null){
  return {ru,cv};
 }
 function simulationInput(state=preState){let campaign=!!(isCampaign()&&camp?.roster);return {s,scenarioInfo,practiceCoverTwo:mode==='cover2practice',practiceCoverThree:isCoveragePractice(mode)&&scenarioInfo?.practiceCoverThree===true,seedPlay,hot,eyes,extended,ex,side,mir,preState:state,motionLog,difficulty,selectedQB,PROFILES:{[selectedQB]:PROFILES[selectedQB]},RECEIVERS,protection,passStyle,calledRun,aud,protectionChanged,blockRatings:campaign?Array.from({length:7},(_,k)=>rosterBlock(camp,k)):[],opponentPressure:campaign?opponentIdentity(camp,opponent(camp)).pressure:1,campaign,calibrationLeague:snapCalibration?.league||null,calibrationDefense:calibrationTeam(isCampaign()&&camp?opponent(camp):scenarioInfo?.defense,'defense')};}
-const SIMULATION_WORKER_VERSION=710;
+const SIMULATION_WORKER_VERSION=711;
 let trajectoryWorker=null,trajectorySerial=0,trajectoryPending=new Map();
 function requestTrajectory(input,accept,fail=()=>{},job=null){
  if(typeof Worker==='undefined')return false;
  try{
-  if(!trajectoryWorker){trajectoryWorker=new Worker('./engine/simulation-worker.js?v=710');trajectoryWorker.onmessage=e=>{let m=e.data||{},pending=trajectoryPending.get(m.id);if(!pending)return;trajectoryPending.delete(m.id);if(m.ok)pending.accept(m.result,m.computeMs);else pending.fail();};trajectoryWorker.onerror=()=>{let requests=[...trajectoryPending.values()];trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;for(const p of requests)p.fail();};}
+  if(!trajectoryWorker){trajectoryWorker=new Worker('./engine/simulation-worker.js?v=711');trajectoryWorker.onmessage=e=>{let m=e.data||{},pending=trajectoryPending.get(m.id);if(!pending)return;trajectoryPending.delete(m.id);if(m.ok)pending.accept(m.result,m.computeMs);else pending.fail();};trajectoryWorker.onerror=()=>{let requests=[...trajectoryPending.values()];trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;for(const p of requests)p.fail();};}
   let id=++trajectorySerial;trajectoryPending.clear();trajectoryPending.set(id,{accept,fail});trajectoryWorker.postMessage({id,input,job},job?[job.timeline.frames.buffer]:[]);return true;
  }catch{trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;return false;}
 }
@@ -4819,7 +4819,7 @@ function startReferenceRequest(){
  cancelReferenceRequest();if(calledRun||!benchmarkSnapshot||typeof Worker==='undefined')return;
  const snapshot=benchmarkSnapshot,request={snapshot,worker:null,ready:false,result:null,computeMs:0};
  try{
-  const worker=request.worker=new Worker('./engine/simulation-worker.js?v=710');referenceRequest=request;
+  const worker=request.worker=new Worker('./engine/simulation-worker.js?v=711');referenceRequest=request;
   worker.onmessage=event=>{if(referenceRequest!==request||benchmarkSnapshot!==snapshot)return;let m=event.data||{};worker.terminate();request.worker=null;if(m.id===1&&m.ok&&validReferenceResult(m.result,snapshot.limit)){request.ready=true;request.result=m.result;request.computeMs=m.computeMs;}};
   worker.onerror=()=>{worker.terminate();if(referenceRequest===request)referenceRequest=null;};
   const input={...simulationInput(),reviewEP:snapEPTable?[...snapEPTable]:null,reviewClock:gameBoard?{...gameBoard}:null,reviewClockPolicy:clockPolicy},timeline=packLiveTimeline();
@@ -4942,12 +4942,14 @@ function projectedPlayEPA(prob,risk,events,state){
  return value;
 }
 function refineRead(e,projectEPA=false){
- let f=resolvePassFlight({...e},true),canCatch=f.result==='COMPLETE',risk=cl(f.forecastRisk||0,0,1),prob=canCatch?cl(f.forecastCatch,0,1-risk):0;
+ let f=resolvePassFlight(projectEPA===true?{...e,captureForecastReturn:true}:{...e},true),canCatch=f.result==='COMPLETE',risk=cl(f.forecastRisk||0,0,1),prob=canCatch?cl(f.forecastCatch,0,1-risk):0;
  let caught=canCatch?runAfterCatch(f):{result:'COMPLETE',gain:0,end:f.end,deadReason:'TACKLED'},state=decisionState(),miss={result:'INCOMPLETE',gain:0,end:e.release+e.ground},pick={result:'INTERCEPTION',gain:0,target:f.forecastPickPoint||e.target,end:e.release+e.travel};
  let clock=typeof gameBoard==='undefined'?null:gameBoard,values=forecastValue(prob,risk,caught,miss,pick,state,snapEPTable,clock),sep=canCatch?f.actualSeparation:e.sep,expectedGain=canCatch?caught.gain:0,td=canCatch&&caught.deadReason==='TOUCHDOWN',reach=canCatch?dist(f.catchPoint,f.catchPosition):Math.max(1.65,e.catchReach);
  let parts=gradeParts({prob,risk,sep,space:e.space,catchReach:reach,pressure:e.pressure,releaseSep:e.releaseSep,eyeBenefit:e.eyeBenefit,trajectoryQuality:e.trajectoryQuality??.5,decisionEPA:values.value,expectedGain,down:state.down,need:state.need});
- const filmEPA=projectEPA===true?projectedPlayEPA(prob,risk,[caught,miss,f.forecastPickPoint?{...pick,target:f.forecastPickPoint}:null],state):undefined;
- return {...e,...parts,gradeParts:parts.components,prob,risk,sep,catchReach:reach,expectedGain,filmEPA,decisionEPA:values.epa,decisionValue:values.value,tdProbability:td?prob:0,conversionProbability:canCatch&&expectedGain>=state.need?prob:0,forecastTip:f.forecastTip||0,forecastCatchYards:canCatch?caught.catchGain:null,forecastYAC:canCatch?caught.yac:null,forecastWhistle:canCatch?caught.deadReason:f.deadReason,forecastEnd:canCatch?caught.end:f.end,forecastClock:clock&&[2,4].includes(clock.quarter)?Math.max(0,clock.seconds-(canCatch?caught.end:f.end)):null,refined:true};
+ const sample=f.forecastReturnSample;
+ const projectedPick=projectEPA===true&&risk>0&&sample?.frame?runInterception({result:'INTERCEPTION',gain:0,pickDef:sample.defender,pickPoint:sample.point,end:sample.end},sample.frame):null;
+ const filmEPA=projectEPA===true?projectedPlayEPA(prob,risk,[caught,miss,projectedPick],state):undefined;
+ return {...e,...parts,gradeParts:parts.components,prob,risk,sep,catchReach:reach,expectedGain,filmEPA,filmReturn:projectedPick?{yards:projectedPick.returnYards,reason:projectedPick.deadReason}:null,decisionEPA:values.epa,decisionValue:values.value,tdProbability:td?prob:0,conversionProbability:canCatch&&expectedGain>=state.need?prob:0,forecastTip:f.forecastTip||0,forecastCatchYards:canCatch?caught.catchGain:null,forecastYAC:canCatch?caught.yac:null,forecastWhistle:canCatch?caught.deadReason:f.deadReason,forecastEnd:canCatch?caught.end:f.end,forecastClock:clock&&[2,4].includes(clock.quarter)?Math.max(0,clock.seconds-(canCatch?caught.end:f.end)):null,refined:true};
 }
 function footballReadValue(e){return Number.isFinite(e.decisionValue)?e.decisionValue:e.decisionEPA}
 function footballReadOrder(a,b){let delta=footballReadValue(b)-footballReadValue(a);return Math.abs(delta)>1e-6?delta:(b.tdProbability||0)-(a.tdProbability||0)||a.risk-b.risk||b.score-a.score||a.release-b.release}
@@ -5108,7 +5110,7 @@ function resolvePassFlight(e,forecast=false){
  let cleanWaitUntil=null,routineWaitStart=null;
  let result='INCOMPLETE',reason='INCOMPLETE · DEAD BALL',catchAt=null,pickDef=null,catchPoint=null,deflection=null;
  const contactSeed=4110+e.i*97+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*39,catchRoll=noise(7120+e.i*67+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*47),contacted=new Set();
- let steps=Math.ceil((e.ground+.8)/DT),blocked=false,forecastRisk=0,forecastCatch=0,forecastTip=0,forecastPickPoint=null,largestPick=0,survival=1,passContact=null,tipRecovery=null,forecastTipCatch=0,forecastTipSample=null,contactOpportunities=[];
+ let steps=Math.ceil((e.ground+.8)/DT),blocked=false,forecastRisk=0,forecastCatch=0,forecastTip=0,forecastPickPoint=null,forecastReturnSample=null,largestPick=0,survival=1,passContact=null,tipRecovery=null,forecastTipCatch=0,forecastTipSample=null,contactOpportunities=[];
  for(let k=0;k<=steps;k++){
   let elapsed=k*DT,at=e.release+elapsed,visual=visibleBall({...e,deflection},elapsed),ball=visual.p,z=visual.height,receiver=players.rx[e.i],defenders=players.cv.concat(players.ru);
   frames.push(copyFrame(players));
@@ -5128,11 +5130,11 @@ function resolvePassFlight(e,forecast=false){
      const secondary=odds.tip?tipDrill(e,players,elapsed,ball,z,d.i):null;
      const pick=survival*odds.pick,tip=survival*odds.tip,recovered=tip*(secondary?.chance??0);
      forecastRisk+=pick+(secondary?.offense?0:recovered);forecastTip+=tip-recovered;survival*=Math.max(0,1-odds.pick-odds.tip);
-     if(pick>largestPick){largestPick=pick;forecastPickPoint=ball;}
+     if(pick>largestPick){largestPick=pick;forecastPickPoint=ball;if(e.captureForecastReturn)forecastReturnSample={point:ball,end:at,defender:d.i,frame:frames.at(-1)};}
      if(secondary?.offense&&recovered>0){
       forecastTipCatch+=recovered*execution;
       if(!forecastTipSample||recovered>forecastTipSample.weight)forecastTipSample={...secondary,weight:recovered,start:k+1};
-     }else if(recovered>largestPick){largestPick=recovered;forecastPickPoint=secondary.point;}
+     }else if(recovered>largestPick){largestPick=recovered;forecastPickPoint=secondary.point;if(e.captureForecastReturn)forecastReturnSample={point:secondary.point,end:e.release+secondary.time,defender:secondary.defender,frame:secondary.path.at(-1)};}
     }else{
      let roll=noise(contactSeed+d.i*173);contactOpportunities.push({defender:d.i,rusher:d.rusher,pickChance:odds.pick,tipChance:odds.tip,outcome:roll<odds.pick?'pick':roll<odds.pick+odds.tip?'tip':'miss'});
      if(roll<odds.pick){result='INTERCEPTION';reason='INTERCEPTION';pickDef=d.i;catchAt=at;catchPoint=ball;passContact={kind:'pick',rusher:d.rusher,nearLine,defender:d.i,at:elapsed,point:ball};break;}
@@ -5216,7 +5218,7 @@ function resolvePassFlight(e,forecast=false){
   frames.splice(f.start,frames.length-f.start,...f.path);
   result='COMPLETE';reason='CATCH OFF DEFLECTION';catchAt=e.release+f.time;catchPoint=f.point;
  }
- if(forecast){e.forecastRisk=cl(forecastRisk,0,1);e.forecastCatch=cl(forecastCatch+forecastTipCatch,0,1-e.forecastRisk);e.forecastTip=cl(forecastTip,0,1-e.forecastRisk-e.forecastCatch);e.forecastPickPoint=forecastPickPoint;}if(e.offTarget&&result==='INCOMPLETE'&&reason==='INCOMPLETE · DEAD BALL')reason='OFF TARGET · INCOMPLETE';else if(result==='INCOMPLETE'&&reason==='INCOMPLETE · DEAD BALL')reason='NO REACHABLE CATCH · TIMING / TRAJECTORY';e.passContact=passContact;if(tipRecovery)e.tipRecovery=tipRecovery;e.contactOpportunities=contactOpportunities;e.airFrames=frames;e.end=catchAt??e.release+(frames.length-1)*DT;e.result=result;e.deadReason=reason;e.pickDef=pickDef;e.pickPoint=catchPoint;e.catchPoint=catchPoint;e.deflection=deflection;e.gain=0;
+ if(forecast){e.forecastRisk=cl(forecastRisk,0,1);e.forecastCatch=cl(forecastCatch+forecastTipCatch,0,1-e.forecastRisk);e.forecastTip=cl(forecastTip,0,1-e.forecastRisk-e.forecastCatch);e.forecastPickPoint=forecastPickPoint;if(e.captureForecastReturn)e.forecastReturnSample=forecastReturnSample;}if(e.offTarget&&result==='INCOMPLETE'&&reason==='INCOMPLETE · DEAD BALL')reason='OFF TARGET · INCOMPLETE';else if(result==='INCOMPLETE'&&reason==='INCOMPLETE · DEAD BALL')reason='NO REACHABLE CATCH · TIMING / TRAJECTORY';e.passContact=passContact;if(tipRecovery)e.tipRecovery=tipRecovery;e.contactOpportunities=contactOpportunities;e.airFrames=frames;e.end=catchAt??e.release+(frames.length-1)*DT;e.result=result;e.deadReason=reason;e.pickDef=pickDef;e.pickPoint=catchPoint;e.catchPoint=catchPoint;e.deflection=deflection;e.gain=0;
  if(result==='COMPLETE'){e.gain=cl(Math.round(frames.at(-1).rx[e.i].z),-s[3],goal());e.catchPosition={...frames.at(-1).rx[e.i]};e.actualSeparation=Math.min(...frames.at(-1).cv.concat(frames.at(-1).ru).map(d=>dist(d,e.catchPosition)));}
  return e;
 }
@@ -5329,12 +5331,12 @@ function runAfterCatch(e){
  e.runFrames=frames;e.tacklers=tacklers;e.learnedCuts=learnedCuts.map(r=>({...r,end:Math.min(r.end??frames.length-1,frames.length-1)}));e.end=catchAt+(frames.length-1)*DT;return e;
 }
 
-function runInterception(e){
- let at=e.end,base=copyFrame(flightSample(e,at)),all=base.cv.concat(base.ru),idx=e.pickDef??all.map((p,i)=>({i,d:dist(p,e.pickPoint||e.target)})).sort((a,b)=>a.d-b.d)[0].i,
- p={...all[idx],vx:0,vz:0},origin=P(p.x,p.z),off=base.rx.concat(base.ol,[qb(at)]).map(a=>({...a,vx:0,vz:0})),frames=[],reason='FORWARD PROGRESS';
+function runInterception(e,projectionFrame=null){
+ let at=e.end,base=copyFrame(projectionFrame||flightSample(e,at)),all=base.cv.concat(base.ru),idx=e.pickDef??all.map((p,i)=>({i,d:dist(p,e.pickPoint||e.target)})).sort((a,b)=>a.d-b.d)[0].i,
+ p={...all[idx],vx:0,vz:0},origin=P(p.x,p.z),off=base.rx.concat(base.ol,[qb(at)]).map(a=>({...a,vx:0,vz:0})),frames=projectionFrame?null:[],reason='FORWARD PROGRESS',last=0,lastX=p.x,lastZ=p.z;
  // Interception in the defending end zone is a touchback in this arcade rule set.
  for(let k=0;k<=Math.ceil(12/DT);k++){
-  let f=copyFrame(base);f.runner=P(p.x,p.z);if(idx<base.cv.length)f.cv[idx]=P(p.x,p.z);else f.ru[idx-base.cv.length]=P(p.x,p.z);f.rx=off.slice(0,5).map(a=>P(a.x,a.z));f.ol=off.slice(5,10).map(a=>P(a.x,a.z));f.qb=P(off[10].x,off[10].z);frames.push(f);
+  last=k;lastX=p.x;lastZ=p.z;if(frames){let f=copyFrame(base);f.runner=P(p.x,p.z);if(idx<base.cv.length)f.cv[idx]=P(p.x,p.z);else f.ru[idx-base.cv.length]=P(p.x,p.z);f.rx=off.slice(0,5).map(a=>P(a.x,a.z));f.ol=off.slice(5,10).map(a=>P(a.x,a.z));f.qb=P(off[10].x,off[10].z);frames.push(f);}
   if(k===0&&p.z>=goal()){reason='TOUCHBACK';break}
   if(p.z<=-s[3]){reason='PICK SIX';e.returnTD=true;break}
   if(Math.abs(p.x)>=26.55){reason='OUT OF BOUNDS';break}
@@ -5343,7 +5345,7 @@ function runInterception(e){
   move(p,lanes[0],8.8,13,3,27,-s[3],goal()+8);
   off.forEach((a,i)=>{move(a,P(p.x+p.vx*.28,p.z+p.vz*.28),i>=5&&i<10?5.6:9.3,15,2,27,-s[3],goal()+8)})
  }
- e.catchAt=at;e.runFrames=frames;e.returnEnd=frames.at(-1).runner;e.returnYards=Math.max(0,Math.round(origin.z-e.returnEnd.z));e.deadReason=reason;e.end=at+(frames.length-1)*DT;return e
+ e.catchAt=at;if(frames)e.runFrames=frames;e.returnEnd=frames?frames.at(-1).runner:P(lastX,lastZ);e.returnYards=Math.max(0,Math.round(origin.z-e.returnEnd.z));e.deadReason=reason;e.end=at+last*DT;return e
 }
 
 function visualQB(time){let e=phase==='film'||phase==='post'||phase==='done'?record:flight;if(e?.result==='HANDOFF')return qb(Math.min(time,e.catchAt));if(e?.result==='INTERCEPTION'&&e.runFrames&&time>=e.catchAt){let n=cl((time-e.catchAt)/DT,0,e.runFrames.length-1),j=Math.floor(n),a=e.runFrames[j].qb||qb(e.catchAt),b=e.runFrames[Math.min(j+1,e.runFrames.length-1)].qb||a;return P(mix(a.x,b.x,n-j),mix(a.z,b.z,n-j))}return e?.i<0&&e.runFrames&&time>=e.catchAt?sampleRunner(e,time):qb(time)}
@@ -5733,14 +5735,14 @@ function renderEveryThrow(e){
  const topEPA=projections.reduce((best,a)=>!best||a.filmEPA>best.filmEPA?a:best,null);
  add(panel,'h3','Every throw');
  add(panel,'p',count+' modeled options at your '+at.toFixed(2)+'s '+(discard?'throwaway. No receiver was targeted.':'release.')+' Tap any option to see its lane. First-down and 20+ yard estimates use one modeled path after the catch, not a range of possible gains.');
- if(topEPA){const label=receiverDisplayName(topEPA.i)+' '+topEPA.type.toUpperCase();add(panel,'p','Top projected EPA: '+label+' '+epaFmt(topEPA.filmEPA)+'. This weights catch, miss and pick odds using the same points model as your recorded EPA. No interception return is projected.');}else add(panel,'p','Projected EPA is unavailable without a regulation clock and a modeled spot for each possible outcome.');
+ if(topEPA){const label=receiverDisplayName(topEPA.i)+' '+topEPA.type.toUpperCase();add(panel,'p','Top projected EPA: '+label+' '+epaFmt(topEPA.filmEPA)+'. This weights catch, miss and pick odds using the same points model as your recorded EPA. Pick EPA includes one modeled return, not a guarantee of the return yards.');}else add(panel,'p','Projected EPA is unavailable without a regulation clock and a modeled spot for each possible outcome.');
  const detail=add(panel,'p','','film-throw-detail');detail.setAttribute('role','status');
  const lane=add(panel,'button','View selected lane');lane.type='button';lane.onclick=()=>$('vfield').scrollIntoView({block:'nearest'});
  const describe=(a)=>receiverDisplayName(a.i)+' · '+adjustedRouteLabel(a.i,at)+' · '+a.type.toUpperCase()
   +' | First down '+filmThrowYardage(a).first+' · 20+ yards '+filmThrowYardage(a).explosive+' · Pick '+filmThrowPercent(a.risk)
   +' · Catch '+filmThrowPercent(a.prob)+(filmThrowYardage(a).yards!==null?' · '+filmThrowYardage(a).yards+' projected yards if caught':'')
   +(Number.isFinite(a.sep)?' · '+a.sep.toFixed(1)+' yd projected separation':'')
-  +(Number.isFinite(a.filmEPA)?' · '+epaFmt(a.filmEPA)+' projected EPA':' · Projected EPA unavailable')+'.'
+  +(Number.isFinite(a.filmEPA)?' · '+epaFmt(a.filmEPA)+' projected EPA':' · Projected EPA unavailable')+(a.filmReturn?' · If picked: '+(a.filmReturn.reason==='TOUCHBACK'?'modeled touchback':a.filmReturn.yards+' yd modeled return'+(a.filmReturn.reason==='PICK SIX'?' TD':'')):'')+'.'
   +(same(a,e)?' Your throw.':filmThrowRiskDifference(a,choice))
   +(a.prob===0?' No reachable catch in the model.':'');
  for(const group of groups){

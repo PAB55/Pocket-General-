@@ -24,18 +24,33 @@ Historical feeds cannot change the source of the recorded model halfway through 
 session. Previous EPA aggregates are preserved separately without changing any
 pass/rush results or statistics.
 
-The QB grading formula, read rankings, pre-snap references and physics worker
-remain unchanged. Film Room's **Every throw** panel separately projects EPA at
+The QB grading formula, read rankings, pre-snap references and live physics
+outcomes remain unchanged. Film Room's **Every throw** panel separately projects EPA at
 the actual release (or throwaway): the weighted mean of catch, incompletion and
 interception EPA, using those same modeled play consequences and the recorded
 EP model. Catch uses one pursuit path, incompletion uses the trajectory's
-ground time, and interception uses the modeled contact spot with no return.
+ground time, and interception runs one return through the same chase and
+tackle simulation as live play, starting at the highest-weight projected pick
+opportunity. Touchbacks and return touchdowns use the same scoring and
+possession transitions as a recorded play. This is a representative branch,
+not an estimate of the entire return-yard distribution.
 If a positive-probability branch has no modeled state, the projection is not
 displayed. A zero-probability branch does not need a modeled spot. Overtime
 projections are unscored. The highest projected EPA is distinct from the top
 graded QB read, and no projected EPA enters the running total.
 
 ## Evidence and limits
+Return-only audit: 6,405 deterministic throws at 427 releases across six
+coverages. Of 240 realized interceptions, 230 had a modeled pick branch.
+On those paired picks, mean absolute error against the game's recorded pick
+EPA dropped from 0.315 to 0.052 points. This holds the pick conditional and
+uses the same physics on both sides; it is **not** independent NFL calibration
+or a calibration of the chance of an interception. The unmatched 10 remain a
+forecast limitation. This sample contained 21 matched touchbacks but no
+pick-sixes; a separate forced-case test covers pick-six, touchback, sideline
+and unimpeded return. Added projection work in the Node audit was about
+4.1 ms at p95 per full set of throw options, not an iPhone measurement.
+
 Fit to 228,181 published pre-play `ep` labels, 2018–23, using a fixed ridge penalty
 0.1 and no outcome features. On 37,967 eligible 2025 pre-play reference rows, EP
 RMSE was 0.259 vs 0.505 arcade and 0.325 historical buckets. No 2025 rows were
@@ -82,6 +97,8 @@ node scripts/recorded_epa_test.cjs reference.json report.json
 python3 scripts/recorded_scoring_reference.py /path/play_by_play_2025.csv.gz > scoring.json
 node scripts/recorded_scoring_test.cjs scoring.json
 node scripts/film_projected_epa_test.cjs
+node scripts/film_return_kernel_test.cjs
+node scripts/film_return_epa_audit.cjs 20
 node scripts/campaign_epa_clock_test.cjs
 node scripts/epa_accounting_audit.cjs
 ```

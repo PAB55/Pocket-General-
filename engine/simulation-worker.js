@@ -721,7 +721,7 @@ function resolvePassFlight(e,forecast=false){
  let cleanWaitUntil=null,routineWaitStart=null;
  let result='INCOMPLETE',reason='INCOMPLETE · DEAD BALL',catchAt=null,pickDef=null,catchPoint=null,deflection=null;
  const contactSeed=4110+e.i*97+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*39,catchRoll=noise(7120+e.i*67+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*47),contacted=new Set();
- let steps=Math.ceil((e.ground+.8)/DT),blocked=false,forecastRisk=0,forecastCatch=0,forecastTip=0,forecastPickPoint=null,largestPick=0,survival=1,passContact=null,tipRecovery=null,forecastTipCatch=0,forecastTipSample=null,contactOpportunities=[];
+ let steps=Math.ceil((e.ground+.8)/DT),blocked=false,forecastRisk=0,forecastCatch=0,forecastTip=0,forecastPickPoint=null,forecastReturnSample=null,largestPick=0,survival=1,passContact=null,tipRecovery=null,forecastTipCatch=0,forecastTipSample=null,contactOpportunities=[];
  for(let k=0;k<=steps;k++){
   let elapsed=k*DT,at=e.release+elapsed,visual=visibleBall({...e,deflection},elapsed),ball=visual.p,z=visual.height,receiver=players.rx[e.i],defenders=players.cv.concat(players.ru);
   frames.push(copyFrame(players));
@@ -742,11 +742,11 @@ function resolvePassFlight(e,forecast=false){
      const secondary=odds.tip?tipDrill(e,players,elapsed,ball,z,d.i):null;
      const pick=survival*odds.pick,tip=survival*odds.tip,recovered=tip*(secondary?.chance??0);
      forecastRisk+=pick+(secondary?.offense?0:recovered);forecastTip+=tip-recovered;survival*=Math.max(0,1-odds.pick-odds.tip);
-     if(pick>largestPick){largestPick=pick;forecastPickPoint=ball;}
+     if(pick>largestPick){largestPick=pick;forecastPickPoint=ball;if(e.captureForecastReturn)forecastReturnSample={point:ball,end:at,defender:d.i,frame:frames.at(-1)};}
      if(secondary?.offense&&recovered>0){
       forecastTipCatch+=recovered*execution;
       if(!forecastTipSample||recovered>forecastTipSample.weight)forecastTipSample={...secondary,weight:recovered,start:k+1};
-     }else if(recovered>largestPick){largestPick=recovered;forecastPickPoint=secondary.point;}
+     }else if(recovered>largestPick){largestPick=recovered;forecastPickPoint=secondary.point;if(e.captureForecastReturn)forecastReturnSample={point:secondary.point,end:e.release+secondary.time,defender:secondary.defender,frame:secondary.path.at(-1)};}
     }else{
      let roll=noise(contactSeed+d.i*173);contactOpportunities.push({defender:d.i,rusher:d.rusher,pickChance:odds.pick,tipChance:odds.tip,outcome:roll<odds.pick?'pick':roll<odds.pick+odds.tip?'tip':'miss'});
      if(roll<odds.pick){result='INTERCEPTION';reason='INTERCEPTION';pickDef=d.i;catchAt=at;catchPoint=ball;passContact={kind:'pick',rusher:d.rusher,nearLine,defender:d.i,at:elapsed,point:ball};break;}
@@ -830,7 +830,7 @@ function resolvePassFlight(e,forecast=false){
   frames.splice(f.start,frames.length-f.start,...f.path);
   result='COMPLETE';reason='CATCH OFF DEFLECTION';catchAt=e.release+f.time;catchPoint=f.point;
  }
- if(forecast){e.forecastRisk=cl(forecastRisk,0,1);e.forecastCatch=cl(forecastCatch+forecastTipCatch,0,1-e.forecastRisk);e.forecastTip=cl(forecastTip,0,1-e.forecastRisk-e.forecastCatch);e.forecastPickPoint=forecastPickPoint;}if(e.offTarget&&result==='INCOMPLETE'&&reason==='INCOMPLETE · DEAD BALL')reason='OFF TARGET · INCOMPLETE';else if(result==='INCOMPLETE'&&reason==='INCOMPLETE · DEAD BALL')reason='NO REACHABLE CATCH · TIMING / TRAJECTORY';e.passContact=passContact;if(tipRecovery)e.tipRecovery=tipRecovery;e.contactOpportunities=contactOpportunities;e.airFrames=frames;e.end=catchAt??e.release+(frames.length-1)*DT;e.result=result;e.deadReason=reason;e.pickDef=pickDef;e.pickPoint=catchPoint;e.catchPoint=catchPoint;e.deflection=deflection;e.gain=0;
+ if(forecast){e.forecastRisk=cl(forecastRisk,0,1);e.forecastCatch=cl(forecastCatch+forecastTipCatch,0,1-e.forecastRisk);e.forecastTip=cl(forecastTip,0,1-e.forecastRisk-e.forecastCatch);e.forecastPickPoint=forecastPickPoint;if(e.captureForecastReturn)e.forecastReturnSample=forecastReturnSample;}if(e.offTarget&&result==='INCOMPLETE'&&reason==='INCOMPLETE · DEAD BALL')reason='OFF TARGET · INCOMPLETE';else if(result==='INCOMPLETE'&&reason==='INCOMPLETE · DEAD BALL')reason='NO REACHABLE CATCH · TIMING / TRAJECTORY';e.passContact=passContact;if(tipRecovery)e.tipRecovery=tipRecovery;e.contactOpportunities=contactOpportunities;e.airFrames=frames;e.end=catchAt??e.release+(frames.length-1)*DT;e.result=result;e.deadReason=reason;e.pickDef=pickDef;e.pickPoint=catchPoint;e.catchPoint=catchPoint;e.deflection=deflection;e.gain=0;
  if(result==='COMPLETE'){e.gain=cl(Math.round(frames.at(-1).rx[e.i].z),-s[3],goal());e.catchPosition={...frames.at(-1).rx[e.i]};e.actualSeparation=Math.min(...frames.at(-1).cv.concat(frames.at(-1).ru).map(d=>dist(d,e.catchPosition)));}
  return e;
 }
@@ -938,12 +938,12 @@ function runAfterCatch(e,renderTrace=null){
  if(hand||designed)e.runBlockSamples=[...runBlockSamples.values()].filter(r=>r.contact>=.25);
  e.runFrames=frames;e.tacklers=tacklers;e.learnedCuts=learnedCuts.map(r=>({...r,end:Math.min(r.end??frames.length-1,frames.length-1)}));e.end=catchAt+(frames.length-1)*DT;return e;
 }
-function runInterception(e){
- let at=e.end,base=copyFrame(flightSample(e,at)),all=base.cv.concat(base.ru),idx=e.pickDef??all.map((p,i)=>({i,d:dist(p,e.pickPoint||e.target)})).sort((a,b)=>a.d-b.d)[0].i,
- p={...all[idx],vx:0,vz:0},origin=P(p.x,p.z),off=base.rx.concat(base.ol,[qb(at)]).map(a=>({...a,vx:0,vz:0})),frames=[],reason='FORWARD PROGRESS';
+function runInterception(e,projectionFrame=null){
+ let at=e.end,base=copyFrame(projectionFrame||flightSample(e,at)),all=base.cv.concat(base.ru),idx=e.pickDef??all.map((p,i)=>({i,d:dist(p,e.pickPoint||e.target)})).sort((a,b)=>a.d-b.d)[0].i,
+ p={...all[idx],vx:0,vz:0},origin=P(p.x,p.z),off=base.rx.concat(base.ol,[qb(at)]).map(a=>({...a,vx:0,vz:0})),frames=projectionFrame?null:[],reason='FORWARD PROGRESS',last=0,lastX=p.x,lastZ=p.z;
  // Interception in the defending end zone is a touchback in this arcade rule set.
  for(let k=0;k<=Math.ceil(12/DT);k++){
-  let f=copyFrame(base);f.runner=P(p.x,p.z);if(idx<base.cv.length)f.cv[idx]=P(p.x,p.z);else f.ru[idx-base.cv.length]=P(p.x,p.z);f.rx=off.slice(0,5).map(a=>P(a.x,a.z));f.ol=off.slice(5,10).map(a=>P(a.x,a.z));f.qb=P(off[10].x,off[10].z);frames.push(f);
+  last=k;lastX=p.x;lastZ=p.z;if(frames){let f=copyFrame(base);f.runner=P(p.x,p.z);if(idx<base.cv.length)f.cv[idx]=P(p.x,p.z);else f.ru[idx-base.cv.length]=P(p.x,p.z);f.rx=off.slice(0,5).map(a=>P(a.x,a.z));f.ol=off.slice(5,10).map(a=>P(a.x,a.z));f.qb=P(off[10].x,off[10].z);frames.push(f);}
   if(k===0&&p.z>=goal()){reason='TOUCHBACK';break}
   if(p.z<=-s[3]){reason='PICK SIX';e.returnTD=true;break}
   if(Math.abs(p.x)>=26.55){reason='OUT OF BOUNDS';break}
@@ -952,7 +952,7 @@ function runInterception(e){
   move(p,lanes[0],8.8,13,3,27,-s[3],goal()+8);
   off.forEach((a,i)=>{move(a,P(p.x+p.vx*.28,p.z+p.vz*.28),i>=5&&i<10?5.6:9.3,15,2,27,-s[3],goal()+8)})
  }
- e.catchAt=at;e.runFrames=frames;e.returnEnd=frames.at(-1).runner;e.returnYards=Math.max(0,Math.round(origin.z-e.returnEnd.z));e.deadReason=reason;e.end=at+(frames.length-1)*DT;return e
+ e.catchAt=at;if(frames)e.runFrames=frames;e.returnEnd=frames?frames.at(-1).runner:P(lastX,lastZ);e.returnYards=Math.max(0,Math.round(origin.z-e.returnEnd.z));e.deadReason=reason;e.end=at+last*DT;return e
 }
 function flightSample(e,at){
  if(!e.airFrames||at<=e.release)return frameAt(at);
