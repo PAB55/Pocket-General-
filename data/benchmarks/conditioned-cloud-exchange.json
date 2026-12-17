@@ -1,0 +1,4345 @@
+{
+  "early": {
+    "variant": "early exchange",
+    "design": {
+      "cohorts": [
+        "cloud-exchange-holdout-1d8a",
+        "cloud-exchange-holdout-6c42"
+      ],
+      "sizes": {
+        "twin": 48,
+        "flat": 18,
+        "single": 18,
+        "mixed": 48
+      },
+      "times": [
+        1.2,
+        1.8,
+        2.4,
+        3
+      ],
+      "policies": [
+        "balanced",
+        "vertical"
+      ],
+      "meaning": "Matched receiver, release, placement and pass type. CPU policy may reselect in separate trials.",
+      "cohortsDescribe": "Twin: two verticals with no same-side flat. Flat: same two verticals with a sustained flat route on their side. Single: only one same-side vertical. Mixed: unmodified randomized concepts.",
+      "gate": {
+        "minTwinDeepCases": 150,
+        "minTwinDeepDrop": 0.025,
+        "maxShortDrift": 0.01,
+        "zeroLostClearCompletions": true,
+        "flatAndSingleIdentical": true
+      },
+      "workerSha256": "b3fa2966f17f04d0688d5cd2352729c1c5e373d46748f7b2dd46bc07c253252a"
+    },
+    "cohorts": {
+      "cloud-exchange-holdout-1d8a": {
+        "unsupported": 180,
+        "flaggedPractice": 180,
+        "kinds": {
+          "twin": {
+            "windows": 164,
+            "beforeRelease": 159,
+            "playsWithAnyExchange": 48,
+            "holdoutClear": {
+              "base": {
+                "n": 30,
+                "comp": 26,
+                "pick": 0,
+                "inc": 4,
+                "other": 0
+              },
+              "candidate": {
+                "n": 30,
+                "comp": 26,
+                "pick": 0,
+                "inc": 4,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 1246,
+                  "comp": 636,
+                  "pick": 41,
+                  "inc": 569,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 1246,
+                  "comp": 629,
+                  "pick": 44,
+                  "inc": 573,
+                  "other": 0
+                },
+                "changed": 13,
+                "lostComp": 9,
+                "gainedComp": 2
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 776,
+                  "comp": 381,
+                  "pick": 27,
+                  "inc": 368,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 776,
+                  "comp": 403,
+                  "pick": 22,
+                  "inc": 351,
+                  "other": 0
+                },
+                "changed": 64,
+                "lostComp": 20,
+                "gainedComp": 42
+              },
+              "30+": {
+                "base": {
+                  "n": 438,
+                  "comp": 309,
+                  "pick": 6,
+                  "inc": 123,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 438,
+                  "comp": 303,
+                  "pick": 6,
+                  "inc": 129,
+                  "other": 0
+                },
+                "changed": 11,
+                "lostComp": 7,
+                "gainedComp": 1
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 1192,
+                  "comp": 608,
+                  "pick": 41,
+                  "inc": 543,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 1192,
+                  "comp": 601,
+                  "pick": 44,
+                  "inc": 547,
+                  "other": 0
+                },
+                "changed": 13,
+                "lostComp": 9,
+                "gainedComp": 2
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 755,
+                  "comp": 369,
+                  "pick": 27,
+                  "inc": 359,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 755,
+                  "comp": 392,
+                  "pick": 22,
+                  "inc": 341,
+                  "other": 0
+                },
+                "changed": 63,
+                "lostComp": 19,
+                "gainedComp": 42
+              },
+              "30+": {
+                "base": {
+                  "n": 438,
+                  "comp": 309,
+                  "pick": 6,
+                  "inc": 123,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 438,
+                  "comp": 303,
+                  "pick": 6,
+                  "inc": 129,
+                  "other": 0
+                },
+                "changed": 11,
+                "lostComp": 7,
+                "gainedComp": 1
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 43,
+                  "comp": 34,
+                  "pick": 0,
+                  "inc": 9,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 43,
+                  "comp": 33,
+                  "pick": 0,
+                  "inc": 10,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 27,
+                  "comp": 15,
+                  "pick": 0,
+                  "inc": 12,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 25,
+                  "comp": 10,
+                  "pick": 0,
+                  "inc": 15,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 26,
+                  "comp": 18,
+                  "pick": 0,
+                  "inc": 8,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 28,
+                  "comp": 21,
+                  "pick": 0,
+                  "inc": 7,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 23,
+            "cpuChangedOutcome": 13
+          },
+          "flat": {
+            "windows": 63,
+            "beforeRelease": 62,
+            "playsWithAnyExchange": 18,
+            "holdoutClear": {
+              "base": {
+                "n": 17,
+                "comp": 17,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "candidate": {
+                "n": 17,
+                "comp": 17,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 476,
+                  "comp": 218,
+                  "pick": 17,
+                  "inc": 241,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 476,
+                  "comp": 225,
+                  "pick": 18,
+                  "inc": 233,
+                  "other": 0
+                },
+                "changed": 8,
+                "lostComp": 0,
+                "gainedComp": 7
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 291,
+                  "comp": 159,
+                  "pick": 7,
+                  "inc": 125,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 291,
+                  "comp": 173,
+                  "pick": 4,
+                  "inc": 114,
+                  "other": 0
+                },
+                "changed": 24,
+                "lostComp": 5,
+                "gainedComp": 19
+              },
+              "30+": {
+                "base": {
+                  "n": 178,
+                  "comp": 127,
+                  "pick": 1,
+                  "inc": 50,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 178,
+                  "comp": 127,
+                  "pick": 1,
+                  "inc": 50,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 464,
+                  "comp": 213,
+                  "pick": 17,
+                  "inc": 234,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 464,
+                  "comp": 220,
+                  "pick": 18,
+                  "inc": 226,
+                  "other": 0
+                },
+                "changed": 8,
+                "lostComp": 0,
+                "gainedComp": 7
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 288,
+                  "comp": 157,
+                  "pick": 7,
+                  "inc": 124,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 288,
+                  "comp": 171,
+                  "pick": 4,
+                  "inc": 113,
+                  "other": 0
+                },
+                "changed": 24,
+                "lostComp": 5,
+                "gainedComp": 19
+              },
+              "30+": {
+                "base": {
+                  "n": 178,
+                  "comp": 127,
+                  "pick": 1,
+                  "inc": 50,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 178,
+                  "comp": 127,
+                  "pick": 1,
+                  "inc": 50,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 17,
+                  "comp": 16,
+                  "pick": 0,
+                  "inc": 1,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 20,
+                  "comp": 18,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 11,
+                  "comp": 4,
+                  "pick": 0,
+                  "inc": 7,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 8,
+                  "comp": 3,
+                  "pick": 0,
+                  "inc": 5,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 8,
+                  "comp": 5,
+                  "pick": 0,
+                  "inc": 3,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 8,
+                  "comp": 6,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 8,
+            "cpuChangedOutcome": 4
+          },
+          "single": {
+            "windows": 64,
+            "beforeRelease": 62,
+            "playsWithAnyExchange": 18,
+            "holdoutClear": {
+              "base": {
+                "n": 5,
+                "comp": 5,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "candidate": {
+                "n": 5,
+                "comp": 5,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 613,
+                  "comp": 273,
+                  "pick": 18,
+                  "inc": 322,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 613,
+                  "comp": 273,
+                  "pick": 18,
+                  "inc": 322,
+                  "other": 0
+                },
+                "changed": 4,
+                "lostComp": 2,
+                "gainedComp": 2
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 233,
+                  "comp": 131,
+                  "pick": 5,
+                  "inc": 97,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 233,
+                  "comp": 141,
+                  "pick": 5,
+                  "inc": 87,
+                  "other": 0
+                },
+                "changed": 28,
+                "lostComp": 8,
+                "gainedComp": 18
+              },
+              "30+": {
+                "base": {
+                  "n": 114,
+                  "comp": 84,
+                  "pick": 1,
+                  "inc": 29,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 114,
+                  "comp": 80,
+                  "pick": 1,
+                  "inc": 33,
+                  "other": 0
+                },
+                "changed": 6,
+                "lostComp": 5,
+                "gainedComp": 1
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 590,
+                  "comp": 260,
+                  "pick": 18,
+                  "inc": 312,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 590,
+                  "comp": 260,
+                  "pick": 18,
+                  "inc": 312,
+                  "other": 0
+                },
+                "changed": 4,
+                "lostComp": 2,
+                "gainedComp": 2
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 226,
+                  "comp": 126,
+                  "pick": 5,
+                  "inc": 95,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 226,
+                  "comp": 136,
+                  "pick": 5,
+                  "inc": 85,
+                  "other": 0
+                },
+                "changed": 28,
+                "lostComp": 8,
+                "gainedComp": 18
+              },
+              "30+": {
+                "base": {
+                  "n": 114,
+                  "comp": 84,
+                  "pick": 1,
+                  "inc": 29,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 114,
+                  "comp": 80,
+                  "pick": 1,
+                  "inc": 33,
+                  "other": 0
+                },
+                "changed": 6,
+                "lostComp": 5,
+                "gainedComp": 1
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 13,
+                  "comp": 9,
+                  "pick": 0,
+                  "inc": 4,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 15,
+                  "comp": 11,
+                  "pick": 0,
+                  "inc": 4,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 11,
+                  "comp": 6,
+                  "pick": 1,
+                  "inc": 4,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 9,
+                  "comp": 5,
+                  "pick": 0,
+                  "inc": 4,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 12,
+                  "comp": 8,
+                  "pick": 0,
+                  "inc": 4,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 12,
+                  "comp": 6,
+                  "pick": 0,
+                  "inc": 6,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 10,
+            "cpuChangedOutcome": 6
+          },
+          "mixed": {
+            "windows": 164,
+            "beforeRelease": 75,
+            "playsWithAnyExchange": 23,
+            "holdoutClear": {
+              "base": {
+                "n": 18,
+                "comp": 12,
+                "pick": 0,
+                "inc": 6,
+                "other": 0
+              },
+              "candidate": {
+                "n": 18,
+                "comp": 12,
+                "pick": 0,
+                "inc": 6,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 1839,
+                  "comp": 906,
+                  "pick": 102,
+                  "inc": 831,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 1839,
+                  "comp": 907,
+                  "pick": 98,
+                  "inc": 834,
+                  "other": 0
+                },
+                "changed": 23,
+                "lostComp": 8,
+                "gainedComp": 9
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 358,
+                  "comp": 195,
+                  "pick": 18,
+                  "inc": 145,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 358,
+                  "comp": 198,
+                  "pick": 18,
+                  "inc": 142,
+                  "other": 0
+                },
+                "changed": 3,
+                "lostComp": 0,
+                "gainedComp": 3
+              },
+              "30+": {
+                "base": {
+                  "n": 263,
+                  "comp": 170,
+                  "pick": 7,
+                  "inc": 86,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 263,
+                  "comp": 170,
+                  "pick": 7,
+                  "inc": 86,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 829,
+                  "comp": 403,
+                  "pick": 54,
+                  "inc": 372,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 829,
+                  "comp": 404,
+                  "pick": 50,
+                  "inc": 375,
+                  "other": 0
+                },
+                "changed": 23,
+                "lostComp": 8,
+                "gainedComp": 9
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 148,
+                  "comp": 80,
+                  "pick": 7,
+                  "inc": 61,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 148,
+                  "comp": 83,
+                  "pick": 7,
+                  "inc": 58,
+                  "other": 0
+                },
+                "changed": 3,
+                "lostComp": 0,
+                "gainedComp": 3
+              },
+              "30+": {
+                "base": {
+                  "n": 148,
+                  "comp": 98,
+                  "pick": 2,
+                  "inc": 48,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 148,
+                  "comp": 98,
+                  "pick": 2,
+                  "inc": 48,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 53,
+                  "comp": 38,
+                  "pick": 0,
+                  "inc": 15,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 54,
+                  "comp": 38,
+                  "pick": 0,
+                  "inc": 16,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 25,
+                  "comp": 15,
+                  "pick": 0,
+                  "inc": 10,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 26,
+                  "comp": 16,
+                  "pick": 0,
+                  "inc": 10,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 18,
+                  "comp": 17,
+                  "pick": 0,
+                  "inc": 1,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 16,
+                  "comp": 15,
+                  "pick": 0,
+                  "inc": 1,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 3,
+            "cpuChangedOutcome": 1
+          }
+        },
+        "gates": {
+          "deepVolume": true,
+          "deepDrop": 0.0136986301369863,
+          "shortDrift": -0.0056179775280898875,
+          "lostClear": 0,
+          "flatAndSingleIdentical": false
+        },
+        "passes": false
+      },
+      "cloud-exchange-holdout-6c42": {
+        "unsupported": 180,
+        "flaggedPractice": 180,
+        "kinds": {
+          "twin": {
+            "windows": 170,
+            "beforeRelease": 160,
+            "playsWithAnyExchange": 47,
+            "holdoutClear": {
+              "base": {
+                "n": 21,
+                "comp": 19,
+                "pick": 0,
+                "inc": 2,
+                "other": 0
+              },
+              "candidate": {
+                "n": 21,
+                "comp": 19,
+                "pick": 0,
+                "inc": 2,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 1301,
+                  "comp": 606,
+                  "pick": 49,
+                  "inc": 646,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 1301,
+                  "comp": 606,
+                  "pick": 48,
+                  "inc": 647,
+                  "other": 0
+                },
+                "changed": 5,
+                "lostComp": 2,
+                "gainedComp": 2
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 809,
+                  "comp": 402,
+                  "pick": 34,
+                  "inc": 373,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 809,
+                  "comp": 415,
+                  "pick": 30,
+                  "inc": 364,
+                  "other": 0
+                },
+                "changed": 52,
+                "lostComp": 16,
+                "gainedComp": 29
+              },
+              "30+": {
+                "base": {
+                  "n": 440,
+                  "comp": 328,
+                  "pick": 2,
+                  "inc": 110,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 440,
+                  "comp": 327,
+                  "pick": 2,
+                  "inc": 111,
+                  "other": 0
+                },
+                "changed": 9,
+                "lostComp": 4,
+                "gainedComp": 3
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 1204,
+                  "comp": 563,
+                  "pick": 44,
+                  "inc": 597,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 1204,
+                  "comp": 563,
+                  "pick": 43,
+                  "inc": 598,
+                  "other": 0
+                },
+                "changed": 5,
+                "lostComp": 2,
+                "gainedComp": 2
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 765,
+                  "comp": 379,
+                  "pick": 33,
+                  "inc": 353,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 765,
+                  "comp": 392,
+                  "pick": 29,
+                  "inc": 344,
+                  "other": 0
+                },
+                "changed": 52,
+                "lostComp": 16,
+                "gainedComp": 29
+              },
+              "30+": {
+                "base": {
+                  "n": 431,
+                  "comp": 324,
+                  "pick": 2,
+                  "inc": 105,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 431,
+                  "comp": 323,
+                  "pick": 2,
+                  "inc": 106,
+                  "other": 0
+                },
+                "changed": 9,
+                "lostComp": 4,
+                "gainedComp": 3
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 40,
+                  "comp": 29,
+                  "pick": 0,
+                  "inc": 11,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 44,
+                  "comp": 32,
+                  "pick": 0,
+                  "inc": 12,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 29,
+                  "comp": 14,
+                  "pick": 2,
+                  "inc": 13,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 26,
+                  "comp": 8,
+                  "pick": 3,
+                  "inc": 15,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 27,
+                  "comp": 22,
+                  "pick": 0,
+                  "inc": 5,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 26,
+                  "comp": 22,
+                  "pick": 0,
+                  "inc": 4,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 27,
+            "cpuChangedOutcome": 17
+          },
+          "flat": {
+            "windows": 66,
+            "beforeRelease": 56,
+            "playsWithAnyExchange": 15,
+            "holdoutClear": {
+              "base": {
+                "n": 4,
+                "comp": 3,
+                "pick": 0,
+                "inc": 1,
+                "other": 0
+              },
+              "candidate": {
+                "n": 4,
+                "comp": 3,
+                "pick": 0,
+                "inc": 1,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 497,
+                  "comp": 229,
+                  "pick": 18,
+                  "inc": 250,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 497,
+                  "comp": 232,
+                  "pick": 17,
+                  "inc": 248,
+                  "other": 0
+                },
+                "changed": 6,
+                "lostComp": 1,
+                "gainedComp": 4
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 306,
+                  "comp": 152,
+                  "pick": 11,
+                  "inc": 143,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 306,
+                  "comp": 157,
+                  "pick": 13,
+                  "inc": 136,
+                  "other": 0
+                },
+                "changed": 18,
+                "lostComp": 5,
+                "gainedComp": 10
+              },
+              "30+": {
+                "base": {
+                  "n": 187,
+                  "comp": 136,
+                  "pick": 2,
+                  "inc": 49,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 187,
+                  "comp": 135,
+                  "pick": 2,
+                  "inc": 50,
+                  "other": 0
+                },
+                "changed": 1,
+                "lostComp": 1,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 423,
+                  "comp": 188,
+                  "pick": 15,
+                  "inc": 220,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 423,
+                  "comp": 191,
+                  "pick": 14,
+                  "inc": 218,
+                  "other": 0
+                },
+                "changed": 6,
+                "lostComp": 1,
+                "gainedComp": 4
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 259,
+                  "comp": 132,
+                  "pick": 9,
+                  "inc": 118,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 259,
+                  "comp": 137,
+                  "pick": 11,
+                  "inc": 111,
+                  "other": 0
+                },
+                "changed": 18,
+                "lostComp": 5,
+                "gainedComp": 10
+              },
+              "30+": {
+                "base": {
+                  "n": 158,
+                  "comp": 116,
+                  "pick": 1,
+                  "inc": 41,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 158,
+                  "comp": 115,
+                  "pick": 1,
+                  "inc": 42,
+                  "other": 0
+                },
+                "changed": 1,
+                "lostComp": 1,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 18,
+                  "comp": 15,
+                  "pick": 0,
+                  "inc": 3,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 21,
+                  "comp": 19,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 11,
+                  "comp": 4,
+                  "pick": 0,
+                  "inc": 7,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 8,
+                  "comp": 2,
+                  "pick": 0,
+                  "inc": 6,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 7,
+                  "comp": 4,
+                  "pick": 0,
+                  "inc": 3,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 7,
+                  "comp": 5,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 10,
+            "cpuChangedOutcome": 7
+          },
+          "single": {
+            "windows": 58,
+            "beforeRelease": 51,
+            "playsWithAnyExchange": 16,
+            "holdoutClear": {
+              "base": {
+                "n": 4,
+                "comp": 3,
+                "pick": 0,
+                "inc": 1,
+                "other": 0
+              },
+              "candidate": {
+                "n": 4,
+                "comp": 3,
+                "pick": 0,
+                "inc": 1,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 560,
+                  "comp": 270,
+                  "pick": 10,
+                  "inc": 280,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 560,
+                  "comp": 268,
+                  "pick": 10,
+                  "inc": 282,
+                  "other": 0
+                },
+                "changed": 6,
+                "lostComp": 4,
+                "gainedComp": 2
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 218,
+                  "comp": 122,
+                  "pick": 5,
+                  "inc": 91,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 218,
+                  "comp": 132,
+                  "pick": 6,
+                  "inc": 80,
+                  "other": 0
+                },
+                "changed": 21,
+                "lostComp": 3,
+                "gainedComp": 13
+              },
+              "30+": {
+                "base": {
+                  "n": 92,
+                  "comp": 63,
+                  "pick": 0,
+                  "inc": 29,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 92,
+                  "comp": 64,
+                  "pick": 0,
+                  "inc": 28,
+                  "other": 0
+                },
+                "changed": 1,
+                "lostComp": 0,
+                "gainedComp": 1
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 491,
+                  "comp": 230,
+                  "pick": 10,
+                  "inc": 251,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 491,
+                  "comp": 228,
+                  "pick": 10,
+                  "inc": 253,
+                  "other": 0
+                },
+                "changed": 6,
+                "lostComp": 4,
+                "gainedComp": 2
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 191,
+                  "comp": 104,
+                  "pick": 5,
+                  "inc": 82,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 191,
+                  "comp": 114,
+                  "pick": 6,
+                  "inc": 71,
+                  "other": 0
+                },
+                "changed": 21,
+                "lostComp": 3,
+                "gainedComp": 13
+              },
+              "30+": {
+                "base": {
+                  "n": 83,
+                  "comp": 57,
+                  "pick": 0,
+                  "inc": 26,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 83,
+                  "comp": 58,
+                  "pick": 0,
+                  "inc": 25,
+                  "other": 0
+                },
+                "changed": 1,
+                "lostComp": 0,
+                "gainedComp": 1
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 12,
+                  "comp": 7,
+                  "pick": 0,
+                  "inc": 5,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 14,
+                  "comp": 8,
+                  "pick": 0,
+                  "inc": 6,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 14,
+                  "comp": 6,
+                  "pick": 0,
+                  "inc": 8,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 13,
+                  "comp": 4,
+                  "pick": 0,
+                  "inc": 9,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 10,
+                  "comp": 6,
+                  "pick": 0,
+                  "inc": 4,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 9,
+                  "comp": 6,
+                  "pick": 0,
+                  "inc": 3,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 10,
+            "cpuChangedOutcome": 7
+          },
+          "mixed": {
+            "windows": 168,
+            "beforeRelease": 109,
+            "playsWithAnyExchange": 31,
+            "holdoutClear": {
+              "base": {
+                "n": 7,
+                "comp": 7,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "candidate": {
+                "n": 7,
+                "comp": 7,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 1897,
+                  "comp": 908,
+                  "pick": 87,
+                  "inc": 902,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 1897,
+                  "comp": 904,
+                  "pick": 91,
+                  "inc": 902,
+                  "other": 0
+                },
+                "changed": 34,
+                "lostComp": 14,
+                "gainedComp": 10
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 370,
+                  "comp": 190,
+                  "pick": 16,
+                  "inc": 164,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 370,
+                  "comp": 189,
+                  "pick": 16,
+                  "inc": 165,
+                  "other": 0
+                },
+                "changed": 5,
+                "lostComp": 3,
+                "gainedComp": 2
+              },
+              "30+": {
+                "base": {
+                  "n": 253,
+                  "comp": 182,
+                  "pick": 7,
+                  "inc": 64,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 253,
+                  "comp": 181,
+                  "pick": 8,
+                  "inc": 64,
+                  "other": 0
+                },
+                "changed": 1,
+                "lostComp": 1,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 1210,
+                  "comp": 576,
+                  "pick": 54,
+                  "inc": 580,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 1210,
+                  "comp": 573,
+                  "pick": 58,
+                  "inc": 579,
+                  "other": 0
+                },
+                "changed": 33,
+                "lostComp": 13,
+                "gainedComp": 10
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 240,
+                  "comp": 135,
+                  "pick": 8,
+                  "inc": 97,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 240,
+                  "comp": 134,
+                  "pick": 8,
+                  "inc": 98,
+                  "other": 0
+                },
+                "changed": 5,
+                "lostComp": 3,
+                "gainedComp": 2
+              },
+              "30+": {
+                "base": {
+                  "n": 185,
+                  "comp": 144,
+                  "pick": 1,
+                  "inc": 40,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 185,
+                  "comp": 143,
+                  "pick": 2,
+                  "inc": 40,
+                  "other": 0
+                },
+                "changed": 1,
+                "lostComp": 1,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 60,
+                  "comp": 47,
+                  "pick": 1,
+                  "inc": 12,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 61,
+                  "comp": 49,
+                  "pick": 0,
+                  "inc": 12,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 20,
+                  "comp": 10,
+                  "pick": 1,
+                  "inc": 9,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 20,
+                  "comp": 8,
+                  "pick": 1,
+                  "inc": 11,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 16,
+                  "comp": 9,
+                  "pick": 0,
+                  "inc": 7,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 15,
+                  "comp": 9,
+                  "pick": 0,
+                  "inc": 6,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 7,
+            "cpuChangedOutcome": 4
+          }
+        },
+        "gates": {
+          "deepVolume": true,
+          "deepDrop": 0.0022727272727272726,
+          "shortDrift": 0,
+          "lostClear": 0,
+          "flatAndSingleIdentical": false
+        },
+        "passes": false
+      }
+    },
+    "passes": false
+  },
+  "freshMature": {
+    "variant": "wait for 10.2 yards of depth",
+    "design": {
+      "cohorts": [
+        "cloud-mature-confirm-58a1",
+        "cloud-mature-confirm-e307"
+      ],
+      "sizes": {
+        "twin": 32,
+        "flat": 12,
+        "single": 12,
+        "mixed": 24
+      },
+      "times": [
+        1.2,
+        1.8,
+        2.4,
+        3
+      ],
+      "policies": [
+        "balanced",
+        "vertical"
+      ],
+      "meaning": "Matched receiver, release, placement and pass type. CPU policy may reselect in separate trials.",
+      "cohortsDescribe": "Twin: two verticals with no same-side flat. Flat: same two verticals with a sustained flat route on their side. Single: only one same-side vertical. Mixed: unmodified randomized concepts.",
+      "gate": {
+        "minTwinDeepCases": 150,
+        "minTwinDeepDrop": 0.025,
+        "maxShortDrift": 0.01,
+        "zeroLostClearCompletions": true,
+        "flatAndSingleIdentical": true
+      },
+      "workerSha256": "b3fa2966f17f04d0688d5cd2352729c1c5e373d46748f7b2dd46bc07c253252a"
+    },
+    "cohorts": {
+      "cloud-mature-confirm-58a1": {
+        "unsupported": 180,
+        "flaggedPractice": 180,
+        "kinds": {
+          "twin": {
+            "windows": 113,
+            "beforeRelease": 6,
+            "playsWithAnyExchange": 2,
+            "holdoutClear": {
+              "base": {
+                "n": 14,
+                "comp": 13,
+                "pick": 0,
+                "inc": 1,
+                "other": 0
+              },
+              "candidate": {
+                "n": 14,
+                "comp": 13,
+                "pick": 0,
+                "inc": 1,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 862,
+                  "comp": 422,
+                  "pick": 30,
+                  "inc": 410,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 862,
+                  "comp": 422,
+                  "pick": 30,
+                  "inc": 410,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 533,
+                  "comp": 262,
+                  "pick": 15,
+                  "inc": 256,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 533,
+                  "comp": 262,
+                  "pick": 15,
+                  "inc": 256,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 300,
+                  "comp": 221,
+                  "pick": 2,
+                  "inc": 77,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 300,
+                  "comp": 221,
+                  "pick": 2,
+                  "inc": 77,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 36,
+                  "comp": 16,
+                  "pick": 0,
+                  "inc": 20,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 36,
+                  "comp": 16,
+                  "pick": 0,
+                  "inc": 20,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 33,
+                  "comp": 17,
+                  "pick": 1,
+                  "inc": 15,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 33,
+                  "comp": 17,
+                  "pick": 1,
+                  "inc": 15,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 21,
+                  "comp": 14,
+                  "pick": 0,
+                  "inc": 7,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 21,
+                  "comp": 14,
+                  "pick": 0,
+                  "inc": 7,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 23,
+                  "comp": 20,
+                  "pick": 0,
+                  "inc": 3,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 23,
+                  "comp": 20,
+                  "pick": 0,
+                  "inc": 3,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 26,
+                  "comp": 13,
+                  "pick": 0,
+                  "inc": 13,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 26,
+                  "comp": 13,
+                  "pick": 0,
+                  "inc": 13,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 15,
+                  "comp": 12,
+                  "pick": 0,
+                  "inc": 3,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 15,
+                  "comp": 12,
+                  "pick": 0,
+                  "inc": 3,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 0,
+            "cpuChangedOutcome": 0
+          },
+          "flat": {
+            "windows": 45,
+            "beforeRelease": 0,
+            "playsWithAnyExchange": 0,
+            "holdoutClear": {
+              "base": {
+                "n": 6,
+                "comp": 6,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "candidate": {
+                "n": 6,
+                "comp": 6,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 339,
+                  "comp": 168,
+                  "pick": 4,
+                  "inc": 167,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 339,
+                  "comp": 168,
+                  "pick": 4,
+                  "inc": 167,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 206,
+                  "comp": 106,
+                  "pick": 6,
+                  "inc": 94,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 206,
+                  "comp": 106,
+                  "pick": 6,
+                  "inc": 94,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 130,
+                  "comp": 107,
+                  "pick": 0,
+                  "inc": 23,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 130,
+                  "comp": 107,
+                  "pick": 0,
+                  "inc": 23,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 12,
+                  "comp": 11,
+                  "pick": 0,
+                  "inc": 1,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 12,
+                  "comp": 11,
+                  "pick": 0,
+                  "inc": 1,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 7,
+                  "comp": 5,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 7,
+                  "comp": 5,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 5,
+                  "comp": 5,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 5,
+                  "comp": 5,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 0,
+            "cpuChangedOutcome": 0
+          },
+          "single": {
+            "windows": 41,
+            "beforeRelease": 0,
+            "playsWithAnyExchange": 0,
+            "holdoutClear": {
+              "base": {
+                "n": 5,
+                "comp": 5,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "candidate": {
+                "n": 5,
+                "comp": 5,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 393,
+                  "comp": 188,
+                  "pick": 9,
+                  "inc": 196,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 393,
+                  "comp": 188,
+                  "pick": 9,
+                  "inc": 196,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 154,
+                  "comp": 84,
+                  "pick": 5,
+                  "inc": 65,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 154,
+                  "comp": 84,
+                  "pick": 5,
+                  "inc": 65,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 68,
+                  "comp": 48,
+                  "pick": 1,
+                  "inc": 19,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 68,
+                  "comp": 48,
+                  "pick": 1,
+                  "inc": 19,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 10,
+                  "comp": 6,
+                  "pick": 0,
+                  "inc": 4,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 10,
+                  "comp": 6,
+                  "pick": 0,
+                  "inc": 4,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 6,
+                  "comp": 4,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 6,
+                  "comp": 4,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 8,
+                  "comp": 6,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 8,
+                  "comp": 6,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 0,
+            "cpuChangedOutcome": 0
+          },
+          "mixed": {
+            "windows": 87,
+            "beforeRelease": 0,
+            "playsWithAnyExchange": 0,
+            "holdoutClear": {
+              "base": {
+                "n": 5,
+                "comp": 4,
+                "pick": 0,
+                "inc": 1,
+                "other": 0
+              },
+              "candidate": {
+                "n": 5,
+                "comp": 4,
+                "pick": 0,
+                "inc": 1,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 966,
+                  "comp": 465,
+                  "pick": 41,
+                  "inc": 460,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 966,
+                  "comp": 465,
+                  "pick": 41,
+                  "inc": 460,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 201,
+                  "comp": 108,
+                  "pick": 12,
+                  "inc": 81,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 201,
+                  "comp": 108,
+                  "pick": 12,
+                  "inc": 81,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 138,
+                  "comp": 90,
+                  "pick": 2,
+                  "inc": 46,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 138,
+                  "comp": 90,
+                  "pick": 2,
+                  "inc": 46,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 30,
+                  "comp": 22,
+                  "pick": 0,
+                  "inc": 8,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 30,
+                  "comp": 22,
+                  "pick": 0,
+                  "inc": 8,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 11,
+                  "comp": 5,
+                  "pick": 1,
+                  "inc": 5,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 11,
+                  "comp": 5,
+                  "pick": 1,
+                  "inc": 5,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 7,
+                  "comp": 4,
+                  "pick": 0,
+                  "inc": 3,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 7,
+                  "comp": 4,
+                  "pick": 0,
+                  "inc": 3,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 0,
+            "cpuChangedOutcome": 0
+          }
+        },
+        "gates": {
+          "deepVolume": true,
+          "deepDrop": 0,
+          "shortDrift": 0,
+          "lostClear": 0,
+          "flatAndSingleIdentical": true
+        },
+        "passes": false
+      },
+      "cloud-mature-confirm-e307": {
+        "unsupported": 180,
+        "flaggedPractice": 180,
+        "kinds": {
+          "twin": {
+            "windows": 115,
+            "beforeRelease": 6,
+            "playsWithAnyExchange": 3,
+            "holdoutClear": {
+              "base": {
+                "n": 10,
+                "comp": 8,
+                "pick": 0,
+                "inc": 2,
+                "other": 0
+              },
+              "candidate": {
+                "n": 10,
+                "comp": 8,
+                "pick": 0,
+                "inc": 2,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 870,
+                  "comp": 450,
+                  "pick": 30,
+                  "inc": 390,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 870,
+                  "comp": 450,
+                  "pick": 30,
+                  "inc": 390,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 535,
+                  "comp": 272,
+                  "pick": 14,
+                  "inc": 249,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 535,
+                  "comp": 272,
+                  "pick": 14,
+                  "inc": 249,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 320,
+                  "comp": 230,
+                  "pick": 1,
+                  "inc": 89,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 320,
+                  "comp": 230,
+                  "pick": 1,
+                  "inc": 89,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 36,
+                  "comp": 17,
+                  "pick": 1,
+                  "inc": 18,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 36,
+                  "comp": 17,
+                  "pick": 1,
+                  "inc": 18,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 33,
+                  "comp": 19,
+                  "pick": 1,
+                  "inc": 13,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 33,
+                  "comp": 19,
+                  "pick": 1,
+                  "inc": 13,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 21,
+                  "comp": 14,
+                  "pick": 0,
+                  "inc": 7,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 21,
+                  "comp": 14,
+                  "pick": 0,
+                  "inc": 7,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 23,
+                  "comp": 16,
+                  "pick": 0,
+                  "inc": 7,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 23,
+                  "comp": 16,
+                  "pick": 0,
+                  "inc": 7,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 17,
+                  "comp": 8,
+                  "pick": 0,
+                  "inc": 9,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 17,
+                  "comp": 8,
+                  "pick": 0,
+                  "inc": 9,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 24,
+                  "comp": 16,
+                  "pick": 0,
+                  "inc": 8,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 24,
+                  "comp": 16,
+                  "pick": 0,
+                  "inc": 8,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 0,
+            "cpuChangedOutcome": 0
+          },
+          "flat": {
+            "windows": 44,
+            "beforeRelease": 0,
+            "playsWithAnyExchange": 0,
+            "holdoutClear": {
+              "base": {
+                "n": 8,
+                "comp": 8,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "candidate": {
+                "n": 8,
+                "comp": 8,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 335,
+                  "comp": 169,
+                  "pick": 8,
+                  "inc": 158,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 335,
+                  "comp": 169,
+                  "pick": 8,
+                  "inc": 158,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 205,
+                  "comp": 113,
+                  "pick": 8,
+                  "inc": 84,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 205,
+                  "comp": 113,
+                  "pick": 8,
+                  "inc": 84,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 120,
+                  "comp": 92,
+                  "pick": 1,
+                  "inc": 27,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 120,
+                  "comp": 92,
+                  "pick": 1,
+                  "inc": 27,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 12,
+                  "comp": 9,
+                  "pick": 0,
+                  "inc": 3,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 12,
+                  "comp": 9,
+                  "pick": 0,
+                  "inc": 3,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 4,
+                  "comp": 3,
+                  "pick": 0,
+                  "inc": 1,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 4,
+                  "comp": 3,
+                  "pick": 0,
+                  "inc": 1,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 8,
+                  "comp": 7,
+                  "pick": 0,
+                  "inc": 1,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 8,
+                  "comp": 7,
+                  "pick": 0,
+                  "inc": 1,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 0,
+            "cpuChangedOutcome": 0
+          },
+          "single": {
+            "windows": 42,
+            "beforeRelease": 0,
+            "playsWithAnyExchange": 0,
+            "holdoutClear": {
+              "base": {
+                "n": 4,
+                "comp": 4,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "candidate": {
+                "n": 4,
+                "comp": 4,
+                "pick": 0,
+                "inc": 0,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 401,
+                  "comp": 176,
+                  "pick": 13,
+                  "inc": 212,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 401,
+                  "comp": 176,
+                  "pick": 13,
+                  "inc": 212,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 154,
+                  "comp": 64,
+                  "pick": 8,
+                  "inc": 82,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 154,
+                  "comp": 64,
+                  "pick": 8,
+                  "inc": 82,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 75,
+                  "comp": 57,
+                  "pick": 0,
+                  "inc": 18,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 75,
+                  "comp": 57,
+                  "pick": 0,
+                  "inc": 18,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 10,
+                  "comp": 8,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 10,
+                  "comp": 8,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 6,
+                  "comp": 1,
+                  "pick": 0,
+                  "inc": 5,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 6,
+                  "comp": 1,
+                  "pick": 0,
+                  "inc": 5,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 8,
+                  "comp": 7,
+                  "pick": 0,
+                  "inc": 1,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 8,
+                  "comp": 7,
+                  "pick": 0,
+                  "inc": 1,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 0,
+            "cpuChangedOutcome": 0
+          },
+          "mixed": {
+            "windows": 87,
+            "beforeRelease": 0,
+            "playsWithAnyExchange": 0,
+            "holdoutClear": {
+              "base": {
+                "n": 12,
+                "comp": 11,
+                "pick": 0,
+                "inc": 1,
+                "other": 0
+              },
+              "candidate": {
+                "n": 12,
+                "comp": 11,
+                "pick": 0,
+                "inc": 1,
+                "other": 0
+              },
+              "changed": 0,
+              "lostComp": 0,
+              "gainedComp": 0
+            },
+            "fixed": {
+              "<20": {
+                "base": {
+                  "n": 973,
+                  "comp": 468,
+                  "pick": 51,
+                  "inc": 454,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 973,
+                  "comp": 468,
+                  "pick": 51,
+                  "inc": 454,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 206,
+                  "comp": 117,
+                  "pick": 9,
+                  "inc": 80,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 206,
+                  "comp": 117,
+                  "pick": 9,
+                  "inc": 80,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 126,
+                  "comp": 94,
+                  "pick": 1,
+                  "inc": 31,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 126,
+                  "comp": 94,
+                  "pick": 1,
+                  "inc": 31,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "exchangeWindow": {
+              "<20": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuBase": {
+              "<20": {
+                "base": {
+                  "n": 33,
+                  "comp": 22,
+                  "pick": 1,
+                  "inc": 10,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 33,
+                  "comp": 22,
+                  "pick": 1,
+                  "inc": 10,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "20\u201329": {
+                "base": {
+                  "n": 8,
+                  "comp": 4,
+                  "pick": 0,
+                  "inc": 4,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 8,
+                  "comp": 4,
+                  "pick": 0,
+                  "inc": 4,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "30+": {
+                "base": {
+                  "n": 7,
+                  "comp": 5,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 7,
+                  "comp": 5,
+                  "pick": 0,
+                  "inc": 2,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              },
+              "noPass": {
+                "base": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "candidate": {
+                  "n": 0,
+                  "comp": 0,
+                  "pick": 0,
+                  "inc": 0,
+                  "other": 0
+                },
+                "changed": 0,
+                "lostComp": 0,
+                "gainedComp": 0
+              }
+            },
+            "cpuChangedTarget": 0,
+            "cpuChangedOutcome": 0
+          }
+        },
+        "gates": {
+          "deepVolume": true,
+          "deepDrop": 0,
+          "shortDrift": 0,
+          "lostClear": 0,
+          "flatAndSingleIdentical": true
+        },
+        "passes": false
+      }
+    },
+    "passes": false
+  },
+  "earlySideTrace": {
+    "method": "Probe at 2.4 seconds, using the same synthetic fixtures. Report whether the proposed exchange occurred on the deliberately loaded side, the other side, or specifically between the designated outside and slot receivers.",
+    "cohorts": {
+      "cloud-exchange-holdout-1d8a": {
+        "twin": {
+          "available": 46,
+          "anyLoadedSide": 37,
+          "anyOppositeSide": 45,
+          "designatedPair": 37,
+          "loadedPairIncludingAnotherRoute": 0
+        },
+        "flat": {
+          "available": 17,
+          "anyLoadedSide": 5,
+          "anyOppositeSide": 17,
+          "designatedPair": 5,
+          "loadedPairIncludingAnotherRoute": 0
+        },
+        "single": {
+          "available": 18,
+          "anyLoadedSide": 18,
+          "anyOppositeSide": 17,
+          "designatedPair": 18,
+          "loadedPairIncludingAnotherRoute": 0
+        }
+      },
+      "cloud-exchange-holdout-6c42": {
+        "twin": {
+          "available": 46,
+          "anyLoadedSide": 44,
+          "anyOppositeSide": 43,
+          "designatedPair": 44,
+          "loadedPairIncludingAnotherRoute": 0
+        },
+        "flat": {
+          "available": 18,
+          "anyLoadedSide": 2,
+          "anyOppositeSide": 15,
+          "designatedPair": 2,
+          "loadedPairIncludingAnotherRoute": 0
+        },
+        "single": {
+          "available": 15,
+          "anyLoadedSide": 13,
+          "anyOppositeSide": 14,
+          "designatedPair": 13,
+          "loadedPairIncludingAnotherRoute": 0
+        }
+      }
+    }
+  }
+}
