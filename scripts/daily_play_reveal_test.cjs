@@ -9,5 +9,5 @@ assert.equal(reveal({...base,result:'INTERCEPTION',gain:0},{returnTD:true}).outc
 assert.equal(reveal({...base,best:null,reference:pass},{}).recommendationLabel,'SAMPLED EARLIER REFERENCE');assert.equal(reveal({...base,best:null,actual:null},{}).recommendation,'No passing recommendation available');
 const e={i:0,result:'COMPLETE',release:1,catchAt:2,end:3,deadReason:'TACKLED',runFrames:[{}]};
 assert.equal(pose(e,.9,'qb',-1,7).throwBlend,0);assert.ok(pose(e,1.1,'qb',-1,7).throwBlend>.9);assert.equal(pose(e,1.1,'rx',1,7).throwBlend,0);assert.equal(pose(e,2,'rx',0,7).catchBlend,1);assert.ok(pose(e,2.85,'rx',0,7).tackle>0);assert.equal(pose(e,3,'rx',0,7).tackle,1);
-assert.ok(source.includes("if(mode==='daily')appendDailyReveal(el,r,e);"));assert.ok(source.includes('t=e.end;quickReview(e);'));assert.ok(source.includes("sessionStats.snaps===5"));
+assert.ok(source.includes("appendDailyReveal(el,captureSnapReview(e),e);"));assert.ok(source.includes('t=e.end;quickReview(e);'));assert.ok(source.includes("sessionStats.snaps===5"));
 console.log('Daily reveal, event animation and final-frame assertions passed.');
