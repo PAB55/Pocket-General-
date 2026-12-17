@@ -4475,7 +4475,8 @@ function paintEngine2Preview(q,qPose,players,animationEvent){
   const projection=(x,z,w,h)=>{const p=all22Project({x,z},w,h,cam.top,cam.depth);return {x:p.x,y:p.y,scale:p.k};};
   const {canvas,batch}=engine2PreviewGPU;
   if(!batch.begin(cv.width,cv.height,{width:W,height:H,near:1}))throw Error('3D preview begin failed');
-  const model=window.PGEngine2Players3D.buildFaces(data.timeline,data.xy,data.motion,data.contact,W,H,cam,projection,data.action,false,true);
+  const equipment=engine2DriveRequested&&engine2SharedSurface&&engine2Params.get('engine2style')!=='classic'?'pads':null;
+  const model=window.PGEngine2Players3D.buildFaces(data.timeline,data.xy,data.motion,data.contact,W,H,cam,projection,data.action,false,true,equipment);
   if(!batch.submit(model.faces)||(engine2SharedSurface?!gpuLayers.batch.queueMesh():!batch.flush()))throw Error('3D preview draw failed');
   if(!engine2SharedSurface)g.drawImage(canvas,0,0,W,H);engine2FrameActive=true;rendererStatus('Engine 2.0 · live 3D preview');return true;
  }catch{engine2PreviewDisabled=true;engine2FrameActive=false;return false;}
@@ -4484,7 +4485,7 @@ if(engine2PreviewRequested){
  const loadPreview=src=>new Promise((resolve,reject)=>{
   const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=reject;document.head.append(script);
  });
- Promise.all([loadPreview('./engine/engine2-live-preview.js?v=2'),loadPreview('./engine/engine2-players3d.js?v=6')]).then(()=>draw()).catch(()=>{engine2PreviewDisabled=true;});
+ Promise.all([loadPreview('./engine/engine2-live-preview.js?v=2'),loadPreview('./engine/engine2-players3d.js?v=7')]).then(()=>draw()).catch(()=>{engine2PreviewDisabled=true;});
 }
 function performanceBackend(){return engine2FrameActive?'gpu-engine2-preview':helmet?(helmetGPUUsed?'gpu-helmet':'canvas-helmet'):gpuStatus==='WebGL · field + batched player sprites'?'gpu-field':gpuStatus==='WebGL · batched player sprites / Canvas field'?'gpu-sprites':'canvas-all22';}
 function draw(){let saved=t,drawStarted=performance.now();try{if(phase==='live')syncLiveThrowAway();if(highFieldReview()&&density<3)resolutionDirty=true;if(ultra&&activeAnimation()&&density>(mobileGame()?mobileDensityCap:3)+.01)resolutionDirty=true;if(phase==='choose')t=release;try{drawFrame();}catch(error){if(!gpuFrameActive)throw error;disableSpriteLayer('GPU render failed; Canvas 2D fallback');g=baseContext;drawFrame();}}finally{g=baseContext;gpuFrameActive=false;gpuFieldActive=false;t=saved;let now=performance.now();captureActiveDraw(now-drawStarted,phase);window.PGPerf?.draw(now-drawStarted,phase,performanceBackend());window.PGPerf?.rendered(now,phase);}}
