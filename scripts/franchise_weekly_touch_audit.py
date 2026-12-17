@@ -8,6 +8,8 @@ s=(src/'index.html').read_text();i=s.rindex('})();')
 hook="""
 window.recapFixture=()=>{
  const c=camp;
+ const qb=rosterStarters(c,'QB')[0];
+ c.roster.push(...['Audit Backup','Audit Third'].map((name,i)=>({...qb,id:'audit-qb-'+i,name,stats:{...qb.stats,attempts:4,catches:i+2,yards:30+i,td:0,picks:0,sacks:0}})));
  c.results=[{week:1,opponent:'NYJ',points:7,opp:10,stats:{passYds:51,epaCount:4,epaSum:.8}}];
  c.week=2;c.quarter=4;c.seconds=1;c.regulation=true;c.points=17;c.defPoints=10;
  c.gameStats=blankStats();c.next={n:0,spot:25,down:1,need:10,seconds:1};c.pending=false;
@@ -59,10 +61,23 @@ with sync_playwright() as pw:
   d.get_by_role('tab',name='Players').tap()
   d.locator('#fp-players summary').filter(has_text='GAME LOG').first.tap()
   assert d.locator('#fp-players').get_by_text('Week 2',exact=False).first.is_visible()
+  cmp=d.locator('[data-franchise-compare=PASSING]')
+  cmp.locator('summary').tap()
+  picks=cmp.locator('select')
+  assert picks.count()==2 and all(picks.nth(i).bounding_box()['height']>=44 for i in range(2))
+  prior=picks.nth(0).input_value()
+  picks.nth(1).select_option(prior)
+  assert cmp.get_by_text('Choose two different players.',exact=True).is_visible()
+  picks.nth(0).select_option('audit-qb-1')
+  picks.nth(1).select_option('audit-qb-0')
+  table=cmp.get_by_role('table')
+  assert table.get_by_text('75.0%',exact=True).is_visible()
+  assert table.get_by_text('50.0%',exact=True).is_visible()
+  assert table.evaluate('(el)=>el.scrollWidth<=el.parentElement.clientWidth+1')
   assert not errors and before==save(),errors
   p.reload(wait_until='domcontentloaded')
   p.wait_for_function("recapState().pending===true")
   assert p.evaluate('recapState()')['results'][-1]['playerLog']==g['playerLog']
-  print(json.dumps({'width':w,'height':h,'recordedActualAttempt':True,'week':g['week'],'oldGameNoBackfill':True,'savedGameLogAfterReload':True,'tabViewsReadOnly':True}),flush=True)
+  print(json.dumps({'width':w,'height':h,'recordedActualAttempt':True,'week':g['week'],'oldGameNoBackfill':True,'savedGameLogAfterReload':True,'tabViewsReadOnly':True,'comparisonUpdatesWithoutOverflow':True}),flush=True)
   c.close()
  b.close()

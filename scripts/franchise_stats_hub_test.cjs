@@ -8,8 +8,8 @@ function fn(n){
  const at=ui.indexOf('\n}',s);assert(at>=nextLine,n);
  return ui.slice(s,at+2);
 }
-const source=['safeHistory','franchiseTileHTML','leagueLeadersHTML','franchiseRecapGames','franchiseRecapGameLabel','franchiseResultLabel','franchiseGamePlayerSummary','franchisePlayerLogHTML','franchisePlayerStatsHTML','gameRating'].map(fn).join('\n');
-const build=new Function('leagueQBLeaders','cl',source+';return {leagueLeadersHTML,franchisePlayerStatsHTML};');
+const source=['safeHistory','franchiseTileHTML','leagueLeadersHTML','franchiseRecapGames','franchiseRecapGameLabel','franchiseResultLabel','franchiseGamePlayerSummary','franchisePlayerLogHTML','franchiseCompareColumns','franchiseCompareTable','franchiseCompareHTML','franchisePlayerStatsHTML','gameRating'].map(fn).join('\n');
+const build=new Function('leagueQBLeaders','cl',source+';return {leagueLeadersHTML,franchisePlayerStatsHTML,franchiseCompareTable};');
 const render=c=>build(()=>c,(v,l,h)=>Math.max(l,Math.min(h,v)));
 const invalid={team:'BUF',name:'Team rating',yards:800,attempts:18,completions:20,td:2,picks:1};
 const good={team:'KC',name:'<Visitor QB>',yards:267,attempts:21,completions:17,td:3,picks:1};
@@ -29,3 +29,15 @@ assert(rows.includes('247')&&rows.includes('88')&&rows.includes('67')&&rows.incl
 assert.equal(JSON.stringify(player),snapshot,'Rendering must not modify franchise player data');
 assert(!render([]).franchisePlayerStatsHTML(player,false).includes('247'));
 console.log('Franchise HQ: valid rating leaders, honest early empty states, escaped names and read-only counting stats.');
+
+const backup={id:'qb2',name:'Backup <QB>',pos:'QB',stats:{attempts:4,catches:3,yards:30,td:0,picks:0,sacks:0}};
+const comparison=render([]).franchiseCompareTable('PASSING',qb,backup);
+assert(comparison.includes('Backup &lt;QB&gt;')&&comparison.includes('75.0%')&&comparison.includes('7.5')&&comparison.includes('Passer rating'));
+assert(render([]).franchiseCompareTable('PASSING',qb,qb).includes('Choose two different players.'));
+const negative=render([]).franchiseCompareTable('RUSHING',rb,{stats:{rushAttempts:2,rushYards:-3}});
+assert(negative.includes('-1.5')&&!negative.includes('NaN'));
+const zero=render([]).franchiseCompareTable('PASSING',qb,{stats:{attempts:0,catches:0,yards:0}});
+assert(zero.includes('—')&&!zero.includes('>0.0%<')&&!zero.includes('Infinity'));
+assert(!rows.includes('COMPARE PASSING'),'One recorded passer is not a comparison');
+assert(render([]).franchisePlayerStatsHTML({...player,roster:[{...qb,id:'qb1'},backup,wr,rb]},true).includes('COMPARE PASSING · 2 PLAYERS'));
+console.log('Player comparison: recorded rates, negative rushing yards, zero-denominator guard and minimum two players.');
