@@ -16,6 +16,9 @@ assert.equal(r.label,'View deflection');assert.equal(r.at,1.42);assert.match(r.m
 r=reason({...base,deadReason:'NO REACHABLE CATCH · TIMING / TRAJECTORY'});assert.match(r.message,/No catch attempt/);assert.equal(r.at,base.end);
 r=reason({...base,deadReason:'PASS OUT OF BOUNDS'});assert.match(r.message,/out of bounds/);
 r=reason({...base,result:'INTERCEPTION',passContact:{kind:'pick',at:.77}});assert.equal(r.label,'View interception');assert.equal(r.at,1.96);
+r=reason({...base,result:'INTERCEPTION',passContact:{kind:'tip',at:.43},tipRecovery:{secured:true,time:.68}});
+assert.equal(r.label,'View tipped interception');assert.equal(r.at,1.87);assert.match(r.message,/another caught it/);
+
 assert.equal(reason({...base,result:'COMPLETE'}),null);assert.equal(reason({...base,i:-1,result:'SACK'}),null);
 assert(s.includes("t=evidence.at;draw();"));assert(s.includes("Decision grade '+e.score+'/200"));
 console.log('Teach Tape says what happened and scrubs to the actual recorded event.');

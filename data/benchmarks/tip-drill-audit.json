@@ -1,0 +1,112 @@
+{
+  "scope": "Three paired synthetic cohorts; rare event counts are not NFL calibration.",
+  "totals": {
+    "options": 13140,
+    "initialTips": 458,
+    "eligibleDownfieldTips": 232,
+    "secondaryAttempts": 32,
+    "secured": 6,
+    "baselinePicks": 505,
+    "updatedPicks": 511,
+    "forecastAddedRisk": 7.898338130934391,
+    "checkedReturns": 6
+  },
+  "groups": [
+    {
+      "seed": 271939,
+      "options": 4380,
+      "initialTips": 143,
+      "eligibleDownfieldTips": 67,
+      "secondaryAttempts": 12,
+      "secured": 4,
+      "forecastAddedRisk": 2.7290737173442143,
+      "baselinePicks": 177,
+      "updatedPicks": 181,
+      "checkedReturns": 4,
+      "fits": [
+        {
+          "index": 5,
+          "seed": 271944,
+          "release": 1.43,
+          "receiver": 0,
+          "type": "lob",
+          "tip": 1.4,
+          "arrival": 1.7166666666666666,
+          "height": 1.1430682359301136,
+          "reach": 0.6978857046048159
+        },
+        {
+          "index": 16,
+          "seed": 271955,
+          "release": 2.33,
+          "receiver": 3,
+          "type": "bullet",
+          "tip": 0.8166666666666667,
+          "arrival": 1.0666666666666667,
+          "height": 1.0266309542113756,
+          "reach": 0.6669314749546649
+        },
+        {
+          "index": 48,
+          "seed": 271987,
+          "release": 2.33,
+          "receiver": 3,
+          "type": "bullet",
+          "tip": 0.8166666666666667,
+          "arrival": 1.0333333333333332,
+          "height": 1.2803637572177833,
+          "reach": 0.6583505492574225
+        }
+      ]
+    },
+    {
+      "seed": 391847,
+      "options": 4380,
+      "initialTips": 159,
+      "eligibleDownfieldTips": 91,
+      "secondaryAttempts": 10,
+      "secured": 0,
+      "forecastAddedRisk": 2.556885452810837,
+      "baselinePicks": 173,
+      "updatedPicks": 173,
+      "checkedReturns": 0,
+      "fits": []
+    },
+    {
+      "seed": 589007,
+      "options": 4380,
+      "initialTips": 156,
+      "eligibleDownfieldTips": 74,
+      "secondaryAttempts": 10,
+      "secured": 2,
+      "forecastAddedRisk": 2.6123789607793406,
+      "baselinePicks": 155,
+      "updatedPicks": 157,
+      "checkedReturns": 2,
+      "fits": [
+        {
+          "index": 4,
+          "seed": 589011,
+          "release": 2.33,
+          "receiver": 3,
+          "type": "lob",
+          "tip": 1.1166666666666667,
+          "arrival": 1.2833333333333334,
+          "height": 2.3351948643223093,
+          "reach": 0.2705805093895005
+        },
+        {
+          "index": 53,
+          "seed": 589060,
+          "release": 1.94,
+          "receiver": 2,
+          "type": "lob",
+          "tip": 1,
+          "arrival": 1.1833333333333333,
+          "height": 1.5310222222222234,
+          "reach": 0.6925575755243929
+        }
+      ]
+    }
+  ]
+}
