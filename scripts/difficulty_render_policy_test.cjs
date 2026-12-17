@@ -16,7 +16,11 @@ function verify(s){
  assert.deepEqual(q(2,1,60,300,0),{cap:2.25,stable:0});
  assert.deepEqual(q(2.5,1,60,300,0),{cap:2.5,stable:0});
  assert.deepEqual(q(2,1,60,600,2),{cap:2,stable:0});
- assert(s.includes('function prep(){settleMobileQuality();')&&s.includes('captureActiveDraw(now-drawStarted,phase)'));
- return {difficultyCases:cases,qualityCases:7};
+ const cap=new Function(get('liveResolutionCap')+';return liveResolutionCap')();
+ assert.equal(cap(true,2.5,'low'),1.5);assert.equal(cap(true,1.25,'low'),1.25);
+ assert.equal(cap(true,2.5,'auto'),2.5);assert.equal(cap(false,2.5,'low'),3);
+ assert.match(s,/function prep\(\)\{[^}]*settleMobileQuality\(\)/);
+ assert(s.includes('captureActiveDraw(now-drawStarted,phase)'));
+ return {difficultyCases:cases,qualityCases:11};
 }
 module.exports=verify;if(require.main===module)console.log(verify(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')));
