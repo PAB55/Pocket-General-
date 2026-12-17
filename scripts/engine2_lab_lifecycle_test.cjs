@@ -17,6 +17,7 @@ let h=harness();h.node('load').onclick();let w=h.workers[0];check(h.node('load')
 h.reply(w);check(w.dead);check(h.timers.size===0);check(!h.node('play').disabled);
 h.reply(w,false);check(!h.node('play').disabled);check(!h.node('status').textContent.includes('failed'));
 h.node('play').onclick();h.step(16);h.step(16);h.step(50);h.step(50);check(h.node('status').textContent.includes('frame p50/p95'));check(h.node('status').textContent.includes('CPU draw p95'));
+h.step(1000);check(Number(h.node('seek').value)<.24);check(h.frames.size===1);
 h.node('pause').onclick();check(h.frames.size===0);
 h.node('seek').value='999';h.node('seek').oninput();check(h.node('seek').value==='2');check(h.node('status').textContent.includes('no frame sample'));
 h.node('load').onclick();w=h.workers.at(-1);[...h.timers.values()][0]();check(w.dead);check(!h.node('load').disabled);check(h.node('play').disabled);check(h.node('status').textContent.includes('timed out'));h.reply(w);check(h.node('play').disabled);

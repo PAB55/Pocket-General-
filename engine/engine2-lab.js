@@ -1,7 +1,7 @@
 'use strict';
 (function(){
  const api=window.PGEngine2,scene=window.PGEngine2Scene,biomechanics=window.PGEngine2Motion,$=id=>document.getElementById(id),field=$('field'),gpu=$('gpu'),g=field.getContext('2d'),W=420,H=420;
- let worker=null,request=0,timeline=null,ball=null,pose=null,prior=null,next=null,motion=null,track=null,locomotion=null,batch=null,raf=0,playing=false,time=0,started=null,last=null,intervals=[];
+ let worker=null,request=0,timeline=null,ball=null,pose=null,prior=null,next=null,motion=null,track=null,locomotion=null,batch=null,raf=0,playing=false,time=0,last=null,intervals=[];
  let contactPose=null;
  let backend='canvas',buildTimer=null,drawTimes=[];
  const qbAPI=window.PGEngine2QB,driveAPI=window.PGEngine2QBDrive;
@@ -62,7 +62,7 @@
  function snapQB(){
   if(qbPhase!=='ready'||!timeline)return;
   if(snapRun){load({kind:'render-run-timeline'},0);return;}
-  qbPhase='live';qbChoice=null;time=0;resetSamples();playing=true;last=null;started=null;
+  qbPhase='live';qbChoice=null;time=0;resetSamples();playing=true;last=null;
   $('load').disabled=true;$('seek').disabled=true;$('play').disabled=true;$('pause').disabled=true;
   updateQB();raf=requestAnimationFrame(tick);
  }
@@ -73,7 +73,7 @@
  }
  function resumeQB(){
   if(qbPhase!=='choose')return;
-  qbChoice=null;qbPhase='live';playing=true;last=null;started=null;updateQB();raf=requestAnimationFrame(tick);
+  qbChoice=null;qbPhase='live';playing=true;last=null;updateQB();raf=requestAnimationFrame(tick);
  }
  function moveQB(direction){
   if(qbPhase!=='live'||qbEscape)return;
@@ -121,17 +121,19 @@
   if(timeline&&!meshesOn){scene.paintPlayers(g,timeline,pose,motion,W,H,cam,locomotion,contactPose);if($('contact-guides').checked)scene.paintRunEvidence?.(g,timeline,time,pose,W,H,cam);if(ball)scene.paintBall(g,ball,W,H,cam);}}
  function drawMeshes(cam){
   const action=!timeline.play&&(qbPhase==='ready'||qbActive())?{owner:0}:meshes.ballPose(timeline,time);
-  const data=meshes.buildFaces(timeline,pose,locomotion,contactPose,W,H,cam,scene.project,action);
   let accelerated=false;
   if(backend==='gpu'){
    try{
     modelBatch=modelBatch||window.PGHelmetGPU?.createHelmetBatch(modelLayer);
-    accelerated=!!(modelBatch?.begin(artLayer.width,artLayer.height,{width:W,height:H,near:1})&&modelBatch.submit(data.faces)&&modelBatch.flush());
+    if(modelBatch?.begin(artLayer.width,artLayer.height,{width:W,height:H,near:1})){
+     const data=meshes.buildFaces(timeline,pose,locomotion,contactPose,W,H,cam,scene.project,action);
+     accelerated=!!(modelBatch.submit(data.faces)&&modelBatch.flush());
+    }
    }catch{accelerated=false;}
   }
   const ctx=artLayer.getContext('2d');ctx.setTransform(artLayer.width/W,0,0,artLayer.height/H,0,0);ctx.clearRect(0,0,W,H);
   modelLayer.hidden=!accelerated;artLayer.hidden=false;
-  if(!accelerated)meshes.paintFaces(ctx,data.faces);
+  if(!accelerated)meshes.paintFaces(ctx,meshes.buildFaces(timeline,pose,locomotion,contactPose,W,H,cam,scene.project,action,true).faces);
   if($('contact-guides').checked)scene.paintRunEvidence?.(ctx,timeline,time,pose,W,H,cam);
   if(ball&&action.owner<0)scene.paintBall(ctx,ball,W,H,cam);
   drawQBLabels(ctx,cam);
@@ -150,7 +152,7 @@
  }
  function draw(forceHud=false){
   const drawStart=performance.now();
-  if(!qbActive())liveRaster=0;
+  if(!qbActive()&&(!playing||backend==='gpu'))liveRaster=0;
   else if(!liveRaster)liveRaster=Math.max(420,Math.min(840,Math.round((field.clientWidth||W)*Math.min(window.devicePixelRatio||1,1.65))));
   const cap=liveRaster||840;
   for(const layer of [field,gpu,modelLayer,artLayer])if(layer.width!==cap||layer.height!==cap){layer.width=layer.height=cap;canvasFieldKey='';}
@@ -178,21 +180,21 @@
    $('status').textContent=(timeline.play?(timeline.possessionAt(time)==='dead'?timeline.play.result+(timeline.play.reason===timeline.play.result?'':' · '+timeline.play.reason):timeline.possessionAt(time).toUpperCase())+' · ':'')+backend.toUpperCase()+' · '+activeModels+' · '+time.toFixed(2)+' / '+timeline.limit.toFixed(2)+' s'+(qbPhase==='result'&&time>=timeline.limit&&timeline.play?' · '+timeline.play.gain+' yd':'')+' · '+(frame?frame.fps.toFixed(0)+' estimated FPS · frame p50/p95 '+frame.p50.toFixed(1)+'/'+frame.p95.toFixed(1)+' ms · max '+frame.max.toFixed(1)+' ms · n='+frame.n:'no frame sample')+(draw?' · CPU draw p95 '+draw.p95.toFixed(1)+' ms':'');
   }
  }
- function stop(){playing=false;cancelAnimationFrame(raf);started=null;last=null;$('pause').disabled=true;}
+ function stop(){playing=false;cancelAnimationFrame(raf);last=null;$('pause').disabled=true;}
  function tick(now){
   if(!playing)return;
-  if(qbPhase==='live'){
-   if(last!==null&&now>last){intervals.push(now-last);if(intervals.length>120)intervals.shift();}
-   const next=qbAPI.advance(time,last,now,timeline.limit);last=next.stamp;time=next.time;
-   if(time>=timeline.limit){stop();load(qbAPI.expire(timeline.limit),time);return;}
-   draw();raf=requestAnimationFrame(tick);return;
-  }
-if(started===null)started=now-time*1000;if(last!==null&&now>last){intervals.push(now-last);if(intervals.length>120)intervals.shift();}last=now;time=Math.min(timeline.limit,(now-started)/1000);
+  if(last!==null&&now>last){intervals.push(now-last);if(intervals.length>120)intervals.shift();}
+  // Do not skip the throw, arrival or contact after a slow frame. Render from the
+  // recorded timeline without feeding real frame rate back into the physics.
+  const stamp=last===null?now:Math.max(last,now);
+  if(last!==null)time=Math.min(timeline.limit,time+Math.min(50,stamp-last)/1000);
+  last=stamp;
+  if(time>=timeline.limit&&qbPhase==='live'){stop();load(qbAPI.expire(timeline.limit),time);return;}
   if(time>=timeline.limit&&qbPhase==='flight'){
    qbPhase='result';finalizeDrive();$('load').disabled=$('seek').disabled=$('play').disabled=false;
   }
-  draw(time>=timeline.limit);
-  if(time>=timeline.limit)stop();else raf=requestAnimationFrame(tick);
+  if(time>=timeline.limit){stop();draw(true);}
+  else{draw();raf=requestAnimationFrame(tick);}
  }
  function play(){if(!timeline||qbActive()||qbPhase==='ready')return;stop();time=0;resetSamples();playing=true;$('pause').disabled=false;raf=requestAnimationFrame(tick);}
  function resetSamples(){intervals=[];drawTimes=[];lastHud=-Infinity;}
@@ -260,5 +262,5 @@ if(started===null)started=now-time*1000;if(last!==null&&now>last){intervals.push
  }
  $('player-style').onchange=()=>refreshView();
  function refreshView(){if(!qbActive())stop();resetSamples();draw(true);}
- $('contact-guides').onchange=()=>draw(true);$('load').onclick=()=>{if(!qbActive())load();};$('play').onclick=play;$('pause').onclick=()=>{if(!qbActive())stop();};$('renderer').onchange=()=>{selectRenderer();refreshView();};$('camera').onchange=refreshView;$('seek').oninput=()=>{if(!timeline||qbActive()||qbPhase==='ready')return;stop();time=Math.max(0,Math.min(timeline.limit,Number($('seek').value)||0));resetSamples();draw(true);};document.addEventListener('visibilitychange',()=>{if(document.hidden){if(qbPhase==='live'||qbPhase==='flight'){cancelAnimationFrame(raf);last=null;started=null;}else stop();}else if((qbPhase==='live'||qbPhase==='flight')&&playing){cancelAnimationFrame(raf);last=null;raf=requestAnimationFrame(tick);}});window.addEventListener('pagehide',()=>{stop();if(worker){request++;releaseWorker();$('load').disabled=false;if(playable($('clip').value))qbPhase='failed';updateQB();$('status').textContent='Build interrupted; retry Build snap';}});draw(true);
+ $('contact-guides').onchange=()=>draw(true);$('load').onclick=()=>{if(!qbActive())load();};$('play').onclick=play;$('pause').onclick=()=>{if(!qbActive()){stop();draw(true);}};$('renderer').onchange=()=>{selectRenderer();refreshView();};$('camera').onchange=refreshView;$('seek').oninput=()=>{if(!timeline||qbActive()||qbPhase==='ready')return;stop();time=Math.max(0,Math.min(timeline.limit,Number($('seek').value)||0));resetSamples();draw(true);};document.addEventListener('visibilitychange',()=>{if(document.hidden){if(qbPhase==='live'||qbPhase==='flight'){cancelAnimationFrame(raf);last=null;}else stop();}else if((qbPhase==='live'||qbPhase==='flight')&&playing){cancelAnimationFrame(raf);last=null;raf=requestAnimationFrame(tick);}});window.addEventListener('pagehide',()=>{stop();if(worker){request++;releaseWorker();$('load').disabled=false;if(playable($('clip').value))qbPhase='failed';updateQB();$('status').textContent='Build interrupted; retry Build snap';}});draw(true);
 })();

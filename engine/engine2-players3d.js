@@ -107,17 +107,23 @@
   }
   return {angle,plant,stride,braced,down,stagger,width,pelvis,torso,head,limbs,ballPoint};
  }
- function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null){
+ function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null,frontOnly=false){
   const faces=[],silhouettes=[];
   const pixel=(x,y,z)=>{
    const p=project(x,z,width,height,camera);
    return {x:p.x,y:p.y-y*(width/(160/3))*(.52+p.scale*.95)*1.25,depth:Math.max(1,camera.top-z+24-.5*y)};
   };
-  const add=(points,material)=>{
+  const add=(points,material,verts)=>{
    const a=points[0],b=points[1],c=points[2],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,area=Math.hypot(nx,ny,nz);
    if(area<.000001)return;
-   const verts=points.map(v=>pixel(...v));
+   if(frontOnly){
+    // Opaque model surfaces facing away from the camera cannot contribute to Canvas.
+    // The signed area is in screen space, after camera perspective.
+    let area2=0;
+    for(let i=0;i<verts.length;i++){const a=verts[i],b=verts[(i+1)%verts.length];area2+=a.x*b.y-b.x*a.y;}
+    if(area2<=1e-7)return;
+   }
    if(verts.every(p=>p.x<0)||verts.every(p=>p.x>width)||verts.every(p=>p.y<0)||verts.every(p=>p.y>height))return;
    const s=.72+.28*clamp((nx*-.35+ny*.82+nz*-.44)/area,0,1);
    const rgb=material.map(n=>Math.round(n*s));
@@ -129,8 +135,20 @@
    const ground=project(x,z,width,height,camera);
    if(ground.x< -24||ground.x>width+24||ground.y< -24||ground.y>height+24)continue;
    const a=rig(e,positions,locomotion,contact,i,action),sn=Math.sin(a.angle),cs=Math.cos(a.angle),p=meshPalettes[e.id==='QB'?'qb':e.team]||meshPalettes.offense;
-   const toWorld=([u,y,v])=>[x+(cs*u+sn*v)*1.44,y,z+(-sn*u+cs*v)*1.44];
-   const face=(pts,mat)=>add(pts.map(toWorld),mat);
+   const vertices=new Map();
+   const vertex=p=>{
+    let v=vertices.get(p);
+    if(!v){
+     const [u,y,w]=p,world=[x+(cs*u+sn*w)*1.44,y,z+(-sn*u+cs*w)*1.44];
+     v={world,screen:pixel(...world)};vertices.set(p,v);
+    }
+    return v;
+   };
+   const getScreen=v=>v.screen;
+   const face=(pts,mat)=>{
+    const data=pts.map(vertex);
+    add(data.map(v=>v.world),mat,data.map(getScreen));
+   };
    // Tapered rectangular equipment/limbs. Four fast faces plus end caps.
    function segment(from,to,w0,d0,w1,d1,mat){
     let d=to.map((v,k)=>v-from[k]),len=Math.hypot(...d);if(len<1e-5)return;d=d.map(v=>v/len);
