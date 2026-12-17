@@ -18,6 +18,9 @@ r=reason({...base,deadReason:'PASS OUT OF BOUNDS'});assert.match(r.message,/out 
 r=reason({...base,result:'INTERCEPTION',passContact:{kind:'pick',at:.77}});assert.equal(r.label,'View interception');assert.equal(r.at,1.96);
 r=reason({...base,result:'INTERCEPTION',passContact:{kind:'tip',at:.43},tipRecovery:{secured:true,time:.68}});
 assert.equal(r.label,'View tipped interception');assert.equal(r.at,1.87);assert.match(r.message,/another caught it/);
+r=reason({...base,result:'COMPLETE',passContact:{kind:'tip',at:.41},tipRecovery:{secured:true,offense:true,time:.66}});
+assert.equal(r.label,'View tipped catch');assert.equal(r.at,1.85);assert.match(r.message,/intended receiver caught/);
+
 
 assert.equal(reason({...base,result:'COMPLETE'}),null);assert.equal(reason({...base,i:-1,result:'SACK'}),null);
 assert(s.includes("t=evidence.at;draw();"));assert(s.includes("Decision grade '+e.score+'/200"));

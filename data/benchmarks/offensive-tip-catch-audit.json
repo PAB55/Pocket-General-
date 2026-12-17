@@ -1,0 +1,84 @@
+{
+  "scope": "Three matched synthetic cohorts; not NFL calibration.",
+  "totals": {
+    "throws": 12330,
+    "tips": 418,
+    "receiverAttempts": 81,
+    "receiverCatches": 16,
+    "displacedPicks": 0,
+    "extraForecastCatchMass": 17.9421885844943,
+    "retainedPossession": 12
+  },
+  "reports": [
+    {
+      "seed": 271939,
+      "throws": 4110,
+      "tips": 137,
+      "receiverAttempts": 19,
+      "receiverCatches": 0,
+      "displacedPicks": 0,
+      "untippedChanges": 0,
+      "extraForecastCatchMass": 5.315906901177436,
+      "retainedPossession": 0,
+      "fixtures": []
+    },
+    {
+      "seed": 391847,
+      "throws": 4110,
+      "tips": 149,
+      "receiverAttempts": 36,
+      "receiverCatches": 10,
+      "displacedPicks": 0,
+      "untippedChanges": 0,
+      "extraForecastCatchMass": 6.5673907911917535,
+      "retainedPossession": 6,
+      "fixtures": [
+        {
+          "index": 0,
+          "releaseTick": 140,
+          "receiver": 3,
+          "type": "touch",
+          "arrival": 3.6,
+          "afterCatch": true
+        },
+        {
+          "index": 2,
+          "releaseTick": 116,
+          "receiver": 3,
+          "type": "lob",
+          "arrival": 3.2333333333333334,
+          "afterCatch": true
+        }
+      ]
+    },
+    {
+      "seed": 705533,
+      "throws": 4110,
+      "tips": 132,
+      "receiverAttempts": 26,
+      "receiverCatches": 6,
+      "displacedPicks": 0,
+      "untippedChanges": 0,
+      "extraForecastCatchMass": 6.058890892125109,
+      "retainedPossession": 6,
+      "fixtures": [
+        {
+          "index": 4,
+          "releaseTick": 86,
+          "receiver": 3,
+          "type": "lob",
+          "arrival": 2.9333333333333336,
+          "afterCatch": true
+        },
+        {
+          "index": 6,
+          "releaseTick": 64,
+          "receiver": 3,
+          "type": "bullet",
+          "arrival": 2.1,
+          "afterCatch": true
+        }
+      ]
+    }
+  ]
+}

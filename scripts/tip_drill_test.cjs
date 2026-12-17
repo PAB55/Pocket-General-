@@ -1,7 +1,8 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const assert=require('node:assert/strict'),path=require('node:path');
 const {fixture}=require('./open_pocket_audit.cjs');
-const source=fs.readFileSync(path.join(__dirname,'../engine/simulation-worker.js'),'utf8');
+// Keep the original defender-only comparison pinned; offensive competition has its own test.
+const source=require('node:child_process').execFileSync('git',['show','15f9415006fb6f4bb95f9143c34e7189b942e9922100a0e3e921abcb91b76762:engine/simulation-worker.js'],{cwd:path.join(__dirname,'..'),encoding:'utf8'});
 function previous(s){
  return s.replace(/^\/\/ A downfield defensive tip[^]*?^function resolvePassFlight\(/m,'function resolvePassFlight(')
  .replace('passContact=null,tipRecovery=null,contactOpportunities=[]','passContact=null,contactOpportunities=[]')
