@@ -24,3 +24,25 @@ function test(createPerformanceMonitor,assert){
  p.reset();s=p.snapshot();assert.equal(s.backends['gpu-helmet'].frame,null);assert.equal(s.frameInterval,null);assert.equal(s.grade,null);assert.equal(s.backends['gpu-field'].draw,null);
 }
 test(createPerformanceMonitor,assert);console.log('Performance diagnostics: renderer isolation, pauses, phase changes, bounded buffers, grading, and reset PASS');
+
+const stall=createPerformanceMonitor(30);
+stall.frame(100,'live','gpu-engine2-preview',.54);
+stall.draw(3,'live','gpu-engine2-preview');
+stall.draw(5,'live','gpu-engine2-preview');
+stall.draw(7,'flight','gpu-engine2-preview');
+stall.draw(31,'live','canvas-all22');
+stall.frame(177,'live','gpu-engine2-preview',.58);
+assert.deepEqual(stall.snapshot().stalls,[{gap:77,phase:'live',backend:'gpu-engine2-preview',at:.54,drawMs:8,drawCount:2}]);
+stall.frame(240,'flight','gpu-engine2-preview',.58);
+stall.pause();
+stall.frame(300,'flight','gpu-engine2-preview',.58);
+stall.frame(350,'flight','gpu-engine2-preview',.62);
+assert.equal(stall.snapshot().stalls.length,1,'Ignore phase changes, paused gaps, and exactly 50 ms');
+for(let i=1;i<=15;i++)stall.frame(350+60*i,'flight','gpu-engine2-preview',.62+i/20);
+assert.equal(stall.snapshot().stalls.length,12);
+assert(stall.snapshot().stalls.every(x=>x.gap===60&&x.drawMs===null&&x.drawCount===0));
+stall.snapshot().stalls[0].gap=99;
+assert.equal(stall.snapshot().stalls[0].gap,60);
+stall.reset();
+assert.deepEqual(stall.snapshot().stalls,[]);
+console.log('Stall diagnostic: same-phase attribution, matching draw sums, bounded retention, and reset PASS');
