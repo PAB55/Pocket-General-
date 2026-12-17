@@ -1,0 +1,247 @@
+{
+  "split": "plant",
+  "releases": 128,
+  "unavailable": 0,
+  "throws": 1920,
+  "changedFlight": 0,
+  "newCrossovers": 0,
+  "baselineCrossovers": 0,
+  "deepChanges": 0,
+  "settleChanged": 0,
+  "settleLostRoutine": 0,
+  "settleNewPicks": 0,
+  "groups": {
+    "plant/all": {
+      "n": 1920,
+      "changedTravel": 0,
+      "ms": 0,
+      "complete": [
+        960,
+        962
+      ],
+      "pick": [
+        104,
+        107
+      ],
+      "forecast": [
+        0.4779,
+        0.4774
+      ],
+      "contact": [
+        153,
+        152
+      ],
+      "offTarget": [
+        143,
+        143
+      ],
+      "unreachable": [
+        10,
+        10
+      ],
+      "pairedAttempts": 1712,
+      "separation": -0.005,
+      "successFlip": 9,
+      "failureFlip": 7
+    },
+    "plant/lob/long": {
+      "n": 108,
+      "changedTravel": 0,
+      "ms": 0,
+      "complete": [
+        49,
+        50
+      ],
+      "pick": [
+        6,
+        6
+      ],
+      "forecast": [
+        0.466,
+        0.477
+      ],
+      "contact": [
+        7,
+        8
+      ],
+      "offTarget": [
+        18,
+        18
+      ],
+      "unreachable": [
+        5,
+        5
+      ],
+      "pairedAttempts": 92,
+      "separation": 0.101,
+      "successFlip": 1,
+      "failureFlip": 0
+    },
+    "plant/lob/intermediate": {
+      "n": 196,
+      "changedTravel": 0,
+      "ms": 0,
+      "complete": [
+        67,
+        68
+      ],
+      "pick": [
+        19,
+        21
+      ],
+      "forecast": [
+        0.3746,
+        0.3734
+      ],
+      "contact": [
+        30,
+        30
+      ],
+      "offTarget": [
+        28,
+        28
+      ],
+      "unreachable": [
+        0,
+        0
+      ],
+      "pairedAttempts": 154,
+      "separation": 0.002,
+      "successFlip": 2,
+      "failureFlip": 1
+    },
+    "plant/lob/short": {
+      "n": 301,
+      "changedTravel": 0,
+      "ms": 0,
+      "complete": [
+        146,
+        144
+      ],
+      "pick": [
+        15,
+        16
+      ],
+      "forecast": [
+        0.475,
+        0.4675
+      ],
+      "contact": [
+        19,
+        19
+      ],
+      "offTarget": [
+        15,
+        15
+      ],
+      "unreachable": [
+        1,
+        1
+      ],
+      "pairedAttempts": 275,
+      "separation": -0.066,
+      "successFlip": 0,
+      "failureFlip": 2
+    },
+    "plant/tight-lob": {
+      "n": 192,
+      "changedTravel": 0,
+      "ms": 0,
+      "complete": [
+        72,
+        72
+      ],
+      "pick": [
+        11,
+        12
+      ],
+      "forecast": [
+        0.3704,
+        0.369
+      ],
+      "contact": [
+        14,
+        14
+      ],
+      "offTarget": [
+        25,
+        25
+      ],
+      "unreachable": [
+        1,
+        1
+      ],
+      "pairedAttempts": 168,
+      "separation": -0.007,
+      "successFlip": 1,
+      "failureFlip": 1
+    },
+    "plant/clean-lob": {
+      "n": 167,
+      "changedTravel": 0,
+      "ms": 0,
+      "complete": [
+        102,
+        102
+      ],
+      "pick": [
+        7,
+        7
+      ],
+      "forecast": [
+        0.5758,
+        0.5728
+      ],
+      "contact": [
+        10,
+        10
+      ],
+      "offTarget": [
+        15,
+        15
+      ],
+      "unreachable": [
+        0,
+        0
+      ],
+      "pairedAttempts": 150,
+      "separation": -0.043,
+      "successFlip": 0,
+      "failureFlip": 0
+    },
+    "plant/lob/deep": {
+      "n": 35,
+      "changedTravel": 0,
+      "ms": 0,
+      "complete": [
+        23,
+        23
+      ],
+      "pick": [
+        0,
+        0
+      ],
+      "forecast": [
+        0.5254,
+        0.5273
+      ],
+      "contact": [
+        0,
+        0
+      ],
+      "offTarget": [
+        7,
+        7
+      ],
+      "unreachable": [
+        4,
+        4
+      ],
+      "pairedAttempts": 31,
+      "separation": 0.055,
+      "successFlip": 0,
+      "failureFlip": 0
+    }
+  },
+  "examples": {}
+}

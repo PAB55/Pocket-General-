@@ -8,7 +8,7 @@ function replaceOnce(source,before,after){
  const i=source.indexOf(before);assert(i>=0 && source.indexOf(before,i+before.length)===-1,`Nonunique hook: ${before}`);
  return source.slice(0,i)+after+source.slice(i+before.length);
 }
-function shadow(flight,delay,settle=false){
+function shadow(flight,delay,settle=false,plant=false){
  let source=replaceOnce(workerSource,'targetDepth:forecast.target.z,travel:forecast.travel','targetDepth:forecast.target.z,flightRange:dist(forecast.from,forecast.target),travel:forecast.travel');
  if(flight){
   source=replaceOnce(source,'function leadThrow(from,type,at,routeAt,arm,maxZ,weather=',`function leadThrow(from,type,at,routeAt,arm,maxZ,weather){
@@ -38,15 +38,20 @@ function shadow(flight,delay,settle=false){
   source=replaceOnce(source,'    if(cleanWindow)chance=routineCatchChance', '    if(!deferAttempt){if(cleanWindow)chance=routineCatchChance');
   source=replaceOnce(source,"height:z};\n    }\n   }\n  }\n  if(z<=0", "height:z};}\n    }\n   }\n  }\n  if(z<=0");
  }
+ if(plant)source=replaceOnce(source,'   acc=18*defenderTurnFactor(p,target);',`   acc=18*defenderTurnFactor(p,target);
+   const running=Math.hypot(p.vx,p.vz),gap=dist(p,target);
+   if(running>=5&&gap>=1&&p.vx*(target.x-p.x)+p.vz*(target.z-p.z)<=-.5*running*gap){
+    target=P(p.x,p.z);through=0;acc=18;
+   }`);
  const mod=new Module(workerPath,module);mod.filename=workerPath;mod.paths=module.paths;mod._compile(source,workerPath);return mod.exports;
 }
 const seen=['Cover 1','Cover 2','Cover 3','Cover 4'];
 function inputs(split){
  if(split==='development')return [278181,315615].flatMap(seed=>Array.from({length:24},(_,i)=>fixture(i,seed)));
- const lab=makeLab(), prefix=split==='settle'?'short-flight-fresh-settle:20261217:':'short-flight-holdout:20261217:';return Array.from({length:64},(_,i)=>lab.input(lab.scenario(prefix+i,true),seen[i%seen.length]));
+ const lab=makeLab(), prefix=split==='settle'?'short-flight-fresh-settle:20261217:':split==='plant'?'defender-plant-fresh:20261217:':'short-flight-holdout:20261217:';return Array.from({length:64},(_,i)=>lab.input(lab.scenario(prefix+i,true),seen[i%seen.length]));
 }
 function audit(split){
- const variants=split==='settle'?{baseline:shadow(false,false),settle:shadow(false,false,true)}:{baseline:shadow(false,false),flight:shadow(true,false),delay:shadow(false,true),both:shadow(true,true)},groups={},examples={};let releases=0,unavailable=0,throws=0,changedFlight=0,newCrossovers=0,baselineCrossovers=0,deepChanges=0,maxDefGain=0,settleChanged=0,settleLostRoutine=0,settleNewPicks=0;
+ const variants=split==='settle'?{baseline:shadow(false,false),settle:shadow(false,false,true)}:split==='plant'?{baseline:shadow(false,false),plant:shadow(false,false,false,true)}:{baseline:shadow(false,false),flight:shadow(true,false),delay:shadow(false,true),both:shadow(true,true)},groups={},examples={};let releases=0,unavailable=0,throws=0,changedFlight=0,newCrossovers=0,baselineCrossovers=0,deepChanges=0,maxDefGain=0,settleChanged=0,settleLostRoutine=0,settleNewPicks=0;
  const bin=(name,a,b)=>{
   const g=groups[name]??={n:0,changedTravel:0,ms:0,complete:[0,0],pick:[0,0],forecast:[0,0],contact:[0,0],offTarget:[0,0],unreachable:[0,0],pairedAttempts:0,separation:0,successFlip:0,failureFlip:0};
   g.n++;let d=b.diagnostics,x=a.diagnostics;g.ms+=1000*(d.travel-x.travel);g.changedTravel+=Number(d.travel!==x.travel);
@@ -69,7 +74,7 @@ function audit(split){
     newCrossovers+=Number(d.travel>touch&&f.diagnostics.travel<=touch);
    }
    for(const k of Object.keys(rows).filter(k=>k!=='baseline')){
-    const n=rows[k].candidates[j];assert.deepEqual([n.type,n.receiver,n.diagnostics.releaseGap,n.diagnostics.releaseSeparation],[c.type,c.receiver,d.releaseGap,d.releaseSeparation]);if(k==='delay'||k==='settle')assert.equal(n.diagnostics.travel,d.travel);
+    const n=rows[k].candidates[j];assert.deepEqual([n.type,n.receiver,n.diagnostics.releaseGap,n.diagnostics.releaseSeparation],[c.type,c.receiver,d.releaseGap,d.releaseSeparation]);if(k==='delay'||k==='settle'||k==='plant')assert.equal(n.diagnostics.travel,d.travel);
     if(k==='settle'&&JSON.stringify(c)!==JSON.stringify(n)){settleChanged++;assert(clean && depth>=0 && depth<=18);settleLostRoutine+=Number(c.result==='COMPLETE'&&n.result!=='COMPLETE'&&(d.actualAttempt?.separation??0)>=3);settleNewPicks+=Number(c.result!=='INTERCEPTION'&&n.result==='INTERCEPTION');}
     const depthBin=depth<0?'behind':depth<10?'short':depth<20?'intermediate':depth<30?'long':'deep';
     bin(k+'/all',c,n);if(c.type==='lob')bin(k+'/lob/'+depthBin,c,n);
