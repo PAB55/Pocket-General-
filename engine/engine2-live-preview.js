@@ -57,6 +57,18 @@
   }
   return {timeline:{entities},xy,motion,contact:{kind,partner,weight:weights},action:{owner,showBall:false,exchangeWith:rb,exchange,catching:owner>0?clamp(records[owner].pose?.catchBlend):0,throwing:clamp(qPose?.throwBlend)}};
  }
- const api={frame,presentationMotion};
+ // Blend only observed camera targets with tapered weights. The camera
+ // eases into and out of a follow without reacting to a single hard edge.
+ const followWeights=Array.from({length:12},(_,i)=>{const a=i/12,b=(i+1)/12;return b*b*(3-2*b)-a*a*(3-2*a);});
+ function broadcastWindow(at,home,windowAt){
+  const now=Math.max(0,at);
+  let traveled=0;
+  for(let i=0;i<followWeights.length;i++){
+   const age=.30*(i+.5)/followWeights.length;
+   traveled+=(windowAt(Math.max(0,now-age))-home)*followWeights[i];
+  }
+  return home+traveled;
+ }
+ const api={frame,presentationMotion,broadcastWindow};
  if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2LivePreview=api;
 })(typeof window!=='undefined'?window:globalThis);
