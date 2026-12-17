@@ -41,3 +41,33 @@ batch tests and 240 perspective/pose geometry cases.
 Keep the measured first-snap delay separate from in-play frame pacing.
 A physical Safari comparison is still required before calling mobile
 smoothness fully qualified or changing the default 3D renderer.
+
+## Small-screen follow-up
+
+The V6.95 candidate reduces work inside Helmet Cam's existing player mesh. Each clipped
+face is projected, measured for depth, and checked against the four viewport
+edges in one pass. Limb prisms use the same scalar arithmetic and vertex
+order without allocating vector arrays for each corner. Camera, field,
+uniforms, draw order, GPU option, play outcomes and rules are unchanged.
+
+An alternating Node check against V6.94 matched all 61,482 face records
+exactly across 1,320 poses at two viewport geometries. Median CPU time for the
+whole batch was 92.57→49.46 ms in this run. That isolates mesh work, not
+display frame rate on a phone. A same-page check on a live 320×658 snap also
+matched all 60,989 face records across 908 visible player poses. The Helmet
+GPU protocol test, 240 perspective
+mesh cases, small-screen gesture tests, and clock suite also pass.
+
+Keep this on a separate branch. In four paired 320×658 touch-Chromium
+snaps with 2× CPU throttling, live mesh work averaged 3.23→2.13 ms per
+frame, but live-read frame interval stayed at 33.3 ms p95. The flight
+tail worsened from 16.8 to 33.3 ms p95; renderer load varied during the
+run. A same-canvas repeated-draw snapshot was not pixel-identical at
+all sampled instants, so do not claim screenshot parity from the mesh
+result. Trace the long frame intervals separately from geometry cost
+and verify on physical iPhone Safari before promotion.
+
+```sh
+git show 618fc90fc5485a68dafe6513a71f419a5890048a946eb909723e378aceeabae7:index.html > /tmp/pg-v694.html
+node scripts/helmet_mesh_pacing_audit.cjs /tmp/pg-v694.html
+```

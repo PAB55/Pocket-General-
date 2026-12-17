@@ -5,8 +5,8 @@ const baseline=process.argv[2]?fs.readFileSync(process.argv[2],'utf8'):execFileS
 function mesh(src){const a=src.indexOf('function helmetMesh('),b=src.indexOf('function paintHelmetFaces(',a);assert.ok(a>=0&&b>a);return new Function(src.slice(a,b)+';return helmetMesh')();}
 const old=mesh(baseline),next=mesh(source),fixtures=[];
 const uniform={jersey:'#edeeff',helmet:'#00531a',edge:'#132041',trim:'#e7c896',highlight:'rgba(12,48,95,.6)',pants:'#f0c9d4'};
-for(let cameraIdx=0;cameraIdx<30;cameraIdx++){
- const pan=(cameraIdx%5-2)*.20,camera={x:(cameraIdx%3-1)*1.4,z:-7,eye:2.15,near:.52,width:390,height:244,f:230,horizon:85+cameraIdx%9,sin:Math.sin(pan),cos:Math.cos(pan)};
+for(const width of [320,390])for(let cameraIdx=0;cameraIdx<30;cameraIdx++){
+ const pan=(cameraIdx%5-2)*.20,camera={x:(cameraIdx%3-1)*1.4,z:-7,eye:2.15,near:.52,width,height:width===320?204:244,f:width===320?189:230,horizon:(width===320?71:85)+cameraIdx%9,sin:Math.sin(pan),cos:Math.cos(pan)};
  for(let i=0;i<22;i++){
   const p={x:(i%7-3)*1.72,z:i<4?-6.95+i*.24:Math.floor(i/4)*3.7+cameraIdx*.052};
   const pose={pace:i%6,run:i%6/5,plant:i%4/4,cycle:cameraIdx+i*.2,heading:{x:.2-i*.03,z:i%3?1:-1},engaged:i%4===1,carry:i%8===3,catchBlend:i%6===4?.6:0,tackle:i%8===7?.72:0,contact:i%4===1?{x:p.x+1.24,z:p.z+.91}:null};
