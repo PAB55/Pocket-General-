@@ -2332,7 +2332,7 @@ const franchiseTabs=[['overview','Overview','Franchise overview'],['recaps','Rec
 const franchiseTabSelection={};
 function franchiseHubHTML(c,kind,existing,careerTotals){
  const st=leagueStandings(c),own=st.divisions[leagueDivision(c.team)],rank=own.teams.findIndex(a=>a.team===c.team)+1,next=leagueFixture(c);
- const stage=c.complete?'Season complete':c.pending?'Week '+c.week+' complete':c.postseason?.match?'Playoffs · vs '+c.postseason.match.opponent:'Week '+c.week+(next?' '+(next[1]===c.team?'vs ':'@ ')+opponent(c):' · BYE');
+ const stage=c.complete?'Season over':c.pending?'Week '+c.week+' final':c.postseason?.match?'Playoffs · vs '+c.postseason.match.opponent:'Week '+c.week+(next?' '+(next[1]===c.team?'vs ':'@ ')+opponent(c):' · BYE');
  const selected=franchiseTabSelection[kind]||'overview',qb=rosterStarters(c,'QB')[0];
  const initial='<div class="dashsection">CHOOSE YOUR FRANCHISE</div><p>Select any NFL club before starting. The source season supplies player identities when loaded; the league itself is simulated.</p><select id="franchiseteam" aria-label="Choose franchise team">'+clubs.map(t=>'<option value="'+t+'" '+(t===c.team?'selected':'')+'>'+t+'</option>').join('')+'</select>';
  const careerHistory=(c.prior?.length?'<div class="dashsection">CAREER SEASON HISTORY</div>'+c.prior.map(y=>'<div class="scoreline"><span>Year '+y.year+'</span><b>'+safeHistory(y.record)+' · '+y.stats.passYds+' PASS YDS</b></div>').join(''):'');
@@ -2346,7 +2346,7 @@ function franchiseHubHTML(c,kind,existing,careerTotals){
   roster:existing?qbDevelopmentHTML(c)+injuryReportHTML(c)+rosterHTML(c):'<p>Start your franchise to manage its roster and develop your quarterback.</p>',
   frontoffice:(c.complete?draftHTML(c):'')+(existing?franchiseEconomyHTML(c)+tradeDeskHTML(c)+(c.cpuLeague?cpuLeagueHTML(c):''):'<p>Start your franchise to unlock contracts, trades and the draft.</p>')+selfPlayLabHTML()
  };
- return '<div class="franchise-banner"><small>'+safeHistory(kind.toUpperCase())+' HQ · YEAR '+c.year+'</small><h3>'+safeHistory(c.team)+' Franchise</h3>'+franchiseTileHTML([['Record',winRecord(c)],['Division',own.name+(st.through>0?' · #'+rank:' · Unranked')],['Next up',stage]])+'</div>'+
+ return '<div class="franchise-banner"><small>'+safeHistory(kind.toUpperCase())+' HQ · YEAR '+c.year+'</small><h3>'+safeHistory(c.team)+' Franchise</h3>'+franchiseTileHTML([['Record',winRecord(c)],['Division',own.name+(st.through>0?' · #'+rank:' · Unranked')],[c.pending||c.complete?'Status':'Next up',stage]])+'</div>'+
  '<div class="franchise-tabs" role="tablist" aria-label="Franchise dashboard">'+franchiseTabs.map(([key,label])=>'<button type="button" role="tab" id="ft-'+key+'" data-franchise-tab="'+key+'" aria-controls="fp-'+key+'" aria-selected="'+(key===selected)+'" tabindex="'+(key===selected?0:-1)+'">'+label+'</button>').join('')+'</div>'+
  franchiseTabs.map(([key,label,title])=>'<section class="franchise-panel" role="tabpanel" id="fp-'+key+'" aria-labelledby="ft-'+key+'" tabindex="0" '+(key===selected?'':'hidden')+'><header><small>FRANCHISE HQ</small><h3>'+title+'</h3></header>'+panels[key]+'</section>').join('');
 }
