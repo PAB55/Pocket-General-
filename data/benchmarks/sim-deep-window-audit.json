@@ -1,0 +1,493 @@
+{
+  "design": {
+    "baseScenariosPerSplit": 192,
+    "schemes": [
+      "Cover 1",
+      "Cover 2",
+      "Cover 3",
+      "Cover 4",
+      "Cover 0 blitz",
+      "Cover 2 Man"
+    ],
+    "times": [
+      0.95,
+      1.55,
+      2.15,
+      2.75
+    ],
+    "policies": [
+      "quick",
+      "balanced",
+      "vertical",
+      "patient"
+    ],
+    "minimumPickRiskGap": 0.08,
+    "maximumSaferPickRisk": 0.04,
+    "seedSets": [
+      "window-a-7d18",
+      "window-b-b36f"
+    ],
+    "selection": "Same scenario/release/depth band: highest catch chance among low-risk throws vs highest pick risk, with equal or lower catch chance. No outcomes used in selection.",
+    "geometry": "Use no-miss forecasted catch-attempt separation, not separation only on sampled completed throws. Near rusher gap at release at least 2.5 yd is a simulator screen only.",
+    "actualPressure": "Nearest modeled rusher at release. Not equivalent to charted NFL QB hit.",
+    "auditWorkerSHA256": "b3fa2966f17f04d0688d5cd2352729c1c5e373d46748f7b2dd46bc07c253252a"
+  },
+  "splits": {
+    "window-a-7d18": {
+      "liveWindows": 669,
+      "closedWindows": 99,
+      "all": {
+        "20–29": {
+          "attempts": 1378,
+          "completions": 611,
+          "incompletions": 672,
+          "interceptions": 95,
+          "forecastPicks": 86.48499993954819,
+          "forecastCatches": 548.6943335932774,
+          "offTarget": 177,
+          "offTargetPicks": 13
+        },
+        "30+": {
+          "attempts": 654,
+          "completions": 396,
+          "incompletions": 245,
+          "interceptions": 13,
+          "forecastPicks": 21.403441746694433,
+          "forecastCatches": 331.49914612643687,
+          "offTarget": 133,
+          "offTargetPicks": 4
+        }
+      },
+      "zeroForecast": {
+        "20–29": {
+          "attempts": 824,
+          "completions": 433,
+          "incompletions": 388,
+          "interceptions": 3,
+          "forecastPicks": 0,
+          "forecastCatches": 389.08226427243034,
+          "offTarget": 94,
+          "offTargetPicks": 3
+        },
+        "30+": {
+          "attempts": 528,
+          "completions": 355,
+          "incompletions": 172,
+          "interceptions": 1,
+          "forecastPicks": 0,
+          "forecastCatches": 301.22409803724844,
+          "offTarget": 112,
+          "offTargetPicks": 1
+        }
+      },
+      "displayRoundsToZero": {
+        "20–29": {
+          "attempts": 870,
+          "completions": 459,
+          "incompletions": 408,
+          "interceptions": 3,
+          "forecastPicks": 0.008223220393088015,
+          "forecastCatches": 411.42439249003826,
+          "offTarget": 103,
+          "offTargetPicks": 3
+        },
+        "30+": {
+          "attempts": 529,
+          "completions": 356,
+          "incompletions": 172,
+          "interceptions": 1,
+          "forecastPicks": 0.00010685714285714283,
+          "forecastCatches": 301.8800115604584,
+          "offTarget": 112,
+          "offTargetPicks": 1
+        }
+      },
+      "openAtReleaseClosesAtCatch": {
+        "20–29": {
+          "attempts": 70,
+          "completions": 24,
+          "incompletions": 40,
+          "interceptions": 6,
+          "forecastPicks": 5.457415142454338,
+          "forecastCatches": 14.988819242749928,
+          "offTarget": 6,
+          "offTargetPicks": 1
+        },
+        "30+": {
+          "attempts": 4,
+          "completions": 2,
+          "incompletions": 1,
+          "interceptions": 1,
+          "forecastPicks": 0.443853705843941,
+          "forecastCatches": 0.9165405702267747,
+          "offTarget": 1,
+          "offTargetPicks": 1
+        }
+      },
+      "openAtReleaseStaysOpen": {
+        "20–29": {
+          "attempts": 135,
+          "completions": 98,
+          "incompletions": 30,
+          "interceptions": 7,
+          "forecastPicks": 1.4971098469205009,
+          "forecastCatches": 90.79463465412356,
+          "offTarget": 14,
+          "offTargetPicks": 0
+        },
+        "30+": {
+          "attempts": 86,
+          "completions": 65,
+          "incompletions": 21,
+          "interceptions": 0,
+          "forecastPicks": 0,
+          "forecastCatches": 56.667539402934985,
+          "offTarget": 16,
+          "offTargetPicks": 0
+        }
+      },
+      "catchGeometryTight": {
+        "20–29": {
+          "attempts": 362,
+          "completions": 93,
+          "incompletions": 236,
+          "interceptions": 33,
+          "forecastPicks": 26.54303982053273,
+          "forecastCatches": 77.06838022379117,
+          "offTarget": 56,
+          "offTargetPicks": 4
+        },
+        "30+": {
+          "attempts": 56,
+          "completions": 15,
+          "incompletions": 37,
+          "interceptions": 4,
+          "forecastPicks": 6.328114319229541,
+          "forecastCatches": 10.858890722835682,
+          "offTarget": 6,
+          "offTargetPicks": 1
+        }
+      },
+      "catchGeometryOpen": {
+        "20–29": {
+          "attempts": 250,
+          "completions": 182,
+          "incompletions": 59,
+          "interceptions": 9,
+          "forecastPicks": 2.70363907905214,
+          "forecastCatches": 167.69615016686072,
+          "offTarget": 27,
+          "offTargetPicks": 0
+        },
+        "30+": {
+          "attempts": 276,
+          "completions": 213,
+          "incompletions": 63,
+          "interceptions": 0,
+          "forecastPicks": 0.00010685714285714283,
+          "forecastCatches": 181.10235719408516,
+          "offTarget": 52,
+          "offTargetPicks": 0
+        }
+      },
+      "cpuSelected": {
+        "20–29": {
+          "attempts": 121,
+          "completions": 53,
+          "incompletions": 60,
+          "interceptions": 8
+        },
+        "30+": {
+          "attempts": 57,
+          "completions": 39,
+          "incompletions": 17,
+          "interceptions": 1
+        }
+      },
+      "matched": {
+        "20–29": {
+          "safer": {
+            "attempts": 170,
+            "completions": 106,
+            "incompletions": 64,
+            "interceptions": 0,
+            "forecastPicks": 0.0016045123354761406,
+            "forecastCatches": 90.94872686219243,
+            "offTarget": 18,
+            "offTargetPicks": 0
+          },
+          "risky": {
+            "attempts": 170,
+            "completions": 49,
+            "incompletions": 83,
+            "interceptions": 38,
+            "forecastPicks": 33.27001639162268,
+            "forecastCatches": 45.25962428848814,
+            "offTarget": 21,
+            "offTargetPicks": 2
+          },
+          "cases": 170,
+          "saferOnlyCatch": 72,
+          "riskyOnlyCatch": 15,
+          "saferOnlyPick": 0,
+          "riskyOnlyPick": 38
+        },
+        "30+": {
+          "safer": {
+            "attempts": 48,
+            "completions": 30,
+            "incompletions": 18,
+            "interceptions": 0,
+            "forecastPicks": 0,
+            "forecastCatches": 26.389660705403248,
+            "offTarget": 10,
+            "offTargetPicks": 0
+          },
+          "risky": {
+            "attempts": 48,
+            "completions": 16,
+            "incompletions": 29,
+            "interceptions": 3,
+            "forecastPicks": 8.890873030209926,
+            "forecastCatches": 11.593721948330025,
+            "offTarget": 9,
+            "offTargetPicks": 1
+          },
+          "cases": 48,
+          "saferOnlyCatch": 22,
+          "riskyOnlyCatch": 8,
+          "saferOnlyPick": 0,
+          "riskyOnlyPick": 3
+        }
+      }
+    },
+    "window-b-b36f": {
+      "liveWindows": 676,
+      "closedWindows": 92,
+      "all": {
+        "20–29": {
+          "attempts": 1396,
+          "completions": 636,
+          "incompletions": 685,
+          "interceptions": 75,
+          "forecastPicks": 72.95343120772839,
+          "forecastCatches": 584.3085004982088,
+          "offTarget": 184,
+          "offTargetPicks": 12
+        },
+        "30+": {
+          "attempts": 809,
+          "completions": 509,
+          "incompletions": 275,
+          "interceptions": 25,
+          "forecastPicks": 25.10557317933125,
+          "forecastCatches": 423.3383511212789,
+          "offTarget": 150,
+          "offTargetPicks": 4
+        }
+      },
+      "zeroForecast": {
+        "20–29": {
+          "attempts": 875,
+          "completions": 459,
+          "incompletions": 408,
+          "interceptions": 8,
+          "forecastPicks": 0,
+          "forecastCatches": 418.0579183494324,
+          "offTarget": 114,
+          "offTargetPicks": 8
+        },
+        "30+": {
+          "attempts": 651,
+          "completions": 455,
+          "incompletions": 195,
+          "interceptions": 1,
+          "forecastPicks": 0,
+          "forecastCatches": 380.508982042107,
+          "offTarget": 120,
+          "offTargetPicks": 1
+        }
+      },
+      "displayRoundsToZero": {
+        "20–29": {
+          "attempts": 935,
+          "completions": 490,
+          "incompletions": 437,
+          "interceptions": 8,
+          "forecastPicks": 0.011636043462059422,
+          "forecastCatches": 447.97997774838143,
+          "offTarget": 125,
+          "offTargetPicks": 8
+        },
+        "30+": {
+          "attempts": 654,
+          "completions": 458,
+          "incompletions": 195,
+          "interceptions": 1,
+          "forecastPicks": 0.00036614146166290723,
+          "forecastCatches": 382.2464323222664,
+          "offTarget": 120,
+          "offTargetPicks": 1
+        }
+      },
+      "openAtReleaseClosesAtCatch": {
+        "20–29": {
+          "attempts": 66,
+          "completions": 18,
+          "incompletions": 44,
+          "interceptions": 4,
+          "forecastPicks": 4.6749681664167095,
+          "forecastCatches": 14.404359790513519,
+          "offTarget": 4,
+          "offTargetPicks": 1
+        },
+        "30+": {
+          "attempts": 10,
+          "completions": 3,
+          "incompletions": 6,
+          "interceptions": 1,
+          "forecastPicks": 0.8642746582187183,
+          "forecastCatches": 2.229074239282874,
+          "offTarget": 0,
+          "offTargetPicks": 0
+        }
+      },
+      "openAtReleaseStaysOpen": {
+        "20–29": {
+          "attempts": 130,
+          "completions": 96,
+          "incompletions": 30,
+          "interceptions": 4,
+          "forecastPicks": 1.7401396302920078,
+          "forecastCatches": 86.80211765990722,
+          "offTarget": 15,
+          "offTargetPicks": 0
+        },
+        "30+": {
+          "attempts": 163,
+          "completions": 130,
+          "incompletions": 33,
+          "interceptions": 0,
+          "forecastPicks": 0.0001173333333333333,
+          "forecastCatches": 107.77850990499155,
+          "offTarget": 28,
+          "offTargetPicks": 0
+        }
+      },
+      "catchGeometryTight": {
+        "20–29": {
+          "attempts": 328,
+          "completions": 86,
+          "incompletions": 219,
+          "interceptions": 23,
+          "forecastPicks": 22.394586523755898,
+          "forecastCatches": 71.49961675917544,
+          "offTarget": 40,
+          "offTargetPicks": 4
+        },
+        "30+": {
+          "attempts": 72,
+          "completions": 16,
+          "incompletions": 48,
+          "interceptions": 8,
+          "forecastPicks": 7.938488498246715,
+          "forecastCatches": 14.403691195321116,
+          "offTarget": 10,
+          "offTargetPicks": 0
+        }
+      },
+      "catchGeometryOpen": {
+        "20–29": {
+          "attempts": 285,
+          "completions": 209,
+          "incompletions": 70,
+          "interceptions": 6,
+          "forecastPicks": 4.930469859683581,
+          "forecastCatches": 189.0110308245285,
+          "offTarget": 37,
+          "offTargetPicks": 0
+        },
+        "30+": {
+          "attempts": 403,
+          "completions": 318,
+          "incompletions": 85,
+          "interceptions": 0,
+          "forecastPicks": 0.4070890799623751,
+          "forecastCatches": 264.3031349037854,
+          "offTarget": 73,
+          "offTargetPicks": 0
+        }
+      },
+      "cpuSelected": {
+        "20–29": {
+          "attempts": 122,
+          "completions": 62,
+          "incompletions": 57,
+          "interceptions": 3
+        },
+        "30+": {
+          "attempts": 84,
+          "completions": 53,
+          "incompletions": 27,
+          "interceptions": 4
+        }
+      },
+      "matched": {
+        "20–29": {
+          "safer": {
+            "attempts": 177,
+            "completions": 103,
+            "incompletions": 74,
+            "interceptions": 0,
+            "forecastPicks": 0.024986323621229347,
+            "forecastCatches": 99.71021731907535,
+            "offTarget": 23,
+            "offTargetPicks": 0
+          },
+          "risky": {
+            "attempts": 177,
+            "completions": 63,
+            "incompletions": 85,
+            "interceptions": 29,
+            "forecastPicks": 31.642681118975258,
+            "forecastCatches": 51.786281615017856,
+            "offTarget": 16,
+            "offTargetPicks": 2
+          },
+          "cases": 177,
+          "saferOnlyCatch": 62,
+          "riskyOnlyCatch": 22,
+          "saferOnlyPick": 0,
+          "riskyOnlyPick": 29
+        },
+        "30+": {
+          "safer": {
+            "attempts": 67,
+            "completions": 48,
+            "incompletions": 19,
+            "interceptions": 0,
+            "forecastPicks": 0.00010685714285714283,
+            "forecastCatches": 39.21160468505337,
+            "offTarget": 5,
+            "offTargetPicks": 0
+          },
+          "risky": {
+            "attempts": 67,
+            "completions": 22,
+            "incompletions": 34,
+            "interceptions": 11,
+            "forecastPicks": 11.826075527275686,
+            "forecastCatches": 18.339752699512523,
+            "offTarget": 18,
+            "offTargetPicks": 2
+          },
+          "cases": 67,
+          "saferOnlyCatch": 29,
+          "riskyOnlyCatch": 3,
+          "saferOnlyPick": 0,
+          "riskyOnlyPick": 11
+        }
+      }
+    }
+  }
+}

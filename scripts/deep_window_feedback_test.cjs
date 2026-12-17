@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const get=n=>html.match(new RegExp('^function '+n+'\\([\\s\\S]*?^}', 'm'))[0];
+const {pickProjectionLabel,projectedDeepWindowNote}=new Function(get('pickProjectionLabel')+'\n'+get('projectedDeepWindowNote')+'\nreturn {pickProjectionLabel,projectedDeepWindowNote};')();
+for(const [v,want] of [[0,'none projected'],[.0009,'under 1%'],[.009,'under 1%'],[.01,'1%'],[.167,'17%'],[1,'100%'],[NaN,'—'],[null,'—'],[-1,'—'],[1.01,'—']])assert.equal(pickProjectionLabel(v),want);
+const pass={refined:true,forecastCatchYards:24,target:{z:26},releaseSeparation:4.2,sep:1.1};
+assert.match(projectedDeepWindowNote(pass),/4\.2 yd.*projected catch window closed \(1\.1 yd\)/);
+for(const change of [{refined:false},{forecastCatchYards:null},{target:{z:19.9}},{releaseSeparation:2.99},{sep:1.401},{releaseSeparation:NaN},{sep:Infinity}])assert.equal(projectedDeepWindowNote({...pass,...change}),'');
+assert(projectedDeepWindowNote({...pass,releaseSeparation:undefined,releaseSep:3,sep:1.4}));
+assert(projectedDeepWindowNote({...pass,intendedTarget:{z:25},target:{z:18}}));
+assert(!html.match(/Math\.round\(\w+\.risk\*100\)/));
+assert.match(html,/Pick estimates follow the projected throw, not a miss into a different lane/);
+assert.match(html,/No interception on the projected path; a miss can change that/);
+console.log('Deep-window feedback separates on-path estimates from actual outcomes.');

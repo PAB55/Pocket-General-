@@ -1,0 +1,301 @@
+{
+  "design": "Join by game/play IDs. Regular season with known air yards, excluding throwaways, spikes, screens, RPOs, trick plays and two-point attempts. 2026, if included, ends at week 14.",
+  "limits": "No recorded QB hit is not absence of pressure. FTN contest is an observed chart tag, not a test of pre-release QB decisions or simulator separation thresholds.",
+  "files": {
+    "ftn_charting_2024.csv": "6faae8118cc13ce62589210d553733128ed35e558671009b4a7a8fc5c674c2cb",
+    "play_by_play_2024.csv.gz": "323fe04d88243977fafb83749d797cf5aa742cd4056e24b1de9d3215db286b13",
+    "ftn_charting_2025.csv": "62a66416043ff08d43303bf5f3af5390e3fe0f29461a1fc6e295a15cac6ea994",
+    "play_by_play_2025.csv.gz": "c5d8ea60b5b9163a6db133a0a7a868fb4a325cda03a22e9e1cf620a6868ac280",
+    "ftn_charting_2026.csv": "efc8bbceb8b1cbbc4da943e8452454faf1355cac122fa9ea6aadec38faef3866",
+    "play_by_play_2026.csv.gz": "544cbcabea9210ebb5c9a7c93f0c1193fd6dd334f406ec564094173d59414e93"
+  },
+  "scope": {
+    "2024": {
+      "games": 272,
+      "max_week": 18,
+      "attempts": 1959
+    },
+    "2025": {
+      "games": 271,
+      "max_week": 18,
+      "attempts": 1937
+    },
+    "2026": {
+      "games": 207,
+      "max_week": 14,
+      "attempts": 1530
+    }
+  },
+  "cohorts": [
+    {
+      "season": 2024,
+      "depth": "20–29",
+      "context": "all",
+      "attempts": 1220,
+      "completions": 482,
+      "interceptions": 76,
+      "incompletions_excluding_interceptions": 662
+    },
+    {
+      "season": 2024,
+      "depth": "20–29",
+      "context": "pocket_hit",
+      "attempts": 120,
+      "completions": 29,
+      "interceptions": 14,
+      "incompletions_excluding_interceptions": 77
+    },
+    {
+      "season": 2024,
+      "depth": "20–29",
+      "context": "pocket_no_recorded_hit",
+      "attempts": 928,
+      "completions": 388,
+      "interceptions": 50,
+      "incompletions_excluding_interceptions": 490
+    },
+    {
+      "season": 2024,
+      "depth": "20–29",
+      "context": "pocket_no_recorded_hit_contested",
+      "attempts": 241,
+      "completions": 84,
+      "interceptions": 6,
+      "incompletions_excluding_interceptions": 151
+    },
+    {
+      "season": 2024,
+      "depth": "20–29",
+      "context": "pocket_no_recorded_hit_not_charted_contested",
+      "attempts": 687,
+      "completions": 304,
+      "interceptions": 44,
+      "incompletions_excluding_interceptions": 339
+    },
+    {
+      "season": 2024,
+      "depth": "30+",
+      "context": "all",
+      "attempts": 739,
+      "completions": 216,
+      "interceptions": 50,
+      "incompletions_excluding_interceptions": 473
+    },
+    {
+      "season": 2024,
+      "depth": "30+",
+      "context": "pocket_hit",
+      "attempts": 84,
+      "completions": 18,
+      "interceptions": 8,
+      "incompletions_excluding_interceptions": 58
+    },
+    {
+      "season": 2024,
+      "depth": "30+",
+      "context": "pocket_no_recorded_hit",
+      "attempts": 528,
+      "completions": 156,
+      "interceptions": 32,
+      "incompletions_excluding_interceptions": 340
+    },
+    {
+      "season": 2024,
+      "depth": "30+",
+      "context": "pocket_no_recorded_hit_contested",
+      "attempts": 150,
+      "completions": 40,
+      "interceptions": 4,
+      "incompletions_excluding_interceptions": 106
+    },
+    {
+      "season": 2024,
+      "depth": "30+",
+      "context": "pocket_no_recorded_hit_not_charted_contested",
+      "attempts": 378,
+      "completions": 116,
+      "interceptions": 28,
+      "incompletions_excluding_interceptions": 234
+    },
+    {
+      "season": 2025,
+      "depth": "20–29",
+      "context": "all",
+      "attempts": 1214,
+      "completions": 516,
+      "interceptions": 48,
+      "incompletions_excluding_interceptions": 650
+    },
+    {
+      "season": 2025,
+      "depth": "20–29",
+      "context": "pocket_hit",
+      "attempts": 125,
+      "completions": 34,
+      "interceptions": 4,
+      "incompletions_excluding_interceptions": 87
+    },
+    {
+      "season": 2025,
+      "depth": "20–29",
+      "context": "pocket_no_recorded_hit",
+      "attempts": 896,
+      "completions": 395,
+      "interceptions": 40,
+      "incompletions_excluding_interceptions": 461
+    },
+    {
+      "season": 2025,
+      "depth": "20–29",
+      "context": "pocket_no_recorded_hit_contested",
+      "attempts": 205,
+      "completions": 78,
+      "interceptions": 8,
+      "incompletions_excluding_interceptions": 119
+    },
+    {
+      "season": 2025,
+      "depth": "20–29",
+      "context": "pocket_no_recorded_hit_not_charted_contested",
+      "attempts": 691,
+      "completions": 317,
+      "interceptions": 32,
+      "incompletions_excluding_interceptions": 342
+    },
+    {
+      "season": 2025,
+      "depth": "30+",
+      "context": "all",
+      "attempts": 723,
+      "completions": 213,
+      "interceptions": 51,
+      "incompletions_excluding_interceptions": 459
+    },
+    {
+      "season": 2025,
+      "depth": "30+",
+      "context": "pocket_hit",
+      "attempts": 77,
+      "completions": 18,
+      "interceptions": 8,
+      "incompletions_excluding_interceptions": 51
+    },
+    {
+      "season": 2025,
+      "depth": "30+",
+      "context": "pocket_no_recorded_hit",
+      "attempts": 524,
+      "completions": 155,
+      "interceptions": 26,
+      "incompletions_excluding_interceptions": 343
+    },
+    {
+      "season": 2025,
+      "depth": "30+",
+      "context": "pocket_no_recorded_hit_contested",
+      "attempts": 136,
+      "completions": 48,
+      "interceptions": 12,
+      "incompletions_excluding_interceptions": 76
+    },
+    {
+      "season": 2025,
+      "depth": "30+",
+      "context": "pocket_no_recorded_hit_not_charted_contested",
+      "attempts": 388,
+      "completions": 107,
+      "interceptions": 14,
+      "incompletions_excluding_interceptions": 267
+    },
+    {
+      "season": 2026,
+      "depth": "20–29",
+      "context": "all",
+      "attempts": 915,
+      "completions": 375,
+      "interceptions": 38,
+      "incompletions_excluding_interceptions": 502
+    },
+    {
+      "season": 2026,
+      "depth": "20–29",
+      "context": "pocket_hit",
+      "attempts": 110,
+      "completions": 30,
+      "interceptions": 7,
+      "incompletions_excluding_interceptions": 73
+    },
+    {
+      "season": 2026,
+      "depth": "20–29",
+      "context": "pocket_no_recorded_hit",
+      "attempts": 659,
+      "completions": 278,
+      "interceptions": 28,
+      "incompletions_excluding_interceptions": 353
+    },
+    {
+      "season": 2026,
+      "depth": "20–29",
+      "context": "pocket_no_recorded_hit_contested",
+      "attempts": 192,
+      "completions": 58,
+      "interceptions": 4,
+      "incompletions_excluding_interceptions": 130
+    },
+    {
+      "season": 2026,
+      "depth": "20–29",
+      "context": "pocket_no_recorded_hit_not_charted_contested",
+      "attempts": 467,
+      "completions": 220,
+      "interceptions": 24,
+      "incompletions_excluding_interceptions": 223
+    },
+    {
+      "season": 2026,
+      "depth": "30+",
+      "context": "all",
+      "attempts": 615,
+      "completions": 192,
+      "interceptions": 45,
+      "incompletions_excluding_interceptions": 378
+    },
+    {
+      "season": 2026,
+      "depth": "30+",
+      "context": "pocket_hit",
+      "attempts": 78,
+      "completions": 17,
+      "interceptions": 9,
+      "incompletions_excluding_interceptions": 52
+    },
+    {
+      "season": 2026,
+      "depth": "30+",
+      "context": "pocket_no_recorded_hit",
+      "attempts": 429,
+      "completions": 136,
+      "interceptions": 27,
+      "incompletions_excluding_interceptions": 266
+    },
+    {
+      "season": 2026,
+      "depth": "30+",
+      "context": "pocket_no_recorded_hit_contested",
+      "attempts": 161,
+      "completions": 45,
+      "interceptions": 6,
+      "incompletions_excluding_interceptions": 110
+    },
+    {
+      "season": 2026,
+      "depth": "30+",
+      "context": "pocket_no_recorded_hit_not_charted_contested",
+      "attempts": 268,
+      "completions": 91,
+      "interceptions": 21,
+      "incompletions_excluding_interceptions": 156
+    }
+  ]
+}
