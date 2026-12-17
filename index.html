@@ -1043,7 +1043,7 @@ html{background:#0c1020;color-scheme:dark;overscroll-behavior-y:none}
 <script src="./engine/recorded-epa.js?v=2"></script>
 <script src="./engine/performance.js?v=4"></script>
 <script src="./engine/hybrid-defense.js?v=2"></script>
-<script src="./engine/gpu-sprites.js?v=714"></script>
+<script src="./engine/gpu-sprites.js?v=715"></script>
 <script src="./engine/helmet-gpu.js?v=3"></script>
 <script src="./data/schedules/2026.js"></script>
 <script src="./data/preloaded-2026.js"></script>
@@ -4636,7 +4636,13 @@ function paintEngine2Preview(q,qPose,players,animationEvent){
   if(!batch.begin(cv.width,cv.height,{width:W,height:H,near:1}))throw Error('3D preview begin failed');
   const equipment=engine2DriveRequested&&engine2SharedSurface&&engine2Params.get('engine2style')!=='classic'?(engine2MotionRefinement?'pads-motion':'pads'):null;
   const model=window.PGEngine2Players3D.buildFaces(data.timeline,data.xy,data.motion,data.contact,W,H,cam,projection,data.action,false,true,equipment);
-  if(!batch.submit(model.faces)||(engine2SharedSurface?!gpuLayers.batch.queueMesh():!batch.flush()))throw Error('3D preview draw failed');
+  if(!batch.submit(model.faces))throw Error('3D preview mesh rejected');
+  const grounded=engine2DriveRequested&&engine2SharedSurface&&engine2Params.get('engine2ground')!=='classic';
+  if(grounded)for(const p of model.silhouettes){
+   const rx=cl(W/(160/3)*(.57+.34*p.scale),4,9);
+   gpuLayers.batch.groundShadow(p.x,p.y+rx*.08,rx,rx*.42);
+  }
+  if(engine2SharedSurface?!gpuLayers.batch.queueMesh(grounded):!batch.flush())throw Error('3D preview draw failed');
   if(!engine2SharedSurface)g.drawImage(canvas,0,0,W,H);engine2FrameActive=true;rendererStatus('Engine 2.0 · live 3D preview');return true;
  }catch{engine2PreviewDisabled=true;engine2FrameActive=false;return false;}
 }

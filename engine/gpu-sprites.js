@@ -122,12 +122,34 @@
   }
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;});canvas.addEventListener('webglcontextrestored',()=>{lost=true;}); // recreate via page reload; game falls back immediately
   const attr=(loc,size,offset)=>{gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,32,offset);};
-  let meshRenderer=null,meshQueued=false;
-  return {ctx,mesh(factory){if(!enableMesh||typeof factory!=='function')return null;return meshRenderer??=(factory(canvas,gl));},queueMesh(){if(!meshRenderer?.available)return false;meshQueued=true;return true;},setField(params){if(!params||![params.top,params.depth,params.los,params.first].every(Number.isFinite)||params.depth<=0||!prepareField())return false;const color=params.endZoneRGB;field={...params,endZoneRGB:Array.isArray(color)&&color.length===3&&color.every(x=>Number.isFinite(x)&&x>=0&&x<=1)?color:[.078,.196,.227]};return true;},fieldText(value,x,y,w,h){ctx.drawImage(textSprite(value),x-w/2,y-h/2,w,h);},get available(){return !lost&&!gl.isContextLost();},begin(w,h,W,H){
-    if(lost||gl.isContextLost())return false;if(next>40){slots=new WeakMap();next=2;}if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;width=W;height=H;used=quads=0;field=null;fieldDraws=0;meshQueued=false;m=[1,0,0,1,0,0];stack=[];ctx.fillStyle=ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.lineCap='butt';return true;
+  let meshRenderer=null,meshQueued=false,belowMesh=0,shadowStamp=null;
+  function groundShadow(x,y,rx,ry){
+   if(![x,y,rx,ry].every(Number.isFinite)||rx<=0||ry<=0||x+rx<0||x-rx>width||y+ry<0||y-ry>height)return false;
+   if(!shadowStamp){
+    shadowStamp=doc.createElement('canvas');shadowStamp.width=shadowStamp.height=64;
+    const ctx=shadowStamp.getContext('2d'),fade=ctx.createRadialGradient(32,32,3,32,32,31);
+    fade.addColorStop(0,'#ffffffcf');fade.addColorStop(.49,'#ffffff74');fade.addColorStop(1,'#ffffff00');
+    ctx.fillStyle=fade;ctx.fillRect(0,0,64,64);
+   }
+   quad(x-rx,y-ry,rx*2,ry*2,imageSlot(shadowStamp),[.013,.028,.022,.55]);return true;
+  }
+  function drawSprites(first,count){
+   if(!count)return;
+   gl.useProgram(program);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(locations.atlas,0);gl.uniform2f(locations.size,width,height);
+   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);attr(locations.pos,2,0);attr(locations.uv,2,8);attr(locations.color,4,16);
+   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,first,count);
+  }
+  return {ctx,mesh(factory){if(!enableMesh||typeof factory!=='function')return null;return meshRenderer??=(factory(canvas,gl));},groundShadow,queueMesh(underlay=false){if(!meshRenderer?.available)return false;meshQueued=true;belowMesh=underlay?used/8:0;return true;},setField(params){if(!params||![params.top,params.depth,params.los,params.first].every(Number.isFinite)||params.depth<=0||!prepareField())return false;const color=params.endZoneRGB;field={...params,endZoneRGB:Array.isArray(color)&&color.length===3&&color.every(x=>Number.isFinite(x)&&x>=0&&x<=1)?color:[.078,.196,.227]};return true;},fieldText(value,x,y,w,h){ctx.drawImage(textSprite(value),x-w/2,y-h/2,w,h);},get available(){return !lost&&!gl.isContextLost();},begin(w,h,W,H){
+    if(lost||gl.isContextLost())return false;if(next>40){slots=new WeakMap();next=2;}if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;width=W;height=H;used=quads=0;field=null;fieldDraws=0;meshQueued=false;belowMesh=0;m=[1,0,0,1,0,0];stack=[];ctx.fillStyle=ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.lineCap='butt';return true;
    },flush(){
-    if(lost||gl.isContextLost())return false;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(field)drawField();if(meshQueued&&!meshRenderer.flush())return false;gl.useProgram(program);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(locations.atlas,0);gl.uniform2f(locations.size,width,height);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,vertices.subarray(0,used),gl.STREAM_DRAW);attr(locations.pos,2,0);attr(locations.uv,2,8);attr(locations.color,4,16);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,used/8);return !gl.isContextLost();
-   },get stats(){return {quads,drawCalls:quads?1:0,fieldDraws,atlasEntries:next};}};
+    if(lost||gl.isContextLost())return false;
+    gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    if(field)drawField();
+    if(used){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,vertices.subarray(0,used),gl.STREAM_DRAW);}
+    drawSprites(0,belowMesh);
+    if(meshQueued&&!meshRenderer.flush())return false;
+    drawSprites(belowMesh,used/8-belowMesh);return !gl.isContextLost();
+   },get stats(){return {quads,drawCalls:Number(belowMesh>0)+Number(used/8>belowMesh),fieldDraws,atlasEntries:next};}};
  }
  if(typeof module!=='undefined')module.exports={createSpriteBatch,rgba,transformPoint,multiply,fieldWorldAt};else scope.PGSpriteBatch={createSpriteBatch};
 })(typeof window!=='undefined'?window:globalThis);
