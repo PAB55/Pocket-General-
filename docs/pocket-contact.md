@@ -9,3 +9,9 @@ The controlled tests exercise a hidden free rusher, alternating brushes, immedia
 Run `SACK_HOLDOUT=1 node scripts/per_rusher_contact_test.cjs` for the matched normal-physics cases. The paired comparison freezes the previous worker version by Git commit and checks the entire player trajectory as well as the throw/sack boundary.
 
 The [matched receipt](../data/benchmarks/per-rusher-contact-audit.json) covers 480 snaps, including a fourth separately run seed. Four pockets closed one to three simulation frames earlier when a free rusher was no longer masked; 476 deadlines were identical. No cases in this sample moved later or flipped whether a QB who held indefinitely would eventually be sacked. The alternating-contact case is covered by a controlled geometry test, not claimed as an observed rate.
+
+## Sack replay attribution
+
+The contact decision records the rusher's identity in the worker receipt. **View sack contact** in Teach Tape and Film Room freezes that frame and highlights that defender. The 3D lab also uses the recorded defender to animate the tackle, rather than facing the quarterback toward whichever defender happens to be closest. Legacy or tracked sacks without attribution do not display a claimed identity. The tackle label is a modeled rusher position, not an official player stat.
+
+Run `node scripts/sack_contact_replay_test.cjs` for the replay proof: the defender credited with the tackle is not the closest defender in the final frame. The replay and recorded positions preserve that distinction, and legacy clips continue without the added attribution.

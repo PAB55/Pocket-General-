@@ -50,7 +50,15 @@
  function sampleRunPose(timeline,time,positions,out){
   const {kind,partner,weight}=out;
   kind.fill(CONTACT.free);partner.fill(-1);weight.fill(0);
-  if(!timeline.blocksAt)return out;
+  if(!timeline.blocksAt){
+   const tackler=timeline.play?.sackRusher;
+   if(Number.isInteger(tackler)&&tackler>0&&tackler<kind.length&&time>=timeline.limit-.18){
+    const w=clamp((time-(timeline.limit-.18))/.18,0,1);
+    kind[0]=CONTACT.runnerDown;partner[0]=tackler;weight[0]=w;
+    kind[tackler]=CONTACT.tackle;partner[tackler]=0;weight[tackler]=w;
+   }
+   return out;
+  }
   const gap=(a,b)=>Math.hypot(positions[a*2]-positions[b*2],positions[a*2+1]-positions[b*2+1]);
   const write=(i,k,j,w)=>{
    if(k<kind[i]||k===kind[i]&&partner[i]>=0&&j>=0&&gap(i,partner[i])<=gap(i,j))return;

@@ -298,7 +298,7 @@
    $('load').disabled=false;$('play').disabled=true;$('seek').disabled=true;qbPhase=isQB?'failed':'idle';updateQB();$('status').textContent='Simulation failed: '+message;
   }
   try{
-   worker=new Worker('./engine/simulation-worker.js?v=709');
+   worker=new Worker('./engine/simulation-worker.js?v=710');
    worker.onerror=e=>fail(e.message||'worker error');worker.onmessageerror=()=>fail('invalid worker message');
    worker.onmessage=e=>{
     if(id!==request||e.data?.id!==id)return;if(!e.data.ok)return fail(e.data.error);
@@ -307,11 +307,19 @@
      if(isQB&&receipt.version!==(shot?.kind==='render-run-timeline'?3:shot&&!moving?2:1))throw Error('Unexpected playable timeline');
      const candidateTrack=biomechanics.buildMotionTrack(candidate);releaseWorker();timeline=candidate;
      ball=timeline.createBall?.()||null;pose=timeline.createPose();prior=timeline.createPose();next=timeline.createPose();motion=timeline.createPose();
-     track=candidateTrack;locomotion=track.createPose();contactPose=timeline.blocksAt?scene.createRunPose():null;
+     track=candidateTrack;locomotion=track.createPose();contactPose=timeline.blocksAt||Number.isInteger(timeline.play?.sackRusher)?scene.createRunPose():null;
      rushPast=timeline.createPose();rushNow=timeline.createPose();
      if(isQB&&shot&&!moving&&!snapRun){
       const p=timeline.play,sack=p.result==='SACK',at=sack?timeline.limit:p.release;
-      if(at!==null)rushReview={sack,at,read:readRush(at)};
+      if(at!==null){
+       let read=readRush(at);
+       if(sack&&Number.isInteger(p.sackRusher)){
+        timeline.sampleInto(at,rushNow);
+        const x=rushNow[p.sackRusher*2]-rushNow[0];
+        read={level:'pressure',lane:x<-.7?'left':x>.7?'right':'middle',rusher:p.sackRusher};
+       }
+       rushReview={sack,at,read};
+      }
      }
      if(shot)time=Math.min(fromTime,timeline.limit);
      qbPhase=isQB?(moving?'live':shot?(time<timeline.limit?'flight':'result'):'ready'):'idle';

@@ -132,7 +132,7 @@ function calculateSimulation(input,job=null){
  if(coverageModel!==null&&!['intercept-v1','flat-v1','leverage-v1','observed-leverage-v1'].includes(coverageModel))throw Error('Invalid coverage model');
  const DT=1/60,MAX_LIVE=8,CHIP_TIME=.75,camp=input.campaign?{roster:true}:null,isCampaign=()=>!!camp,rosterBlock=(_,k)=>blockRatings[k]||0,opponentIdentity=()=>({pressure:opponentPressure}),opponent=()=>null;
  const snapCalibration=input.calibrationLeague?{league:input.calibrationLeague}:null,calibrationTeam=()=>input.calibrationDefense||null;
- let sim=[],limit=MAX_LIVE,contactTime=null;
+ let sim=[],limit=MAX_LIVE,contactTime=null,contactRusher=null;
 const defensiveVariants=[
  {name:'BASE',press:0,shell:0,carry:1,leverage:0,flat:0,rush:'normal'},
  {name:'PRESS / INSIDE',press:-2.3,shell:0,carry:1.08,leverage:-.65,flat:-1.4,rush:'normal'},
@@ -582,7 +582,7 @@ for(let r of ru)for(let b of blockers){
  if(d<.72&&d>.0001){let push=Math.min(.065,(.72-d)*.35),ux=dx/d,uz=dz/d;r.x+=ux*push;r.z+=uz*push;b.x-=ux*push;b.z-=uz*push;}
 }
 }refreshPocket();}
-function refreshPocket(){contactTime=null;let wrap=0;const perRusher=difficulty>1.05&&!scenarioInfo?.tracking?new Float64Array(sim[0].ru.length):null;for(let j=Math.ceil(.35/DT);j<=Math.floor(MAX_LIVE/DT);j++){let at=j*DT,q=qb(at),f=frameAt(at),gap=Infinity,nearest=null,rolling=extended&&side!==0&&at>ex;if(perRusher){if(pocketContactStep(f,q,rolling?.95:1.12,rolling?.13:.10,perRusher)>=0){contactTime=at;break;}continue;}for(const p of f.ru){let d=dist(p,q);if(d<gap){gap=d;nearest=p;}}let reach=rolling?.95:difficulty>1.05?1.12:.92;let shield=gap<reach&&nearest&&f.ol.concat(f.rx.filter((_,i)=>isBlocker(i))).some(b=>dist(b,nearest)<1.25&&dist(b,q)<gap&&lane(b,q,nearest)<.65);wrap=gap<reach&&!shield?wrap+DT:Math.max(0,wrap-DT*2);if(gap<.42||wrap>=(rolling?.13:.10)){contactTime=at;break;}}limit=contactTime??MAX_LIVE;}
+function refreshPocket(){contactTime=null;contactRusher=null;let wrap=0;const perRusher=difficulty>1.05&&!scenarioInfo?.tracking?new Float64Array(sim[0].ru.length):null;for(let j=Math.ceil(.35/DT);j<=Math.floor(MAX_LIVE/DT);j++){let at=j*DT,q=qb(at),f=frameAt(at),gap=Infinity,nearest=null,rolling=extended&&side!==0&&at>ex;if(perRusher){const r=pocketContactStep(f,q,rolling?.95:1.12,rolling?.13:.10,perRusher);if(r>=0){contactTime=at;contactRusher=r;break;}continue;}for(const p of f.ru){let d=dist(p,q);if(d<gap){gap=d;nearest=p;}}let reach=rolling?.95:difficulty>1.05?1.12:.92;let shield=gap<reach&&nearest&&f.ol.concat(f.rx.filter((_,i)=>isBlocker(i))).some(b=>dist(b,nearest)<1.25&&dist(b,q)<gap&&lane(b,q,nearest)<.65);wrap=gap<reach&&!shield?wrap+DT:Math.max(0,wrap-DT*2);if(gap<.42||wrap>=(rolling?.13:.10)){contactTime=at;break;}}limit=contactTime??MAX_LIVE;}
 function frameAt(time){let idx=cl(time/DT,0,sim.length-1),a=sim[Math.floor(idx)],b=sim[Math.min(sim.length-1,Math.ceil(idx))],u=idx-Math.floor(idx);return Object.fromEntries(['rx','cv','ru','ol'].map(k=>[k,a[k].map((p,i)=>P(mix(p.x,b[k][i].x,u),mix(p.z,b[k][i].z,u)))]));}
 function samplePosition(key,i,time){let n=cl(time/DT,0,sim.length-1),j=Math.floor(n),u=n-j,a=sim[j][key][i],b=sim[Math.min(j+1,sim.length-1)][key][i];return P(mix(a.x,b.x,u),mix(a.z,b.z,u))}function route(i,time){return samplePosition('rx',i,time);}function cover(time){return frameAt(time).cv;}function qb(time){return qpos(time);}
 function lane(p,a,b){let dx=b.x-a.x,dz=b.z-a.z,u=((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1);return u>.15&&u<.85?Math.hypot(p.x-a.x-dx*u,p.z-a.z-dz*u):99;}
@@ -1400,7 +1400,7 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
    else{const visual=visibleBall(e,Math.max(0,time-release));b=visual.p;h=visual.height;}
    ball.set([b.x,b.z,h],j*3);
   }
-  return {version:2,hz:60,spot:s[3],limit:terminal,contactTime,entities,positions,ball,play:{release,arrival,owner,result,reason,gain,returnYards:e?.returnYards??null,receiver:job.receiver,type:job.type}};
+  return {version:2,hz:60,spot:s[3],limit:terminal,contactTime,entities,positions,ball,play:{release,arrival,owner,result,reason,gain,returnYards:e?.returnYards??null,receiver:job.receiver,type:job.type,...(result==='SACK'&&contactRusher!==null?{sackRusher:11+contactRusher}:{})}};
  }
  // Explicit renderer-neutral read-only export. The normal worker protocol is unchanged.
  if(job?.kind==='render-timeline'){
@@ -1426,7 +1426,7 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
   throw Error('Unknown simulation operation');
  }
  buildSim();
- return {sim,limit,contactTime};
+ return {sim,limit,contactTime,contactRusher};
 }
 // Autonomous opposing offense; all scrimmage snaps use the production worker kernel.
 function simulateOpponentDrive(input){
@@ -1549,7 +1549,7 @@ function betweenPlayBurn(e,q,sec,lead,timeouts,seed,observedPace=null){
 function packSimulation(result){
  const keys=['rx','cv','ru','ol'],counts=keys.map(k=>result.sim[0][k].length),stride=counts.reduce((n,x)=>n+x*2,0),frames=new Float64Array(result.sim.length*stride);
  let at=0;for(const f of result.sim)for(const key of keys)for(const p of f[key]){frames[at++]=p.x;frames[at++]=p.z;}
- return {frames,counts,length:result.sim.length,limit:result.limit,contactTime:result.contactTime};
+ return {frames,counts,length:result.sim.length,limit:result.limit,contactTime:result.contactTime,contactRusher:result.contactRusher??null};
 }
 function unpackSimulation(timeline){
  const {frames,counts,length}=timeline||{},keys=['rx','cv','ru','ol'];

@@ -11,7 +11,7 @@ function verifyWorker(source,worker,perf){
  const variantStart=lines.findIndex(s=>s.startsWith('const defensiveVariants=')),variantEnd=lines.findIndex((s,i)=>i>variantStart&&s==='];');check(baseline.includes(lines.slice(variantStart,variantEnd+1).join('\n')),'Defensive variants drifted');
  const run=new Function(worker+'\nreturn {calculateSimulation,packSimulation};')();
  const begin=worker.indexOf('function calculateSimulation(input,job=null)'),headerEnd=worker.indexOf('function manScheme(');
- const reference=new Function(worker.slice(begin,headerEnd)+names.map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime};}\nreturn calculateSimulation;')();
+ const reference=new Function(worker.slice(begin,headerEnd)+names.map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime,contactRusher};}\nreturn calculateSimulation;')();
  const liveNames=['copyFrame','pocketEscapeDirection','decisionState','leadThrow','ballAt','passReactions','breakToward','passFrame','capturePlayers','passContactOdds','releaseMovement','protectedReleaseGap','releaseAccuracy','receiverCatchChance','routineCatchChance','tipDrill','resolvePassFlight','visibleBall','tackleContact','adaptiveRunGap','runPlayGrade','runAfterCatch','runInterception','flightSample','interpolateFrame'];
  // The render lab gets write-only observations. Ignore only these literal hooks,
  // and keep lexical parity of every other byte plus the behavioral cases below.
@@ -22,7 +22,7 @@ function verifyWorker(source,worker,perf){
   .replace('  if(renderTrace)renderTrace.blocks[k]=[...assignments].filter(([i,j])=>engaged.has(j)&&dist(support[i],ds[j])<1.7);\n','')
   .replace("if(renderTrace&&runTarget&&Math.abs(runTarget.x-target.x)>=2)renderTrace.events.push({kind:'cut',frame:k,x:p.x,z:p.z,targetX:target.x,targetZ:target.z});",'');
  for(const name of liveNames)check(liveBaseline.includes(get(name)),'Worker live kernel diverged: '+name);
- const liveReference=new Function(worker.slice(begin,headerEnd)+names.concat(liveNames).map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime,resolvePassFlight,runAfterCatch,runInterception,route,qb,passReactions};}\nreturn calculateSimulation;')();
+ const liveReference=new Function(worker.slice(begin,headerEnd)+names.concat(liveNames).map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime,contactRusher,resolvePassFlight,runAfterCatch,runInterception,route,qb,passReactions};}\nreturn calculateSimulation;')();
  let passCases=0,runCases=0,continuations=0,outcomes={COMPLETE:0,INCOMPLETE:0,INTERCEPTION:0};
  const unpack=new Function('const P=(x,z)=>({x,z}),MAX_LIVE=8;'+get('unpackTrajectory')+';return unpackTrajectory;')();
  const base={s:['TEST','1st',10,25,3.4,'Cover 3',[[[-23,0],[-23,20]],[[-10,-1.5],[-10,8],[1,8]],[[8,-1.5],[8,10]],[[23,0],[23,12]],[[4,-5],[4,0],[10,2]]],[[-18,5],[-8,5],[0,5],[8,5],[-18,15],[0,15],[18,15]]],scenarioInfo:{variant:3,rush:4},seedPlay:123,hot:{},eyes:[],extended:false,ex:0,side:1,mir:1,preState:null,motionLog:[],difficulty:1.13,selectedQB:'Generic',PROFILES:{Generic:[2.8,15,8,0,90,1,7.2]},RECEIVERS:Array.from({length:5},()=>['WR',3,65,8,0,9.2]),protection:{slide:0,extra:0},passStyle:'standard',calledRun:null,aud:0,protectionChanged:false,blockRatings:[0,0,0,0,0],opponentPressure:1,campaign:false};
