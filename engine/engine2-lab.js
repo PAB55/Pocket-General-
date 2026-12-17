@@ -184,10 +184,18 @@
  function tick(now){
   if(!playing)return;
   if(last!==null&&now>last){intervals.push(now-last);if(intervals.length>120)intervals.shift();}
-  // Do not skip the throw, arrival or contact after a slow frame. Render from the
-  // recorded timeline without feeding real frame rate back into the physics.
+  // Keep the live read fair. Once a play resolves, allow more visual catch-up
+  // under load, but land on the recorded exchange, release and arrival frames.
   const stamp=last===null?now:Math.max(last,now);
-  if(last!==null)time=Math.min(timeline.limit,time+Math.min(50,stamp-last)/1000);
+  if(last!==null){
+   const maxStep=qbPhase==='live'?50:160;
+   let target=Math.min(timeline.limit,time+Math.min(maxStep,stamp-last)/1000);
+   const p=timeline.play;
+   if(p)for(const event of [p.mesh,p.release,p.arrival]){
+    if(Number.isFinite(event)&&event>time+1e-8&&event<target)target=event;
+   }
+   time=target;
+  }
   last=stamp;
   if(time>=timeline.limit&&qbPhase==='live'){stop();load(qbAPI.expire(timeline.limit),time);return;}
   if(time>=timeline.limit&&qbPhase==='flight'){
