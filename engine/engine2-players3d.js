@@ -113,8 +113,8 @@
    const p=project(x,z,width,height,camera);
    return {x:p.x,y:p.y-y*(width/(160/3))*(.52+p.scale*.95)*vertical,depth:Math.max(1,camera.top-z+24-.5*y)};
   };
-  const add=(points,material,verts)=>{
-   const a=points[0],b=points[1],c=points[2],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+  const add=(a,b,c,material,verts)=>{
+   const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,area=Math.hypot(nx,ny,nz);
    if(area<.000001)return;
    if(frontOnly){
@@ -124,11 +124,11 @@
     for(let i=0;i<verts.length;i++){const a=verts[i],b=verts[(i+1)%verts.length];area2+=a.x*b.y-b.x*a.y;}
     if(area2<=1e-7)return;
    }
-   if(verts.every(p=>p.x<0)||verts.every(p=>p.x>width)||verts.every(p=>p.y<0)||verts.every(p=>p.y>height))return;
    const ambient=equipment?.74:.72,s=ambient+(1-ambient)*clamp((nx*-.35+ny*.82+nz*-.44)/area,0,1);
    const r=Math.round(material[0]*s),g=Math.round(material[1]*s),blue=Math.round(material[2]*s);
    const color=packedColor?(r<<16)|(g<<8)|blue:'rgb('+r+','+g+','+blue+')';
-   faces.push({points:verts,color,depth:verts.reduce((n,p)=>n+p.depth,0)/verts.length});
+   let depth=0;for(const v of verts)depth+=v.depth;
+   faces.push({points:verts,color,depth:depth/verts.length});
   };
   for(const [i,e] of timeline.entities.entries()){
    const x=positions[2*i],z=positions[2*i+1];
@@ -141,14 +141,19 @@
     let v=vertices.get(p);
     if(!v){
      const [u,y,w]=p,world=[x+(cs*u+sn*w)*horizontal,y,z+(-sn*u+cs*w)*horizontal];
-     v={world,screen:pixel(...world)};vertices.set(p,v);
+     const screen=pixel(world[0],world[1],world[2]);
+     const outside=(screen.x<0?1:0)|(screen.x>width?2:0)|(screen.y<0?4:0)|(screen.y>height?8:0);
+     v={world,screen,outside};vertices.set(p,v);
     }
     return v;
    };
-   const getScreen=v=>v.screen;
    const face=(pts,mat)=>{
-    const data=pts.map(vertex);
-    add(data.map(v=>v.world),mat,data.map(getScreen));
+    const a=vertex(pts[0]),b=vertex(pts[1]),c=vertex(pts[2]);
+    // Vertices already share projection. Reuse the offscreen tests too and
+    // avoid three temporary arrays per face before the unchanged depth sort.
+    const d=pts.length===4?vertex(pts[3]):null;
+    if(a.outside&b.outside&c.outside&(d?.outside??15))return;
+    add(a.world,b.world,c.world,mat,d?[a.screen,b.screen,c.screen,d.screen]:[a.screen,b.screen,c.screen]);
    };
    // Tapered rectangular equipment/limbs. Four fast faces plus end caps.
    function segment(from,to,w0,d0,w1,d1,mat,cap=mat){
