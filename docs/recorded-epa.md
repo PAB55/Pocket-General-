@@ -24,9 +24,16 @@ Historical feeds cannot change the source of the recorded model halfway through 
 session. Previous EPA aggregates are preserved separately without changing any
 pass/rush results or statistics.
 
-Pre-throw values and QB grades remain unchanged; displayed throw-option estimates
-are decision projections, not the new recorded result. The physics worker is not
-a second implementation of recorded EPA; its existing forecast code is unchanged.
+The QB grading formula, read rankings, pre-snap references and physics worker
+remain unchanged. Film Room's **Every throw** panel separately projects EPA at
+the actual release (or throwaway): the weighted mean of catch, incompletion and
+interception EPA, using those same modeled play consequences and the recorded
+EP model. Catch uses one pursuit path, incompletion uses the trajectory's
+ground time, and interception uses the modeled contact spot with no return.
+If a positive-probability branch has no modeled state, the projection is not
+displayed. A zero-probability branch does not need a modeled spot. Overtime
+projections are unscored. The highest projected EPA is distinct from the top
+graded QB read, and no projected EPA enters the running total.
 
 ## Evidence and limits
 Fit to 228,181 published pre-play `ep` labels, 2018–23, using a fixed ridge penalty
@@ -74,6 +81,7 @@ python3 scripts/recorded_epa_reference.py /path/play_by_play_2025.csv.gz > refer
 node scripts/recorded_epa_test.cjs reference.json report.json
 python3 scripts/recorded_scoring_reference.py /path/play_by_play_2025.csv.gz > scoring.json
 node scripts/recorded_scoring_test.cjs scoring.json
+node scripts/film_projected_epa_test.cjs
 node scripts/campaign_epa_clock_test.cjs
 node scripts/epa_accounting_audit.cjs
 ```
