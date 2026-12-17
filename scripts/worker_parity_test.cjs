@@ -12,7 +12,7 @@ function verifyWorker(source,worker,perf){
  const run=new Function(worker+'\nreturn {calculateSimulation,packSimulation};')();
  const begin=worker.indexOf('function calculateSimulation(input,job=null)'),headerEnd=worker.indexOf('function manScheme(');
  const reference=new Function(worker.slice(begin,headerEnd)+names.map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime};}\nreturn calculateSimulation;')();
- const liveNames=['copyFrame','pocketEscapeDirection','decisionState','leadThrow','ballAt','passReactions','breakToward','passFrame','capturePlayers','passContactOdds','releaseMovement','protectedReleaseGap','releaseAccuracy','receiverCatchChance','resolvePassFlight','visibleBall','tackleContact','adaptiveRunGap','runPlayGrade','runAfterCatch','runInterception','flightSample','interpolateFrame'];
+ const liveNames=['copyFrame','pocketEscapeDirection','decisionState','leadThrow','ballAt','passReactions','breakToward','passFrame','capturePlayers','passContactOdds','releaseMovement','protectedReleaseGap','releaseAccuracy','receiverCatchChance','routineCatchChance','resolvePassFlight','visibleBall','tackleContact','adaptiveRunGap','runPlayGrade','runAfterCatch','runInterception','flightSample','interpolateFrame'];
  // The render lab gets write-only observations. Ignore only these literal hooks,
  // and keep lexical parity of every other byte plus the behavioral cases below.
  const liveBaseline=baseline.replace(',tacklers=null,observe=null)',',tacklers=null)')

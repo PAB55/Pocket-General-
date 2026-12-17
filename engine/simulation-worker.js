@@ -648,6 +648,13 @@ function receiverCatchChance(separation,reach,pressure,hands,accuracy,offPlatfor
  const reachPenalty=Math.max(0,reach-.40)*(competitive?.16:rookie?.07:.11);
  return cl(mix(tight,clean,contest)-reachPenalty,.10,.985);
 }
+// Routine catches are judged at arrival, with the ball in a normal catch
+// window and the defender well clear. Do not remove the reach cost on a stretch.
+function routineCatchChance(chance,sep,reach,height,hands){
+ const shape=cl((1.02-reach)/.28,0,1)*cl((sep-3.75)/.75,0,1)*Math.min(cl((height-.85)/.30,0,1),cl((2.65-height)/.35,0,1));
+ const target=.945+cl((hands-75)*.001,-.025,.025);
+ return chance+Math.max(0,target-chance)*shape;
+}
 function resolvePassFlight(e,forecast=false){
  const releaseGap=protectedReleaseGap(e.release,e.pressure);
  const execution=releaseAccuracy(Math.max(0,e.target.z),releaseGap,PROFILES[selectedQB][3],releaseMovement(e.release),e.type,difficulty);e.executionChance=execution;
@@ -656,7 +663,7 @@ function resolvePassFlight(e,forecast=false){
  // For clean, on-target passes, do not force an early fringe attempt while the ball is still closing.
  const cleanWindow=difficulty>1.05&&!extended&&!scenarioInfo?.tracking&&!e.offTarget&&e.pressure>=2.5&&e.target.z>=0&&e.target.z<=18&&
   players.cv.concat(players.ru).every(d=>dist(d,players.rx[e.i])>=3);
- let cleanWaitUntil=null;
+ let cleanWaitUntil=null,routineWaitStart=null;
  let result='INCOMPLETE',reason='INCOMPLETE · DEAD BALL',catchAt=null,pickDef=null,catchPoint=null,deflection=null;
  const contactSeed=4110+e.i*97+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*39,catchRoll=noise(7120+e.i*67+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*47),contacted=new Set();
  let steps=Math.ceil((e.ground+.8)/DT),blocked=false,forecastRisk=0,forecastCatch=0,forecastTip=0,forecastPickPoint=null,largestPick=0,survival=1,passContact=null,contactOpportunities=[];
@@ -693,8 +700,22 @@ function resolvePassFlight(e,forecast=false){
      const nextReach=Math.hypot(dx+DT*vx,dz+DT*vz);
      if(cleanWaitUntil===null&&nextReach<Math.min(1.29,reach-.18))cleanWaitUntil=elapsed+DT;
     }
+    // If a truly wide-open receiver will get both hands closer in the next
+    // 50 ms, sample those frames before ruling on the ball. Recheck actual
+    // coverage and reach every frame; defenders still get their normal contacts.
+    let routineWait=false;
+    if(cleanWindow&&nearest>=4.65&&reach>.85&&elapsed<e.travel-DT&&e.height(elapsed+DT)>=1.05){
+     const dx=ball.x-receiver.x,dz=ball.z-receiver.z,vx=(e.target.x-e.from.x)/e.travel-receiver.vx,vz=(e.target.z-e.from.z)/e.travel-receiver.vz;
+     const bestT=cl(-(dx*vx+dz*vz)/(vx*vx+vz*vz||1),0,Math.min(3*DT,e.travel-elapsed));
+     const bestReach=Math.hypot(dx+bestT*vx,dz+bestT*vz),nextReach=Math.hypot(dx+DT*vx,dz+DT*vz);
+     if(bestT>=DT&&bestReach<.90&&nextReach<=reach-.15){
+      if(routineWaitStart===null)routineWaitStart=elapsed;
+      routineWait=elapsed<routineWaitStart+3*DT-1e-9;
+     }
+    }
     const stillClosing=cleanWaitUntil!==null&&elapsed<cleanWaitUntil-1e-9&&nearest>=4.2&&reach>1.0;
-    if(!stillClosing){
+    if(!stillClosing&&!routineWait){
+    if(cleanWindow)chance=routineCatchChance(chance,nearest,reach,z,RECEIVERS[e.i][2]);
     if(e.captureCatchAttempt)e.catchAttempt={elapsed,reach,separation:nearest,height:z,chance};if(forecast)forecastCatch=survival*chance*execution;
     if(forecast||catchRoll<chance){result='COMPLETE';reason='CATCH';catchAt=at;catchPoint=ball;break}
     blocked=true;reason=nearest<1.4?'CONTESTED PASS BREAKUP':e.offTarget?'OFF TARGET · DIFFICULT CATCH':nearest<3||reach>.85?'DIFFICULT CATCH · INCOMPLETE':'DROPPED PASS';deflection={at:elapsed,point:ball,height:z};

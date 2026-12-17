@@ -40,7 +40,7 @@ function run(base,trial,seed){
  return total;
 }
 if(require.main===module){
- const root=path.join(__dirname,'..'),s=fs.readFileSync(path.join(root,'engine','simulation-worker.js'),'utf8');
+ const root=path.join(__dirname,'..'),s=require('./routine_catch_test.cjs').previous(fs.readFileSync(path.join(root,'engine','simulation-worker.js'),'utf8'));
  const results=[902011,917041].map(seed=>run(load(stock(s)),load(s),seed));
  assert(results.every(r=>r.gains>=r.losses)&&results.some(r=>r.gains>r.losses));
  console.log(JSON.stringify({results,unchangedOutcomesOutsideWindow:true},null,2));

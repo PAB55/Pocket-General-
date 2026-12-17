@@ -1,0 +1,13 @@
+# Routine catches and the catch window
+
+The key distinction is separation **when the ball reaches the receiver**, not how open the receiver looked when the QB let it go. Two receivers with the same separation should not get the same catch odds if one gets a ball near his hands and the other has to reach a yard and a half.
+
+For short or intermediate, on-target passes out of a clean pocket, the receiver can wait up to three 60 Hz frames (50 ms) if the ball is already closing quickly and is projected to get into easier reach. The receiver must be open at release and remain wide open at the attempt. Each frame still checks the actual ball height, reach and defender positions. There is still one receiver catch roll; the ball is neither steered nor respawned and defenders retain their normal opportunities. The existing one-frame rule remains in place for its previous cases.
+
+For a centered ball at a normal catch height and clear separation, the routine-catch probability moves toward a 94.5% reference for average hands, smoothly tapering as reach, height, or coverage gets less favorable. It is not a guaranteed catch. Contested catches, off-target actual throws, rollouts, tracked plays, pressure, and deep-ball catches do not get this benefit.
+
+The 94.5% reference rounds the non-drop share (94.46%) from the existing FTN/nflverse audit of 17,442 short/intermediate, catchable, uncontested in-pocket attempts with no recorded QB hit in 2024–25 and the available 2026 snapshot. FTN charting does not locate the ball relative to the receiver’s hands, so this is a sanity check, not an NFL fit for the new geometric thresholds. It should not be used to infer a general completion rate.
+
+Run `ROUTINE_HOLDOUT=1 node scripts/routine_catch_test.cjs` for the paired timing and catch tests. The audit compares the same seeds, receivers, throwing styles and release times. It separately reports actual outcomes, retimed attempts, and the average model probability on centered routine catches. Sacks and release accuracy are unchanged; the revised model applies both to the resolved throw and to its precomputed Film Room estimate.
+
+The frozen [test receipt](../data/benchmarks/routine-catch-audit.json) covers 10,020 paired throws across three seeds, including a separately run holdout. All 90 retimed throws met the ball closer; 14 more throws were caught and none lost a completion. The holdout contributed four additional completions. All 423 interceptions and all off-target counts matched. For the 56 unchanged-timing routine catches in the fixed cohort, the mean modeled catch probability rose from 87.2% to 93.7%. These are simulator results, not measured user or NFL outcomes.
