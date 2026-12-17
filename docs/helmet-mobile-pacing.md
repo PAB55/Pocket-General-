@@ -71,3 +71,28 @@ and verify on physical iPhone Safari before promotion.
 git show 618fc90fc5485a68dafe6513a71f419a5890048a946eb909723e378aceeabae7:index.html > /tmp/pg-v694.html
 node scripts/helmet_mesh_pacing_audit.cjs /tmp/pg-v694.html
 ```
+
+## Long-frame trace: software compositor, not mesh CPU
+
+V6.94, 320×658 touch Chromium, 2× CPU throttle, four Cover 2 practice
+snaps, standard Canvas Helmet Cam. Chrome still composites the canvas
+through its GPU process using the SwiftShader software adapter. Trace
+markers bracket each game draw and were compared with renderer-main and
+GPU/compositor tasks between in-phase frames.
+
+- All 15 frame gaps of at least 500 ms overlapped GPU/raster work for
+  more than 90% of the gap. The longest was 3,212 ms: the preceding game
+  draw was 11.3 ms, the following draw was 8.0 ms, and recorded
+  renderer-main tasks between the two draws totaled 22.4 ms. The long
+  task sat on `CrGpuMain`; no substantial JavaScript or GC pause was
+  observed in that gap.
+- With GPU compositing and GPU raster disabled **in the test browser**,
+  four further snaps had zero 500-ms gaps. Ordinary frame pacing was
+  slower (e.g., median live interval 16.7→28.5 ms), so this is a test
+  control, not a recommendation to switch production renderers.
+- Software Chromium is not physical iPhone Safari. The trace locates an
+  artifact in this test environment; it neither proves nor disproves
+  an on-device hitch. Do not promote the mesh patch or lower graphics
+  quality based on the software tail. Next qualification: five Helmet
+  Cam snaps on an actual iPhone and the in-game Performance Diagnostics
+  report, with where in the play the hitch occurs.
