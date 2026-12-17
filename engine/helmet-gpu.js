@@ -12,12 +12,18 @@
  function createTriangleWriter(maxVertices=65536){
   if(!Number.isInteger(maxVertices)||maxVertices<3||maxVertices>262144)throw Error('Invalid vertex budget');
   const vertices=new Float32Array(maxVertices*6);let used=0;
+  const put=(v,r,g,b,near)=>{vertices[used++]=v.x;vertices[used++]=v.y;vertices[used++]=Math.max(near,v.depth);vertices[used++]=r;vertices[used++]=g;vertices[used++]=b;};
   return {reset(){used=0;},append(faces,near,far){
-   let count=0;const colors=[];
-   for(const f of faces){const c=faceColor(f.color);if(!c||!Array.isArray(f.points)||f.points.length<3||f.points.length>12||!f.points.every(v=>Number.isFinite(v.x)&&Number.isFinite(v.y)&&Number.isFinite(v.depth)&&v.depth>=near-1e-6&&v.depth<=far))return false;colors.push(c);count+=(f.points.length-2)*3;}
-   if(used+count*6>vertices.length)return false;
-   function put(v,c){vertices[used++]=v.x;vertices[used++]=v.y;vertices[used++]=Math.max(near,v.depth);vertices[used++]=c[0];vertices[used++]=c[1];vertices[used++]=c[2];}
-   for(let i=0;i<faces.length;i++){const p=faces[i].points,c=colors[i];for(let j=1;j<p.length-1;j++){put(p[0],c);put(p[j],c);put(p[j+1],c);}}
+   const checkpoint=used,fail=()=>{used=checkpoint;return false;};
+   for(const f of faces){
+    const p=f.points,n=p?.length,packed=f.color;
+    if(!Array.isArray(p)||n<3||n>12||used+(n-2)*18>vertices.length)return fail();
+    let r,g,b;
+    if(Number.isInteger(packed)&&packed>=0&&packed<=0xffffff){r=(packed>>16)/255;g=(packed>>8&255)/255;b=(packed&255)/255;}
+    else{const c=faceColor(packed);if(!c)return fail();[r,g,b]=c;}
+    for(const v of p)if(!Number.isFinite(v?.x)||!Number.isFinite(v.y)||!Number.isFinite(v.depth)||v.depth<near-1e-6||v.depth>far)return fail();
+    for(let j=1;j<n-1;j++){put(p[0],r,g,b,near);put(p[j],r,g,b,near);put(p[j+1],r,g,b,near);}
+   }
    return true;
   },get count(){return used/6;},data(){return vertices.subarray(0,used);}};
  }

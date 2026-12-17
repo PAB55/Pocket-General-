@@ -16,3 +16,27 @@ const faces=model.buildFaces(f.timeline,f.xy,f.motion,f.contact,420,378,{top:40,
 assert(faces.faces.length>1000);
 assert.equal(JSON.stringify([q,pose,groups,uniforms]),before);
 console.log({entities:22,unchangedCoordinates:true,colorsFromTeams:true,legacyBall:true,unsupportedFallback:true,faces:faces.faces.length});
+
+// Regular-game rushing uses the recorded mesh time and resolved carrier pose.
+// The mesh must never draw a second football on top of the authoritative sprite.
+const rbIndex=21,defIndex=1;
+groups[20].i=4;
+const pre=assets.frame(q,pose,groups,uniforms,.35,.48);
+assert.equal(pre.action.owner,0);
+assert.equal(pre.action.exchangeWith,rbIndex);
+assert.ok(pre.action.exchange>0);
+assert.equal(pre.action.showBall,false);
+assert.equal(assets.frame(q,pose,groups,uniforms,.55,.48).action.owner,-1,'No receiver owns an unresolved handoff');
+groups[20].pose={...groups[20].pose,carry:true,tackle:.8};
+groups[0].pose={...groups[0].pose,tackleActor:.9,contact:groups[20].p};
+const post=assets.frame(q,pose,groups,uniforms,.52,.48);
+assert.equal(post.action.owner,rbIndex);
+assert.equal(post.contact.kind[rbIndex],6);
+assert.equal(post.contact.kind[defIndex],4);
+assert.equal(post.contact.partner[defIndex],rbIndex);
+const draw=action=>model.buildFaces(post.timeline,post.xy,post.motion,post.contact,420,378,{top:40,depth:48},(x,z)=>({x:210+x*6,y:280-z*5,scale:.9}),action).faces;
+assert.ok(draw({...post.action,showBall:true}).length>draw(post.action).length);
+const rig=(i,action)=>model.rig(post.timeline.entities[i],post.xy,post.motion,post.contact,i,action);
+assert.notDeepEqual(rig(rbIndex,post.action).limbs,rig(rbIndex,{...post.action,owner:-1,exchange:0}).limbs);
+assert.deepEqual(Array.from(post.xy),Array.from(f.xy),'Visual handoff/carry poses cannot move a player');
+console.log({handoff:true,carry:true,pairedTackle:true,singleBall:true});

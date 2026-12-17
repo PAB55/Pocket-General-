@@ -5,15 +5,39 @@
 | Roadmap | Current evidence | Still required |
 | --- | --- | --- |
 | 1–5: physics, renderer, clocks, possession, locomotion | Lab proofs and deterministic regression suites | Preserve those invariants in the main game |
-| 6: rushing and contact | Four physical run calls and recorded contact in the lab | Verify regular-game handoffs, carries and tackles in the new renderer |
+| 6: rushing and contact | Regular-game opt-in handoff reach, ball tuck, block facing and tackle poses; Inside Zone, Outside Zone, Power and Counter in both directions | Physical iPhone play and replay acceptance before expanding the default |
 | 7: biomechanics | Articulated joint poses; not a finished motion system | Validate contacts and player silhouettes at playing speed |
 | 8: 4K and dynamic cameras | Regular game's paused 4K and lab cameras are separate | Integrated camera/visual qualification; do not render live mobile gameplay at 4K |
-| 9: regular-game integration | Opt-in 3D All-22 players use the regular game's real snapshots, touch targets and ball | Pass, handoff, scramble and Film Room coverage; fallback parity; no duplicate possessions |
+| 9: regular-game integration | Opt-in 3D All-22 players use the regular game's real snapshots, touch targets and ball; browser rushing, review and WebGL fallback qualified | Broader physical-device pass, rollout and run parity |
 | 10: mobile qualification | Phone-sized desktop Chromium is a functional test only | Real iPhone Safari tests and comparison with the current renderer; no default rollout before sign-off |
 
 ## Preview and fallback
 
 Add `?engine2=1` to the Pocket General URL and use the Broadcast All-22 field with the standard GPU renderer. The preview replaces the player bodies only. It receives the existing game positions and poses and uses the existing ball, receiver controls, statistics and grading. Read View, Helmet Cam, Canvas Compatibility and paused 4K still use their existing renderers. Without the query flag the preview modules are not loaded. Remove the flag to revert.
+
+## Regular-game rushing verification · December 17, 2026 ET
+
+The regular-game bridge now gives the QB and RB handoff poses at the existing mesh,
+carries possession into the runner's body pose, and uses the existing resolved
+contact selection for the defender pose. The ordinary game still draws the only
+football. Nothing here changes where or when a runner, blocker, or defender moves.
+The packed 3D path is used only for the optional Broadcast All-22 preview.
+
+In touch-enabled Chromium with software WebGL, test Inside Zone, Outside Zone,
+Power and Counter both ways at 390×844 and 320×658: 16 regular-game handoffs.
+Assert one snap, one rushing attempt, zero pass attempts, matching rushing yards,
+handoff/tuck/tackle frames, no second ball, and valid recorded EPA. Open the
+rushing report from the actual Film Room. Force a WebGL context loss during one
+more run at each size: the regular renderer must finish and credit the same play
+exactly once. This does not replace physical-device qualification.
+
+Local regressions: `node scripts/engine2_live_preview_test.cjs`,
+`node scripts/engine2_contact_pose_test.cjs`,
+`node scripts/engine2_possession_pose_test.cjs`, and
+`node scripts/worker_parity_test.cjs`. The packing benchmark compared 80
+identical frames with 1,079,502 unchanged vertices; median run mesh generation
+plus vertex packing dropped from 4.63 ms to 2.56 ms on the test computer, not
+an iPhone frame-rate measurement.
 
 ## Order of work
 
