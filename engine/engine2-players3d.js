@@ -13,17 +13,53 @@
    return [Math.sin(a)*Math.sin(b),-Math.cos(a),Math.sin(a)*Math.cos(b)];
   });
  });
+ const smooth=x=>{const u=clamp(x,0,1);return u*u*(3-2*u);};
+ // Possession is a replay decoration fixed by the recorded mesh, release and arrival.
+ // Prep poses reference event times, but never advance the ball or read future positions.
+ function ballPose(timeline,time){
+  if(!timeline?.play||!Number.isFinite(time))return {owner:-1,qb:0,exchangeWith:-1,exchange:0,throwing:0,catching:0};
+  const p=timeline.play,t=clamp(time,0,timeline.limit);
+  const out={owner:-1,qb:0,exchangeWith:-1,exchange:0,throwing:0,catching:0};
+  if(timeline.blocksAt){
+   const m=p.mesh;
+   out.owner=m===null||t<m?0:p.owner;
+   if(m!==null){
+    out.exchange=smooth((t-(m-.23))/.23)*(1-smooth((t-m)/.19));
+    out.exchangeWith=p.owner;
+   }
+   return out;
+  }
+  if(p.release!==null){
+   const age=t-p.release,extension=smooth((age+.07)/.17);
+   out.qb=smooth((age+.22)/.15)*(1-extension);
+   out.throwing=extension*(1-smooth((age-.10)/.18));
+  }
+  if(p.release===null||t<p.release){
+   out.owner=0;
+  }else{
+   if(p.owner>=0&&t>=p.arrival){
+    out.owner=p.owner;out.catching=1-smooth((t-p.arrival)/.22);
+   }
+  }
+  return out;
+ }
  // All lengths are presentation units in yards. No coordinate is written back into the timeline.
- function rig(entity,positions,locomotion,contact,index){
+ function rig(entity,positions,locomotion,contact,index,action=null){
   const j=index*2,k=index*8,kind=contact?.kind[index]||0,partner=contact?.partner[index]??-1;
-  const weight=clamp(contact?.weight[index]||0,0,1),braced=kind===1||kind===4?weight:0,down=kind===6?weight:0,stagger=kind===3?weight:0;
+  const weight=clamp(contact?.weight[index]||0,0,1),tackling=kind===4?weight:0,braced=kind===1||kind===4?weight:0,down=kind===6?weight:0,stagger=kind===3?weight:0;
   const hx=locomotion?.[k]??0,hz=locomotion?.[k+1]??0;
   let angle=Math.hypot(hx,hz)>.01?Math.atan2(hx,hz):entity.team==='offense'?0:Math.PI;
-  if(partner>=0&&partner!==index){
-   const dx=positions[2*partner]-positions[j],dz=positions[2*partner+1]-positions[j+1];
+  const palm=action?.owner===index,mesh=action?.exchange||0;
+  const qb=index===0,qbThrow=qb?(action?.throwing||0):0,qbLoad=qb?(action?.qb||0):0;
+  const receiving=mesh>0&&action.exchangeWith===index;
+  const catching=palm&&!qb?(action?.catching||0):0;
+  const meshMate=mesh&&(qb||receiving)?(qb?action.exchangeWith:0):-1;
+  const face=meshMate>=0?meshMate:partner;
+  if(face>=0&&face!==index){
+   const dx=positions[2*face]-positions[j],dz=positions[2*face+1]-positions[j+1];
    if(Math.hypot(dx,dz)>1e-5){
     const want=Math.atan2(dx,dz)+(down||stagger?Math.PI:0);
-    angle+=Math.atan2(Math.sin(want-angle),Math.cos(want-angle))*weight;
+    angle+=Math.atan2(Math.sin(want-angle),Math.cos(want-angle))*(meshMate>=0?mesh*.84:weight);
    }
   }
   const plant=clamp(Math.max(locomotion?.[k+6]||0,kind===2?weight:0,braced*.8),0,1);
@@ -44,9 +80,34 @@
     hand:[side*(.220*width+down*.18),Math.max(.12,shoulderY-.31+braced*.30),lean-phase*.23+braced*.31]
    };
   });
-  return {angle,plant,stride,braced,down,stagger,width,pelvis,torso,head,limbs};
+  const blend=(a,b,t)=>a.map((n,i)=>n+(b[i]-n)*t);
+  let ballPoint=null;
+  for(let i=0;i<limbs.length;i++){
+   const l=limbs[i],side=i===0?-1:1;
+   if(tackling){
+    l.elbow=blend(l.elbow,[side*.24,shoulderY-.12,lean+.21],tackling);
+    l.hand=blend(l.hand,[side*.20,shoulderY-.23,lean+.46],tackling);
+   }
+   if(palm||receiving){
+    const qbSet=qb?1:0;
+    const guard=[side*(qbSet?.085:.167),Math.max(.16,shoulderY-.18),lean+(qbSet?.22:.18)];
+    const tuck=i===1||qb||receiving?1:catching;
+    l.elbow=blend(l.elbow,[side*.244,Math.max(.15,shoulderY-.28),lean+.09],tuck);
+    l.hand=blend(l.hand,guard,tuck);
+    const reach=Math.max((qb||receiving)?mesh:0,catching);
+    l.hand=blend(l.hand,[side*.115,Math.max(.19,shoulderY-.16+catching*.13),lean+.24+.20*reach],reach);
+   }
+   if(i===1&&qb&&(qbLoad||qbThrow)){
+    l.elbow=blend(l.elbow,[.285,shoulderY+.085,lean-.08],qbLoad);
+    l.hand=blend(l.hand,[.205,headY-.035,lean-.10],qbLoad);
+    l.elbow=blend(l.elbow,[.195,shoulderY+.10,lean+.18],qbThrow);
+    l.hand=blend(l.hand,[.05,shoulderY+.075,lean+.37],qbThrow);
+   }
+   if(i===1&&palm)ballPoint=[l.hand[0],l.hand[1],l.hand[2]+.055];
+  }
+  return {angle,plant,stride,braced,down,stagger,width,pelvis,torso,head,limbs,ballPoint};
  }
- function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project){
+ function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null){
   const faces=[],silhouettes=[];
   const pixel=(x,y,z)=>{
    const p=project(x,z,width,height,camera);
@@ -67,7 +128,7 @@
    if(z>camera.top+4||z<camera.top-camera.depth-4)continue;
    const ground=project(x,z,width,height,camera);
    if(ground.x< -24||ground.x>width+24||ground.y< -24||ground.y>height+24)continue;
-   const a=rig(e,positions,locomotion,contact,i),sn=Math.sin(a.angle),cs=Math.cos(a.angle),p=meshPalettes[e.id==='QB'?'qb':e.team]||meshPalettes.offense;
+   const a=rig(e,positions,locomotion,contact,i,action),sn=Math.sin(a.angle),cs=Math.cos(a.angle),p=meshPalettes[e.id==='QB'?'qb':e.team]||meshPalettes.offense;
    const toWorld=([u,y,v])=>[x+(cs*u+sn*v)*1.44,y,z+(-sn*u+cs*v)*1.44];
    const face=(pts,mat)=>add(pts.map(toWorld),mat);
    // Tapered rectangular equipment/limbs. Four fast faces plus end caps.
@@ -104,6 +165,15 @@
     segment(l.elbow,l.hand,.053,.043,.040,.034,p[4]);
    }
    helmet();
+   if(a.ballPoint){
+    const [bx,by,bz]=a.ballPoint,leather=[148,74,36],stripe=[248,230,204];
+    const r=sphereRings.map(r=>r.map(([x,y,z])=>[bx+x*.074,by+y*.076,bz+z*.142]));
+    for(let row=0;row<4;row++)for(let j=0;j<8;j++){
+     const k=(j+1)%8,l=r[row],u=r[row+1];
+     face(row===0?[l[j],u[k],u[j]]:row===3?[l[j],l[k],u[j]]:[l[j],l[k],u[k],u[j]],leather);
+    }
+    segment([bx,by+.063,bz-.041],[bx,by+.063,bz+.045],.012,.008,.012,.008,stripe);
+   }
    silhouettes.push(ground);
   }
   // Canvas approximates the GPU Z-buffer with stable far-to-near face ordering.
@@ -117,6 +187,6 @@
    ctx.closePath();ctx.fill();
   }
  }
- const api={rig,buildFaces,paintFaces};
+ const api={ballPose,rig,buildFaces,paintFaces};
  if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2Players3D=api;
 })(typeof window!=='undefined'?window:globalThis);

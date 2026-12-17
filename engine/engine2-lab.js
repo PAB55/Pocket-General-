@@ -24,7 +24,8 @@
  }
  function canvasDraw(cam){drawField(cam);labels(g,cam,false);if(timeline&&!useMeshes()){scene.paintPlayers(g,timeline,pose,motion,W,H,cam,locomotion,contactPose);if($('contact-guides').checked)scene.paintRunEvidence?.(g,timeline,time,pose,W,H,cam);if(ball)scene.paintBall(g,ball,W,H,cam);}}
  function drawMeshes(cam){
-  const data=meshes.buildFaces(timeline,pose,locomotion,contactPose,W,H,cam,scene.project);
+  const action=meshes.ballPose(timeline,time);
+  const data=meshes.buildFaces(timeline,pose,locomotion,contactPose,W,H,cam,scene.project,action);
   let accelerated=false;
   if(backend==='gpu'){
    try{
@@ -36,7 +37,7 @@
   modelLayer.hidden=!accelerated;artLayer.hidden=false;
   if(!accelerated)meshes.paintFaces(ctx,data.faces);
   if($('contact-guides').checked)scene.paintRunEvidence?.(ctx,timeline,time,pose,W,H,cam);
-  if(ball)scene.paintBall(ctx,ball,W,H,cam);
+  if(ball&&action.owner<0)scene.paintBall(ctx,ball,W,H,cam);
   activeModels=accelerated?'depth-tested 3D':'Canvas 3D';
  }
  function draw(forceHud=false){
