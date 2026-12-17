@@ -1,0 +1,431 @@
+{
+ "deployment": "research only",
+ "fixed": [
+  {
+   "seed": 69320517,
+   "counts": {
+    "legal": 153,
+    "unavailable": 7,
+    "throws": 2295,
+    "onTarget": 2122,
+    "allOutcomes": {
+     "INCOMPLETE": 1026,
+     "COMPLETE": 1159,
+     "INTERCEPTION": 110
+    },
+    "comparisonOutcomes": {
+     "INCOMPLETE": 1004,
+     "COMPLETE": 1175,
+     "INTERCEPTION": 116
+    },
+    "violations": 0,
+    "recordsChanged": 372,
+    "triggeredActual": 491,
+    "triggeredForecast": 499,
+    "zoneParity": 1500
+   },
+   "outcomes": {
+    "tight": {
+     "n": 617,
+     "completed": [
+      253,
+      258
+     ],
+     "picked": [
+      21,
+      24
+     ],
+     "changed": 8
+    },
+    "scheme/Cover 1": {
+     "n": 279,
+     "completed": [
+      146,
+      153
+     ],
+     "picked": [
+      5,
+      8
+     ],
+     "changed": 12
+    },
+    "0-9/tight": {
+     "n": 260,
+     "completed": [
+      126,
+      130
+     ],
+     "picked": [
+      3,
+      6
+     ],
+     "changed": 7
+    },
+    "open-clean": {
+     "n": 770,
+     "completed": [
+      518,
+      520
+     ],
+     "picked": [
+      26,
+      27
+     ],
+     "changed": 3
+    },
+    "0-9/open-clean": {
+     "n": 404,
+     "completed": [
+      299,
+      300
+     ],
+     "picked": [
+      5,
+      6
+     ],
+     "changed": 2
+    },
+    "30+": {
+     "n": 51,
+     "completed": [
+      30,
+      30
+     ],
+     "picked": [
+      0,
+      0
+     ],
+     "changed": 0
+    },
+    "scheme/Cover 2 Man": {
+     "n": 279,
+     "completed": [
+      132,
+      137
+     ],
+     "picked": [
+      18,
+      20
+     ],
+     "changed": 9
+    },
+    "scheme/Cover 0 blitz": {
+     "n": 174,
+     "completed": [
+      90,
+      92
+     ],
+     "picked": [
+      5,
+      6
+     ],
+     "changed": 7
+    }
+   }
+  },
+  {
+   "seed": 88026043,
+   "counts": {
+    "legal": 152,
+    "unavailable": 8,
+    "throws": 2280,
+    "onTarget": 2145,
+    "allOutcomes": {
+     "INCOMPLETE": 1048,
+     "COMPLETE": 1130,
+     "INTERCEPTION": 102
+    },
+    "comparisonOutcomes": {
+     "INCOMPLETE": 1022,
+     "COMPLETE": 1152,
+     "INTERCEPTION": 106
+    },
+    "violations": 0,
+    "recordsChanged": 400,
+    "triggeredActual": 523,
+    "triggeredForecast": 525,
+    "zoneParity": 1500
+   },
+   "outcomes": {
+    "scheme/Cover 1": {
+     "n": 285,
+     "completed": [
+      127,
+      134
+     ],
+     "picked": [
+      13,
+      12
+     ],
+     "changed": 13
+    },
+    "open-clean": {
+     "n": 720,
+     "completed": [
+      465,
+      474
+     ],
+     "picked": [
+      24,
+      22
+     ],
+     "changed": 9
+    },
+    "tight": {
+     "n": 644,
+     "completed": [
+      264,
+      264
+     ],
+     "picked": [
+      30,
+      36
+     ],
+     "changed": 8
+    },
+    "30+": {
+     "n": 48,
+     "completed": [
+      34,
+      34
+     ],
+     "picked": [
+      0,
+      0
+     ],
+     "changed": 0
+    },
+    "0-9/open-clean": {
+     "n": 407,
+     "completed": [
+      290,
+      293
+     ],
+     "picked": [
+      10,
+      9
+     ],
+     "changed": 3
+    },
+    "0-9/tight": {
+     "n": 269,
+     "completed": [
+      123,
+      123
+     ],
+     "picked": [
+      4,
+      4
+     ],
+     "changed": 0
+    },
+    "scheme/Cover 2 Man": {
+     "n": 287,
+     "completed": [
+      135,
+      142
+     ],
+     "picked": [
+      10,
+      13
+     ],
+     "changed": 13
+    },
+    "scheme/Cover 0 blitz": {
+     "n": 166,
+     "completed": [
+      80,
+      86
+     ],
+     "picked": [
+      4,
+      5
+     ],
+     "changed": 10
+    }
+   }
+  }
+ ],
+ "cpu": {
+  "man": [
+   {
+    "n": 240,
+    "epa": 198.58412904336188,
+    "COMPLETE": 151,
+    "INCOMPLETE": 79,
+    "INTERCEPTION": 10,
+    "deep": 14,
+    "deepComplete": 10
+   },
+   {
+    "n": 240,
+    "epa": 218.7858281947629,
+    "COMPLETE": 155,
+    "INCOMPLETE": 77,
+    "INTERCEPTION": 8,
+    "deep": 14,
+    "deepComplete": 11
+   }
+  ],
+  "man/quick": [
+   {
+    "n": 60,
+    "epa": 74.50119502626812,
+    "COMPLETE": 47,
+    "INCOMPLETE": 12,
+    "INTERCEPTION": 1
+   },
+   {
+    "n": 60,
+    "epa": 74.50119502626812,
+    "COMPLETE": 47,
+    "INCOMPLETE": 12,
+    "INTERCEPTION": 1
+   }
+  ],
+  "man/balanced": [
+   {
+    "n": 60,
+    "epa": 41.2487092645834,
+    "INCOMPLETE": 18,
+    "COMPLETE": 40,
+    "INTERCEPTION": 2
+   },
+   {
+    "n": 60,
+    "epa": 46.65463119623564,
+    "INCOMPLETE": 18,
+    "COMPLETE": 41,
+    "INTERCEPTION": 1
+   }
+  ],
+  "man/vertical": [
+   {
+    "n": 60,
+    "epa": 46.12981888125827,
+    "INCOMPLETE": 25,
+    "COMPLETE": 33,
+    "INTERCEPTION": 2,
+    "deep": 7,
+    "deepComplete": 5
+   },
+   {
+    "n": 60,
+    "epa": 51.72233715786353,
+    "INCOMPLETE": 24,
+    "COMPLETE": 34,
+    "INTERCEPTION": 2,
+    "deep": 7,
+    "deepComplete": 5
+   }
+  ],
+  "man/patient": [
+   {
+    "n": 60,
+    "epa": 36.7044058712524,
+    "INCOMPLETE": 24,
+    "COMPLETE": 31,
+    "INTERCEPTION": 5,
+    "deep": 7,
+    "deepComplete": 5
+   },
+   {
+    "n": 60,
+    "epa": 45.90766481439589,
+    "INCOMPLETE": 23,
+    "COMPLETE": 33,
+    "INTERCEPTION": 4,
+    "deep": 7,
+    "deepComplete": 6
+   }
+  ],
+  "zone": [
+   {
+    "n": 240,
+    "epa": 152.49930117185386,
+    "COMPLETE": 159,
+    "INCOMPLETE": 78,
+    "deep": 22,
+    "deepComplete": 13,
+    "INTERCEPTION": 3
+   },
+   {
+    "n": 240,
+    "epa": 152.49930117185386,
+    "COMPLETE": 159,
+    "INCOMPLETE": 78,
+    "deep": 22,
+    "deepComplete": 13,
+    "INTERCEPTION": 3
+   }
+  ],
+  "zone/quick": [
+   {
+    "n": 60,
+    "epa": 10.870077477530316,
+    "COMPLETE": 40,
+    "INCOMPLETE": 20
+   },
+   {
+    "n": 60,
+    "epa": 10.870077477530316,
+    "COMPLETE": 40,
+    "INCOMPLETE": 20
+   }
+  ],
+  "zone/balanced": [
+   {
+    "n": 60,
+    "epa": 38.13364427261881,
+    "INCOMPLETE": 12,
+    "COMPLETE": 48
+   },
+   {
+    "n": 60,
+    "epa": 38.13364427261881,
+    "INCOMPLETE": 12,
+    "COMPLETE": 48
+   }
+  ],
+  "zone/vertical": [
+   {
+    "n": 60,
+    "epa": 67.59551774897736,
+    "INCOMPLETE": 24,
+    "deep": 16,
+    "deepComplete": 11,
+    "COMPLETE": 34,
+    "INTERCEPTION": 2
+   },
+   {
+    "n": 60,
+    "epa": 67.59551774897736,
+    "INCOMPLETE": 24,
+    "deep": 16,
+    "deepComplete": 11,
+    "COMPLETE": 34,
+    "INTERCEPTION": 2
+   }
+  ],
+  "zone/patient": [
+   {
+    "n": 60,
+    "epa": 35.900061672727425,
+    "INCOMPLETE": 22,
+    "COMPLETE": 37,
+    "deep": 6,
+    "deepComplete": 2,
+    "INTERCEPTION": 1
+   },
+   {
+    "n": 60,
+    "epa": 35.900061672727425,
+    "INCOMPLETE": 22,
+    "COMPLETE": 37,
+    "deep": 6,
+    "deepComplete": 2,
+    "INTERCEPTION": 1
+   }
+  ]
+ }
+}

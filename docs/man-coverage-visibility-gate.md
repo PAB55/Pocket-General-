@@ -1,0 +1,14 @@
+# Man coverage: defender following a receiver with back to the QB
+
+## Hypothesis and pre-run checks
+
+The earlier blanket shortening of defenders' ball lookahead inadvertently helped tight throws more than open ones. Use the existing man-assignment and release-direction calculation rather than a global change. Shadow rule: only man-locked defenders moving >=3 yd/s with an away-from-QB cosine >=0.55 can briefly use a shorter (0.32 s) lookahead. It lasts at most 0.30 s after the existing response delay; retain that delay, top speed, acceleration, contact model, every throw and every pre-release frame. Helmets/eye direction are not tracked; motion direction remains a proxy. Keep zone schemes byte-for-byte equivalent for all recorded candidate behavior. Do not ship on improvement to the illustrative slot throw alone.
+
+Run two independent diverse splits, record all 15 throw choices when available, and report rates for depth, tightness, and coverages, not just aggregate completions. Keep prior ball-speed, catch-odds, grades, and sack/clock paths unchanged. Send only changes that pass scope, fidelity and regression gates to main. The prior release remains unchanged while testing.
+
+## Results and promotion decision
+
+- 4,575 fixed counterfactuals. All 3,000 zone candidates retained identical outcomes and diagnostics. Man-only changed totals from 2,289 to 2,327 completions and 212 to 222 interceptions. Open-clean on-target passes rose 983/1,490 → 994/1,490; tight passes 517/1,261 → 522/1,261. All 99 on-target throws at 30+ air yards had identical outcomes. The reproduced slot pass completed, at 2.42 yards of separation instead of 1.87.
+- 480 adaptive CPU attempts in a different split. All 240 zone cases had exact parity; man completions 151 → 155, interceptions 10 → 8, 30+ air-yard completions 10/14 → 11/14. The deep count is small, but the known deep calibration gap is not improved. Fixed and adaptive outcomes are distinct and should not be pooled.
+- Worker/browser parity (24 trajectories, 72 passes, 72 runs, 30 continuations) passed. Both 390×844 and 320×658 touch Chromium passed three Daily Five snaps, all 15 film choices, recorded EPA and unchanged 4K review. This is not an actual iPhone test. Two earlier standalone scripts fail on both the control and candidate: the reference test expects textual parity of the EPA functions, and the rollout test's reconstructed earlier worker omits protectedReleaseGap. The live worker/renderer had no change for this test until the candidate was mounted.
+- This is a runnable prototype on the research branch (V6.96, worker 713), not a release. Production stays V6.95 until the man-only effect clears a larger adaptive deep-pass holdout and the code is validated against better evidence about defender awareness. Results do not imply actual eye direction.
