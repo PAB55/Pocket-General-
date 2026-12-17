@@ -15,6 +15,10 @@ window.recapFixture=()=>{
  c.gameStats=blankStats();c.next={n:0,spot:25,down:1,need:10,seconds:1};c.pending=false;
  restoreCampaign();saveCamp();
 };
+window.matchFixture=()=>{
+ const opp=opponent(camp),fixture=leagueFixture(camp),st=leagueStandings(camp);
+ return {opp,title:fixture.join(' @ '),through:st.through};
+};
 window.recapState=()=>({phase,mode,play:record?.result,snap:camp?.next?.n,week:camp?.week,pending:camp?.pending,results:camp?.results,log:camp?.playerGameLog});
 window.recapRelease=()=>{
  if(phase!=='live')return false;
@@ -35,12 +39,27 @@ with sync_playwright() as pw:
   c.route('**/*',route);p=c.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
   p.goto(url,wait_until='domcontentloaded');p.locator('#navseason').tap()
   d=p.get_by_role('dialog');d.get_by_role('button',name='OPEN DYNASTY HUB').tap()
+  assert not d.get_by_role('region',name='Weekly matchup').count()
   d.get_by_role('tab',name='Recaps').tap()
   assert d.get_by_text('Finish a game to see your weekly recap',exact=False).is_visible()
   d.get_by_role('tab',name='Overview').tap();d.get_by_label('Choose franchise team').select_option('BUF')
   d.get_by_role('button',name='START DYNASTY',exact=True).tap()
   p.wait_for_function("recapState().mode==='dynasty'&&recapState().phase==='pre'")
+  m=d.get_by_role('region',name='Weekly matchup')
+  p.locator('#navseason').tap();d.get_by_role('button',name='OPEN DYNASTY HUB').tap()
+  d.get_by_role('tab',name='Overview').tap()
+  assert m.get_by_text(p.evaluate('matchFixture().title'),exact=True).is_visible()
+  assert m.get_by_text('No completed games yet.',exact=False).is_visible()
+  assert m.get_by_role('cell',name='—',exact=True).count()==8
+  d.get_by_role('button',name='RESUME DYNASTY',exact=True).tap()
   p.evaluate('recapFixture()')
+  p.locator('#navseason').tap();d.get_by_role('button',name='OPEN DYNASTY HUB').tap()
+  d.get_by_role('tab',name='Overview').tap()
+  assert m.get_by_text(p.evaluate('matchFixture().title'),exact=True).is_visible()
+  assert m.get_by_text('Through week 1.',exact=False).is_visible()
+  assert m.get_by_role('cell',name='0–1–0',exact=True).count()>=1
+  assert m.locator('table').evaluate('(el)=>el.scrollWidth<=el.parentElement.clientWidth+1')
+  d.get_by_role('button',name='RESUME DYNASTY',exact=True).tap()
   p.locator('#vactions').get_by_role('button',name='SNAP BALL',exact=True).tap()
   p.wait_for_function("recapState().phase==='live'")
   assert p.evaluate('recapRelease()')
@@ -53,6 +72,7 @@ with sync_playwright() as pw:
   p.locator('#navseason').tap();d.get_by_role('button',name='OPEN DYNASTY HUB').tap()
   save=lambda:p.evaluate("localStorage.getItem('pg-campaign-v1')")
   before=save()
+  assert not m.count()
   d.get_by_role('tab',name='Recaps').tap()
   assert d.get_by_text('PLAYER BOX SCORE',exact=True).first.is_visible()
   assert d.get_by_text('W 17–10',exact=False).first.is_visible() or "W " in d.locator('#fp-recaps').inner_text()
@@ -78,6 +98,6 @@ with sync_playwright() as pw:
   p.reload(wait_until='domcontentloaded')
   p.wait_for_function("recapState().pending===true")
   assert p.evaluate('recapState()')['results'][-1]['playerLog']==g['playerLog']
-  print(json.dumps({'width':w,'height':h,'recordedActualAttempt':True,'week':g['week'],'oldGameNoBackfill':True,'savedGameLogAfterReload':True,'tabViewsReadOnly':True,'comparisonUpdatesWithoutOverflow':True}),flush=True)
+  print(json.dumps({'width':w,'height':h,'recordedActualAttempt':True,'week':g['week'],'oldGameNoBackfill':True,'savedGameLogAfterReload':True,'tabViewsReadOnly':True,'comparisonUpdatesWithoutOverflow':True,'matchupHasCorrectPriorWeekAndNoHorizontalOverflow':True}),flush=True)
   c.close()
  b.close()

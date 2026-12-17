@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const ui=fs.readFileSync(require.resolve('../index.html'),'utf8');
+function fn(n){
+ const start=ui.indexOf('function '+n+'('),end=ui.indexOf('\n',start);
+ assert(start>=0,n);
+ return ui.slice(start,ui[end-1]==='}'?end:ui.indexOf('\n}',end)+2);
+}
+const render=new Function(fn('safeHistory')+'\n'+fn('franchiseMatchupHTML')+';return franchiseMatchupHTML;')();
+const c={team:'BUF',week:5};
+const fixtures=[{week:1,away:'BUF',home:'NE',a:7,h:14},{week:2,away:'NE',home:'BUF',a:21,h:21},{week:3,away:'BUF',home:'NYJ',a:35,h:18},{week:4,away:'NYJ',home:'NE',a:7,h:9}];
+const st={through:4,games:fixtures,divisions:[{teams:[{team:'BUF',w:1,l:1,t:1,pf:63,pa:53},{team:'NYJ',w:0,l:2,t:0,pf:25,pa:44}]}]};
+const snapshot=JSON.stringify([c,st]);
+const html=render(c,st,['NYJ','BUF']);
+assert.match(html,/WEEK 5 MATCHUP · HOME/);
+assert.match(html,/NYJ @ BUF/);
+assert.match(html,/21\.0<\/td><td>12\.5/);
+assert.match(html,/17\.7<\/td><td>22\.0/);
+assert.match(html,/W · T · L<\/td><td>L · L/);
+assert.match(html,/Through week 4.*recorded finals.*simulated/);
+assert.match(render(c,st,['BUF','NYJ']),/WEEK 5 MATCHUP · AWAY/);
+assert.match(render(c,st,null),/Bye week/);
+assert.equal(render({...c,pending:true},st,['NYJ','BUF']),'');
+assert.equal(render({...c,complete:true},st,['NYJ','BUF']),'');
+assert.equal(render({...c,week:19},st,null),'');
+assert.match(render({...c,week:19,postseason:{match:{opponent:'NYJ'}}},st,null),/PLAYOFF MATCHUP.*BUF vs NYJ.*REGULAR SEASON/);
+const weekOne=render({...c,week:1},{through:0,games:[],divisions:[]},['BUF','NYJ']);
+assert.equal((weekOne.match(/<td>—<\/td>/g)||[]).length,8);
+assert.match(weekOne,/No completed games yet/);
+assert.equal(JSON.stringify([c,st]),snapshot);
+console.log('Weekly matchup: home/away, bye, playoffs, finals, no Week 1 invented stats, exact rates and read-only data.');
