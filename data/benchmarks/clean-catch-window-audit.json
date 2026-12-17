@@ -1,0 +1,362 @@
+{
+  "schema": 1,
+  "scope": "Synthetic paired throws; full-game samples are policy replays, not independent NFL calibration.",
+  "decision": "Use a single 60 Hz tick only for clearly open in-pocket short or intermediate throws when the ball is already catchable but still closing. No extra catch roll or global chance multiplier.",
+  "baselineCommit": "31660e661ed6ba68421ded5910086d4bf59495039558d8f0370b64d32b6ca0d6",
+  "chartingContext": {
+    "source": "FTN Data via nflverse, joined with nflverse play-by-play",
+    "filter": "regular season; catchable; not contested, screened, or thrown away; QB in pocket and not hit; 0\u201318 air yards",
+    "caveat": "Charted descriptions are not a direct measurement of simulator geometry. The 2026 export is a partial season.",
+    "counts": [
+      {
+        "season": 2024,
+        "attempts": 6411,
+        "drops": 335
+      },
+      {
+        "season": 2025,
+        "attempts": 6261,
+        "drops": 357
+      },
+      {
+        "season": 2026,
+        "attempts": 4770,
+        "drops": 275
+      }
+    ]
+  },
+  "selectedFixedThrowCohorts": [
+    {
+      "seed": 902011,
+      "n": 3165,
+      "rechecks": 51,
+      "betterReach": 51,
+      "baselineReach": 70.78217354566102,
+      "candidateReach": 55.05776445532415,
+      "baselineComplete": 1490,
+      "candidateComplete": 1493,
+      "basePicks": 121,
+      "newPicks": 121,
+      "gains": 3,
+      "losses": 0,
+      "forecastChanged": 53,
+      "nonEligibleOutcomesChanged": 0
+    },
+    {
+      "seed": 917041,
+      "n": 3165,
+      "rechecks": 49,
+      "betterReach": 49,
+      "baselineReach": 67.68163977428729,
+      "candidateReach": 52.30959601810697,
+      "baselineComplete": 1460,
+      "candidateComplete": 1464,
+      "basePicks": 120,
+      "newPicks": 120,
+      "gains": 4,
+      "losses": 0,
+      "forecastChanged": 49,
+      "nonEligibleOutcomesChanged": 0
+    }
+  ],
+  "longerWindowFixedThrowCohorts": [
+    {
+      "seed": 902011,
+      "n": 3165,
+      "rechecks": 51,
+      "betterReach": 51,
+      "baselineReach": 70.78217354566102,
+      "candidateReach": 40.88323721855852,
+      "baselineComplete": 1490,
+      "candidateComplete": 1496,
+      "basePicks": 121,
+      "newPicks": 121,
+      "gains": 6,
+      "losses": 0,
+      "forecastChanged": 53,
+      "nonEligibleOutcomesChanged": 0
+    },
+    {
+      "seed": 917041,
+      "n": 3165,
+      "rechecks": 49,
+      "betterReach": 49,
+      "baselineReach": 67.68163977428729,
+      "candidateReach": 38.89243791192045,
+      "baselineComplete": 1460,
+      "candidateComplete": 1471,
+      "basePicks": 120,
+      "newPicks": 120,
+      "gains": 11,
+      "losses": 0,
+      "forecastChanged": 49,
+      "nonEligibleOutcomesChanged": 0
+    }
+  ],
+  "gameComparisons": [
+    {
+      "seed": 107,
+      "base": {
+        "sample": {
+          "attempts": 114,
+          "designedRushes": 70,
+          "scrambles": 7
+        },
+        "simulation": {
+          "completion": 0.6842105263157895,
+          "interception": 0.043859649122807015,
+          "sack": 0.05,
+          "yardsPerCompletion": 13.884615384615385,
+          "designedYPC": 4.785714285714286,
+          "negativeRushRate": 0.18571428571428572,
+          "explosiveRushRate": 0.02857142857142857,
+          "scrambleYPC": 7.714285714285714,
+          "offensiveSnaps": 65.66666666666667,
+          "opponentSnaps": 63,
+          "points": 30.666666666666668,
+          "opponentPoints": 22.666666666666668
+        }
+      },
+      "one": {
+        "sample": {
+          "attempts": 104,
+          "designedRushes": 69,
+          "scrambles": 8
+        },
+        "simulation": {
+          "completion": 0.7692307692307693,
+          "interception": 0.038461538461538464,
+          "sack": 0.045871559633027525,
+          "yardsPerCompletion": 12.1,
+          "designedYPC": 5.072463768115942,
+          "negativeRushRate": 0.14492753623188406,
+          "explosiveRushRate": 0.028985507246376812,
+          "scrambleYPC": 9.375,
+          "offensiveSnaps": 62,
+          "opponentSnaps": 64.66666666666667,
+          "points": 31,
+          "opponentPoints": 20.666666666666668
+        }
+      },
+      "two": {
+        "sample": {
+          "attempts": 104,
+          "designedRushes": 69,
+          "scrambles": 8
+        },
+        "simulation": {
+          "completion": 0.7788461538461539,
+          "interception": 0.038461538461538464,
+          "sack": 0.045871559633027525,
+          "yardsPerCompletion": 11.950617283950617,
+          "designedYPC": 5.072463768115942,
+          "negativeRushRate": 0.14492753623188406,
+          "explosiveRushRate": 0.028985507246376812,
+          "scrambleYPC": 9.375,
+          "offensiveSnaps": 62,
+          "opponentSnaps": 64.33333333333333,
+          "points": 31,
+          "opponentPoints": 20.666666666666668
+        }
+      }
+    },
+    {
+      "seed": 193,
+      "base": {
+        "sample": {
+          "attempts": 92,
+          "designedRushes": 73,
+          "scrambles": 16
+        },
+        "simulation": {
+          "completion": 0.717391304347826,
+          "interception": 0.010869565217391304,
+          "sack": 0.031578947368421054,
+          "yardsPerCompletion": 10.045454545454545,
+          "designedYPC": 3.3835616438356166,
+          "negativeRushRate": 0.1506849315068493,
+          "explosiveRushRate": 0.0273972602739726,
+          "scrambleYPC": 5.5,
+          "offensiveSnaps": 61.333333333333336,
+          "opponentSnaps": 59.666666666666664,
+          "points": 18.333333333333332,
+          "opponentPoints": 15.666666666666666
+        }
+      },
+      "one": {
+        "sample": {
+          "attempts": 95,
+          "designedRushes": 66,
+          "scrambles": 18
+        },
+        "simulation": {
+          "completion": 0.7157894736842105,
+          "interception": 0.010526315789473684,
+          "sack": 0.030612244897959183,
+          "yardsPerCompletion": 10.117647058823529,
+          "designedYPC": 4.181818181818182,
+          "negativeRushRate": 0.13636363636363635,
+          "explosiveRushRate": 0.045454545454545456,
+          "scrambleYPC": 4.444444444444445,
+          "offensiveSnaps": 60.666666666666664,
+          "opponentSnaps": 59.666666666666664,
+          "points": 16,
+          "opponentPoints": 14.333333333333334
+        }
+      },
+      "two": {
+        "sample": {
+          "attempts": 95,
+          "designedRushes": 66,
+          "scrambles": 18
+        },
+        "simulation": {
+          "completion": 0.7157894736842105,
+          "interception": 0.010526315789473684,
+          "sack": 0.030612244897959183,
+          "yardsPerCompletion": 10.117647058823529,
+          "designedYPC": 4.181818181818182,
+          "negativeRushRate": 0.13636363636363635,
+          "explosiveRushRate": 0.045454545454545456,
+          "scrambleYPC": 4.444444444444445,
+          "offensiveSnaps": 60.666666666666664,
+          "opponentSnaps": 59.666666666666664,
+          "points": 16,
+          "opponentPoints": 14.333333333333334
+        }
+      }
+    },
+    {
+      "seed": 305,
+      "base": {
+        "sample": {
+          "attempts": 100,
+          "designedRushes": 77,
+          "scrambles": 9
+        },
+        "simulation": {
+          "completion": 0.66,
+          "interception": 0.01,
+          "sack": 0.047619047619047616,
+          "yardsPerCompletion": 12.242424242424242,
+          "designedYPC": 2.6493506493506493,
+          "negativeRushRate": 0.12987012987012986,
+          "explosiveRushRate": 0,
+          "scrambleYPC": 15.555555555555555,
+          "offensiveSnaps": 63.666666666666664,
+          "opponentSnaps": 56.666666666666664,
+          "points": 15.666666666666666,
+          "opponentPoints": 15
+        }
+      },
+      "one": {
+        "sample": {
+          "attempts": 87,
+          "designedRushes": 76,
+          "scrambles": 7
+        },
+        "simulation": {
+          "completion": 0.6551724137931034,
+          "interception": 0.034482758620689655,
+          "sack": 0.04395604395604396,
+          "yardsPerCompletion": 10.894736842105264,
+          "designedYPC": 2.6447368421052633,
+          "negativeRushRate": 0.14473684210526316,
+          "explosiveRushRate": 0,
+          "scrambleYPC": 18,
+          "offensiveSnaps": 58,
+          "opponentSnaps": 57.333333333333336,
+          "points": 12.333333333333334,
+          "opponentPoints": 14
+        }
+      },
+      "two": {
+        "sample": {
+          "attempts": 87,
+          "designedRushes": 76,
+          "scrambles": 7
+        },
+        "simulation": {
+          "completion": 0.6551724137931034,
+          "interception": 0.034482758620689655,
+          "sack": 0.04395604395604396,
+          "yardsPerCompletion": 10.894736842105264,
+          "designedYPC": 2.6447368421052633,
+          "negativeRushRate": 0.14473684210526316,
+          "explosiveRushRate": 0,
+          "scrambleYPC": 18,
+          "offensiveSnaps": 58,
+          "opponentSnaps": 57.333333333333336,
+          "points": 12.333333333333334,
+          "opponentPoints": 14
+        }
+      }
+    },
+    {
+      "seed": 407,
+      "base": {
+        "sample": {
+          "attempts": 114,
+          "designedRushes": 70,
+          "scrambles": 10
+        },
+        "simulation": {
+          "completion": 0.6666666666666666,
+          "interception": 0.03508771929824561,
+          "sack": 0.05,
+          "yardsPerCompletion": 12.447368421052632,
+          "designedYPC": 5.0285714285714285,
+          "negativeRushRate": 0.14285714285714285,
+          "explosiveRushRate": 0.014285714285714285,
+          "scrambleYPC": 8.6,
+          "offensiveSnaps": 66.66666666666667,
+          "opponentSnaps": 58.333333333333336,
+          "points": 30,
+          "opponentPoints": 15.666666666666666
+        }
+      },
+      "one": {
+        "sample": {
+          "attempts": 112,
+          "designedRushes": 60,
+          "scrambles": 12
+        },
+        "simulation": {
+          "completion": 0.6785714285714286,
+          "interception": 0.03571428571428571,
+          "sack": 0.034482758620689655,
+          "yardsPerCompletion": 12.473684210526315,
+          "designedYPC": 3.716666666666667,
+          "negativeRushRate": 0.16666666666666666,
+          "explosiveRushRate": 0,
+          "scrambleYPC": 9.083333333333334,
+          "offensiveSnaps": 62.666666666666664,
+          "opponentSnaps": 62.666666666666664,
+          "points": 31.333333333333332,
+          "opponentPoints": 20.333333333333332
+        }
+      },
+      "two": {
+        "sample": {
+          "attempts": 111,
+          "designedRushes": 64,
+          "scrambles": 11
+        },
+        "simulation": {
+          "completion": 0.6936936936936937,
+          "interception": 0.036036036036036036,
+          "sack": 0.02631578947368421,
+          "yardsPerCompletion": 11.727272727272727,
+          "designedYPC": 4.21875,
+          "negativeRushRate": 0.140625,
+          "explosiveRushRate": 0,
+          "scrambleYPC": 9,
+          "offensiveSnaps": 63,
+          "opponentSnaps": 64,
+          "points": 31.666666666666668,
+          "opponentPoints": 20.333333333333332
+        }
+      }
+    }
+  ]
+}

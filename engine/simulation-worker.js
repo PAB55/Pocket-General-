@@ -625,6 +625,10 @@ function resolvePassFlight(e,forecast=false){
  const execution=releaseAccuracy(Math.max(0,e.target.z),e.pressure,PROFILES[selectedQB][3],extended&&side!==0,e.type,difficulty);e.executionChance=execution;
  if(!forecast&&noise(8251+e.i*137+Math.round(e.release*100)*3+({bullet:1,touch:2,lob:3}[e.type])*71)>=execution){let dx=e.target.x-e.from.x,dz=e.target.z-e.from.z,len=Math.hypot(dx,dz)||1,sign=noise(8267+e.i*43)<.5?-1:1,miss=.85+Math.pow(noise(8279+e.i*31+Math.round(e.release*100)),1.6)*3.3;e.intendedTarget={...e.target};e.target=P(e.target.x+sign*dz/len*miss,e.target.z-sign*dx/len*miss);e.reactions=passReactions(e.release,e.travel,e.target);e.offTarget=true;}
  const players=capturePlayers(e.release),frames=[],speed=RECEIVERS[e.i][5],reactionMap=new Map(e.reactions.map(x=>[x.i,x]));
+ // For clean, on-target passes, do not force an early fringe attempt while the ball is still closing.
+ const cleanWindow=difficulty>1.05&&!extended&&!scenarioInfo?.tracking&&!e.offTarget&&e.pressure>=2.5&&e.target.z>=0&&e.target.z<=18&&
+  players.cv.concat(players.ru).every(d=>dist(d,players.rx[e.i])>=3);
+ let cleanWaitUntil=null;
  let result='INCOMPLETE',reason='INCOMPLETE · DEAD BALL',catchAt=null,pickDef=null,catchPoint=null,deflection=null;
  const contactSeed=4110+e.i*97+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*39,catchRoll=noise(7120+e.i*67+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*47),contacted=new Set();
  let steps=Math.ceil((e.ground+.8)/DT),blocked=false,forecastRisk=0,forecastCatch=0,forecastTip=0,forecastPickPoint=null,largestPick=0,survival=1,passContact=null,contactOpportunities=[];
@@ -656,9 +660,17 @@ function resolvePassFlight(e,forecast=false){
    if(result==='INTERCEPTION')break;
    if(wrReach&&catching&&!blocked){
     let nearest=Math.min(...defenders.map(p=>dist(p,receiver))),chance=receiverCatchChance(nearest,reach,e.pressure,RECEIVERS[e.i][2],PROFILES[selectedQB][3],extended&&side!==0,Math.max(0,e.target.z));
+    if(cleanWindow&&nearest>=4.2&&reach>1.0&&elapsed<e.travel-.030&&e.height(elapsed+DT)>=.35){
+     const dx=ball.x-receiver.x,dz=ball.z-receiver.z,vx=(e.target.x-e.from.x)/e.travel-receiver.vx,vz=(e.target.z-e.from.z)/e.travel-receiver.vz;
+     const nextReach=Math.hypot(dx+DT*vx,dz+DT*vz);
+     if(cleanWaitUntil===null&&nextReach<Math.min(1.29,reach-.18))cleanWaitUntil=elapsed+DT;
+    }
+    const stillClosing=cleanWaitUntil!==null&&elapsed<cleanWaitUntil-1e-9&&nearest>=4.2&&reach>1.0;
+    if(!stillClosing){
     if(e.captureCatchAttempt)e.catchAttempt={elapsed,reach,separation:nearest,height:z,chance};if(forecast)forecastCatch=survival*chance*execution;
     if(forecast||catchRoll<chance){result='COMPLETE';reason='CATCH';catchAt=at;catchPoint=ball;break}
     blocked=true;reason=nearest<1.4?'CONTESTED PASS BREAKUP':e.offTarget?'OFF TARGET · DIFFICULT CATCH':nearest<3||reach>.85?'DIFFICULT CATCH · INCOMPLETE':'DROPPED PASS';deflection={at:elapsed,point:ball,height:z};
+    }
    }
   }
   if(z<=0&&elapsed>0){catchAt=at;break}
