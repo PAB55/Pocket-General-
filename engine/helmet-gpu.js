@@ -27,8 +27,8 @@
    return true;
   },get count(){return used/6;},data(){return vertices.subarray(0,used);}};
  }
- function createHelmetBatch(canvas){
-  const gl=canvas.getContext('webgl',{alpha:true,depth:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!gl)return null;
+ function createHelmetBatch(canvas,sharedGL=null){
+  const gl=sharedGL||canvas.getContext('webgl',{alpha:true,depth:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!gl)return null;
   if(!gl.getContextAttributes()?.depth)return null;
   const compile=(type,src)=>{const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));return shader;};
   const vs=compile(gl.VERTEX_SHADER,VS),fs=compile(gl.FRAGMENT_SHADER,FS),program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
@@ -40,8 +40,8 @@
     if(!this.available||!Number.isInteger(pixelW)||!Number.isInteger(pixelH)||pixelW<1||pixelH<1||pixelW>4096||pixelH>4096||pixelW*pixelH>10000000||!camera||!(camera.width>0&&camera.height>0&&camera.near>0&&camera.near<far))return false;
     if(canvas.width!==pixelW)canvas.width=pixelW;if(canvas.height!==pixelH)canvas.height=pixelH;w=camera.width;h=camera.height;near=camera.near;writer.reset();draws=0;return true;
    },submit(faces){return this.available&&writer.append(faces,near,far);},flush(){
-    if(!this.available)return false;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    if(writer.count){gl.useProgram(program);gl.uniform2f(size,w,h);gl.uniform2f(range,...depthCoefficients(near,far));gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,writer.data(),gl.STREAM_DRAW);gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(color);gl.vertexAttribPointer(color,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,writer.count);draws=1;}return !gl.isContextLost()&&gl.getError()===gl.NO_ERROR;
+    if(!this.available)return false;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.clear(gl.DEPTH_BUFFER_BIT|(sharedGL?0:gl.COLOR_BUFFER_BIT));
+    if(writer.count){gl.useProgram(program);gl.uniform2f(size,w,h);gl.uniform2f(range,...depthCoefficients(near,far));gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,writer.data(),gl.STREAM_DRAW);gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(color);gl.vertexAttribPointer(color,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,writer.count);draws=1;}if(sharedGL)gl.disable(gl.DEPTH_TEST);return !gl.isContextLost()&&gl.getError()===gl.NO_ERROR;
    },get stats(){return {vertices:writer.count,triangles:writer.count/3,drawCalls:draws};}};
  }
  if(typeof module!=='undefined')module.exports={createHelmetBatch,createTriangleWriter,depthCoefficients,faceColor,VS,FS};else scope.PGHelmetGPU={createHelmetBatch};
