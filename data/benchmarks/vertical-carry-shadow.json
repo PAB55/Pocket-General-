@@ -1,0 +1,997 @@
+{
+  "verticalCarry": {
+    "arm": "sustain vertical cushion",
+    "design": {
+      "scenariosPerSplit": 144,
+      "schemes": [
+        "Cover 2",
+        "Cover 3",
+        "Cover 4",
+        "Cover 1",
+        "Cover 0 blitz",
+        "Cover 2 Man"
+      ],
+      "releases": [
+        1.1,
+        1.7,
+        2.3,
+        2.9
+      ],
+      "policies": [
+        "quick",
+        "balanced",
+        "vertical",
+        "patient"
+      ],
+      "enabledSchemes": [
+        "Cover 2",
+        "Cover 3",
+        "Cover 4"
+      ],
+      "unchanged": "Fixed receiver, trajectory, release, target depth, flight duration, placement RNG and protection. Split before outcomes. Practice and unsupported scheme controls must match exactly.",
+      "gate": {
+        "deepMinCasesEach": 150,
+        "deepReductionMinEach": 0.03,
+        "shortAbsoluteCompletionDriftMaxEach": 0.01,
+        "clearlyBeatenMustNotLoseCompletion": true
+      },
+      "separation": "Beaten receiver: no baseline deep defender at receiver depth at release, at least 3 yd release separation, and at least 3.6 yd at the forecasted catch. All three required; do not select by actual result.",
+      "workerSHA256": "b3fa2966f17f04d0688d5cd2352729c1c5e373d46748f7b2dd46bc07c253252a"
+    },
+    "splits": {
+      "roof-holdout-dec17-ae0": {
+        "fixed": {
+          "<20": {
+            "cases": 3130,
+            "same": 3125,
+            "base": {
+              "attempts": 3130,
+              "comp": 1612,
+              "inc": 1391,
+              "picks": 127,
+              "other": 0,
+              "depthSum": 27058.202012193826
+            },
+            "candidate": {
+              "attempts": 3130,
+              "comp": 1611,
+              "inc": 1392,
+              "picks": 127,
+              "other": 0,
+              "depthSum": 27058.202012193826
+            },
+            "lostCompletions": 3,
+            "gainedCompletions": 2,
+            "newPicks": 0,
+            "lostPicks": 0
+          },
+          "20\u201329": {
+            "cases": 625,
+            "same": 611,
+            "base": {
+              "attempts": 625,
+              "comp": 310,
+              "inc": 282,
+              "picks": 33,
+              "other": 0,
+              "depthSum": 15081.855265337228
+            },
+            "candidate": {
+              "attempts": 625,
+              "comp": 302,
+              "inc": 290,
+              "picks": 33,
+              "other": 0,
+              "depthSum": 15081.855265337228
+            },
+            "lostCompletions": 11,
+            "gainedCompletions": 3,
+            "newPicks": 1,
+            "lostPicks": 1
+          },
+          "30+": {
+            "cases": 355,
+            "same": 333,
+            "base": {
+              "attempts": 355,
+              "comp": 234,
+              "inc": 108,
+              "picks": 13,
+              "other": 0,
+              "depthSum": 12953.496322862355
+            },
+            "candidate": {
+              "attempts": 355,
+              "comp": 220,
+              "inc": 121,
+              "picks": 14,
+              "other": 0,
+              "depthSum": 12953.496322862355
+            },
+            "lostCompletions": 16,
+            "gainedCompletions": 2,
+            "newPicks": 4,
+            "lostPicks": 3
+          }
+        },
+        "beaten": {
+          "cases": 15,
+          "same": 15,
+          "base": {
+            "attempts": 15,
+            "comp": 12,
+            "inc": 3,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 553.251070805955
+          },
+          "candidate": {
+            "attempts": 15,
+            "comp": 12,
+            "inc": 3,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 553.251070805955
+          },
+          "lostCompletions": 0,
+          "gainedCompletions": 0,
+          "newPicks": 0,
+          "lostPicks": 0
+        },
+        "genuineClear": {
+          "cases": 8,
+          "same": 8,
+          "base": {
+            "attempts": 8,
+            "comp": 8,
+            "inc": 0,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 327.9193100030518
+          },
+          "candidate": {
+            "attempts": 8,
+            "comp": 8,
+            "inc": 0,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 327.9193100030518
+          },
+          "lostCompletions": 0,
+          "gainedCompletions": 0,
+          "newPicks": 0,
+          "lostPicks": 0
+        },
+        "unchangedSchemeAttempts": 3150,
+        "practiceControlAttempts": 135,
+        "collapsed30Plus": 1,
+        "newlyOpen30Plus": 0,
+        "openWindows": 274,
+        "cpu": {
+          "base": {
+            "<20": {
+              "attempts": 413,
+              "comp": 292,
+              "inc": 117,
+              "picks": 4,
+              "other": 0,
+              "depthSum": 2650.2501588446935
+            },
+            "20\u201329": {
+              "attempts": 110,
+              "comp": 52,
+              "inc": 45,
+              "picks": 13,
+              "other": 0,
+              "depthSum": 2725.4476829347245
+            },
+            "30+": {
+              "attempts": 53,
+              "comp": 37,
+              "inc": 15,
+              "picks": 1,
+              "other": 0,
+              "depthSum": 1841.4337229345772
+            },
+            "no pass": {
+              "attempts": 0,
+              "comp": 0,
+              "inc": 0,
+              "picks": 0,
+              "other": 0,
+              "depthSum": 0
+            }
+          },
+          "candidate": {
+            "<20": {
+              "attempts": 411,
+              "comp": 292,
+              "inc": 115,
+              "picks": 4,
+              "other": 0,
+              "depthSum": 2654.9420321644934
+            },
+            "20\u201329": {
+              "attempts": 110,
+              "comp": 52,
+              "inc": 45,
+              "picks": 13,
+              "other": 0,
+              "depthSum": 2725.4476829347245
+            },
+            "30+": {
+              "attempts": 55,
+              "comp": 39,
+              "inc": 15,
+              "picks": 1,
+              "other": 0,
+              "depthSum": 1930.5140022593075
+            },
+            "no pass": {
+              "attempts": 0,
+              "comp": 0,
+              "inc": 0,
+              "picks": 0,
+              "other": 0,
+              "depthSum": 0
+            }
+          },
+          "changedChoice": 3,
+          "changedOutcomes": 2,
+          "sameDepthBand": 574
+        },
+        "gates": {
+          "deepVolume": true,
+          "deepReduction": 0.03943661971830986,
+          "shortDrift": -0.0003194888178913738,
+          "noBeatenLoss": true,
+          "noGenuineClearLoss": true
+        },
+        "passes": true
+      },
+      "roof-holdout-dec17-f91": {
+        "fixed": {
+          "<20": {
+            "cases": 3015,
+            "same": 3005,
+            "base": {
+              "attempts": 3015,
+              "comp": 1490,
+              "inc": 1399,
+              "picks": 126,
+              "other": 0,
+              "depthSum": 25680.849438738307
+            },
+            "candidate": {
+              "attempts": 3015,
+              "comp": 1485,
+              "inc": 1405,
+              "picks": 125,
+              "other": 0,
+              "depthSum": 25680.849438738307
+            },
+            "lostCompletions": 7,
+            "gainedCompletions": 2,
+            "newPicks": 1,
+            "lostPicks": 2
+          },
+          "20\u201329": {
+            "cases": 589,
+            "same": 555,
+            "base": {
+              "attempts": 589,
+              "comp": 305,
+              "inc": 256,
+              "picks": 28,
+              "other": 0,
+              "depthSum": 14362.325829445628
+            },
+            "candidate": {
+              "attempts": 589,
+              "comp": 291,
+              "inc": 271,
+              "picks": 27,
+              "other": 0,
+              "depthSum": 14362.325829445628
+            },
+            "lostCompletions": 22,
+            "gainedCompletions": 8,
+            "newPicks": 3,
+            "lostPicks": 4
+          },
+          "30+": {
+            "cases": 296,
+            "same": 276,
+            "base": {
+              "attempts": 296,
+              "comp": 198,
+              "inc": 92,
+              "picks": 6,
+              "other": 0,
+              "depthSum": 10966.160745913512
+            },
+            "candidate": {
+              "attempts": 296,
+              "comp": 185,
+              "inc": 98,
+              "picks": 13,
+              "other": 0,
+              "depthSum": 10966.160745913512
+            },
+            "lostCompletions": 15,
+            "gainedCompletions": 2,
+            "newPicks": 7,
+            "lostPicks": 0
+          }
+        },
+        "beaten": {
+          "cases": 10,
+          "same": 10,
+          "base": {
+            "attempts": 10,
+            "comp": 7,
+            "inc": 3,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 394.7329048879068
+          },
+          "candidate": {
+            "attempts": 10,
+            "comp": 7,
+            "inc": 3,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 394.7329048879068
+          },
+          "lostCompletions": 0,
+          "gainedCompletions": 0,
+          "newPicks": 0,
+          "lostPicks": 0
+        },
+        "genuineClear": {
+          "cases": 7,
+          "same": 7,
+          "base": {
+            "attempts": 7,
+            "comp": 4,
+            "inc": 3,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 304.99850186344645
+          },
+          "candidate": {
+            "attempts": 7,
+            "comp": 4,
+            "inc": 3,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 304.99850186344645
+          },
+          "lostCompletions": 0,
+          "gainedCompletions": 0,
+          "newPicks": 0,
+          "lostPicks": 0
+        },
+        "unchangedSchemeAttempts": 3180,
+        "practiceControlAttempts": 135,
+        "collapsed30Plus": 3,
+        "newlyOpen30Plus": 0,
+        "openWindows": 260,
+        "cpu": {
+          "base": {
+            "<20": {
+              "attempts": 421,
+              "comp": 282,
+              "inc": 128,
+              "picks": 11,
+              "other": 0,
+              "depthSum": 2731.7869643910167
+            },
+            "20\u201329": {
+              "attempts": 99,
+              "comp": 37,
+              "inc": 59,
+              "picks": 3,
+              "other": 0,
+              "depthSum": 2464.1873190500414
+            },
+            "30+": {
+              "attempts": 56,
+              "comp": 35,
+              "inc": 19,
+              "picks": 2,
+              "other": 0,
+              "depthSum": 2044.0084987983369
+            },
+            "no pass": {
+              "attempts": 0,
+              "comp": 0,
+              "inc": 0,
+              "picks": 0,
+              "other": 0,
+              "depthSum": 0
+            }
+          },
+          "candidate": {
+            "<20": {
+              "attempts": 416,
+              "comp": 280,
+              "inc": 125,
+              "picks": 11,
+              "other": 0,
+              "depthSum": 2703.2811769251507
+            },
+            "20\u201329": {
+              "attempts": 102,
+              "comp": 36,
+              "inc": 63,
+              "picks": 3,
+              "other": 0,
+              "depthSum": 2534.434695051635
+            },
+            "30+": {
+              "attempts": 58,
+              "comp": 37,
+              "inc": 19,
+              "picks": 2,
+              "other": 0,
+              "depthSum": 2115.5226412732413
+            },
+            "no pass": {
+              "attempts": 0,
+              "comp": 0,
+              "inc": 0,
+              "picks": 0,
+              "other": 0,
+              "depthSum": 0
+            }
+          },
+          "changedChoice": 5,
+          "changedOutcomes": 7,
+          "sameDepthBand": 571
+        },
+        "gates": {
+          "deepVolume": true,
+          "deepReduction": 0.04391891891891892,
+          "shortDrift": -0.001658374792703151,
+          "noBeatenLoss": true,
+          "noGenuineClearLoss": true
+        },
+        "passes": true
+      }
+    },
+    "passes": true
+  },
+  "cloudExploratory": {
+    "arm": "Cover 2 cloud handoff",
+    "design": {
+      "scenariosPerSplit": 72,
+      "schemes": [
+        "Cover 2",
+        "Cover 2",
+        "Cover 2",
+        "Cover 3"
+      ],
+      "releases": [
+        1.1,
+        1.7,
+        2.3,
+        2.9
+      ],
+      "policies": [
+        "quick",
+        "balanced",
+        "vertical",
+        "patient"
+      ],
+      "enabledSchemes": [
+        "Cover 2"
+      ],
+      "unchanged": "Fixed receiver, trajectory, release, target depth, flight duration, placement RNG and protection. Split before outcomes. Practice and unsupported scheme controls must match exactly.",
+      "gate": {
+        "deepMinCasesEach": 150,
+        "deepReductionMinEach": 0.03,
+        "shortAbsoluteCompletionDriftMaxEach": 0.01,
+        "clearlyBeatenMustNotLoseCompletion": true
+      },
+      "separation": "Beaten receiver: no baseline deep defender at receiver depth at release, at least 3 yd release separation, and at least 3.6 yd at the forecasted catch. All three required; do not select by actual result.",
+      "workerSHA256": "b3fa2966f17f04d0688d5cd2352729c1c5e373d46748f7b2dd46bc07c253252a"
+    },
+    "splits": {
+      "roof-holdout-dec17-ae0": {
+        "fixed": {
+          "<20": {
+            "cases": 2259,
+            "same": 2187,
+            "base": {
+              "attempts": 2259,
+              "comp": 1100,
+              "inc": 1058,
+              "picks": 101,
+              "other": 0,
+              "depthSum": 19416.58775527444
+            },
+            "candidate": {
+              "attempts": 2259,
+              "comp": 1098,
+              "inc": 1054,
+              "picks": 107,
+              "other": 0,
+              "depthSum": 19416.58775527444
+            },
+            "lostCompletions": 31,
+            "gainedCompletions": 29,
+            "newPicks": 13,
+            "lostPicks": 7
+          },
+          "20\u201329": {
+            "cases": 473,
+            "same": 447,
+            "base": {
+              "attempts": 473,
+              "comp": 241,
+              "inc": 193,
+              "picks": 39,
+              "other": 0,
+              "depthSum": 11298.299788716338
+            },
+            "candidate": {
+              "attempts": 473,
+              "comp": 232,
+              "inc": 203,
+              "picks": 38,
+              "other": 0,
+              "depthSum": 11298.299788716338
+            },
+            "lostCompletions": 16,
+            "gainedCompletions": 7,
+            "newPicks": 2,
+            "lostPicks": 3
+          },
+          "30+": {
+            "cases": 253,
+            "same": 242,
+            "base": {
+              "attempts": 253,
+              "comp": 172,
+              "inc": 70,
+              "picks": 11,
+              "other": 0,
+              "depthSum": 9221.219558421695
+            },
+            "candidate": {
+              "attempts": 253,
+              "comp": 170,
+              "inc": 73,
+              "picks": 10,
+              "other": 0,
+              "depthSum": 9221.219558421695
+            },
+            "lostCompletions": 6,
+            "gainedCompletions": 4,
+            "newPicks": 1,
+            "lostPicks": 2
+          }
+        },
+        "beaten": {
+          "cases": 29,
+          "same": 28,
+          "base": {
+            "attempts": 29,
+            "comp": 27,
+            "inc": 2,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 1101.5586671523745
+          },
+          "candidate": {
+            "attempts": 29,
+            "comp": 26,
+            "inc": 3,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 1101.5586671523745
+          },
+          "lostCompletions": 1,
+          "gainedCompletions": 0,
+          "newPicks": 0,
+          "lostPicks": 0
+        },
+        "genuineClear": {
+          "cases": 8,
+          "same": 8,
+          "base": {
+            "attempts": 8,
+            "comp": 7,
+            "inc": 1,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 344.5056927307129
+          },
+          "candidate": {
+            "attempts": 8,
+            "comp": 7,
+            "inc": 1,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 344.5056927307129
+          },
+          "lostCompletions": 0,
+          "gainedCompletions": 0,
+          "newPicks": 0,
+          "lostPicks": 0
+        },
+        "unchangedSchemeAttempts": 1020,
+        "practiceControlAttempts": 180,
+        "collapsed30Plus": 0,
+        "newlyOpen30Plus": 0,
+        "openWindows": 199,
+        "cpu": {
+          "base": {
+            "<20": {
+              "attempts": 204,
+              "comp": 152,
+              "inc": 51,
+              "picks": 1,
+              "other": 0,
+              "depthSum": 964.5472239144106
+            },
+            "20\u201329": {
+              "attempts": 49,
+              "comp": 21,
+              "inc": 22,
+              "picks": 6,
+              "other": 0,
+              "depthSum": 1180.9347447174334
+            },
+            "30+": {
+              "attempts": 35,
+              "comp": 22,
+              "inc": 12,
+              "picks": 1,
+              "other": 0,
+              "depthSum": 1218.0160805422538
+            },
+            "no pass": {
+              "attempts": 0,
+              "comp": 0,
+              "inc": 0,
+              "picks": 0,
+              "other": 0,
+              "depthSum": 0
+            }
+          },
+          "candidate": {
+            "<20": {
+              "attempts": 197,
+              "comp": 146,
+              "inc": 49,
+              "picks": 2,
+              "other": 0,
+              "depthSum": 923.5741113879665
+            },
+            "20\u201329": {
+              "attempts": 56,
+              "comp": 23,
+              "inc": 27,
+              "picks": 6,
+              "other": 0,
+              "depthSum": 1351.6846180313485
+            },
+            "30+": {
+              "attempts": 35,
+              "comp": 22,
+              "inc": 13,
+              "picks": 0,
+              "other": 0,
+              "depthSum": 1218.0160805422538
+            },
+            "no pass": {
+              "attempts": 0,
+              "comp": 0,
+              "inc": 0,
+              "picks": 0,
+              "other": 0,
+              "depthSum": 0
+            }
+          },
+          "changedChoice": 9,
+          "changedOutcomes": 13,
+          "sameDepthBand": 281
+        },
+        "gates": {
+          "deepVolume": true,
+          "deepReduction": 0.007905138339920948,
+          "shortDrift": -0.0008853474988933156,
+          "noBeatenLoss": false,
+          "noGenuineClearLoss": true
+        },
+        "passes": false
+      },
+      "roof-holdout-dec17-f91": {
+        "fixed": {
+          "<20": {
+            "cases": 2175,
+            "same": 2106,
+            "base": {
+              "attempts": 2175,
+              "comp": 1074,
+              "inc": 1001,
+              "picks": 100,
+              "other": 0,
+              "depthSum": 19019.673921979243
+            },
+            "candidate": {
+              "attempts": 2175,
+              "comp": 1068,
+              "inc": 1007,
+              "picks": 100,
+              "other": 0,
+              "depthSum": 19019.673921979243
+            },
+            "lostCompletions": 34,
+            "gainedCompletions": 28,
+            "newPicks": 8,
+            "lostPicks": 8
+          },
+          "20\u201329": {
+            "cases": 411,
+            "same": 385,
+            "base": {
+              "attempts": 411,
+              "comp": 239,
+              "inc": 152,
+              "picks": 20,
+              "other": 0,
+              "depthSum": 10082.73433311926
+            },
+            "candidate": {
+              "attempts": 411,
+              "comp": 230,
+              "inc": 161,
+              "picks": 20,
+              "other": 0,
+              "depthSum": 10082.73433311926
+            },
+            "lostCompletions": 17,
+            "gainedCompletions": 8,
+            "newPicks": 1,
+            "lostPicks": 1
+          },
+          "30+": {
+            "cases": 264,
+            "same": 252,
+            "base": {
+              "attempts": 264,
+              "comp": 166,
+              "inc": 93,
+              "picks": 5,
+              "other": 0,
+              "depthSum": 9745.952337870756
+            },
+            "candidate": {
+              "attempts": 264,
+              "comp": 165,
+              "inc": 94,
+              "picks": 5,
+              "other": 0,
+              "depthSum": 9745.952337870756
+            },
+            "lostCompletions": 6,
+            "gainedCompletions": 5,
+            "newPicks": 1,
+            "lostPicks": 1
+          }
+        },
+        "beaten": {
+          "cases": 26,
+          "same": 25,
+          "base": {
+            "attempts": 26,
+            "comp": 21,
+            "inc": 5,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 1104.7559130039701
+          },
+          "candidate": {
+            "attempts": 26,
+            "comp": 20,
+            "inc": 6,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 1104.7559130039701
+          },
+          "lostCompletions": 1,
+          "gainedCompletions": 0,
+          "newPicks": 0,
+          "lostPicks": 0
+        },
+        "genuineClear": {
+          "cases": 9,
+          "same": 9,
+          "base": {
+            "attempts": 9,
+            "comp": 6,
+            "inc": 3,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 382.4799232640479
+          },
+          "candidate": {
+            "attempts": 9,
+            "comp": 6,
+            "inc": 3,
+            "picks": 0,
+            "other": 0,
+            "depthSum": 382.4799232640479
+          },
+          "lostCompletions": 0,
+          "gainedCompletions": 0,
+          "newPicks": 0,
+          "lostPicks": 0
+        },
+        "unchangedSchemeAttempts": 1035,
+        "practiceControlAttempts": 180,
+        "collapsed30Plus": 3,
+        "newlyOpen30Plus": 2,
+        "openWindows": 190,
+        "cpu": {
+          "base": {
+            "<20": {
+              "attempts": 215,
+              "comp": 161,
+              "inc": 48,
+              "picks": 6,
+              "other": 0,
+              "depthSum": 968.5126009960399
+            },
+            "20\u201329": {
+              "attempts": 42,
+              "comp": 18,
+              "inc": 23,
+              "picks": 1,
+              "other": 0,
+              "depthSum": 1046.9782086066743
+            },
+            "30+": {
+              "attempts": 31,
+              "comp": 28,
+              "inc": 3,
+              "picks": 0,
+              "other": 0,
+              "depthSum": 1144.209428426491
+            },
+            "no pass": {
+              "attempts": 0,
+              "comp": 0,
+              "inc": 0,
+              "picks": 0,
+              "other": 0,
+              "depthSum": 0
+            }
+          },
+          "candidate": {
+            "<20": {
+              "attempts": 204,
+              "comp": 150,
+              "inc": 48,
+              "picks": 6,
+              "other": 0,
+              "depthSum": 946.1610733473583
+            },
+            "20\u201329": {
+              "attempts": 48,
+              "comp": 21,
+              "inc": 26,
+              "picks": 1,
+              "other": 0,
+              "depthSum": 1209.8155144208204
+            },
+            "30+": {
+              "attempts": 36,
+              "comp": 29,
+              "inc": 7,
+              "picks": 0,
+              "other": 0,
+              "depthSum": 1326.0901493360755
+            },
+            "no pass": {
+              "attempts": 0,
+              "comp": 0,
+              "inc": 0,
+              "picks": 0,
+              "other": 0,
+              "depthSum": 0
+            }
+          },
+          "changedChoice": 27,
+          "changedOutcomes": 17,
+          "sameDepthBand": 271
+        },
+        "gates": {
+          "deepVolume": true,
+          "deepReduction": 0.003787878787878788,
+          "shortDrift": -0.002758620689655172,
+          "noBeatenLoss": false,
+          "noGenuineClearLoss": true
+        },
+        "passes": false
+      }
+    },
+    "passes": false
+  },
+  "releaseAssignments": {
+    "design": "Descriptive labels at the last pre-release 60 Hz sample; declared deep zones only, not actual NFL assignments. Closest is relative to the intended target location, not who made contact.",
+    "splits": {
+      "roof-holdout-dec17-ae0": {
+        "other receiver": {
+          "throws": 14,
+          "completions": 12,
+          "picks": 0,
+          "anyDeepAssignedToTarget": 0,
+          "nearestAheadAtLeastOneYard": 12,
+          "nearestLateralAtLeastEightYards": 13
+        },
+        "target": {
+          "throws": 33,
+          "completions": 19,
+          "picks": 1,
+          "anyDeepAssignedToTarget": 33,
+          "nearestAheadAtLeastOneYard": 30,
+          "nearestLateralAtLeastEightYards": 5
+        },
+        "no role": {
+          "throws": 5,
+          "completions": 5,
+          "picks": 0,
+          "anyDeepAssignedToTarget": 0,
+          "nearestAheadAtLeastOneYard": 0,
+          "nearestLateralAtLeastEightYards": 0
+        },
+        "landmark": {
+          "throws": 1,
+          "completions": 1,
+          "picks": 0,
+          "anyDeepAssignedToTarget": 0,
+          "nearestAheadAtLeastOneYard": 1,
+          "nearestLateralAtLeastEightYards": 1
+        }
+      },
+      "roof-holdout-dec17-f91": {
+        "target": {
+          "throws": 27,
+          "completions": 15,
+          "picks": 2,
+          "anyDeepAssignedToTarget": 27,
+          "nearestAheadAtLeastOneYard": 22,
+          "nearestLateralAtLeastEightYards": 2
+        },
+        "other receiver": {
+          "throws": 22,
+          "completions": 15,
+          "picks": 0,
+          "anyDeepAssignedToTarget": 0,
+          "nearestAheadAtLeastOneYard": 14,
+          "nearestLateralAtLeastEightYards": 20
+        },
+        "no role": {
+          "throws": 6,
+          "completions": 4,
+          "picks": 0,
+          "anyDeepAssignedToTarget": 0,
+          "nearestAheadAtLeastOneYard": 0,
+          "nearestLateralAtLeastEightYards": 0
+        },
+        "landmark": {
+          "throws": 1,
+          "completions": 1,
+          "picks": 0,
+          "anyDeepAssignedToTarget": 0,
+          "nearestAheadAtLeastOneYard": 1,
+          "nearestLateralAtLeastEightYards": 1
+        }
+      }
+    }
+  }
+}

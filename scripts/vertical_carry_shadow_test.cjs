@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {carryLeverage,patch}=require('./vertical_carry_shadow.cjs');
+const a={x:8,z:17.5},d={x:7,z:20},r={x:8,z:15},p={x:8,z:14},o={x:8,z:13},b={left:0,right:25.5};
+const f=(target=a,safety=d,now=r,prev=p,older=o,bounds=b,room=65)=>carryLeverage(target,safety,now,prev,older,bounds,room);
+const z=f().z;
+assert(z>a.z+1&&z<a.z+3.4&&f().x===a.x);
+assert.equal(f(a,{...d,z:10}),a,'Already beaten cannot magically recover');
+assert.equal(f(a,d,{...r,z:14.1}),a,'Observed route stopping');
+assert.equal(f(a,d,{...r,x:5}),a,'Recent lateral break');
+assert.equal(f(a,d,r,p,o,{left:11,right:25.5}),a,'Other safety lane');
+assert.equal(f(a,d,r,p,o,b,20),a,'Red-zone alignment untouched');
+assert.equal(f({...a,z:24}).z,24,'Never pull an already over-the-top defender downhill');
+assert.deepEqual(f({...a,x:-8},{...d,x:-7},{...r,x:-8},{...p,x:-8},{...o,x:-8},{left:-25.5,right:0}),{x:-8,z},'Mirror symmetry');
+const worker=fs.readFileSync(path.join(__dirname,'../engine/simulation-worker.js'),'utf8'),shadow=patch(worker);
+assert(!worker.includes('carryLeverage('));
+assert(shadow.includes('!scenarioInfo?.practiceCoverTwo&&!scenarioInfo?.practiceCoverThree'));
+console.log('Sustained stem, over-top depth, obvious beats, route breaks, practice and symmetry passed.');
