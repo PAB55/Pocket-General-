@@ -3,8 +3,8 @@
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  // Same perspective transform as the existing GPU field shader.
  function cameraFor(mode,qz,spot){
-  if(!['wide','qb'].includes(mode)||!Number.isFinite(qz)||!Number.isFinite(spot))throw Error('Invalid camera');
-  const depth=mode==='wide'?60:48;
+  if(!['wide','qb','detail'].includes(mode)||!Number.isFinite(qz)||!Number.isFinite(spot))throw Error('Invalid camera');
+  const depth=mode==='wide'?60:mode==='detail'?28:48;
   const low=mode==='wide'?-14:clamp(qz-9,-19,-5);
   return {top:low+depth,depth,spot};
  }

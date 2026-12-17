@@ -8,3 +8,9 @@ The run/scrimmage resolver determines the outcome before playback. Visual observ
 Local regression: `node scripts/engine2_run_timeline_test.cjs` compares rendered handoffs with the worker's normal run job and checks both directions, the handoff, actual player and ball positions, contact events, breakaways, touchdowns, a failed mesh and deterministic scrubbing.
 
 Player contact poses are sampled at the current replay timestamp. Engaged players turn toward the recorded opponent, brace their feet, and reach into the block. A defender who misses a tackle recoils; the terminal tackle pose remains visible at the end of the run. Use **Contact guides** to hide the diagram marks without changing the poses or the replay. These are schematic poses, not additional simulation frames or skeletal animation.
+
+### Articulated player preview
+
+Choose **Players → Articulated 3D** and **Camera → Line detail** in the replay lab. The original Tactical markers view is still selectable. The mesh preview uses low-poly helmets, pads, hinged arms and legs, and distinct quarterback, offensive and defensive uniforms. Direction, gait and foot placement come from the motion track; active engagements brace the upper body, while recorded tackle events drive the falling pose. Close-up uses the same field coordinates rather than repositioning the simulation.
+
+WebGL uses the existing depth-tested triangle pipeline on a transparent player layer. Canvas uses the same projected faces in painter order. The worker, replay events, possession, timing and production gameplay are unchanged. Mobile-sized software WebGL and Canvas are functional checks only; actual Safari/GPU frame pacing, higher-detail character art, and interactive play are not qualified by this preview.
