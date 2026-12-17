@@ -1,0 +1,68 @@
+import json,mimetypes,os
+from pathlib import Path
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright
+src=Path(os.environ.get('PG_FRANCHISE_SRC',Path(__file__).resolve().parents[1])).resolve()
+url='https://pab55.github.io/Pocket-General-/'
+s=(src/'index.html').read_text();i=s.rindex('})();')
+hook="""
+window.recapFixture=()=>{
+ const c=camp;
+ c.results=[{week:1,opponent:'NYJ',points:7,opp:10,stats:{passYds:51,epaCount:4,epaSum:.8}}];
+ c.week=2;c.quarter=4;c.seconds=1;c.regulation=true;c.points=17;c.defPoints=10;
+ c.gameStats=blankStats();c.next={n:0,spot:25,down:1,need:10,seconds:1};c.pending=false;
+ restoreCampaign();saveCamp();
+};
+window.recapState=()=>({phase,mode,play:record?.result,snap:camp?.next?.n,week:camp?.week,pending:camp?.pending,results:camp?.results,log:camp?.playerGameLog});
+window.recapRelease=()=>{
+ if(phase!=='live')return false;
+ t=.90;playbackStamp=performance.now()+1000;choose(1);
+ return phase==='choose';
+};
+"""
+s=s[:i]+hook+s[i:]
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],args=['--disable-gpu'])
+ for w,h in [(320,658),(390,844)]:
+  c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2,is_mobile=True,has_touch=True,service_workers='block')
+  def route(r):
+   if not r.request.url.startswith(url):return r.abort()
+   f=urlsplit(r.request.url[len(url):]).path or 'index.html'
+   try:r.fulfill(status=200,body=s if f=='index.html' else (src/f).read_bytes(),content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
+   except OSError:r.abort()
+  c.route('**/*',route);p=c.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+  p.goto(url,wait_until='domcontentloaded');p.locator('#navseason').tap()
+  d=p.get_by_role('dialog');d.get_by_role('button',name='OPEN DYNASTY HUB').tap()
+  d.get_by_role('tab',name='Recaps').tap()
+  assert d.get_by_text('Finish a game to see your weekly recap',exact=False).is_visible()
+  d.get_by_role('tab',name='Overview').tap();d.get_by_label('Choose franchise team').select_option('BUF')
+  d.get_by_role('button',name='START DYNASTY',exact=True).tap()
+  p.wait_for_function("recapState().mode==='dynasty'&&recapState().phase==='pre'")
+  p.evaluate('recapFixture()')
+  p.locator('#vactions').get_by_role('button',name='SNAP BALL',exact=True).tap()
+  p.wait_for_function("recapState().phase==='live'")
+  assert p.evaluate('recapRelease()')
+  p.locator('#vactions [data-pass-style=touch]').tap()
+  p.wait_for_function("recapState().pending===true",timeout=20000)
+  state=p.evaluate('recapState()');g=state['results'][-1]
+  assert g['week']==2 and g['playerLog']['startSnap']==0 and g['playerLog']['trackedSnaps']==1,state
+  assert any(x['pos']=='QB' and x['stats']['attempts']==1 for x in g['playerLog']['lines']),g
+  assert g['stats']['attempts']==1 and g['stats']['epaCount']==1
+  p.locator('#navseason').tap();d.get_by_role('button',name='OPEN DYNASTY HUB').tap()
+  save=lambda:p.evaluate("localStorage.getItem('pg-campaign-v1')")
+  before=save()
+  d.get_by_role('tab',name='Recaps').tap()
+  assert d.get_by_text('PLAYER BOX SCORE',exact=True).first.is_visible()
+  assert d.get_by_text('W 17–10',exact=False).first.is_visible() or "W " in d.locator('#fp-recaps').inner_text()
+  d.locator('#fp-recaps summary').filter(has_text='Week 1').tap()
+  assert d.get_by_text('No player game log was recorded for this game.',exact=True).is_visible()
+  d.get_by_role('tab',name='Players').tap()
+  d.locator('#fp-players summary').filter(has_text='GAME LOG').first.tap()
+  assert d.locator('#fp-players').get_by_text('Week 2',exact=False).first.is_visible()
+  assert not errors and before==save(),errors
+  p.reload(wait_until='domcontentloaded')
+  p.wait_for_function("recapState().pending===true")
+  assert p.evaluate('recapState()')['results'][-1]['playerLog']==g['playerLog']
+  print(json.dumps({'width':w,'height':h,'recordedActualAttempt':True,'week':g['week'],'oldGameNoBackfill':True,'savedGameLogAfterReload':True,'tabViewsReadOnly':True}),flush=True)
+  c.close()
+ b.close()

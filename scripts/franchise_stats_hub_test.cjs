@@ -8,7 +8,7 @@ function fn(n){
  const at=ui.indexOf('\n}',s);assert(at>=nextLine,n);
  return ui.slice(s,at+2);
 }
-const source=['safeHistory','franchiseTileHTML','leagueLeadersHTML','franchisePlayerStatsHTML','gameRating'].map(fn).join('\n');
+const source=['safeHistory','franchiseTileHTML','leagueLeadersHTML','franchiseRecapGames','franchiseRecapGameLabel','franchiseResultLabel','franchiseGamePlayerSummary','franchisePlayerLogHTML','franchisePlayerStatsHTML','gameRating'].map(fn).join('\n');
 const build=new Function('leagueQBLeaders','cl',source+';return {leagueLeadersHTML,franchisePlayerStatsHTML};');
 const render=c=>build(()=>c,(v,l,h)=>Math.max(l,Math.min(h,v)));
 const invalid={team:'BUF',name:'Team rating',yards:800,attempts:18,completions:20,td:2,picks:1};

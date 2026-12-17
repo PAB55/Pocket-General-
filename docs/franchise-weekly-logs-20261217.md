@@ -1,0 +1,7 @@
+# Franchise HQ weekly recaps · V6.98
+
+The Recaps tab opens on the latest completed game and keeps the rest of the current season available. A game shows final score, passing/rushing yards, recorded EPA, and player box score when captured. Regular-season recaps also show the same week's other simulated results, clearly separated. Each active offensive player's card can expand to recorded completed-game lines.
+
+Recording uses the difference in the existing authoritative QB, receiver and running back counters around each play. The in-progress buffer is saved with the franchise; a result snapshots it, and the next game allocates a fresh buffer. The logged counters can include losses and interceptions. The feature has no effect on clock, points, player development, or the worker. Team totals and older saves remain available. Games played before recording have no invented player box score; an old game in progress is marked partial once the new version starts collecting. The UI does not invent defensive player statistics. Season archives preserve logs; the current HQ exposes the current season.
+
+Tests cover exact deltas, repeat protection, negative yards, no mutation from reading the UI, old and partial games, both phone-width touch layouts, a real pass that closes a game, and save/restore of the resulting player box. The mobile tests use an explicitly staged fourth-quarter clock so one live pass can exercise the actual game-finalization path. This is not a physical iPhone test.
