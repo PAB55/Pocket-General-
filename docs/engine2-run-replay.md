@@ -16,3 +16,9 @@ Choose **Players → Articulated 3D** and **Camera → Line detail** in the repl
 WebGL uses the existing depth-tested triangle pipeline on a transparent player layer. Canvas uses the same projected faces in painter order. The worker, replay events, possession, timing and production gameplay are unchanged. Mobile-sized software WebGL and Canvas are functional checks only; actual Safari/GPU frame pacing, higher-detail character art, and interactive play are not qualified by this preview.
 
 The articulated view attaches the rendered football to the recorded holder's hand. The QB and back reach toward each other through the handoff, but the display changes owner only at the recorded mesh. Passes use the recorded free-flight path until arrival; only a real catch or interception gets a catch-and-tuck pose. A terminal run tackle can still show the runner protecting the ball after the whistle. These changes are visual only and do not change arrival, ownership, grades, outcomes, or the worker timeline.
+
+### Playable QB snap
+
+Select **Clip → Playable QB snap**, then **Build QB snap** and **Snap ball**. Read the receiver labels (X, H, Y, Z, RB) and tap a receiver button to freeze the read. Choose Bullet, Touch, or Lob, or resume the same read. The lab presents the live pocket in real time, caps browser-stall catch-up, and resolves any selected throw at the same or immediately preceding simulation tick. If you hold it until the pocket closes, it shows the actual simulated sack or dead-ball outcome. Scrubbing and Replay unlock only after the result.
+
+The snapshot is a fixed pocket pass against a simulated defense. The other replay clips are still available. This does not add scramble, audibles or live league state to the prototype, and it does not modify the main game or worker.
