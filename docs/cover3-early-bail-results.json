@@ -1,0 +1,372 @@
+{
+  "workerSHA256": "a0efb2df9414367a99e712b041d319830d35d6b6a904e03b34c38945fabcbcfd",
+  "controls": 44,
+  "fixtures": 312,
+  "groups": {
+    "early-drop-be9a/fixed/corner/30plus": {
+      "n": 84,
+      "baseComplete": 58,
+      "trialComplete": 59,
+      "basePick": 0,
+      "trialPick": 0,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 1,
+      "changedOutcome": 1
+    },
+    "early-drop-be9a/fixed/otherReceiver/lt15": {
+      "n": 947,
+      "baseComplete": 489,
+      "trialComplete": 489,
+      "basePick": 39,
+      "trialPick": 39,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-be9a/cpu/lt30": {
+      "n": 39,
+      "baseComplete": 21,
+      "trialComplete": 22,
+      "basePick": 3,
+      "trialPick": 3,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 1,
+      "changedOutcome": 1
+    },
+    "early-drop-be9a/fixed/post/15to30": {
+      "n": 84,
+      "baseComplete": 42,
+      "trialComplete": 42,
+      "basePick": 1,
+      "trialPick": 1,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-be9a/fixed/other/15to30": {
+      "n": 57,
+      "baseComplete": 21,
+      "trialComplete": 21,
+      "basePick": 8,
+      "trialPick": 8,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-be9a/fixed/otherReceiver/15to30": {
+      "n": 374,
+      "baseComplete": 191,
+      "trialComplete": 192,
+      "basePick": 21,
+      "trialPick": 22,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 1,
+      "changedOutcome": 2
+    },
+    "early-drop-be9a/fixed/otherReceiver/30plus": {
+      "n": 227,
+      "baseComplete": 142,
+      "trialComplete": 142,
+      "basePick": 0,
+      "trialPick": 0,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-be9a/fixed/go/30plus": {
+      "n": 69,
+      "baseComplete": 34,
+      "trialComplete": 36,
+      "basePick": 0,
+      "trialPick": 0,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 2,
+      "changedOutcome": 2
+    },
+    "early-drop-be9a/fixed/other/lt15": {
+      "n": 21,
+      "baseComplete": 7,
+      "trialComplete": 7,
+      "basePick": 2,
+      "trialPick": 2,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-be9a/fixed/go/15to30": {
+      "n": 27,
+      "baseComplete": 12,
+      "trialComplete": 12,
+      "basePick": 4,
+      "trialPick": 4,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-be9a/fixed/post/30plus": {
+      "n": 12,
+      "baseComplete": 8,
+      "trialComplete": 8,
+      "basePick": 0,
+      "trialPick": 0,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-be9a/cpu/30plus": {
+      "n": 13,
+      "baseComplete": 6,
+      "trialComplete": 7,
+      "basePick": 0,
+      "trialPick": 0,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 1,
+      "changedOutcome": 1
+    },
+    "early-drop-be9a/fixed/corner/15to30": {
+      "n": 18,
+      "baseComplete": 7,
+      "trialComplete": 7,
+      "basePick": 0,
+      "trialPick": 0,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-be9a/fixed/other/30plus": {
+      "n": 15,
+      "baseComplete": 7,
+      "trialComplete": 7,
+      "basePick": 0,
+      "trialPick": 0,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-bff3/fixed/corner/15to30": {
+      "n": 26,
+      "baseComplete": 14,
+      "trialComplete": 14,
+      "basePick": 4,
+      "trialPick": 4,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-bff3/fixed/corner/30plus": {
+      "n": 70,
+      "baseComplete": 42,
+      "trialComplete": 43,
+      "basePick": 0,
+      "trialPick": 0,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 1,
+      "changedOutcome": 1
+    },
+    "early-drop-bff3/fixed/otherReceiver/lt15": {
+      "n": 990,
+      "baseComplete": 523,
+      "trialComplete": 523,
+      "basePick": 31,
+      "trialPick": 31,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-bff3/fixed/otherReceiver/15to30": {
+      "n": 408,
+      "baseComplete": 182,
+      "trialComplete": 182,
+      "basePick": 24,
+      "trialPick": 24,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-bff3/cpu/lt30": {
+      "n": 43,
+      "baseComplete": 24,
+      "trialComplete": 24,
+      "basePick": 1,
+      "trialPick": 1,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-bff3/fixed/post/15to30": {
+      "n": 88,
+      "baseComplete": 53,
+      "trialComplete": 53,
+      "basePick": 2,
+      "trialPick": 2,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-bff3/fixed/other/15to30": {
+      "n": 52,
+      "baseComplete": 22,
+      "trialComplete": 22,
+      "basePick": 6,
+      "trialPick": 6,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-bff3/fixed/otherReceiver/30plus": {
+      "n": 198,
+      "baseComplete": 125,
+      "trialComplete": 126,
+      "basePick": 4,
+      "trialPick": 4,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 1,
+      "changedOutcome": 1
+    },
+    "early-drop-bff3/fixed/go/15to30": {
+      "n": 30,
+      "baseComplete": 9,
+      "trialComplete": 9,
+      "basePick": 2,
+      "trialPick": 2,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-bff3/fixed/go/30plus": {
+      "n": 75,
+      "baseComplete": 42,
+      "trialComplete": 42,
+      "basePick": 1,
+      "trialPick": 1,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-bff3/cpu/30plus": {
+      "n": 9,
+      "baseComplete": 6,
+      "trialComplete": 6,
+      "basePick": 0,
+      "trialPick": 0,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-bff3/fixed/other/30plus": {
+      "n": 23,
+      "baseComplete": 9,
+      "trialComplete": 9,
+      "basePick": 0,
+      "trialPick": 0,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-bff3/fixed/post/30plus": {
+      "n": 8,
+      "baseComplete": 3,
+      "trialComplete": 3,
+      "basePick": 0,
+      "trialPick": 0,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    },
+    "early-drop-bff3/fixed/other/lt15": {
+      "n": 27,
+      "baseComplete": 8,
+      "trialComplete": 8,
+      "basePick": 1,
+      "trialPick": 1,
+      "lostOpen": 0,
+      "lost": 0,
+      "gained": 0,
+      "changedOutcome": 0
+    }
+  },
+  "deepChanged": [
+    {
+      "split": "early-drop-be9a",
+      "i": 48,
+      "family": "corner",
+      "receiver": 0,
+      "type": "bullet",
+      "base": "INCOMPLETE",
+      "trial": "COMPLETE",
+      "baseNoFlight": "INCOMPLETE",
+      "trialNoFlight": "COMPLETE"
+    },
+    {
+      "split": "early-drop-be9a",
+      "i": 83,
+      "family": "go",
+      "receiver": 0,
+      "type": "touch",
+      "base": "INCOMPLETE",
+      "trial": "COMPLETE",
+      "baseNoFlight": "COMPLETE",
+      "trialNoFlight": "COMPLETE"
+    },
+    {
+      "split": "early-drop-be9a",
+      "i": 155,
+      "family": "go",
+      "receiver": 0,
+      "type": "bullet",
+      "base": "INCOMPLETE",
+      "trial": "COMPLETE",
+      "baseNoFlight": "COMPLETE",
+      "trialNoFlight": "COMPLETE"
+    },
+    {
+      "split": "early-drop-bff3",
+      "i": 32,
+      "family": "corner",
+      "receiver": 0,
+      "type": "touch",
+      "base": "INCOMPLETE",
+      "trial": "COMPLETE",
+      "baseNoFlight": "COMPLETE",
+      "trialNoFlight": "COMPLETE"
+    },
+    {
+      "split": "early-drop-bff3",
+      "i": 42,
+      "family": "other",
+      "receiver": 3,
+      "type": "touch",
+      "base": "INCOMPLETE",
+      "trial": "COMPLETE",
+      "baseNoFlight": "COMPLETE",
+      "trialNoFlight": "COMPLETE"
+    }
+  ]
+}
