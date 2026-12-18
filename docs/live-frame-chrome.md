@@ -1,0 +1,5 @@
+# Live frame chrome updates (V6.99.6)
+
+The scoreboard and field still update on the same presentation schedule. The elapsed clock, its pressure color, camera/status label and visible-yard range now write to the page only when their displayed value changes. GPU canvas layers likewise only change their hidden state on transitions. The mobile and reduced-motion checks reuse live media-query objects rather than requesting a new object in the draw path. This does not change render size, player art, frame scheduling, inputs, physics or scoring.
+
+`scripts/live_frame_chrome_touch_audit.py` compares identical captures with V6.99.5 at a fixed game date and settled pre-snap alignments. It measures observed DOM changes during 12 HUD redraws of a held live state, then compares full Daily Five play results, grades, EPA, repeatable resolution changes and 15 Film Room alternatives. This audit checks removed work and behavior, not iPhone Safari frame pacing. Existing iPhone diagnostics remain the native acceptance check.
