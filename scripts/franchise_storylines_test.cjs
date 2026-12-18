@@ -2,8 +2,8 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const s=fs.readFileSync(require.resolve('../index.html'),'utf8');
 const slice=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
-const {franchiseStorylines:stories,franchiseStorylinesHTML:render,franchiseWireTimeline:timeline}=new Function(
- slice('function safeHistory(','function historyScore(')+slice('function franchiseRecapGameLabel(','function franchiseGamePlayerSummary(')+slice('function franchiseStorylines(','function franchiseHubHTML(')+'return {franchiseStorylines,franchiseStorylinesHTML,franchiseWireTimeline};'
+const {franchiseStorylines:stories,franchiseStorylinesHTML:render,franchiseWireTimeline:timeline,franchiseMatchupStakes:stakes,franchiseMatchupStakesHTML:stakeHTML}=new Function(
+ slice('function safeHistory(','function historyScore(')+slice('function franchiseRecapGameLabel(','function franchiseGamePlayerSummary(')+slice('function franchiseStorylines(','function franchiseHubHTML(')+'return {franchiseStorylines,franchiseStorylinesHTML,franchiseWireTimeline,franchiseMatchupStakes,franchiseMatchupStakesHTML};'
 )();
 const line=(id,name,attempts,catches,yards)=>({id,name,pos:'QB',stats:{attempts,catches,yards}});
 const boxes=[line('a','A <QB>',10,6,112),line('b','B QB',8,5,67)];
@@ -38,3 +38,16 @@ assert(!trace[0].notes.some(x=>x.includes('division')));
 assert(timeline(race).every(x=>x.notes.every(n=>!n.includes('division'))));
 assert.equal(JSON.stringify([race,slate]),raceBefore);
 console.log('Timeline: regular/postseason ordering, streak changes, rank deltas, no reconstructed archived ranks, no save mutation.');
+
+const season={team:'BUF',year:2,week:3,results:[game(1,21,14),game(2,31,14)]};
+const ahead={divisions:[{name:'AFC East',teams:[{team:'BUF',w:2,l:0,t:0},{team:'MIA',w:1,l:1,t:0}]}]};
+assert.equal(stakes(season,ahead,['BUF','MIA']).gap,1);
+assert.match(stakeHTML(season,ahead,['BUF','MIA']),/win → 2 games ahead; loss → even by games back/);
+assert.match(stakeHTML(season,ahead,['BUF','MIA']),/2-game winning streak/);
+assert.match(stakeHTML(season,ahead,['BUF','MIA']),/Year 2 · Week 2 · W 31–14/);
+assert.equal(stakes({...season,pending:true},ahead,['BUF','MIA']),null);
+assert.equal(stakes(season,ahead,null),null);
+assert.match(stakeHTML({...season,week:19,postseason:{match:{round:0,opponent:'KC'}}},ahead,null),/Winner advances to the Divisional/);
+assert.match(stakeHTML({...season,week:22,postseason:{match:{round:3,opponent:'KC'}}},ahead,null),/Winner takes the championship/);
+assert.match(stakeHTML({...season,results:[],prior:[{year:1,results:[game(18,14,24)]}]},ahead,['MIA','BUF']),/Year 1 · Week 18 · L 14–24/);
+console.log('Next game: division math, win streak, current and archived head-to-head, bye/final suppression, playoff stakes.');

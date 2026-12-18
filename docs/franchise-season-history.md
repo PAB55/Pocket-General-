@@ -44,3 +44,9 @@ current year's modeled standings. Archived years also have a timeline
 under **History**, rebuilt only from their saved scores. Archived
 division ranks aren't reconstructed. Reading the timeline writes no
 data and has no gameplay effects.
+
+Before an active matchup, **What’s at stake** can show the latest saved
+head-to-head score, an active streak, and playoff stakes. For a division
+opponent with both records available, it shows the games-back change
+from a head-to-head win or loss, not a clinching forecast or tiebreaker.
+Byes and finished games do not show a next-game preview.

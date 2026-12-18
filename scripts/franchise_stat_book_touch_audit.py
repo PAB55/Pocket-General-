@@ -8,6 +8,12 @@ base='https://pab55.github.io/Pocket-General-/'
 raw=(repo/'index.html').read_bytes()
 s=raw.decode();end=s.rindex('})();')
 s=s[:end]+"""
+window.seedPlayoffStakes=()=>{
+ const d=campaigns.dynasty;
+ d.complete=false;d.pending=false;d.week=19;d.regularComplete=true;
+ d.postseason={...newPlayoffs(d),match:{round:0,opponent:'KC'},round:0,qualified:true};
+ persist(CAMPKEY,campaigns);
+};
 window.seedEndSeason=()=>{
  const d=makeCamp('dynasty',2,[{year:1,record:'8-9-0',stats:{...blankStats(),passYds:555}}],'BUF');
  ensureRoster(d);ensureFranchiseEconomy(d);ensureCPUFranchises(d);
@@ -139,6 +145,20 @@ with sync_playwright() as pw:
       assert panel.evaluate('(el)=>el.scrollWidth<=el.clientWidth+2')
       assert not errors,errors
       assert save()==stored
+      dialog.locator('#dashclose').tap()
+      p.evaluate('seedPlayoffStakes()')
+      seeded=save()
+      p.locator('#navseason').tap()
+      if dialog.get_by_role('button',name='OPEN DYNASTY HUB').is_visible():
+        dialog.get_by_role('button',name='OPEN DYNASTY HUB').tap()
+      dialog.get_by_role('tab',name='Overview',exact=True).tap()
+      stakes=dialog.get_by_role('region',name='What’s at stake')
+      assert stakes.get_by_text('Win or go home',exact=True).is_visible()
+      assert stakes.get_by_text('Winner advances to the Divisional.',exact=True).is_visible()
+      assert dialog.locator('#dashbody').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
+      assert save()==seeded
+      assert not errors,errors
+
       print(json.dumps({'engine':engine,'width':w,'year':d['year'],'archive':a['year'],'regular':a['results'][0]['points'],'playoff':a['postResults'][0]['points'],'careerYards':338,'otherSaveUnchanged':True,'reloadArchiveUnchanged':True}),flush=True)
       ctx.close()
     b.close()
