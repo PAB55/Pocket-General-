@@ -22,3 +22,11 @@ three snaps per link, then open Game Settings → Performance Diagnostics
 WebGL frame intervals and stalls, not just draw time. After a downshift,
 Reset the report between snaps and collect a fresh sample at the lower
 cap if measuring its steady-state effect. The link never saves a preference.
+
+V6.99.5 adds **Frame intervals by render size** near the top of the report.
+If a downshift occurs, keep playing and read the report without resetting:
+the same report retains separate counts, median, p95 and gaps over 50 ms
+for each actual renderer and backing-buffer size. The data is local only,
+doesn't mix a resize or interrupted interval into either size, and clears
+on Reset. Compare groups with enough active samples on the same backend;
+changing resolution is not itself evidence of better cadence.

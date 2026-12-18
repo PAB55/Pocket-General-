@@ -46,3 +46,22 @@ assert.equal(stall.snapshot().stalls[0].gap,60);
 stall.reset();
 assert.deepEqual(stall.snapshot().stalls,[]);
 console.log('Stall diagnostic: same-phase attribution, matching draw sums, bounded retention, and reset PASS');
+
+{
+ const s=createPerformanceMonitor(28),tick=(at,w,h,backend='gpu-field',phase='live')=>s.frame(at,phase,backend,0,w,h);
+ tick(0,780,702);tick(41,780,702);tick(101,780,702);
+ tick(250,683,614);tick(282,683,614);tick(315,683,614);
+ assert.deepEqual(s.snapshot().surfaces.map(({backend,width,height,frame})=>[backend,width,height,frame.n,frame.p50,frame.p95,frame.over50]),[
+  ['gpu-field',780,702,2,41,60,1],['gpu-field',683,614,2,32,33,0]
+ ]);
+ assert.equal(s.snapshot().stalls.length,1,'Do not count resize intervals as frame stalls');
+ s.pause();tick(1500,683,614);tick(1532,683,614);
+ assert.equal(s.snapshot().surfaces[1].frame.n,3);
+ tick(1600,683,614,'gpu-field','flight');tick(1633,683,614,'gpu-field','flight');
+ tick(1700,683,614,'canvas-all22','flight');tick(1733,683,614,'canvas-all22','flight');
+ assert.equal(s.snapshot().surfaces[2].frame.n,1);
+ for(let i=1;i<=8;i++){tick(1750+i*100,600+i,500);tick(1785+i*100,600+i,500);}
+ assert.equal(s.snapshot().surfaces.length,6);
+ s.reset();assert.deepEqual(s.snapshot().surfaces,[]);
+}
+console.log('Render sizes: separate distributions, no resize or pause intervals, six-size cap and reset.');
