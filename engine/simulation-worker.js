@@ -176,11 +176,11 @@ function defenderTurnFactor(p,target){
  let alignment=cl((vx*dx+vz*dz)/(speed*gap),-1,1),turn=(1-alignment)*.5;
  return 1-.32*turn*cl((speed-2)/5,0,1);
 }
-function routeStep(p,i,time,q){
+function routeStep(p,i,time,q,rollMemo){
  let a=plan(i),j=Math.min(p.wp,a.length-1),w=a[j],target=P(w[0]*mir,w[1]),max=RECEIVERS[i][5]*(.95+.10*noise(1091+i*29)),acc=(14+RECEIVERS[i][1])*(.92+.16*noise(1093+i*31));
  let modeledCompetitive=difficulty>1.05&&!scenarioInfo?.tracking,skill=RECEIVERS[i][1];if(!scenarioInfo?.tracking)acc*=snapAcceleration(time,i===4?.55:.42,i===4?.30:.38);
  if(modeledCompetitive&&time<.55&&i!==4&&man()&&defenseVariant(scenarioInfo).name==='PRESS / INSIDE'){let initial=sim[0],factor=pressReleaseFactor(time,initial.rx[i],initial.cv[i],skill);max*=factor;acc*=factor;}
- if(extended&&side!==0&&(scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking?time>=ex+.16&&(time>=ex+.33||time>=ex+scrambleBreakDelay(i)):time>=ex+.24+(i%3)*.045)){target=scrambleTarget(p,i,time);if(dist(p,target)<.25&&Math.hypot(p.vx,p.vz)<.65){p.vx=0;p.vz=0;return;}move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;}
+ if(extended&&side!==0&&(scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking?time>=ex+.16&&(time>=ex+.33||time>=ex+scrambleBreakDelay(i,rollMemo)):time>=ex+.24+(i%3)*.045)){target=scrambleTarget(p,i,time,rollMemo);if(dist(p,target)<.25&&Math.hypot(p.vx,p.vz)<.65){p.vx=0;p.vz=0;return;}move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;}
  // Route stems are followed until the break point; advance on crossing its plane as well as proximity.
  if(hot[i]==='OPTION'&&j>=a.length-1&&!scenarioInfo?.tracking){
   if(!p.optionTarget){
@@ -240,11 +240,18 @@ function scrambleRoles(initial,eligible,rollSide,player=false){
  for(let [k,i] of order.entries())roles[i]=k===0?'cross':'backside';
  return roles;
 }
-function scrambleBreakDelay(i){
+// The saved frame at the rollout command is fixed within this trajectory.
+function rolloutRolesAt(origin,player,memo){
+ if(memo?.roles&&memo.origin===origin)return memo.roles;
+ const roles=scrambleRoles(origin.rx,ids.map((_,j)=>j).filter(j=>!isBlocker(j)),side,player);
+ if(memo){memo.origin=origin;memo.roles=roles;}
+ return roles;
+}
+function scrambleBreakDelay(i,rollMemo){
  const player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking;
  if(!player)return .24+(i%3)*.045;
- const initial=sim[Math.min(sim.length-1,Math.floor(ex/DT))].rx;
- const roles=scrambleRoles(initial,ids.map((_,j)=>j).filter(j=>!isBlocker(j)),side,true);
+ const origin=sim[Math.min(sim.length-1,Math.floor(ex/DT))];
+ const roles=rolloutRolesAt(origin,true,rollMemo);
  return roles[i]==='outlet'?.16:.24+(i%3)*.045;
 }
 function scrambleAnchor(role,rollSide,depth){
@@ -255,10 +262,10 @@ function positionalActionBias(profile,context,fromX,toX){
  const delta=Math.abs(toX)-Math.abs(fromX),action=delta>.8?'outside':delta<-.8?'inside':'hold',v=profile?.[context]?.[action];
  return Number.isFinite(v)?cl(v,-.45,.45):0;
 }
-function scrambleTarget(p,i,time){
- let origin=sim[Math.min(sim.length-1,Math.floor(ex/DT))],eligible=ids.map((_,j)=>j).filter(j=>!isBlocker(j)),player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,roles=scrambleRoles(origin.rx,eligible,side,player),role=roles[i]||'cross';
+function scrambleTarget(p,i,time,rollMemo){
  // Receivers recognize the rollout after a short delay and re-evaluate spaced windows at intervals.
  if(p.drill&&time<p.drill.until)return p.drill.target;
+ let origin=sim[Math.min(sim.length-1,Math.floor(ex/DT))],player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,roles=rolloutRolesAt(origin,player,rollMemo),role=roles[i]||'cross';
  let readLag=scenarioInfo?.hybridReceiverReads?cl(.20-(cl(RECEIVERS[i][8]??75,55,99)-75)*.004,.10,.30):.20,delayed=sim[Math.max(0,Math.floor((time-readLag)/DT))],policyContext='scramble'+(Math.min(...delayed.cv.concat(delayed.ru).map(d=>dist(d,p)))<3.5?'-congested':'-open'),anchor=scrambleAnchor(role,side,goal()),best=null;let start=origin.rx[i],q=qpos(Math.max(ex,time-readLag));if(role==='deep')anchor.z=cl(Math.max(anchor.z,start.z+6),1,goal()+5.5);if(role==='comeback')anchor.z=cl(Math.min(anchor.z,Math.max(5,start.z-3)),1,goal()+5.5);if(role==='outlet'){anchor.x=cl(q.x+side*7,-23,23);if(player)anchor.z=cl(start.z,2,Math.min(6,goal()+3));}
  for(let dx of [-3,0,3])for(let dz of [-2,0,2]){
   let target=P(cl(anchor.x+dx,-24.5,24.5),cl(anchor.z+dz,1,goal()+5.5));
@@ -460,6 +467,7 @@ function pocketContactStep(frame,q,reach,hold,clocks){
  return -1;
 }
 function buildSim(){
+ const rollMemo=extended&&side!==0?{}:null;
  function coverTwoCloud(now,prior,older,sign,room,memory=null){
   const clip=(n,a,b)=>Math.min(b,Math.max(a,n)), vertical=[],flat=[];
   for(let i=0;i<now.length;i++){
@@ -491,7 +499,7 @@ function buildSim(){
 // Lineup, landmarks and zone bounds remain fixed within this trajectory.
 const bases=s[7].map((a,i)=>{let p=P(a[0]*mir,a[1]);if(preState&&motionLog.length){let initial=shellAlignment(p,i,s[7].length,deepRole(s[5],i,s[7].length),variant,goal());p.x=cl(p.x+cl(preState.cv[i].x-initial.x,-4,4),-25.5,25.5);}return p}),flags=s[7].map((a,i)=>deepRole(s[5],i,s[7].length)),iq=defenseIQ(difficulty),roles=bases.map((_,i)=>modeledRole(s[5],i,cv.length)),zoneEligible=bases.map((_,i)=>!(man()&&i<5)&&!roles[i]),zoneBounds=bases.map((_,i)=>zoneResponsibility(bases,flags,i,zoneEligible));
 for(let j=0;j<=Math.ceil(12/DT);j++){let time=j*DT,q=qpos(time);if(bdbLiveAt(time)){let f=bdbFrame(scenarioInfo.tracking,time,nr),previous=bdbFrame(scenarioInfo.tracking,Math.max(0,time-DT),nr);for(let [key,arr] of [['rx',rx],['cv',cv],['ru',ru],['ol',ol]])arr.forEach((p,i)=>{p.x=f[key][i].x;p.z=f[key][i].z;p.vx=(p.x-previous[key][i].x)/DT;p.vz=(p.z-previous[key][i].z)/DT;if(key==='rx'){let a=plan(i);while(p.wp<a.length-1&&dist(p,P(a[p.wp][0]*mir,a[p.wp][1]))<1.0)p.wp++;if(time>=bdbDuration(scenarioInfo.tracking)-DT/2)p.wp=a.length-1;}});}sim.push({rx:rx.map(p=>P(p.x,p.z)),cv:cv.map(p=>P(p.x,p.z)),ru:ru.map(p=>P(p.x,p.z)),ol:ol.map(p=>P(p.x,p.z))});
-if(bdbLiveAt(time+DT))continue;rx.forEach((p,i)=>{if(passStyle==='rpo'&&i===4&&time<.85){let mesh=P(q.x+(s[6][4][0][0]<0?-.7:.7),q.z+.55);move(p,mesh,8.8,19,0);return}if(passStyle==='fake'&&i===4&&time<.5){move(p,P(p.x*.6,-3.6),5.5,14,2);return}if(!isBlocker(i)&&!(passStyle==='chip'&&i===4&&time<CHIP_TIME))routeStep(p,i,time,q);else{let k=5+extraIds.indexOf(i),ri=assignments.indexOf(k),r=ri>=0?ru[ri]:null,side=p.x<0?-1:1,target=r?P(cl(r.x+r.vx*.20,-13,13),cl(r.z+r.vz*.20-1.15,-5.2,-1.2)):P(side*3.5,-3.5);move(p,target,6.2,16,0,25.8,Math.max(-15,-s[3]-10),goal()+8)}});
+if(bdbLiveAt(time+DT))continue;rx.forEach((p,i)=>{if(passStyle==='rpo'&&i===4&&time<.85){let mesh=P(q.x+(s[6][4][0][0]<0?-.7:.7),q.z+.55);move(p,mesh,8.8,19,0);return}if(passStyle==='fake'&&i===4&&time<.5){move(p,P(p.x*.6,-3.6),5.5,14,2);return}if(!isBlocker(i)&&!(passStyle==='chip'&&i===4&&time<CHIP_TIME))routeStep(p,i,time,q,rollMemo);else{let k=5+extraIds.indexOf(i),ri=assignments.indexOf(k),r=ri>=0?ru[ri]:null,side=p.x<0?-1:1,target=r?P(cl(r.x+r.vx*.20,-13,13),cl(r.z+r.vz*.20-1.15,-5.2,-1.2)):P(side*3.5,-3.5);move(p,target,6.2,16,0,25.8,Math.max(-15,-s[3]-10),goal()+8)}});
 let recognized=sim[Math.max(0,j-Math.round(iq.recognition/DT))].rx,priorRecognized=sim[Math.max(0,j-Math.round((iq.recognition+.12)/DT))].rx,zone=zoneMemory;if(!zoneMemory.length||time>=nextZoneReview){let threats=recognized.map((p,i)=>isBlocker(i)?P(p.x,-100):p);zone=input.defensiveCoordination==='zone-handoff-v1'&&!scenarioInfo?.tracking&&difficulty>=.95?coordinatedZoneAssignments(threats,bases,flags,zoneMemory,zoneEligible):difficulty>=.95?patternZoneAssignments(threats,bases,flags,zoneMemory,zoneEligible):zoneAssignments(threats,bases,flags);zoneMemory=zone;nextZoneReview=time+(difficulty>1.05?.18:.24);}
 const eye=eyes.filter(e=>e.at<=time-.2).at(-1);
 cv.forEach((p,i)=>{const cognition=scenarioInfo?.tracking?75:cl(scenarioInfo?.defensiveTraits?.cv?.[i]?.coverageRecognition??75,55,99),shift=(75-cognition)*.003,recognition=shift===0?iq.recognition:cl(iq.recognition+shift,.04,.40),recognized=sim[Math.max(0,j-Math.round(recognition/DT))].rx,priorRecognized=sim[Math.max(0,j-Math.round((recognition+.12)/DT))].rx;let base=bases[i],deep=flags[i],target;if(man()&&i<5&&isBlocker(i)){target=P(cl(rx[i].x,-17,17),Math.max(1.2,Math.min(5,q.z+8)));}else if(man()&&i<5){let lag=cl(iq.manLag+shift+(RECEIVERS[i][1]-3)*.045+(variant.name==='OFF / BAIL'?.06:variant.name==='PRESS / INSIDE'?-.035:0)+(noise(960+i*31)-.5)*.12,.055,.36),past=sim[Math.max(0,j-Math.round(lag/DT))].rx[i];if(coverageModel==='leverage-v1'){let rating=cl(scenarioInfo?.defensiveTraits?.cv?.[i]?.rating??75,55,99);lag=cl(lag-(rating-75)*.004,.055,.36);past=sim[Math.max(0,j-Math.round(lag/DT))].rx[i];}let previous=sim[Math.max(0,j-Math.round((lag+.12)/DT))].rx[i],anticipation=difficulty>1.05?.065:0;target=P(past.x+(past.x-previous.x)/.12*anticipation+((i%2?-.45:.45)+variant.leverage*Math.sign(-past.x))*mir,past.z+(past.z-previous.z)/.12*anticipation+Math.max(.25,iq.leverage+variant.leverage));if(difficulty>1.05){let observed=sim[Math.max(0,j-Math.round(iq.recognition/DT))].cv,help=null;for(let k=0;k<observed.length;k++){let d=observed[k];if(k!==i&&flags[k]&&d.z>=past.z+1&&Math.abs(d.x-past.x)<14&&(!help||dist(d,past)<dist(help,past)))help=d;}let older=sim[Math.max(0,j-Math.round((lag+.24)/DT))].rx[i];target=competitiveManTarget(past,previous,help,variant,mir,goal(),older);if(scenarioInfo?.hybridDefense&&!scenarioInfo.tracking&&time>.45){const memory=scenarioInfo.hybridDefense,raw=scenarioInfo.defensiveTraits?.cv?.[i]?.rating,rating=Number.isFinite(raw)?cl(raw,55,99):75,fit=cl((rating-55)/44,0,1),signal=k=>Number.isFinite(memory[k])?cl(memory[k],-.4,.4):0,inside=Math.sign(-past.x)||mir,helpInside=help&&Math.sign(help.x-past.x)===inside&&Math.abs(help.x-past.x)>2,dx=inside*signal('middle')*fit*(helpInside?.20:.70),dz=signal('deep')*fit*.65;if(dx||dz){const bound=(v,d,lo,hi)=>d>0?Math.min(d,Math.max(0,hi-v)):Math.max(d,Math.min(0,lo-v));target=P(target.x+bound(target.x,dx,-25.5,25.5),target.z+bound(target.z,dz,-8,goal()+6));}}}}else target=(roles[i]&&specialtyTarget(s[5],roles[i],base,recognized.filter((p,j)=>!isBlocker(j)),sim[0].cv[i],time,goal(),eye?.side??0))||(difficulty>=.95?competitiveZoneTarget(base,difficulty>1.05?competitiveReadPoint(recognized[zone[i]],priorRecognized[zone[i]]):recognized[zone[i]],deep,eye,variant,time,sim[0].cv[i],s[5],zoneBounds[i]):adjustedZoneTarget(base,recognized[zone[i]],deep,eye,variant));if(coverageModel==='leverage-v1'&&difficulty>=.95&&!(man()&&i<5)&&!modeledRole(s[5],i,cv.length)&&zone[i]>=0){const threat=recognized[zone[i]],prior=priorRecognized[zone[i]],bounds=zoneBounds[i],rating=cl(scenarioInfo?.defensiveTraits?.cv?.[i]?.rating??75,55,99),lead=cl(.45+(rating-75)*.012,.20,.75),projected=P(threat.x+cl((threat.x-prior.x)*lead,-.9,.9),threat.z+cl((threat.z-prior.z)*lead,-.9,.9));if(deep&&threat.z>9){const cap=Math.min(goal()+6,Math.max(threat.z+1.6,target.z));target=P(cl(mix(target.x,projected.x,.30),bounds?.left??-25.5,bounds?.right??25.5),cap);}else if(!deep&&threat.z>=0&&threat.z<=19&&time>.7){target=P(cl(mix(target.x,projected.x,.38),bounds?.left??-25.5,bounds?.right??25.5),cl(mix(target.z,projected.z+.65,.35),.8,goal()+5));}}if(coverageModel==='flat-v1'&&difficulty>=.95&&!(man()&&i<5)&&!deep&&!modeledRole(s[5],i,cv.length)&&time>.45){const bounds=zoneBounds[i],lo=bounds?.left??-25.5,hi=bounds?.right??25.5,flatThreat=recognized.map((r,k)=>({r,k})).filter(({r,k})=>!isBlocker(k)&&r.x>=lo&&r.x<=hi&&r.z>=-6&&r.z<7).sort((a,b)=>dist(a.r,p)-dist(b.r,p))[0];if(flatThreat&&(zone[i]<0||recognized[zone[i]].z<7)){const r=flatThreat.r,prior=priorRecognized[flatThreat.k];target=P(cl(r.x+cl((r.x-prior.x)*.45,-.8,.8),lo,hi),cl(r.z+1.0,0,goal()+5));}}if(scenarioInfo?.hybridDefense&&difficulty>=.95&&!scenarioInfo.tracking&&!(man()&&i<5)&&!modeledRole(s[5],i,cv.length)&&time>.45){const memory=scenarioInfo.hybridDefense,trait=scenarioInfo.defensiveTraits?.cv?.[i],rating=Number.isFinite(trait?.rating)?cl(trait.rating,55,99):75,fit=cl((rating-55)/44,0,1),signal=k=>Number.isFinite(memory[k])?cl(memory[k],-.4,.4):0,bounds=zoneBounds[i],inward=cl(-target.x,-1,1),inside=signal('middle')*fit*.85,vertical=(deep?signal('deep')*.95:-signal('short')*.65)*fit;const dx=inward*inside,dz=vertical,shift=(v,d,lo,hi)=>d>0?Math.min(d,Math.max(0,hi-v)):d<0?Math.max(d,Math.min(0,lo-v)):0;if(dx||dz)target=P(target.x+shift(target.x,dx,bounds?.left??-25.5,bounds?.right??25.5),target.z+shift(target.z,dz,.8,goal()+5));}if(coverageModel==='observed-leverage-v1'&&difficulty>1.05&&!scenarioInfo?.tracking&&!calledRun&&time>.45&&!modeledRole(s[5],i,cv.length)){

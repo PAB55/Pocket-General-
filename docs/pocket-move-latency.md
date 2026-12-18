@@ -26,3 +26,21 @@ fixed for comparisons. Replaying before the pre-snap shift settled changed
 alignment/direction even in two unmodified V6.99.22 runs; do not treat those
 comparisons as a renderer regression. The next target is the trajectory wait,
 not another adjustment to the animation clock.
+
+## V6.99.24: reuse the rollout assignments
+
+The receiver assignments are selected from the already-recorded rollout anchor.
+Reuse that selection within a trajectory and keep each receiver's existing
+window recheck. No coverage, movement, timing inputs, or throw rules change.
+The browser fallback uses the same cache policy, with a fresh cache for every
+trajectory. Worker 715 supersedes 714.
+
+`scripts/rollout_role_cache_bench.cjs BASELINE_WORKER` matched all 46,144
+frames plus contact metadata across 64 fixtures (two seed groups, eight
+coverages). Two interleaved Node runs each used 256 paired timings;
+paired median savings were 7.4 ms and 6.9 ms. The software WebKit worker's
+median rollout calculation was 102 → 88 ms in five settled in-game pairs;
+tap-to-motion was 144 → 111 ms. Chromium tap-to-motion was 118 → 100 ms;
+its sample mixed worker and fallback, so it is not a worker timing result.
+Both browser runs kept release, rollout direction, outcome, EPA and rating.
+These timings are not measurements from an iPhone.
