@@ -107,6 +107,17 @@ with sync_playwright() as pw:
       assert save()==before
       dialog.locator('#dashclose').tap()
       p.reload(wait_until='domcontentloaded')
+      a=p.get_by_role('region',name='Postgame storyline')
+      assert a.get_by_text('Championship secured',exact=True).is_visible()
+      assert a.get_by_text('Saved franchise champion: BUF.',exact=True).is_visible()
+      assert a.get_by_text('DET · W 31–24',exact=False).is_visible()
+      before_recaps=save()
+      p.get_by_role('button',name='WEEKLY RECAP',exact=True).tap(timeout=15000)
+      recap=p.get_by_role('dialog')
+      assert recap.get_by_role('tab',name='Recaps',exact=True).get_attribute('aria-selected')=='true',(recap.locator('[aria-selected=true]').all_text_contents(),errors)
+      assert recap.locator('#fp-recaps').get_by_text('Playoffs · Round 4 · DET · W 31–24',exact=True).is_visible()
+      assert save()==before_recaps
+      recap.locator('#dashclose').tap()
       p.get_by_role('button',name='START NEW SEASON',exact=True).tap(timeout=15000)
       p.get_by_role('button',name='SNAP BALL',exact=True).wait_for(timeout=15000)
       save=lambda:p.evaluate("JSON.parse(localStorage.getItem('pg-campaign-v1'))")

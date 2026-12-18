@@ -50,3 +50,8 @@ head-to-head score, an active streak, and playoff stakes. For a division
 opponent with both records available, it shows the games-back change
 from a head-to-head win or loss, not a clinching forecast or tiebreaker.
 Byes and finished games do not show a next-game preview.
+
+**Game Results** includes the finished game's Franchise Wire headline,
+using the same saved score and streak as the timeline. The season finale
+also shows the stored champion. **Weekly Recap** opens the current
+franchise's recaps without advancing the schedule.
