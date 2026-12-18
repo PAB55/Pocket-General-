@@ -5,3 +5,15 @@ Open Season, Career, or Dynasty HQ → **History**. The view shows the current y
 Only completed games enter the split totals. Yardage and rating are blank if a required source field is missing from a final; EPA sums only finals with scored plays and shows the number of contributing finals. Older saves that retained only aggregate stats show a clearly labeled combined line instead. No prior division standings, player splits, or missing scores are generated. Looking at history does not change the save or the game.
 
 `scripts/franchise_archive_touch_audit.py` checks the active year, legacy archives, incomplete data, recorded postseason scores, save isolation, and mobile overflow at 320 px and 390 px.
+
+Expand **Player logs** inside either season phase to see recorded offensive
+lines by player. This uses the game logs already saved in that year, not
+current roster totals. Regular season and playoffs stay separate. Player IDs
+keep same-name players separate; a recorded game count counts stat lines, not
+appearances. Missing logs are labeled, and logs that started mid-game are
+counted as partial. No older save is changed or reconstructed.
+
+`scripts/franchise_player_history_test.cjs` and
+`scripts/franchise_player_history_touch_audit.py` cover stored log aggregation,
+duplicate IDs, partial and absent logs, season rollover and reload, and distinct
+Dynasty and Career saves.
