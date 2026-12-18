@@ -9,31 +9,38 @@
   const rgb=/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(s);if(rgb){const c=rgb.slice(1).map(Number);return c.every(v=>v>=0&&v<=255)?c.map(v=>v/255):null;}return null;
  }
  function depthCoefficients(near,far){if(!(Number.isFinite(near)&&Number.isFinite(far)&&near>0&&far>near))throw Error('Invalid depth range');return [(far+near)/(far-near),-2*far*near/(far-near)];}
- function createTriangleWriter(maxVertices=65536){
+ function createTriangleWriter(maxVertices=65536,rgb8=false){
   if(!Number.isInteger(maxVertices)||maxVertices<3||maxVertices>262144)throw Error('Invalid vertex budget');
-  const vertices=new Float32Array(maxVertices*6);let used=0;
-  const put=(v,r,g,b,near)=>{vertices[used++]=v.x;vertices[used++]=v.y;vertices[used++]=Math.max(near,v.depth);vertices[used++]=r;vertices[used++]=g;vertices[used++]=b;};
+  const stride=rgb8?4:6,vertices=new Float32Array(maxVertices*stride),bytes=rgb8?new Uint8Array(vertices.buffer):null;let used=0;
+  const put=rgb8
+   ?(v,r,g,b,near)=>{vertices[used++]=v.x;vertices[used++]=v.y;vertices[used++]=Math.max(near,v.depth);const c=used++*4;bytes[c]=r;bytes[c+1]=g;bytes[c+2]=b;}
+   :(v,r,g,b,near)=>{vertices[used++]=v.x;vertices[used++]=v.y;vertices[used++]=Math.max(near,v.depth);vertices[used++]=r;vertices[used++]=g;vertices[used++]=b;};
   return {reset(){used=0;},append(faces,near,far){
    const checkpoint=used,fail=()=>{used=checkpoint;return false;};
    for(const f of faces){
     const p=f.points,n=p?.length,packed=f.color;
-    if(!Array.isArray(p)||n<3||n>12||used+(n-2)*18>vertices.length)return fail();
+    if(!Array.isArray(p)||n<3||n>12||used+(n-2)*3*stride>vertices.length)return fail();
     let r,g,b;
-    if(Number.isInteger(packed)&&packed>=0&&packed<=0xffffff){r=(packed>>16)/255;g=(packed>>8&255)/255;b=(packed&255)/255;}
-    else{const c=faceColor(packed);if(!c)return fail();[r,g,b]=c;}
+    if(Number.isInteger(packed)&&packed>=0&&packed<=0xffffff){
+     r=packed>>16;g=packed>>8&255;b=packed&255;
+     if(!rgb8){r/=255;g/=255;b/=255;}
+    }else{
+     const c=faceColor(packed);if(!c)return fail();[r,g,b]=c;
+     if(rgb8){r=Math.round(r*255);g=Math.round(g*255);b=Math.round(b*255);}
+    }
     for(const v of p)if(!Number.isFinite(v?.x)||!Number.isFinite(v.y)||!Number.isFinite(v.depth)||v.depth<near-1e-6||v.depth>far)return fail();
     for(let j=1;j<n-1;j++){put(p[0],r,g,b,near);put(p[j],r,g,b,near);put(p[j+1],r,g,b,near);}
    }
    return true;
-  },get count(){return used/6;},data(){return vertices.subarray(0,used);}};
+  },get count(){return used/stride;},data(){return rgb8?bytes.subarray(0,used*4):vertices.subarray(0,used);}};
  }
- function createHelmetBatch(canvas,sharedGL=null){
+ function createHelmetBatch(canvas,sharedGL=null,packRGB=false){
   const gl=sharedGL||canvas.getContext('webgl',{alpha:true,depth:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!gl)return null;
   if(!gl.getContextAttributes()?.depth)return null;
   const compile=(type,src)=>{const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));return shader;};
   const vs=compile(gl.VERTEX_SHADER,VS),fs=compile(gl.FRAGMENT_SHADER,FS),program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
   const pos=gl.getAttribLocation(program,'aPosition'),color=gl.getAttribLocation(program,'aColor'),size=gl.getUniformLocation(program,'uSize'),range=gl.getUniformLocation(program,'uDepth'),buffer=gl.createBuffer();if(pos<0||color<0||!size||!range||!buffer)throw Error('Helmet shader bindings unavailable');
-  const writer=createTriangleWriter();let lost=false,w=0,h=0,near=.65,far=160,draws=0;
+  const rgb8=packRGB&&!!sharedGL,stride=rgb8?16:24,writer=createTriangleWriter(65536,rgb8);let lost=false,w=0,h=0,near=.65,far=160,draws=0;
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;});
   // Do not reuse invalid resources after a restored context; the caller falls back to Canvas.
   return {get available(){return !lost&&!gl.isContextLost();},begin(pixelW,pixelH,camera){
@@ -41,7 +48,7 @@
     if(canvas.width!==pixelW)canvas.width=pixelW;if(canvas.height!==pixelH)canvas.height=pixelH;w=camera.width;h=camera.height;near=camera.near;writer.reset();draws=0;return true;
    },submit(faces){return this.available&&writer.append(faces,near,far);},flush(){
     if(!this.available)return false;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.clear(gl.DEPTH_BUFFER_BIT|(sharedGL?0:gl.COLOR_BUFFER_BIT));
-    if(writer.count){gl.useProgram(program);gl.uniform2f(size,w,h);gl.uniform2f(range,...depthCoefficients(near,far));gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,writer.data(),gl.STREAM_DRAW);gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(color);gl.vertexAttribPointer(color,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,writer.count);draws=1;}if(sharedGL)gl.disable(gl.DEPTH_TEST);return !gl.isContextLost()&&gl.getError()===gl.NO_ERROR;
+    if(writer.count){gl.useProgram(program);gl.uniform2f(size,w,h);gl.uniform2f(range,...depthCoefficients(near,far));gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,writer.data(),gl.STREAM_DRAW);gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,stride,0);gl.enableVertexAttribArray(color);gl.vertexAttribPointer(color,3,rgb8?gl.UNSIGNED_BYTE:gl.FLOAT,rgb8,stride,12);gl.drawArrays(gl.TRIANGLES,0,writer.count);draws=1;}if(sharedGL)gl.disable(gl.DEPTH_TEST);return !gl.isContextLost()&&gl.getError()===gl.NO_ERROR;
    },get stats(){return {vertices:writer.count,triangles:writer.count/3,drawCalls:draws};}};
  }
  if(typeof module!=='undefined')module.exports={createHelmetBatch,createTriangleWriter,depthCoefficients,faceColor,VS,FS};else scope.PGHelmetGPU={createHelmetBatch};
