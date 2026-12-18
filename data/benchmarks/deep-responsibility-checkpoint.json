@@ -1,0 +1,1252 @@
+{
+  "method": "Deterministic simulated seasons, not NFL assignment labels. Read-only worker instrumentation. Routes branch after common called stems; reaction clock starts at first differing actual receiver position.",
+  "workerSha256": "7817873d6ebc37f61aac35b9192cc6e72c9487597357484a7d491bdb2aa5822e",
+  "n": 12,
+  "seeds": [
+    "checkpoint-holdout-31e5",
+    "checkpoint-holdout-f9c2"
+  ],
+  "summary": {
+    "Cover 2": {
+      "twin": {
+        "snaps": 24,
+        "changes": 0,
+        "observedToTarget": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "coachedHelp": 0,
+        "coachedFlat": 0,
+        "retainedThroughCurl": 0,
+        "checks": 0,
+        "outsideWhileTwin": 35,
+        "uncoveredInsideWhileTwin": 34,
+        "cornerAboveOutsideWhileTwin": 0,
+        "twinReadChecks": 49,
+        "releaseProbes": 73,
+        "deepAttempts": 226,
+        "deepComp": 163,
+        "deepPicks": 2,
+        "shortAttempts": 706,
+        "shortComp": 273,
+        "shortPicks": 33
+      },
+      "curl": {
+        "snaps": 24,
+        "changes": 9,
+        "observedToTarget": {
+          "n": 9,
+          "median": 0.0833,
+          "min": 0.0833,
+          "max": 1.85
+        },
+        "coachedHelp": 0,
+        "coachedFlat": 0,
+        "retainedThroughCurl": 9,
+        "checks": 37,
+        "outsideWhileTwin": 0,
+        "uncoveredInsideWhileTwin": 0,
+        "cornerAboveOutsideWhileTwin": 0,
+        "twinReadChecks": 0,
+        "releaseProbes": 73,
+        "deepAttempts": 149,
+        "deepComp": 108,
+        "deepPicks": 0,
+        "shortAttempts": 879,
+        "shortComp": 340,
+        "shortPicks": 38
+      },
+      "lateFlat": {
+        "snaps": 24,
+        "changes": 24,
+        "observedToTarget": {
+          "n": 24,
+          "median": 1.75,
+          "min": 1.3667,
+          "max": 2.4667
+        },
+        "coachedHelp": 0,
+        "coachedFlat": 0,
+        "retainedThroughCurl": 0,
+        "checks": 0,
+        "outsideWhileTwin": 0,
+        "uncoveredInsideWhileTwin": 0,
+        "cornerAboveOutsideWhileTwin": 0,
+        "twinReadChecks": 0,
+        "releaseProbes": 73,
+        "deepAttempts": 226,
+        "deepComp": 163,
+        "deepPicks": 2,
+        "shortAttempts": 706,
+        "shortComp": 297,
+        "shortPicks": 31
+      }
+    },
+    "Cover 2 coached": {
+      "twin": {
+        "snaps": 24,
+        "changes": 0,
+        "observedToTarget": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "coachedHelp": 24,
+        "coachedFlat": 0,
+        "retainedThroughCurl": 0,
+        "checks": 0,
+        "outsideWhileTwin": 35,
+        "uncoveredInsideWhileTwin": 6,
+        "cornerAboveOutsideWhileTwin": 0,
+        "twinReadChecks": 49,
+        "releaseProbes": 73,
+        "deepAttempts": 226,
+        "deepComp": 154,
+        "deepPicks": 2,
+        "shortAttempts": 706,
+        "shortComp": 265,
+        "shortPicks": 30
+      },
+      "curl": {
+        "snaps": 24,
+        "changes": 24,
+        "observedToTarget": {
+          "n": 24,
+          "median": 0.35,
+          "min": 0.0833,
+          "max": 0.45
+        },
+        "coachedHelp": 24,
+        "coachedFlat": 0,
+        "retainedThroughCurl": 9,
+        "checks": 37,
+        "outsideWhileTwin": 0,
+        "uncoveredInsideWhileTwin": 0,
+        "cornerAboveOutsideWhileTwin": 0,
+        "twinReadChecks": 0,
+        "releaseProbes": 73,
+        "deepAttempts": 149,
+        "deepComp": 107,
+        "deepPicks": 0,
+        "shortAttempts": 879,
+        "shortComp": 333,
+        "shortPicks": 35
+      },
+      "lateFlat": {
+        "snaps": 24,
+        "changes": 24,
+        "observedToTarget": {
+          "n": 24,
+          "median": 0.5833,
+          "min": 0.5167,
+          "max": 0.6667
+        },
+        "coachedHelp": 24,
+        "coachedFlat": 24,
+        "retainedThroughCurl": 0,
+        "checks": 0,
+        "outsideWhileTwin": 0,
+        "uncoveredInsideWhileTwin": 0,
+        "cornerAboveOutsideWhileTwin": 0,
+        "twinReadChecks": 0,
+        "releaseProbes": 73,
+        "deepAttempts": 226,
+        "deepComp": 163,
+        "deepPicks": 0,
+        "shortAttempts": 706,
+        "shortComp": 296,
+        "shortPicks": 29
+      }
+    },
+    "Cover 3": {
+      "twin": {
+        "snaps": 24,
+        "changes": 0,
+        "observedToTarget": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "coachedHelp": 0,
+        "coachedFlat": 0,
+        "retainedThroughCurl": 0,
+        "checks": 0,
+        "outsideWhileTwin": 49,
+        "uncoveredInsideWhileTwin": 20,
+        "cornerAboveOutsideWhileTwin": 0,
+        "twinReadChecks": 49,
+        "releaseProbes": 73,
+        "deepAttempts": 226,
+        "deepComp": 158,
+        "deepPicks": 3,
+        "shortAttempts": 706,
+        "shortComp": 336,
+        "shortPicks": 38
+      },
+      "curl": {
+        "snaps": 24,
+        "changes": 13,
+        "observedToTarget": {
+          "n": 13,
+          "median": 0.0833,
+          "min": 0.0833,
+          "max": 0.0833
+        },
+        "coachedHelp": 0,
+        "coachedFlat": 0,
+        "retainedThroughCurl": 20,
+        "checks": 37,
+        "outsideWhileTwin": 0,
+        "uncoveredInsideWhileTwin": 0,
+        "cornerAboveOutsideWhileTwin": 0,
+        "twinReadChecks": 0,
+        "releaseProbes": 73,
+        "deepAttempts": 149,
+        "deepComp": 106,
+        "deepPicks": 0,
+        "shortAttempts": 879,
+        "shortComp": 389,
+        "shortPicks": 44
+      },
+      "lateFlat": {
+        "snaps": 24,
+        "changes": 24,
+        "observedToTarget": {
+          "n": 24,
+          "median": 1.75,
+          "min": 1.3833,
+          "max": 2.2833
+        },
+        "coachedHelp": 0,
+        "coachedFlat": 0,
+        "retainedThroughCurl": 0,
+        "checks": 0,
+        "outsideWhileTwin": 0,
+        "uncoveredInsideWhileTwin": 0,
+        "cornerAboveOutsideWhileTwin": 0,
+        "twinReadChecks": 0,
+        "releaseProbes": 73,
+        "deepAttempts": 226,
+        "deepComp": 158,
+        "deepPicks": 3,
+        "shortAttempts": 706,
+        "shortComp": 279,
+        "shortPicks": 44
+      }
+    }
+  },
+  "example": [
+    {
+      "seed": "checkpoint-holdout-31e5",
+      "i": 0,
+      "scheme": "Cover 2",
+      "practice": false,
+      "side": -1,
+      "safeties": [
+        6
+      ],
+      "corners": [
+        4
+      ],
+      "variants": {
+        "twin": {
+          "releaseLimit": 3.2167,
+          "firstActualRouteDifference": null,
+          "firstDefenderTargetDifference": null,
+          "firstDefenderPositionDifference": null,
+          "observedToTarget": null,
+          "evidence": [
+            {
+              "slot": 4,
+              "exchangeFirst": null,
+              "assignedFlat": null,
+              "firstRelease": null
+            },
+            {
+              "slot": 6,
+              "exchangeFirst": null,
+              "assignedFlat": null,
+              "firstRelease": null
+            }
+          ],
+          "snaps": [
+            {
+              "at": 1.5,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 11.5772,
+              "safetyToOutside": 10.8218,
+              "aheadOfInside": 9.5299,
+              "insideDrift": 6.5736,
+              "outsideDrift": 7.4264,
+              "cornerFlatDepth": 9.0246,
+              "cornerAheadOfOutside": -2.1702,
+              "cornerOutsideDrift": 0.2255,
+              "insideRx": {
+                "x": -7,
+                "z": 9.536459725347312
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 11.194816601973233
+              },
+              "safety": {
+                "x": -13.573641022884065,
+                "z": 19.066314633315397
+              }
+            },
+            {
+              "at": 2.1,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 11.7959,
+              "safetyToOutside": 3.9413,
+              "aheadOfInside": 4.6005,
+              "insideDrift": 10.8618,
+              "outsideDrift": 3.1382,
+              "cornerFlatDepth": 9.7005,
+              "cornerAheadOfOutside": -7.5423,
+              "cornerOutsideDrift": 0.2217,
+              "insideRx": {
+                "x": -7,
+                "z": 15.026735375387764
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 17.242815095605362
+              },
+              "safety": {
+                "x": -17.861796886754586,
+                "z": 19.627257090923678
+              }
+            },
+            {
+              "at": 2.7,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 14.1753,
+              "safetyToOutside": 0.7511,
+              "aheadOfInside": 2.0233,
+              "insideDrift": 14.0302,
+              "outsideDrift": 0.0302,
+              "cornerFlatDepth": 9.7013,
+              "cornerAheadOfOutside": -13.5895,
+              "cornerOutsideDrift": 0.2217,
+              "insideRx": {
+                "x": -7,
+                "z": 20.517011025428165
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 23.29081358923744
+              },
+              "safety": {
+                "x": -21.03016132377453,
+                "z": 22.54027974782819
+              }
+            }
+          ],
+          "result": {
+            "releaseProbes": 3,
+            "deepAttempts": 9,
+            "deepComp": 6,
+            "deepPicks": 0,
+            "shortAttempts": 29,
+            "shortComp": 9,
+            "shortPicks": 1
+          }
+        },
+        "curl": {
+          "releaseLimit": 3.2167,
+          "firstActualRouteDifference": 1.55,
+          "firstDefenderTargetDifference": null,
+          "firstDefenderPositionDifference": null,
+          "observedToTarget": null,
+          "evidence": [
+            {
+              "slot": 4,
+              "exchangeFirst": null,
+              "assignedFlat": null,
+              "firstRelease": null
+            },
+            {
+              "slot": 6,
+              "exchangeFirst": null,
+              "assignedFlat": null,
+              "firstRelease": null
+            }
+          ],
+          "snaps": [
+            {
+              "at": 1.5,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 11.5772,
+              "safetyToOutside": 10.8218,
+              "aheadOfInside": 9.5299,
+              "insideDrift": 6.5736,
+              "outsideDrift": 7.4264,
+              "cornerFlatDepth": 9.0246,
+              "cornerAheadOfOutside": -2.1702,
+              "cornerOutsideDrift": 0.2255,
+              "insideRx": {
+                "x": -7,
+                "z": 9.536459725347312
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 11.194816601973233
+              },
+              "safety": {
+                "x": -13.573641022884065,
+                "z": 19.066314633315397
+              }
+            },
+            {
+              "at": 2.1,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 13.3172,
+              "safetyToOutside": 3.9413,
+              "aheadOfInside": 7.4664,
+              "insideDrift": 11.0273,
+              "outsideDrift": 3.1382,
+              "cornerFlatDepth": 9.7005,
+              "cornerAheadOfOutside": -7.5423,
+              "cornerOutsideDrift": 0.2217,
+              "insideRx": {
+                "x": -6.834484941759742,
+                "z": 12.160885357936618
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 17.242815095605362
+              },
+              "safety": {
+                "x": -17.861796886754586,
+                "z": 19.627257090923678
+              }
+            },
+            {
+              "at": 2.7,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 19.3621,
+              "safetyToOutside": 0.7511,
+              "aheadOfInside": 12.5625,
+              "insideDrift": 14.7335,
+              "outsideDrift": 0.0302,
+              "cornerFlatDepth": 9.7013,
+              "cornerAheadOfOutside": -13.5895,
+              "cornerOutsideDrift": 0.2217,
+              "insideRx": {
+                "x": -6.296694572841791,
+                "z": 9.977770000972106
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 23.29081358923744
+              },
+              "safety": {
+                "x": -21.03016132377453,
+                "z": 22.54027974782819
+              }
+            }
+          ],
+          "result": {
+            "releaseProbes": 3,
+            "deepAttempts": 5,
+            "deepComp": 3,
+            "deepPicks": 0,
+            "shortAttempts": 36,
+            "shortComp": 13,
+            "shortPicks": 2
+          }
+        },
+        "lateFlat": {
+          "releaseLimit": 3.2167,
+          "firstActualRouteDifference": 0.6667,
+          "firstDefenderTargetDifference": 2.3833,
+          "firstDefenderPositionDifference": 2.4,
+          "observedToTarget": 1.7167,
+          "evidence": [
+            {
+              "slot": 4,
+              "exchangeFirst": null,
+              "assignedFlat": null,
+              "firstRelease": null
+            },
+            {
+              "slot": 6,
+              "exchangeFirst": null,
+              "assignedFlat": null,
+              "firstRelease": null
+            }
+          ],
+          "snaps": [
+            {
+              "at": 1.5,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 11.5772,
+              "safetyToOutside": 10.8218,
+              "aheadOfInside": 9.5299,
+              "insideDrift": 6.5736,
+              "outsideDrift": 7.4264,
+              "cornerFlatDepth": 9.0246,
+              "cornerAheadOfOutside": -2.1702,
+              "cornerOutsideDrift": 0.2255,
+              "insideRx": {
+                "x": -7,
+                "z": 9.536459725347312
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 11.194816601973233
+              },
+              "safety": {
+                "x": -13.573641022884065,
+                "z": 19.066314633315397
+              }
+            },
+            {
+              "at": 2.1,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 11.7959,
+              "safetyToOutside": 3.9413,
+              "aheadOfInside": 4.6005,
+              "insideDrift": 10.8618,
+              "outsideDrift": 3.1382,
+              "cornerFlatDepth": 9.7005,
+              "cornerAheadOfOutside": -7.5423,
+              "cornerOutsideDrift": 0.2217,
+              "insideRx": {
+                "x": -7,
+                "z": 15.026735375387764
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 17.242815095605362
+              },
+              "safety": {
+                "x": -17.861796886754586,
+                "z": 19.627257090923678
+              }
+            },
+            {
+              "at": 2.7,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 14.1753,
+              "safetyToOutside": 0.7511,
+              "aheadOfInside": 2.0233,
+              "insideDrift": 14.0302,
+              "outsideDrift": 0.0302,
+              "cornerFlatDepth": 8.6991,
+              "cornerAheadOfOutside": -14.5917,
+              "cornerOutsideDrift": 0.5858,
+              "insideRx": {
+                "x": -7,
+                "z": 20.517011025428165
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 23.29081358923744
+              },
+              "safety": {
+                "x": -21.03016132377453,
+                "z": 22.54027974782819
+              }
+            }
+          ],
+          "result": {
+            "releaseProbes": 3,
+            "deepAttempts": 9,
+            "deepComp": 6,
+            "deepPicks": 0,
+            "shortAttempts": 29,
+            "shortComp": 13,
+            "shortPicks": 1
+          }
+        }
+      }
+    },
+    {
+      "seed": "checkpoint-holdout-31e5",
+      "i": 0,
+      "scheme": "Cover 2",
+      "practice": true,
+      "side": -1,
+      "safeties": [
+        6
+      ],
+      "corners": [
+        4
+      ],
+      "variants": {
+        "twin": {
+          "releaseLimit": 3.2167,
+          "firstActualRouteDifference": null,
+          "firstDefenderTargetDifference": null,
+          "firstDefenderPositionDifference": null,
+          "observedToTarget": null,
+          "evidence": [
+            {
+              "slot": 4,
+              "exchangeFirst": 1.2,
+              "assignedFlat": null,
+              "firstRelease": null
+            },
+            {
+              "slot": 6,
+              "exchangeFirst": 1.2,
+              "assignedFlat": null,
+              "firstRelease": null
+            }
+          ],
+          "snaps": [
+            {
+              "at": 1.5,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 10.9965,
+              "safetyToOutside": 11.2658,
+              "aheadOfInside": 9.3576,
+              "insideDrift": 5.7756,
+              "outsideDrift": 8.2244,
+              "cornerFlatDepth": 8.5181,
+              "cornerAheadOfOutside": -2.6768,
+              "cornerOutsideDrift": 0.2147,
+              "insideRx": {
+                "x": -7,
+                "z": 9.536459725347312
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 11.194816601973233
+              },
+              "safety": {
+                "x": -12.775610934926956,
+                "z": 18.89408862455875
+              }
+            },
+            {
+              "at": 2.1,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 8.4814,
+              "safetyToOutside": 6.8305,
+              "aheadOfInside": 4.0882,
+              "insideDrift": 7.4311,
+              "outsideDrift": 6.5689,
+              "cornerFlatDepth": 11.9204,
+              "cornerAheadOfOutside": -5.3225,
+              "cornerOutsideDrift": 0.5319,
+              "insideRx": {
+                "x": -7,
+                "z": 15.026735375387764
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 17.242815095605362
+              },
+              "safety": {
+                "x": -14.431051742608204,
+                "z": 19.114981508960128
+              }
+            },
+            {
+              "at": 2.7,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 8.168,
+              "safetyToOutside": 6.1822,
+              "aheadOfInside": 2.3069,
+              "insideDrift": 7.8354,
+              "outsideDrift": 6.1646,
+              "cornerFlatDepth": 12.1432,
+              "cornerAheadOfOutside": -11.1477,
+              "cornerOutsideDrift": 0.5344,
+              "insideRx": {
+                "x": -7,
+                "z": 20.517011025428165
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 23.29081358923744
+              },
+              "safety": {
+                "x": -14.835443738447138,
+                "z": 22.82389278892475
+              }
+            }
+          ],
+          "result": {
+            "releaseProbes": 3,
+            "deepAttempts": 9,
+            "deepComp": 4,
+            "deepPicks": 0,
+            "shortAttempts": 29,
+            "shortComp": 6,
+            "shortPicks": 2
+          }
+        },
+        "curl": {
+          "releaseLimit": 3.2167,
+          "firstActualRouteDifference": 1.55,
+          "firstDefenderTargetDifference": 1.9167,
+          "firstDefenderPositionDifference": 1.9333,
+          "observedToTarget": 0.3667,
+          "evidence": [
+            {
+              "slot": 4,
+              "exchangeFirst": 1.2,
+              "assignedFlat": null,
+              "firstRelease": 1.9333
+            },
+            {
+              "slot": 6,
+              "exchangeFirst": 1.2,
+              "assignedFlat": null,
+              "firstRelease": 1.9333
+            }
+          ],
+          "snaps": [
+            {
+              "at": 1.5,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 10.9965,
+              "safetyToOutside": 11.2658,
+              "aheadOfInside": 9.3576,
+              "insideDrift": 5.7756,
+              "outsideDrift": 8.2244,
+              "cornerFlatDepth": 8.5181,
+              "cornerAheadOfOutside": -2.6768,
+              "cornerOutsideDrift": 0.2147,
+              "insideRx": {
+                "x": -7,
+                "z": 9.536459725347312
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 11.194816601973233
+              },
+              "safety": {
+                "x": -12.775610934926956,
+                "z": 18.89408862455875
+              }
+            },
+            {
+              "at": 2.1,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 10.4865,
+              "safetyToOutside": 6.4563,
+              "aheadOfInside": 6.836,
+              "insideDrift": 7.9521,
+              "outsideDrift": 6.2134,
+              "cornerFlatDepth": 11.9987,
+              "cornerAheadOfOutside": -5.2441,
+              "cornerOutsideDrift": 0.486,
+              "insideRx": {
+                "x": -6.834484941759742,
+                "z": 12.160885357936618
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 17.242815095605362
+              },
+              "safety": {
+                "x": -14.786577730069128,
+                "z": 18.996891686946828
+              }
+            },
+            {
+              "at": 2.7,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 17.5576,
+              "safetyToOutside": 2.4777,
+              "aheadOfInside": 12.4489,
+              "insideDrift": 12.3811,
+              "outsideDrift": 2.3222,
+              "cornerFlatDepth": 11.0706,
+              "cornerAheadOfOutside": -12.2203,
+              "cornerOutsideDrift": 0.1117,
+              "insideRx": {
+                "x": -6.296694572841791,
+                "z": 9.977770000972106
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 23.29081358923744
+              },
+              "safety": {
+                "x": -18.67781416048677,
+                "z": 22.426715850497853
+              }
+            }
+          ],
+          "result": {
+            "releaseProbes": 3,
+            "deepAttempts": 5,
+            "deepComp": 3,
+            "deepPicks": 0,
+            "shortAttempts": 36,
+            "shortComp": 10,
+            "shortPicks": 3
+          }
+        },
+        "lateFlat": {
+          "releaseLimit": 3.2167,
+          "firstActualRouteDifference": 0.6667,
+          "firstDefenderTargetDifference": 1.2,
+          "firstDefenderPositionDifference": 1.2167,
+          "observedToTarget": 0.5333,
+          "evidence": [
+            {
+              "slot": 4,
+              "exchangeFirst": 1.2,
+              "assignedFlat": 1.2,
+              "firstRelease": null
+            },
+            {
+              "slot": 6,
+              "exchangeFirst": 1.2,
+              "assignedFlat": 1.2,
+              "firstRelease": null
+            }
+          ],
+          "snaps": [
+            {
+              "at": 1.5,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 11.4033,
+              "safetyToOutside": 10.938,
+              "aheadOfInside": 9.4735,
+              "insideDrift": 6.3474,
+              "outsideDrift": 7.6526,
+              "cornerFlatDepth": 8.6036,
+              "cornerAheadOfOutside": -2.5912,
+              "cornerOutsideDrift": 0.2295,
+              "insideRx": {
+                "x": -7,
+                "z": 9.536459725347312
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 11.194816601973233
+              },
+              "safety": {
+                "x": -13.347358311858667,
+                "z": 19.009919911483205
+              }
+            },
+            {
+              "at": 2.1,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 9.9378,
+              "safetyToOutside": 5.2455,
+              "aheadOfInside": 4.0371,
+              "insideDrift": 9.0808,
+              "outsideDrift": 4.9192,
+              "cornerFlatDepth": 8.0673,
+              "cornerAheadOfOutside": -9.1755,
+              "cornerOutsideDrift": 2.6723,
+              "insideRx": {
+                "x": -7,
+                "z": 15.026735375387764
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 17.242815095605362
+              },
+              "safety": {
+                "x": -16.08079384329898,
+                "z": 19.063878039144125
+              }
+            },
+            {
+              "at": 2.7,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 9.8246,
+              "safetyToOutside": 4.4536,
+              "aheadOfInside": 1.7207,
+              "insideDrift": 9.6727,
+              "outsideDrift": 4.3273,
+              "cornerFlatDepth": 4.9289,
+              "cornerAheadOfOutside": -18.3619,
+              "cornerOutsideDrift": 1.0047,
+              "insideRx": {
+                "x": -7,
+                "z": 20.517011025428165
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 23.29081358923744
+              },
+              "safety": {
+                "x": -16.672698207970413,
+                "z": 22.23772074598001
+              }
+            }
+          ],
+          "result": {
+            "releaseProbes": 3,
+            "deepAttempts": 9,
+            "deepComp": 5,
+            "deepPicks": 0,
+            "shortAttempts": 29,
+            "shortComp": 10,
+            "shortPicks": 2
+          }
+        }
+      }
+    },
+    {
+      "seed": "checkpoint-holdout-31e5",
+      "i": 0,
+      "scheme": "Cover 3",
+      "practice": false,
+      "side": -1,
+      "safeties": [
+        6
+      ],
+      "corners": [
+        3
+      ],
+      "variants": {
+        "twin": {
+          "releaseLimit": 3.2167,
+          "firstActualRouteDifference": null,
+          "firstDefenderTargetDifference": null,
+          "firstDefenderPositionDifference": null,
+          "observedToTarget": null,
+          "evidence": [
+            {
+              "slot": 3,
+              "exchangeFirst": null,
+              "assignedFlat": null,
+              "firstRelease": null
+            },
+            {
+              "slot": 6,
+              "exchangeFirst": null,
+              "assignedFlat": null,
+              "firstRelease": null
+            }
+          ],
+          "snaps": [
+            {
+              "at": 1.5,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 16.1165,
+              "safetyToOutside": 8.6896,
+              "aheadOfInside": 10.2119,
+              "insideDrift": 12.4683,
+              "outsideDrift": 1.5317,
+              "cornerFlatDepth": 9.9695,
+              "cornerAheadOfOutside": -1.2253,
+              "cornerOutsideDrift": 0.0285,
+              "insideRx": {
+                "x": -7,
+                "z": 9.536459725347312
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 11.194816601973233
+              },
+              "safety": {
+                "x": -19.468266379485275,
+                "z": 19.748342480045217
+              }
+            },
+            {
+              "at": 2.1,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 14.6301,
+              "safetyToOutside": 2.4623,
+              "aheadOfInside": 4.6746,
+              "insideDrift": 13.8632,
+              "outsideDrift": 0.1368,
+              "cornerFlatDepth": 10.9105,
+              "cornerAheadOfOutside": -6.3323,
+              "cornerOutsideDrift": 0.0277,
+              "insideRx": {
+                "x": -7,
+                "z": 15.026735375387764
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 17.242815095605362
+              },
+              "safety": {
+                "x": -20.863167808349168,
+                "z": 19.701348554279082
+              }
+            },
+            {
+              "at": 2.7,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 14.0755,
+              "safetyToOutside": 0.2303,
+              "aheadOfInside": 2.8522,
+              "insideDrift": 13.7835,
+              "outsideDrift": 0.2165,
+              "cornerFlatDepth": 10.9066,
+              "cornerAheadOfOutside": -12.3842,
+              "cornerOutsideDrift": 0.0277,
+              "insideRx": {
+                "x": -7,
+                "z": 20.517011025428165
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 23.29081358923744
+              },
+              "safety": {
+                "x": -20.783464494690875,
+                "z": 23.369215270795355
+              }
+            }
+          ],
+          "result": {
+            "releaseProbes": 3,
+            "deepAttempts": 9,
+            "deepComp": 5,
+            "deepPicks": 0,
+            "shortAttempts": 29,
+            "shortComp": 15,
+            "shortPicks": 1
+          }
+        },
+        "curl": {
+          "releaseLimit": 3.2167,
+          "firstActualRouteDifference": 1.55,
+          "firstDefenderTargetDifference": null,
+          "firstDefenderPositionDifference": null,
+          "observedToTarget": null,
+          "evidence": [
+            {
+              "slot": 3,
+              "exchangeFirst": null,
+              "assignedFlat": null,
+              "firstRelease": null
+            },
+            {
+              "slot": 6,
+              "exchangeFirst": null,
+              "assignedFlat": null,
+              "firstRelease": null
+            }
+          ],
+          "snaps": [
+            {
+              "at": 1.5,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 16.1165,
+              "safetyToOutside": 8.6896,
+              "aheadOfInside": 10.2119,
+              "insideDrift": 12.4683,
+              "outsideDrift": 1.5317,
+              "cornerFlatDepth": 9.9695,
+              "cornerAheadOfOutside": -1.2253,
+              "cornerOutsideDrift": 0.0285,
+              "insideRx": {
+                "x": -7,
+                "z": 9.536459725347312
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 11.194816601973233
+              },
+              "safety": {
+                "x": -19.468266379485275,
+                "z": 19.748342480045217
+              }
+            },
+            {
+              "at": 2.1,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 15.9268,
+              "safetyToOutside": 2.4623,
+              "aheadOfInside": 7.5405,
+              "insideDrift": 14.0287,
+              "outsideDrift": 0.1368,
+              "cornerFlatDepth": 10.9105,
+              "cornerAheadOfOutside": -6.3323,
+              "cornerOutsideDrift": 0.0277,
+              "insideRx": {
+                "x": -6.834484941759742,
+                "z": 12.160885357936618
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 17.242815095605362
+              },
+              "safety": {
+                "x": -20.863167808349168,
+                "z": 19.701348554279082
+              }
+            },
+            {
+              "at": 2.7,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 19.7281,
+              "safetyToOutside": 0.2303,
+              "aheadOfInside": 13.3914,
+              "insideDrift": 14.4868,
+              "outsideDrift": 0.2165,
+              "cornerFlatDepth": 10.9066,
+              "cornerAheadOfOutside": -12.3842,
+              "cornerOutsideDrift": 0.0277,
+              "insideRx": {
+                "x": -6.296694572841791,
+                "z": 9.977770000972106
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 23.29081358923744
+              },
+              "safety": {
+                "x": -20.783464494690875,
+                "z": 23.369215270795355
+              }
+            }
+          ],
+          "result": {
+            "releaseProbes": 3,
+            "deepAttempts": 5,
+            "deepComp": 3,
+            "deepPicks": 0,
+            "shortAttempts": 36,
+            "shortComp": 17,
+            "shortPicks": 1
+          }
+        },
+        "lateFlat": {
+          "releaseLimit": 3.2167,
+          "firstActualRouteDifference": 0.6667,
+          "firstDefenderTargetDifference": 2.9333,
+          "firstDefenderPositionDifference": 2.95,
+          "observedToTarget": 2.2667,
+          "evidence": [
+            {
+              "slot": 3,
+              "exchangeFirst": null,
+              "assignedFlat": null,
+              "firstRelease": null
+            },
+            {
+              "slot": 6,
+              "exchangeFirst": null,
+              "assignedFlat": null,
+              "firstRelease": null
+            }
+          ],
+          "snaps": [
+            {
+              "at": 1.5,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 16.1165,
+              "safetyToOutside": 8.6896,
+              "aheadOfInside": 10.2119,
+              "insideDrift": 12.4683,
+              "outsideDrift": 1.5317,
+              "cornerFlatDepth": 9.9695,
+              "cornerAheadOfOutside": -1.2253,
+              "cornerOutsideDrift": 0.0285,
+              "insideRx": {
+                "x": -7,
+                "z": 9.536459725347312
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 11.194816601973233
+              },
+              "safety": {
+                "x": -19.468266379485275,
+                "z": 19.748342480045217
+              }
+            },
+            {
+              "at": 2.1,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 14.6301,
+              "safetyToOutside": 2.4623,
+              "aheadOfInside": 4.6746,
+              "insideDrift": 13.8632,
+              "outsideDrift": 0.1368,
+              "cornerFlatDepth": 10.9105,
+              "cornerAheadOfOutside": -6.3323,
+              "cornerOutsideDrift": 0.0277,
+              "insideRx": {
+                "x": -7,
+                "z": 15.026735375387764
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 17.242815095605362
+              },
+              "safety": {
+                "x": -20.863167808349168,
+                "z": 19.701348554279082
+              }
+            },
+            {
+              "at": 2.7,
+              "insideAssignment": 3,
+              "anySafetyAssignedOutside": true,
+              "safetyToInside": 14.0755,
+              "safetyToOutside": 0.2303,
+              "aheadOfInside": 2.8522,
+              "insideDrift": 13.7835,
+              "outsideDrift": 0.2165,
+              "cornerFlatDepth": 10.9066,
+              "cornerAheadOfOutside": -12.3842,
+              "cornerOutsideDrift": 0.0277,
+              "insideRx": {
+                "x": -7,
+                "z": 20.517011025428165
+              },
+              "outsideRx": {
+                "x": -21,
+                "z": 23.29081358923744
+              },
+              "safety": {
+                "x": -20.783464494690875,
+                "z": 23.369215270795355
+              }
+            }
+          ],
+          "result": {
+            "releaseProbes": 3,
+            "deepAttempts": 9,
+            "deepComp": 5,
+            "deepPicks": 0,
+            "shortAttempts": 29,
+            "shortComp": 16,
+            "shortPicks": 1
+          }
+        }
+      }
+    }
+  ]
+}
