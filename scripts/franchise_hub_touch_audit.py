@@ -31,7 +31,7 @@ with sync_playwright() as pw:
   d=p.get_by_role('dialog')
   d.get_by_role('button',name='OPEN DYNASTY HUB').tap()
   assert d.get_by_role('tab',name='Overview').get_attribute('aria-selected')=='true'
-  assert d.get_by_role('tab').count()==8
+  assert d.get_by_role('tab').count()==9
   d.get_by_role('tab',name='Leaders').tap()
   assert d.get_by_text('Complete a regular-season game to unlock league passing leaders.').is_visible()
   d.get_by_role('tab',name='Overview').tap()
