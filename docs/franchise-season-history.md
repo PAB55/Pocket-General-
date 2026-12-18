@@ -27,3 +27,13 @@ finals with no records stay blank; partial logs are counted and labeled.
 standings, and logged QB performances. The QB storyline requires two current
 QBs with at least two complete logged games and 15 attempts apiece. Stories
 are generated from the current franchise state and have no gameplay effects.
+
+**Team Stats** has a sortable game log with regular-season and playoff
+splits, points for/against, recorded yardage, passer rating, and EPA.
+Missing yardage or rating inputs do not get counted as zero. EPA cards
+show how many finals contributed to the total. The older advanced
+efficiency, game detail, and modeled scoring views remain expandable.
+
+**League Leaders** uses the same sortable layout for regular-season passing.
+Your team's recorded totals and opponent simulated box scores are labeled
+separately. Completion rate and passer rating require at least 10 attempts.

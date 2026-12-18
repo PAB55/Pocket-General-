@@ -8,8 +8,8 @@ function fn(n){
  const at=ui.indexOf('\n}',s);assert(at>=nextLine,n);
  return ui.slice(s,at+2);
 }
-const source=['safeHistory','franchiseTileHTML','leagueLeadersHTML','franchiseRecapGames','franchiseRecapGameLabel','franchiseResultLabel','franchiseGamePlayerSummary','franchisePlayerLogHTML','franchiseCompareColumns','franchiseRecentComparison','franchiseCompareTable','franchiseCompareHTML','franchisePlayerStatsHTML','gameRating'].map(fn).join('\n');
-const build=new Function('leagueQBLeaders','cl','const franchiseLogStats='+ui.split('const franchiseLogStats=')[1].split(';')[0]+';'+source+';return {leagueLeadersHTML,franchisePlayerStatsHTML,franchiseCompareTable,franchiseRecentComparison};');
+const source=['safeHistory','franchiseTileHTML','leagueLeaderRows','leagueLeaderGridHTML','leagueLeadersHTML','franchiseRecapGames','franchiseRecapGameLabel','franchiseResultLabel','franchiseGamePlayerSummary','franchisePlayerLogHTML','franchiseCompareColumns','franchiseRecentComparison','franchiseCompareTable','franchiseCompareHTML','franchisePlayerStatsHTML','gameRating'].map(fn).join('\n');
+const build=new Function('leagueQBLeaders','cl','const leagueLeaderColumns='+ui.split('const leagueLeaderColumns=')[1].split(';')[0]+';const franchiseLogStats='+ui.split('const franchiseLogStats=')[1].split(';')[0]+';'+source+';return {leagueLeaderRows,leagueLeadersHTML,franchisePlayerStatsHTML,franchiseCompareTable,franchiseRecentComparison};');
 const render=c=>build(()=>c,(v,l,h)=>Math.max(l,Math.min(h,v)));
 const invalid={team:'BUF',name:'Team rating',yards:800,attempts:18,completions:20,td:2,picks:1};
 const good={team:'KC',name:'<Visitor QB>',yards:267,attempts:21,completions:17,td:3,picks:1};
@@ -19,6 +19,16 @@ assert(!leaders.includes('NaN')&&!leaders.includes('No game'));
 assert(leaders.includes('TEAM TOTAL')&&leaders.includes('&lt;Visitor QB&gt;')&&!leaders.includes('<Visitor QB>'));
 assert(leaders.includes('recorded team totals')&&leaders.includes('modeled box scores'));
 assert(render([]).leagueLeadersHTML({team:'BUF'}).includes('Complete a regular-season game'));
+const small={team:'MIA',name:'Small sample',yards:14,attempts:2,completions:2,td:0,picks:0,sacks:0};
+const mock=[invalid,small,good],before=JSON.stringify(mock),book=render(mock);
+assert.equal(book.leagueLeaderRows(mock,'BUF','yards',true)[0].team,'MIA');
+assert.deepEqual(book.leagueLeaderRows(mock,'BUF','rating',true).map(x=>x.team),['KC','BUF','MIA']);
+assert.equal(book.leagueLeaderRows(mock,'BUF','rating',true).at(-1).values.rating,null);
+const rendered=book.leagueLeadersHTML({team:'BUF',results:[{stats:{attempts:18}}]});
+assert(rendered.includes('aria-sort="descending"')&&rendered.includes('Rates require at least 10 attempts'));
+assert(rendered.includes('TEAM TOTAL · Recorded')&&rendered.includes('Small sample · Modeled'));
+assert.equal(JSON.stringify(mock),before);
+
 const qb={name:'<Home QB>',pos:'QB',stats:{attempts:20,catches:16,yards:247,td:2,picks:1,sacks:2}};
 const wr={name:'WR One',pos:'WR',stats:{targets:5,catches:4,yards:88,td:1}};
 const rb={name:'RB One',pos:'RB',stats:{rushAttempts:9,rushYards:67,rushTD:1}};

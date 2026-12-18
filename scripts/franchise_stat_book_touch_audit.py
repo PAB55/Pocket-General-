@@ -74,6 +74,27 @@ with sync_playwright() as pw:
       assert grid.get_by_text('No recorded stats in this view.').is_visible()
       assert dialog.locator('#dashbody').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
       assert save()==before
+      dialog.get_by_role('tab',name='Team stats',exact=True).tap()
+      tb=dialog.locator('[data-team-book]')
+      tg=tb.locator('[data-team-grid]')
+      assert tg.locator('tbody tr').count()==1
+      assert tg.locator('tbody').get_by_text('MIA',exact=False).count()==1
+      assert tg.get_by_text('EPA recorded in 1 of 1 finals.',exact=False).is_visible()
+      tg.get_by_role('button',name='Sort by Passing yards',exact=True).tap()
+      assert tg.locator('[aria-sort=descending]').inner_text().startswith('PASS')
+      tb.get_by_label('Team game split').select_option('post')
+      assert tg.locator('tbody').get_by_text('DET',exact=False).count()==1
+      assert tg.locator('tbody').get_by_text('156',exact=True).count()==1
+      assert dialog.locator('#dashbody').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
+      assert save()==before
+      dialog.get_by_role('tab',name='Leaders',exact=True).tap()
+      league=dialog.locator('[data-league-leader-book]')
+      assert league.get_by_text('TEAM TOTAL · Recorded',exact=True).count()==1
+      assert league.get_by_text('· Modeled',exact=False).count()>0
+      league.get_by_role('button',name='Sort by Passing yards',exact=True).tap()
+      assert league.locator('[aria-sort=ascending]').count()==1
+      assert dialog.locator('#dashbody').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
+      assert save()==before
       dialog.locator('#dashclose').tap()
       p.reload(wait_until='domcontentloaded')
       p.get_by_role('button',name='START NEW SEASON',exact=True).tap(timeout=15000)
