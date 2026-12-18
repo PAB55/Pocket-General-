@@ -1,0 +1,68 @@
+{
+  "workerSHA256": "a0efb2df9414367a99e712b041d319830d35d6b6a904e03b34c38945fabcbcfd",
+  "parity": 288,
+  "matched": 109,
+  "unavailable": 35,
+  "splits": {
+    "outside-third-4062": {
+      "pairs": 57,
+      "passesMatched": 159,
+      "changedCompletion": 0,
+      "assignmentChanged": 0,
+      "medianVerticalMinusShallowPositionZ": 0,
+      "medianAbsolutePositionShift": 0,
+      "arms": {
+        "shallow": {
+          "assigned": 47,
+          "assignedButLessThanYardAhead": 33,
+          "stillTrackingAheadAtBothTimesWhileTrailing": 31,
+          "assignedTrailingTargetNotAhead": 0,
+          "medianDistanceToTargetWhenTrailing": 3.11,
+          "medianDownfieldVelocityWhileTrailing": 9.32,
+          "medianDepthDeficitWhileTrailing": -0.08,
+          "medianTargetDepthAboveReceiverWhileTrailing": 3.04
+        },
+        "vertical": {
+          "assigned": 47,
+          "assignedButLessThanYardAhead": 33,
+          "stillTrackingAheadAtBothTimesWhileTrailing": 31,
+          "assignedTrailingTargetNotAhead": 0,
+          "medianDistanceToTargetWhenTrailing": 3.11,
+          "medianDownfieldVelocityWhileTrailing": 9.32,
+          "medianDepthDeficitWhileTrailing": -0.08,
+          "medianTargetDepthAboveReceiverWhileTrailing": 3.04
+        }
+      }
+    },
+    "outside-third-71df": {
+      "pairs": 52,
+      "passesMatched": 144,
+      "changedCompletion": 0,
+      "assignmentChanged": 0,
+      "medianVerticalMinusShallowPositionZ": 0,
+      "medianAbsolutePositionShift": 0,
+      "arms": {
+        "shallow": {
+          "assigned": 47,
+          "assignedButLessThanYardAhead": 35,
+          "stillTrackingAheadAtBothTimesWhileTrailing": 34,
+          "assignedTrailingTargetNotAhead": 0,
+          "medianDistanceToTargetWhenTrailing": 3.18,
+          "medianDownfieldVelocityWhileTrailing": 9.26,
+          "medianDepthDeficitWhileTrailing": -0.04,
+          "medianTargetDepthAboveReceiverWhileTrailing": 3.04
+        },
+        "vertical": {
+          "assigned": 47,
+          "assignedButLessThanYardAhead": 35,
+          "stillTrackingAheadAtBothTimesWhileTrailing": 34,
+          "assignedTrailingTargetNotAhead": 0,
+          "medianDistanceToTargetWhenTrailing": 3.18,
+          "medianDownfieldVelocityWhileTrailing": 9.26,
+          "medianDepthDeficitWhileTrailing": -0.04,
+          "medianTargetDepthAboveReceiverWhileTrailing": 3.04
+        }
+      }
+    }
+  }
+}
