@@ -1,0 +1,74 @@
+{
+  "workerSHA256": "a0efb2df9414367a99e712b041d319830d35d6b6a904e03b34c38945fabcbcfd",
+  "controls": 0,
+  "fixtures": 0,
+  "groups": {},
+  "deepChanged": [],
+  "known": [
+    {
+      "split": "early-drop-be9a",
+      "i": 48,
+      "family": "corner",
+      "receiver": 0,
+      "type": "bullet",
+      "base": "INCOMPLETE",
+      "trial": "COMPLETE",
+      "baseNoFlight": "INCOMPLETE",
+      "trialNoFlight": "COMPLETE",
+      "coastWithCurrent": "INCOMPLETE",
+      "coastWithEarly": "COMPLETE"
+    },
+    {
+      "split": "early-drop-be9a",
+      "i": 83,
+      "family": "go",
+      "receiver": 0,
+      "type": "touch",
+      "base": "INCOMPLETE",
+      "trial": "COMPLETE",
+      "baseNoFlight": "COMPLETE",
+      "trialNoFlight": "COMPLETE",
+      "coastWithCurrent": "INCOMPLETE",
+      "coastWithEarly": "COMPLETE"
+    },
+    {
+      "split": "early-drop-be9a",
+      "i": 155,
+      "family": "go",
+      "receiver": 0,
+      "type": "bullet",
+      "base": "INCOMPLETE",
+      "trial": "COMPLETE",
+      "baseNoFlight": "COMPLETE",
+      "trialNoFlight": "COMPLETE",
+      "coastWithCurrent": "INCOMPLETE",
+      "coastWithEarly": "COMPLETE"
+    },
+    {
+      "split": "early-drop-bff3",
+      "i": 32,
+      "family": "corner",
+      "receiver": 0,
+      "type": "touch",
+      "base": "INCOMPLETE",
+      "trial": "COMPLETE",
+      "baseNoFlight": "COMPLETE",
+      "trialNoFlight": "COMPLETE",
+      "coastWithCurrent": "INCOMPLETE",
+      "coastWithEarly": "COMPLETE"
+    },
+    {
+      "split": "early-drop-bff3",
+      "i": 42,
+      "family": "other",
+      "receiver": 3,
+      "type": "touch",
+      "base": "INCOMPLETE",
+      "trial": "COMPLETE",
+      "baseNoFlight": "COMPLETE",
+      "trialNoFlight": "COMPLETE",
+      "coastWithCurrent": "INCOMPLETE",
+      "coastWithEarly": "INCOMPLETE"
+    }
+  ]
+}
