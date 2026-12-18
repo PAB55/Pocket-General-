@@ -83,7 +83,7 @@ with sync_playwright() as pw:
   assert d.locator('#fp-players').get_by_text('Week 2',exact=False).first.is_visible()
   cmp=d.locator('[data-franchise-compare=PASSING]')
   cmp.locator('summary').tap()
-  picks=cmp.locator('select')
+  picks=cmp.locator('[data-franchise-compare-pick]')
   assert picks.count()==2 and all(picks.nth(i).bounding_box()['height']>=44 for i in range(2))
   prior=picks.nth(0).input_value()
   picks.nth(1).select_option(prior)
@@ -94,10 +94,20 @@ with sync_playwright() as pw:
   assert table.get_by_text('75.0%',exact=True).is_visible()
   assert table.get_by_text('50.0%',exact=True).is_visible()
   assert table.evaluate('(el)=>el.scrollWidth<=el.parentElement.clientWidth+1')
+  scope=cmp.get_by_label('passing comparison: Stat window')
+  assert scope.bounding_box()['height']>=44
+  # Use the real Week 2 passing attempt and an older game with no log.
+  p.locator('#fp-players [data-franchise-compare-scope]').select_option('recent')
+  picks.nth(0).select_option(next(x['id'] for x in g['playerLog']['lines'] if x['pos']=='QB' and x['stats'].get('attempts')==1))
+  assert table.locator('caption').inner_text()=='Recent form · 1 of 2 games fully tracked'
+  assert table.get_by_text('Attempts',exact=True).locator('..').locator('td').all_text_contents()==['1','0']
+  assert table.evaluate('(el)=>el.scrollWidth<=el.parentElement.clientWidth+1')
+  scope.select_option('season')
+  assert table.locator('caption').inner_text()=='Current season · recorded totals'
   assert not errors and before==save(),errors
   p.reload(wait_until='domcontentloaded')
   p.wait_for_function("recapState().pending===true")
   assert p.evaluate('recapState()')['results'][-1]['playerLog']==g['playerLog']
-  print(json.dumps({'width':w,'height':h,'recordedActualAttempt':True,'week':g['week'],'oldGameNoBackfill':True,'savedGameLogAfterReload':True,'tabViewsReadOnly':True,'comparisonUpdatesWithoutOverflow':True,'matchupHasCorrectPriorWeekAndNoHorizontalOverflow':True}),flush=True)
+  print(json.dumps({'width':w,'height':h,'recordedActualAttempt':True,'week':g['week'],'oldGameNoBackfill':True,'savedGameLogAfterReload':True,'tabViewsReadOnly':True,'comparisonUpdatesWithoutOverflow':True,'matchupHasCorrectPriorWeekAndNoHorizontalOverflow':True,'recentSplitUsesOnlyTrackedGames':True}),flush=True)
   c.close()
  b.close()

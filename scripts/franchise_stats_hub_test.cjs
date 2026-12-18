@@ -8,8 +8,8 @@ function fn(n){
  const at=ui.indexOf('\n}',s);assert(at>=nextLine,n);
  return ui.slice(s,at+2);
 }
-const source=['safeHistory','franchiseTileHTML','leagueLeadersHTML','franchiseRecapGames','franchiseRecapGameLabel','franchiseResultLabel','franchiseGamePlayerSummary','franchisePlayerLogHTML','franchiseCompareColumns','franchiseCompareTable','franchiseCompareHTML','franchisePlayerStatsHTML','gameRating'].map(fn).join('\n');
-const build=new Function('leagueQBLeaders','cl',source+';return {leagueLeadersHTML,franchisePlayerStatsHTML,franchiseCompareTable};');
+const source=['safeHistory','franchiseTileHTML','leagueLeadersHTML','franchiseRecapGames','franchiseRecapGameLabel','franchiseResultLabel','franchiseGamePlayerSummary','franchisePlayerLogHTML','franchiseCompareColumns','franchiseRecentComparison','franchiseCompareTable','franchiseCompareHTML','franchisePlayerStatsHTML','gameRating'].map(fn).join('\n');
+const build=new Function('leagueQBLeaders','cl','const franchiseLogStats='+ui.split('const franchiseLogStats=')[1].split(';')[0]+';'+source+';return {leagueLeadersHTML,franchisePlayerStatsHTML,franchiseCompareTable,franchiseRecentComparison};');
 const render=c=>build(()=>c,(v,l,h)=>Math.max(l,Math.min(h,v)));
 const invalid={team:'BUF',name:'Team rating',yards:800,attempts:18,completions:20,td:2,picks:1};
 const good={team:'KC',name:'<Visitor QB>',yards:267,attempts:21,completions:17,td:3,picks:1};
@@ -41,3 +41,20 @@ assert(zero.includes('—')&&!zero.includes('>0.0%<')&&!zero.includes('Infinity'
 assert(!rows.includes('COMPARE PASSING'),'One recorded passer is not a comparison');
 assert(render([]).franchisePlayerStatsHTML({...player,roster:[{...qb,id:'qb1'},backup,wr,rb]},true).includes('COMPARE PASSING · 2 PLAYERS'));
 console.log('Player comparison: recorded rates, negative rushing yards, zero-denominator guard and minimum two players.');
+
+const old={week:1,playerLog:{startSnap:0,trackedSnaps:20,lines:[{id:'qb1',stats:{attempts:42}}]}};
+const complete={week:2,playerLog:{startSnap:0,trackedSnaps:20,lines:[{id:'qb1',stats:{attempts:5,catches:3,yards:71}},{id:'qb2',stats:{attempts:4,catches:3,yards:30}}]}};
+const partial={week:3,playerLog:{startSnap:5,trackedSnaps:20,lines:[{id:'qb1',stats:{attempts:31}}]}};
+const recentCamp={results:[old,complete,partial],postResults:[{week:19}]},prior=JSON.stringify(recentCamp);
+const recent=render([]).franchiseRecentComparison(recentCamp,[{...qb,id:'qb1'},backup]);
+assert.equal(recent.requested,3);
+assert.equal(recent.recorded,1);
+assert.equal(recent.players[0].stats.attempts,5);
+assert.equal(recent.players[1].stats.yards,30);
+assert.equal(JSON.stringify(recentCamp),prior);
+const split=render([]).franchiseCompareTable('PASSING',...recent.players,recent);
+assert(split.includes('1 of 3 games fully tracked')&&split.includes('60.0%')&&split.includes('75.0%'));
+const empty=render([]).franchiseRecentComparison({results:[partial]},[{...qb,id:'qb1'},backup]);
+assert.equal(empty.recorded,0);
+assert.deepEqual(empty.players[0].stats,{});
+console.log('Recent form: team-game window includes playoffs; missing and partial logs excluded, no data invented.');
