@@ -122,6 +122,7 @@ function saferPocketEscapeLane(q,frame,previous,scan,top,rollDistance){
 function calculateSimulation(input,job=null){
  const {s,scenarioInfo:requestedScenario,seedPlay,hot,eyes,mir,preState,motionLog,difficulty,selectedQB,PROFILES,RECEIVERS,protection,passStyle,calledRun,aud,protectionChanged,blockRatings,opponentPressure}=input;
  let scenarioInfo=requestedScenario;
+ const cover3FlightPreview=input.cover3FlightPreview===true&&input.practiceCoverThree===true&&!input.campaign&&s[5]==='Cover 3'&&!scenarioInfo?.tracking;
  for(const key of ['practiceCoverTwo','practiceCoverThree']){
   if(scenarioInfo?.[key]===true&&(input[key]!==true||input.campaign))scenarioInfo={...scenarioInfo,[key]:false};
  }
@@ -724,7 +725,7 @@ function resolvePassFlight(e,forecast=false){
   players.cv.concat(players.ru).every(d=>dist(d,players.rx[e.i])>=3);
  let cleanWaitUntil=null,routineWaitStart=null;
  let result='INCOMPLETE',reason='INCOMPLETE · DEAD BALL',catchAt=null,pickDef=null,catchPoint=null,deflection=null;
- const contactSeed=4110+e.i*97+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*39,catchRoll=noise(7120+e.i*67+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*47),contacted=new Set();
+ const contactSeed=4110+e.i*97+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*39,catchRoll=noise(7120+e.i*67+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*47),contacted=new Set(),assisted=cover3FlightPreview?new Set():null;
  let steps=Math.ceil((e.ground+.8)/DT),blocked=false,forecastRisk=0,forecastCatch=0,forecastTip=0,forecastPickPoint=null,forecastReturnSample=null,largestPick=0,survival=1,passContact=null,tipRecovery=null,forecastTipCatch=0,forecastTipSample=null,contactOpportunities=[];
  for(let k=0;k<=steps;k++){
   let elapsed=k*DT,at=e.release+elapsed,visual=visibleBall({...e,deflection},elapsed),ball=visual.p,z=visual.height,receiver=players.rx[e.i],defenders=players.cv.concat(players.ru);
@@ -739,6 +740,23 @@ function resolvePassFlight(e,forecast=false){
     let engaged=d.rusher&&players.ol.concat(players.rx.filter((_,i)=>isBlocker(i))).some(p=>dist(p,d.p)<1.65);
     let odds=passContactOdds({rusher:d.rusher,nearLine,engaged,distance:d.d,height:z,elapsed,speed,receiverReach:wrReach,receiverDistance:reach});
     if(contactModel==='individual-v1'&&difficulty>1.05&&!scenarioInfo?.tracking){const trait=d.rusher?scenarioInfo?.defensiveTraits?.ru?.[d.i-players.cv.length]:scenarioInfo?.defensiveTraits?.cv?.[d.i];if(trait?.id)odds=individualContactOdds(odds,trait.ballContactSkill);}
+
+    // Reaching a ball and securing it are distinct. For a defender who
+    // broke off the baseline path, test recent setup, chest height and
+    // lateral balance. Preserve the same overall probability of contact.
+    if(odds.pick&&!d.rusher&&assisted?.has(d.i)&&!deflection){
+     const older=frames[k-2]?.cv[d.i],prior=frames[k-1]?.cv[d.i];
+     const d0=visibleBall(e,elapsed-2*DT).p,d1=visibleBall(e,elapsed-DT).p;
+     const dx=ball.x-d0.x,dz=ball.z-d0.z,len=Math.hypot(dx,dz)||1;
+     const lateral=Math.abs(d.p.vx*dz-d.p.vz*dx)/len;
+     const setup=older&&prior?cl((2.15-Math.max(dist(older,d0),dist(prior,d1)))/.90,0,1):0;
+     const chest=Math.min(cl((z-.70)/.50,0,1),cl((2.80-z)/.80,0,1));
+     const balance=cl((7.5-lateral)/4,0,1);
+     const clean=cl((.95-d.d)/.55,0,1);
+     const secure=setup*chest*balance*clean;
+     const pick=odds.pick*secure;
+     odds={pick,tip:odds.tip+(odds.pick-pick)};
+    }
     if(!odds.pick&&!odds.tip)continue;
     if(contactModel==='reachable-v1'&&!d.rusher&&d.d>.75&&elapsed<e.travel-.06)continue; // Wait for an actionable catch window, not first fringe contact.
     contacted.add(d.i);
@@ -824,6 +842,42 @@ function resolvePassFlight(e,forecast=false){
      intercept=candidate;if(dist(p,candidate)<=available)break;
     }
     if(intercept)target=intercept;
+   }
+
+   // Opt-in practice: observe the lagged arc, not its known destination.
+   if(assisted&&s[5]==='Cover 3'&&deepRole(s[5],i,players.cv.length)&&!scenarioInfo?.tracking&&!deflection&&elapsed>=.30&&difficulty>1.05){
+    const sample=elapsed-.09,span=.10,a=visibleBall(e,sample),b=visibleBall(e,sample-span),g=10.72;
+    const vx=(a.p.x-b.p.x)/span,vz=(a.p.z-b.p.z)/span,up=(a.height-b.height)/span-g*span/2;
+    const cross=y=>{const disc=up*up+2*g*(a.height-y);return disc>=0?(up+Math.sqrt(disc))/g:NaN;};
+    const terminal=cross(1.85);
+    if(a.height>2.35&&a.p.z+vz*terminal>=32.5&&vz>10&&terminal-.09>.18){
+     const loc=P(a.p.x+vx*terminal,a.p.z+vz*terminal),start=frames[0],
+       primary=start.cv.map((d,k)=>({i:k,gap:dist(d,loc)})).filter(r=>deepRole(s[5],r.i,players.cv.length)).sort((a,b)=>a.gap-b.gap||a.i-b.i)[0];
+     // Only the primary deep defender may break, and only when he had
+     // existing route leverage. No use of the actual target receiver's id.
+     const anchor=start.cv[i],src=start.rx,seen=frames[Math.floor(sample/DT)]?.rx,prior=frames[Math.max(0,Math.floor(sample/DT)-4)]?.rx;
+     // Identify the lead route by delayed movement to the projected arrival,
+     // not an arbitrary nearby vertical and never the actual target identity.
+     const horizon=terminal, ranked=seen&&prior?seen.map((r,j)=>{
+      const back=prior[j],f=4*DT,ux=cl((r.x-back.x)/f,-10.8,10.8),uz=cl((r.z-back.z)/f,-10.8,10.8);
+      const projected=P(cl(r.x+ux*horizon,-26,26),r.z+uz*horizon);
+      return {j,error:dist(projected,loc),forward:uz};
+     }).sort((a,b)=>a.error-b.error||a.j-b.j):[];
+     const lead=ranked[0],r=lead&&src[lead.j];
+     const threat=r&&r.z>=11&&lead.forward>=2.5&&lead.error<=6&&(!ranked[1]||ranked[1].error-lead.error>=1.7)&&dist(r,anchor)<3.5&&anchor.z>=r.z-1;
+     if(primary?.i===i&&threat){
+     let best=null;
+     for(const level of [2.95,2.6,2.2,1.85]){
+      const h=cross(level),t=h-.09,x=a.p.x+vx*h,z=a.p.z+vz*h;
+      if(!Number.isFinite(t)||t<.12||t>2.1||Math.abs(x)>26.25||z>goal()+9.5)continue;
+      const aim=P(x,z),d=dist(p,aim),along=(p.vx*(x-p.x)+p.vz*(z-p.z))/Math.max(1,d),u=cl(along,0,react.speed);
+      const acc=18*defenderTurnFactor(p,aim),ramp=cl((react.speed-u)/acc,0,t);
+      const reach=u*ramp+.5*acc*ramp*ramp+react.speed*(t-ramp);
+      if(d<=reach+.55){best=aim;break;}
+     }
+     if(best){assisted.add(i);target=P(mix(target.x,best.x,.55),mix(target.z,best.z,.55));}
+     }
+    }
    }
    acc=18*defenderTurnFactor(p,target);
    }
