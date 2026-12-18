@@ -1,0 +1,28 @@
+# Pocket move: input to first QB movement
+
+V6.99.23 starts the playback clock after the new rollout trajectory arrives and
+the controls are updated. Time spent waiting on that calculation is not charged
+to the player. The last displayed frame is the anchor rather than being drawn
+again. Other phase resumes and the hidden-tab policy are unchanged.
+
+Compare V6.99.22 to the candidate with `scripts/pocket_move_latency_touch_audit.py`.
+It waits for the pre-snap shift to settle, requests Extend Play at game time
+0.55s, and releases at 0.95s. The render measurement uses first QB x movement
+in a drawn frame, not a browser paint acknowledgment or a physical input sensor.
+The hook invokes the actual control handler; it does not measure touchscreen
+latency. Five fixed plays per browser matched rollout direction, recorded pass
+outcome, timing, EPA, and passer rating.
+
+| Phone-sized software browser | Tap to first movement, median | Ready to first movement, median | Draws through first movement |
+| --- | ---: | ---: | ---: |
+| Chromium 390×844 | 191 → 98 ms | 31 → 12 ms | 2 → 1 in all five |
+| Linux WebKit 320×658 | 293 → 260 ms | 99 → 39 ms | 2 → 1 in all five |
+
+These are small, loaded cloud-browser samples, not iPhone measurements or a
+guarantee of end-to-end gains. With both arms forced onto the synchronous
+fallback in a separate WebKit run, draws still fell from two to one, but median
+tap-to-movement was essentially unchanged (190 → 192 ms). Date and plays were
+fixed for comparisons. Replaying before the pre-snap shift settled changed
+alignment/direction even in two unmodified V6.99.22 runs; do not treat those
+comparisons as a renderer regression. The next target is the trajectory wait,
+not another adjustment to the animation clock.
