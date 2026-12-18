@@ -65,7 +65,7 @@ with sync_playwright() as pw:
       v=years.nth(1);v.locator(':scope > summary').tap()
       for x in ('W 27–19','W 31–24','71','156'):assert v.get_by_text(x,exact=True).is_visible(),x
       assert v.get_by_text('League champion:',exact=False).is_visible()
-      boxes=v.locator('details')
+      boxes=v.locator('details').filter(has=p.get_by_text('Player logs ·',exact=False))
       assert boxes.count()==2
       boxes.nth(0).locator('summary').tap()
       assert boxes.nth(0).get_by_text('3/5, 71 pass yd',exact=False).is_visible()

@@ -37,3 +37,10 @@ efficiency, game detail, and modeled scoring views remain expandable.
 **League Leaders** uses the same sortable layout for regular-season passing.
 Your team's recorded totals and opponent simulated box scores are labeled
 separately. Completion rate and passer rating require at least 10 attempts.
+
+**Franchise Wire → Weekly timeline** follows each saved final in order,
+showing when streaks start or end and how the division rank moved in the
+current year's modeled standings. Archived years also have a timeline
+under **History**, rebuilt only from their saved scores. Archived
+division ranks aren't reconstructed. Reading the timeline writes no
+data and has no gameplay effects.

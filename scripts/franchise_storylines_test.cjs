@@ -2,8 +2,8 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const s=fs.readFileSync(require.resolve('../index.html'),'utf8');
 const slice=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
-const {franchiseStorylines:stories,franchiseStorylinesHTML:render}=new Function(
- slice('function safeHistory(','function historyScore(')+slice('function franchiseStorylines(','function franchiseHubHTML(')+'return {franchiseStorylines,franchiseStorylinesHTML};'
+const {franchiseStorylines:stories,franchiseStorylinesHTML:render,franchiseWireTimeline:timeline}=new Function(
+ slice('function safeHistory(','function historyScore(')+slice('function franchiseRecapGameLabel(','function franchiseGamePlayerSummary(')+slice('function franchiseStorylines(','function franchiseHubHTML(')+'return {franchiseStorylines,franchiseStorylinesHTML,franchiseWireTimeline};'
 )();
 const line=(id,name,attempts,catches,yards)=>({id,name,pos:'QB',stats:{attempts,catches,yards}});
 const boxes=[line('a','A <QB>',10,6,112),line('b','B QB',8,5,67)];
@@ -26,3 +26,15 @@ assert.match(render({results:[]},division),/Finish a game/);
 assert(stories({...c,regularComplete:true,postseason:{finished:true,champion:'BUF'}},division).some(x=>x.title==='Championship secured'));
 assert(!stories({...c,regularComplete:true,postseason:{finished:true,champion:'MIA'}},division).some(x=>x.title==='Championship secured'));
 console.log('Storylines: streaks, saved playoff outcomes, modeled standings, partial/absent logs and escaping passed.');
+
+const race={team:'BUF',results:[game(1,17,24),game(2,35,7),game(3,24,21),game(4,14,17)],postResults:[game(19,31,17)]};
+const slate=race.results.map(g=>({week:g.week,home:'BUF',away:'MIA',h:g.points,a:g.opp}));
+const raceBefore=JSON.stringify([race,slate]);
+const trace=timeline(race,division,slate);
+assert.deepEqual(trace.map(x=>x.phase),['Playoffs · Round 1','Week 4','Week 3','Week 2','Week 1']);
+assert.equal(trace[1].title,'Win streak ends at 2');
+assert(trace[3].notes.some(x=>x.includes('#2 → #1')));
+assert(!trace[0].notes.some(x=>x.includes('division')));
+assert(timeline(race).every(x=>x.notes.every(n=>!n.includes('division'))));
+assert.equal(JSON.stringify([race,slate]),raceBefore);
+console.log('Timeline: regular/postseason ordering, streak changes, rank deltas, no reconstructed archived ranks, no save mutation.');

@@ -52,9 +52,13 @@ with sync_playwright() as pw:
       dialog.get_by_role('button',name='OPEN DYNASTY HUB').tap()
       dialog.get_by_role('tab',name='Overview',exact=True).tap()
       wire=dialog.get_by_role('region',name='Franchise storylines')
-      assert wire.get_by_text('2 straight wins',exact=True).is_visible()
+      assert wire.get_by_text('2 straight wins',exact=True).first.is_visible()
       assert wire.get_by_text('Championship secured',exact=True).is_visible()
       assert wire.get_by_text('Saved franchise champion: BUF.',exact=True).is_visible()
+      wire.get_by_text('Weekly timeline · 2 finals',exact=True).tap()
+      assert wire.get_by_text('DET · W 31–24',exact=False).is_visible()
+      assert wire.get_by_text('Recorded record: 1–0–0.',exact=False).is_visible()
+
       dialog.get_by_role('tab',name='Players',exact=True).tap()
       book=dialog.locator('[data-stat-book]')
       grid=book.locator('[data-stat-grid]')
@@ -119,7 +123,11 @@ with sync_playwright() as pw:
       v=years.nth(1);v.locator(':scope > summary').tap()
       for x in ('W 27–19','W 31–24','71','156'):assert v.get_by_text(x,exact=True).is_visible(),x
       assert v.get_by_text('League champion:',exact=False).is_visible()
-      boxes=v.locator('details')
+      v.get_by_text('Weekly timeline · 2 finals',exact=True).tap()
+      assert v.locator('.pg-wire-timeline').get_by_text('MIA · W 27–19',exact=False).is_visible()
+      assert not v.locator('.pg-wire-timeline').get_by_text('Modeled division rank:',exact=False).count()
+
+      boxes=v.locator('details').filter(has=p.get_by_text('Player logs ·',exact=False))
       assert boxes.count()==2
       boxes.nth(0).locator('summary').tap()
       assert boxes.nth(0).get_by_text('3/5, 71 pass yd',exact=False).is_visible()
