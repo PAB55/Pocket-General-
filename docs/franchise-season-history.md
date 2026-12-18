@@ -17,3 +17,13 @@ counted as partial. No older save is changed or reconstructed.
 `scripts/franchise_player_history_touch_audit.py` cover stored log aggregation,
 duplicate IDs, partial and absent logs, season rollover and reload, and distinct
 Dynasty and Career saves.
+
+Franchise HQ → **Players** starts with a sortable stat book. Choose passing,
+rushing, or receiving and switch between current-roster totals, regular-season
+finals, and playoff finals. Tap a player to see the finished game log. Older
+finals with no records stay blank; partial logs are counted and labeled.
+
+**Overview → Storylines** uses saved scores, playoff state, simulated division
+standings, and logged QB performances. The QB storyline requires two current
+QBs with at least two complete logged games and 15 attempts apiece. Stories
+are generated from the current franchise state and have no gameplay effects.
