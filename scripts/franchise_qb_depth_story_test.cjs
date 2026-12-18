@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),s=fs.readFileSync(require.resolve('../index.html'),'utf8');
 const extract=(a,b)=>s.slice(s.indexOf('function '+a+'('),s.indexOf('function '+b+'('));
-const api=new Function('promotePlayer',extract('promoteFranchiseDepth','franchiseStorylines')+extract('franchiseQBDepthStory','franchiseWireTimeline')+
+const api=new Function('promotePlayer',extract('franchiseQBDecisionHistory','franchiseStorylines')+extract('franchiseQBDepthStory','franchiseWireTimeline')+
  'return {promoteFranchiseDepth,franchiseQBDepthStory};')((c,id)=>{
  const i=c.depth.findIndex(x=>c.roster.find(p=>p.id===x)?.pos===c.roster.find(p=>p.id===id)?.pos);
  if(i<0||c.depth.includes(id))return false;c.depth[i]=id;return true;
@@ -19,3 +19,17 @@ const p=make();p.pending=true;assert(promote(p,'b'));p.results=[game(4,0),game(5
 const m=make();m.gameStats={snaps:7};assert(promote(m,'b'));m.results=[game(4,0)];assert.match(story(m).evidence,/No fully tracked/);
 const i=make();assert(promote(i,'b'));i.depth[0]='a';assert.equal(story(i),null);
 console.log('Explicit QB change, full first post-decision log, pending/midgame exclusion, injury, year and save isolation passed.');
+const archived=new Function('winRecord','safeHistory',extract('franchiseQBDecisionHistory','promoteFranchiseDepth')+extract('archiveFranchiseYear','advanceCampaignCore')+'return {archiveFranchiseYear,franchiseQBDecisionHistoryHTML};')(()=> '1-0-0',x=>String(x).replaceAll('<','&lt;').replaceAll('>','&gt;'));
+const legacy=make();legacy.qbDepthDecision={year:2,week:1,notBefore:1,former:'Original <QB>',id:'a',name:'A'};
+assert(promote(legacy,'b'));legacy.week=5;assert(promote(legacy,'a'));
+assert.deepEqual(legacy.qbDepthHistory.map(d=>d.name),['A','B','A']);
+assert.equal(JSON.parse(JSON.stringify(legacy)).qbDepthHistory.length,3);
+const old=archived.archiveFranchiseYear(legacy);
+assert.deepEqual(old.qbDepthHistory.map(d=>d.week),[1,4,5]);
+assert.notEqual(old.qbDepthHistory[0],legacy.qbDepthHistory[0]);
+assert.match(archived.franchiseQBDecisionHistoryHTML(old),/Original &lt;QB&gt;/);
+assert(archived.franchiseQBDecisionHistoryHTML(old).indexOf('Week 5')<archived.franchiseQBDecisionHistoryHTML(old).indexOf('Week 1'));
+assert.equal(archived.franchiseQBDecisionHistoryHTML({year:1}), '');
+assert.equal(archived.franchiseQBDecisionHistoryHTML({year:3,qbDepthHistory:old.qbDepthHistory}), '');
+assert(s.includes('archive=[...old.prior,archiveFranchiseYear(old)]'));
+console.log('Previous single-decision saves, multiple changes, year archive and safe read-only display passed.');
