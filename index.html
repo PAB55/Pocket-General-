@@ -5010,8 +5010,13 @@ function placeReceiverTags(tags,obstacles,width,height,pre){
   let w=tag.w,h=tag.h,anchor=tag.y,offset=tag.r;
   let below=offset*.65+h*.5+3,above=-offset*2.55-h*.5-3;let candidates=pre?[[0,below],[-w*.65,below],[w*.65,below],[0,below+h+3],[-w,below+h+3],[w,below+h+3],[0,above],[-w,above],[w,above]]:[[0,above],[-offset*2.2,-offset],[offset*2.2,-offset],[0,below],[-offset*3,above],[offset*3,above],[-w,below],[w,below]];
   let best=null;
-  for(let j=0;j<candidates.length;j++){let [dx,dy]=candidates[j],x=cl(tag.x+dx-w/2,2,width-w-2),y=cl(anchor+dy-h/2,2,height-h-2),box={x,y,w,h};
-   let collisions=used.filter(o=>labelOverlap(box,o)).length,body=obstacles.filter(o=>labelOverlap(box,o)).length;
+  for(let j=0;j<candidates.length;j++){
+   // Later positions pay at least j*3. Ties keep the earlier position.
+   if(best&&j*3>=best.cost)break;
+   let [dx,dy]=candidates[j],x=cl(tag.x+dx-w/2,2,width-w-2),y=cl(anchor+dy-h/2,2,height-h-2),box={x,y,w,h};
+   let collisions=0,body=0;
+   for(const other of used)if(labelOverlap(box,other))collisions++;
+   for(const other of obstacles)if(labelOverlap(box,other))body++;
    let cost=collisions*1000+body*80+j*3+Math.abs(x+w/2-tag.x)*.1;if(!best||cost<best.cost)best={...box,cost};
   }
   used.push(best);placed.push({...tag,box:best});

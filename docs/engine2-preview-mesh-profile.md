@@ -66,3 +66,32 @@ establish pass-outcome parity or show a frame-rate gain. The independent
 simulation regression (24 trajectories, 72 passes, 72 runs) still passes.
 The regular site uses the packed renderer only with `?engine2=1`. Physical
 iPhone Safari remains the gate before changing the default.
+
+## Stage profile and receiver-label experiment · December 19, 6:40 a.m. ET
+
+Against V6.99.27, tried counting label collisions without temporary arrays
+and skipping later candidates when their minimum possible cost cannot beat
+the current best. `node scripts/receiver_label_layout_bench.cjs BASE/index.html`
+matched all 2,000 generated layouts, including dense and clipped labels.
+Two 260-pair runs saved only 0.0015–0.0016 ms per whole label layout at
+the paired median. Do not release this as an iPhone pacing improvement.
+
+`CHROMIUM_PATH=/path/to/chromium python scripts/renderer_stage_touch_profile.py 390`
+isolated JS costs at 390×844 in software Chromium with the equivalent
+label change in both render arms. Handoff +1, pocket pass +13, right-roll
+pass +15 and sack −7 matched, including release time, EPA, rating and saves.
+
+| JS stage | Standard mean / p95 | 3D mean / p95 |
+| --- | ---: | ---: |
+| Whole draw | 1.22 / 1.9 ms | 6.46 / 16.8 ms |
+| Label layout | 0.016 / 0.1 ms | 0.009 / 0.1 ms |
+| Field | 0.08 / 0.2 ms | 0.14 / 0.2 ms |
+| 3D preview bridge and mesh submission | — | 2.79 / 5.0 ms |
+| Mesh generation (included in preview) | — | 2.08 / 3.1 ms |
+
+One drive per arm, 603 and 589 active draws. These are nested JS stages,
+not GPU, compositor, native Safari or on-screen timings. The 3D mesh is
+large enough to justify investigation, but does not explain all of the
+whole-draw cost. Next isolate the shared mesh flush/upload from labels,
+uniforms and overlays at matched frame inputs. Do not promote 3D or the
+label change based on this run.
