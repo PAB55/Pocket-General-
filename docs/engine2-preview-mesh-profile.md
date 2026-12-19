@@ -263,3 +263,17 @@ widths. The separate readback drive showed the same direction at 390 px
 the research branch until repeat timing under WebKit and an injected GL
 loss show no regression; an opt-in live comparison may then be warranted.
 It is not a native iPhone result or approval to change the default.
+
+### Independent WebKit and forced loss · December 19, 11:27 a.m. ET
+
+`renderer_stage_touch_profile.py --webkit --indexed` completed both
+matched four-snap drives. At 390 px, active callback p95 was 35 → 32 ms
+with 8/476 → 9/495 intervals over 50 ms. At 320 px it was 27 → 28 ms
+with 9/568 → 7/569 long intervals. This is broadly similar pacing in
+Linux WebKit, not a repeat of the larger Chromium improvement.
+
+`--webkit --indexed-loss` deliberately lost the WebGL context during
+the handoff. Both viewport tests switched to Canvas on the first draw
+after loss (10 ms at 390 and 11 ms at 320). Both drives retained the
+handoff and next three results, recorded release times, EPA, rating,
+stats, saves and Film Room. No native device runs occurred.

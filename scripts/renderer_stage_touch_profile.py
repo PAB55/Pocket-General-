@@ -8,7 +8,9 @@ root=Path(__file__).resolve().parents[1]
 from io import BytesIO
 from PIL import Image, ImageChops
 indexed_visual='--indexed-visual' in sys.argv
-indexed=indexed_visual or '--indexed' in sys.argv
+indexed_loss='--indexed-loss' in sys.argv
+use_webkit='--webkit' in sys.argv
+indexed=indexed_visual or indexed_loss or '--indexed' in sys.argv
 cull='--cull' in sys.argv
 lod_visual='--lod-visual' in sys.argv
 lod=lod_visual or '--lod' in sys.argv
@@ -173,13 +175,13 @@ def run(browser, width, arm):
     factory='gpuLayers.batch.mesh(window.PGHelmetGPU?.createHelmetBatch)'
     assert page.count(factory)==1
     page=page.replace(factory,'gpuLayers.batch.mesh((canvas,gl)=>window.PGHelmetGPU?.createHelmetBatch(canvas,gl,true))')
-   if not (fault and arm):return page
+   if not ((fault or indexed_loss) and arm):return page
    return page.replace('const ret=sampleCall', '''
  if(task==='run'&&active()&&engine2FrameActive&&t>=.15&&!window.pgFault){
   const gl=gpuLayers.canvas.getContext('webgl');
-  if(gl){gl.enable(-1);window.pgFault={draws:0,elapsed:null,at:performance.now()};}
+  if(gl){FAULT_ACTION;window.pgFault={draws:0,elapsed:null,at:performance.now()};}
  }
- const ret=sampleCall''').replace(" if(task==='roll'", '''
+ const ret=sampleCall'''.replace('FAULT_ACTION',"gl.getExtension('WEBGL_lose_context').loseContext()" if indexed_loss else 'gl.enable(-1)')).replace(" if(task==='roll'", '''
  if(window.pgFault&&window.pgFault.elapsed===null){
   window.pgFault.draws++;
   if(!engine2FrameActive){window.pgFault.elapsed=performance.now()-window.pgFault.at;window.pgFault.backend=performanceBackend();}
@@ -250,10 +252,11 @@ def run(browser, width, arm):
   p.wait_for_function('driveAudit().phase==="post"',timeout=45000)
   row=p.evaluate('driveAudit()')
   assert len(row['measures']['wholeDraw'])>4 and isinstance(row['record']['epa'],(float,int)),row
-  if indexed:assert row['renderer'] and len(row['measures']['faceCount'])>4,row
+  if indexed and not (indexed_loss and arm):assert row['renderer'] and len(row['measures']['faceCount'])>4,row
+  if indexed_loss and arm:assert not row['renderer'],row
   if mode=='run':assert row['record']['result']=='HANDOFF',row
   if mode=='roll':assert row['record']['roll']['dir']==1 and row['record']['release']==.98,row
-  if fault and arm:
+  if (fault or indexed_loss) and arm:
    injected=p.evaluate('window.pgFault')
    assert injected and 1<=injected['draws']<=12 and injected['backend']=='canvas-all22',injected
    if j==0:print(json.dumps({'width':width,'fault':injected}),file=sys.stderr,flush=True)
@@ -281,7 +284,7 @@ def run(browser, width, arm):
  return report,image
 
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],
+ b=pw.webkit.launch() if use_webkit else pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],
   args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  for width in widths:
   if cull:
