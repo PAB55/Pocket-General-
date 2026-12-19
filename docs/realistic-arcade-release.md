@@ -33,3 +33,13 @@ drop, miss, batted ball, and difficult-catch evidence. The Chromium touch
 audit at 390×844 and 320×658 uses five settled Daily Five plays at each size,
 checks the inline explanation and Film Room return, and verifies no change
 in actual results, release times, recorded EPA or passer rating.
+
+### Recorded Film Room checkpoints (V6.99.27)
+
+Advanced Film Room now jumps directly to the release/decision, known
+catch attempt or contact, and end of the recorded play. A contact is
+not inferred from an incompletion. A recorded contact at the same time
+as the whistle is shown as a single jump. Selecting a recorded frame
+clears a hypothetical comparison lane and stops replay, but does not
+change the stored result, grade, EPA, or save. Touch checks use the
+existing Daily Five route into Film Room at 320×658 and 390×844.

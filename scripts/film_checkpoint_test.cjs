@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),s=fs.readFileSync(require.resolve('../index.html'),'utf8');
+const fn=n=>{const a=s.indexOf('function '+n+'('),b=s.indexOf('\n}',a);assert(a>=0&&b>a);return s.slice(a,b+2);};
+const checkpoint=new Function(fn('actualPassExplanation')+'\n'+fn('filmContactCheckpoint')+'\nreturn filmContactCheckpoint;')();
+const p={i:1,result:'INCOMPLETE',release:1,end:3};
+assert.equal(checkpoint(null),null);
+assert.equal(checkpoint(p),null,'No invented ball-arrival marker');
+assert.equal(checkpoint({...p,catchAttempt:{elapsed:1.2}}).at,2.2);
+assert.equal(checkpoint({...p,passContact:{kind:'tip',at:.3,rusher:true,nearLine:true}}).at,1.3);
+assert.equal(checkpoint({...p,deadReason:'PASS OUT OF BOUNDS'}).at,3);
+assert.equal(checkpoint({...p,result:'COMPLETE',catchAttempt:{elapsed:1.2}}).label,'View catch attempt');
+assert.equal(checkpoint({i:-1,result:'SACK',end:2,sackContact:{at:1.92,rusher:2,lane:'right'}}).at,1.92);
+assert.equal(checkpoint({i:-1,result:'HANDOFF',end:3}),null);
+console.log('Recorded checkpoints use evidence and do not infer unobserved contact.');
