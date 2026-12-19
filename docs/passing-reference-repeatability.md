@@ -42,3 +42,25 @@ compare exact recorded alignment/timeline (not just outcome) and each
 grade component. The neutral pre-snap timing comparison is intentionally
 disabled when extended, so capture same-release alternatives and modeled
 escape value, rather than rewriting the passing reference.
+
+## Matched manual rollouts (December 18, 11:39 p.m. ET)
+
+```sh
+CHROMIUM_PATH=/path/to/chromium python scripts/rollout_grade_touch_audit.py chromium
+```
+
+Replayed the same five settled setups, manually extending at 0.55 and
+releasing a touch pass to the same receiver at 0.95 simulated seconds.
+One arm used the deployed rollout trajectory worker. The other forced
+only that rollout to use the existing main-thread fallback; all other
+worker handling was unchanged.
+
+All five pairs matched bit-for-bit across the 721 frames of player
+positions and matched pocket limit, contact time and contact rusher.
+Actual outcomes, recorded EPA and rating, grading components, modeled
+pass choices and escape choices all matched. Per-snap grades were 200,
+153, 146, 131 and 167 in both arms. This excludes rollout trajectory
+fallback for these matched setups; it does not prove every alignment,
+pre-snap input or control configuration is repeatable. No score change
+or live patch is warranted by either fixed-input audit. Keep the harness
+as a regression check, and reopen on a concrete reproducible example.
