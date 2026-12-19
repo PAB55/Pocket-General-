@@ -70,3 +70,27 @@ sizes: check that one-sided contact is less distracting without
 losing the look of genuine help blocks, that the standard renderer
 and replay remain intact, and that pacing does not regress.
 Physical iPhone qualification is still separate.
+
+### Shared-surface browser drive match · December 19, 1:42 a.m. ET
+
+`CHROMIUM_PATH=/path/to/chromium python scripts/engine2_paired_blocks_touch_audit.py`
+ran the old and candidate 3D previews at 390×844 and 320×658 using
+software WebGL. The experiment changed only the paired-contact flag;
+arm order was reversed at the smaller width. Four consecutive snaps
+matched at both sizes: Inside Zone +1, pocket pass +13, right-roll pass
++15, and sack −7. Release times (0.98 s), recorded EPA, passer rating
+(118.8 after the passes), snap counts, and saved values matched.
+Teach Tape opened the advanced Film Room after both completions and
+returned to the grade with the same record.
+
+| 3D viewport | p95 active callbacks old → paired | Gaps >50 ms | One-sided poses during handoff |
+| --- | ---: | ---: | ---: |
+| 390×844 | 41.8 → 37.8 ms | 13/497 → 9/484 | 9 → 0 |
+| 320×658 | 31.6 → 32.1 ms | 4/555 → 5/535 | 12 → 0 |
+
+These were single foreground drives per arm, not evidence of a speedup.
+Pose counts reflect different sampled frames, not exact pair counts.
+The test verifies rendered pose inputs and interaction, not whether
+actual help blocks look convincing or how an iPhone will pace. Keep
+the branch isolated. Next, inspect matched same-time run/film frames
+and verify temporary WebGL loss for the new flag before preview promotion.
