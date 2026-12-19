@@ -28,3 +28,18 @@ following pocket completion, rollout completion and sack preserved
 results, release timing, EPA, passer rating, saves and Film Room.
 
 Keep this opt-in. None of these tests ran on a physical iPhone.
+
+## Touch-input follow-up on V6.99.29
+
+`CHROMIUM_PATH=/path/to/chromium python scripts/engine2_indexed_touch_audit.py`
+replays no injected inputs: Playwright sends trusted touch events through
+the actual Coach menus and buttons. The only page hooks observe state and
+touches; the application chooses the simulation time from those events.
+Each of the four browser drives used a right inside-zone handoff, pocket
+touch pass, right rollout touch pass, and an idle sack, in Cover 3, 1, 2
+and 4 respectively. The two widths and both shared preview variants
+counted four snaps each and retained the recorded release, EPA, rating
+and saves when reopening and exiting Film Room. The four drives returned
+handoff, incompletion, completion and sack; pass timing and rollout yards
+varied, so this is an interaction check, not a second physics parity
+or pacing benchmark. It is not a physical iPhone test.
