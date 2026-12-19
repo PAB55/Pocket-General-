@@ -43,3 +43,21 @@ as the whistle is shown as a single jump. Selecting a recorded frame
 clears a hypothetical comparison lane and stops replay, but does not
 change the stored result, grade, EPA, or save. Touch checks use the
 existing Daily Five route into Film Room at 320×658 and 390×844.
+
+### Show recorded missed catches on the field (V6.99.31)
+
+The targeted receiver briefly raises both hands around a recorded failed
+catch attempt during the throw and in Film Room. The pose is timed to the
+attempt, not the ground impact or whistle. Defender tips and passes without
+a recorded attempt get no new animation. This applies to animated players,
+not the compact read tokens or optional Engine 2.0 3D preview. The new motion
+is suppressed with reduced motion. No physics, catch odds, ball placement,
+possession, control, worker, or stat changes.
+
+Run `node scripts/missed_catch_pose_test.cjs` for event gates. The matched
+`scripts/missed_catch_touch_audit.py` uses the same five Daily Five
+decisions at each phone viewport. It compares recorded outcomes, release
+times, EPA, passer rating and catch evidence; it checks that the target
+moves during live flight and at the recorded Film Room catch-attempt jump
+without moving the football or changing the release pose. These are
+browser tests, not a physical iPhone result.

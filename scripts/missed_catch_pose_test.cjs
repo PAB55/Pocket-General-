@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const html=fs.readFileSync('index.html','utf8');
+const src=html.slice(html.indexOf('function eventPose('),html.indexOf('// Animate only a nearby opponent'));
+const pose=vm.runInNewContext('const cl=(x,a,b)=>Math.max(a,Math.min(b,x));'+src+'eventPose');
+const miss={result:'INCOMPLETE',i:1,release:1,catchAt:2.2,end:2.2,catchAttempt:{elapsed:.75}};
+const at=t=>pose(miss,t,'rx',1,5);
+assert.equal(at(1.75).missBlend,.85);
+for(const t of [1,1.55,1.96,2.2]) assert.equal(at(t).missBlend,0);
+assert(at(1.67).missBlend>0&&at(1.84).missBlend>0);
+assert.equal(at(1.75).carry,false);
+for(const e of [{...miss,catchAttempt:null},{...miss,catchAttempt:{elapsed:NaN}},{...miss,passContact:{kind:'tip'}},{...miss,release:null}])
+ assert.equal(pose(e,1.75,'rx',1,5).missBlend,0);
+assert.equal(pose(miss,1.75,'rx',1,5,true).missBlend,0);
+assert.equal(pose(miss,1.75,'rx',2,5).missBlend,0);
+assert.equal(pose(miss,1.75,'cv',1,5).missBlend,0);
+assert.equal(at(1.75).catchBlend,0);
+assert.equal(pose({...miss,catchAttempt:{elapsed:.08}},1,'rx',1,5).missBlend,0);
+assert.equal(pose({...miss,result:'COMPLETE',runFrames:[{}]},2.2,'rx',1,5).carry,true);
+assert.equal(pose({...miss,result:'COMPLETE'},2.2,'rx',1,5,true).catchBlend,1);
+assert.equal(pose({...miss,result:'INTERCEPTION',pickDef:1},2.2,'cv',1,5).catchBlend,1);
+assert(pose({...miss,i:-1,result:'SACK'},2.2,'qb',-1,5).tackle>.99);
+console.log('Recorded misses animate only the target near the actual attempt; other events unchanged.');
