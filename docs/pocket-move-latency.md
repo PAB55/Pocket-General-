@@ -85,3 +85,26 @@ the earlier missing samples. A fresh 64-play Node rerun also matched all
 frames, with ~1.3 ms median savings. Keep V6.99.24 live. Next isolate typed-array
 validation/unpacking under comparable render load before considering any
 further rollout change.
+
+### Isolated decoder checkpoint (December 18, 9:41 p.m. ET)
+
+Compared the existing decoder to fixed frame shapes and preallocated arrays
+with the exact same worker 716 on both sides. The candidate matched 46,144
+frames from 64 worker results and rejected all 26 malformed input cases.
+Two 512-pair Node runs saved about 0.14 and 0.45 ms at the paired median.
+Reproduce with `node scripts/trajectory_decode_bench.cjs BASELINE/index.html`
+using the prior research checkpoint as BASELINE.
+
+Five Daily Five touch-audit rollouts in Chromium matched the recorded
+directions, release times, outcomes, EPA and passer rating. All ten worker
+responses validated, without fallback. Reply-to-validated median/max was
+3/5 ms before and 1/2 ms in this run, but tap-to-motion was 72 vs. 131 ms
+and the identical worker reported 43.5 vs. 99.6 ms. That between-arm worker
+variance dominates the difference and does not establish decoder causation.
+These results do not reproduce the large earlier decode interval and do not
+justify promotion. V6.99.24 HTML and worker 715 remain verified live.
+
+Next: prioritize the open same-throw coaching-grade repeatability check.
+Compare the same settled release with the reference worker present versus
+unavailable, holding recorded physics/EPA and rating fixed; report which
+reference inputs or candidates actually differ before changing scoring.

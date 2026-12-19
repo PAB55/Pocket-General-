@@ -3455,10 +3455,26 @@ function requestTrajectory(input,accept,fail=()=>{},job=null){
  }catch{trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;return false;}
 }
 function unpackTrajectory(result){
- const keys=['rx','cv','ru','ol'],{frames,counts,length}=result||{};
+ const {frames,counts,length}=result||{};
  if(!(frames instanceof Float64Array)||!Array.isArray(counts)||counts.length!==4||counts.some(n=>!Number.isInteger(n)||n<1||n>11)||length!==721||frames.length!==length*counts.reduce((n,x)=>n+x*2,0)||!Number.isFinite(result.limit)||result.limit<=0||result.limit>MAX_LIVE||!(result.contactTime===null||result.contactTime===result.limit))return null;
- let at=0,out=[];for(let i=0;i<length;i++){let f={};for(let j=0;j<4;j++){f[keys[j]]=[];for(let k=0;k<counts[j];k++){let x=frames[at++],z=frames[at++];if(!Number.isFinite(x)||!Number.isFinite(z))return null;f[keys[j]].push(P(x,z));}}out.push(f);}const r=result.contactRusher;
+ const r=result.contactRusher;
  if(r!=null&&(!Number.isInteger(r)||r<0||r>=counts[2]||result.contactTime===null))return null;
+ let at=0;
+ function points(n){
+  const out=new Array(n);
+  for(let i=0;i<n;i++){
+   const x=frames[at++],z=frames[at++];
+   if(!Number.isFinite(x)||!Number.isFinite(z))return null;
+   out[i]=P(x,z);
+  }
+  return out;
+ }
+ const [nr,nc,nu,no]=counts,out=new Array(length);
+ for(let i=0;i<length;i++){
+  const rx=points(nr),cv=rx&&points(nc),ru=cv&&points(nu),ol=ru&&points(no);
+  if(!ol)return null;
+  out[i]={rx,cv,ru,ol};
+ }
  return {sim:out,limit:result.limit,contactTime:result.contactTime,contactRusher:r??null};
 }
 function settlePreShift(now=performance.now()){
