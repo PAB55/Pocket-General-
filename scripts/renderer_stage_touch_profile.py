@@ -7,6 +7,8 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 from io import BytesIO
 from PIL import Image, ImageChops
+indexed_visual='--indexed-visual' in sys.argv
+indexed=indexed_visual or '--indexed' in sys.argv
 cull='--cull' in sys.argv
 lod_visual='--lod-visual' in sys.argv
 lod=lod_visual or '--lod' in sys.argv
@@ -28,7 +30,7 @@ function sampleCall(key,fn,args,context){
 const savedP=paintEngine2Preview,savedF=field,savedL=placeReceiverTags;
 window.pgRenderStage=sampleCall;
 const savedBegin=beginSpriteLayer,savedTags=drawReceiverTags,savedAtmosphere=drawStadiumAtmosphere;
-let spriteBatch=null,meshBatch=null;
+let spriteBatch=null,meshBatch=null,lastFaces=null,verifyIndex=false;
 beginSpriteLayer=function(...a){
  const result=sampleCall('beginLayer',savedBegin,a,this);
  const batch=gpuLayers?.batch;
@@ -50,6 +52,7 @@ paintEngine2Preview=function(...a){
     p[1]=p[1].slice();p[1][i*2]=-12;p[1][i*2+1]=p[6].top-p[6].depth*.27;
    }
    const result=sampleCall('buildFaces',shader,p,this);
+   if(verifyIndex)lastFaces=result.faces;
    if(active())(measures.faceCount??=[]).push(result.faces.length);
    return result;
   };
@@ -85,6 +88,32 @@ draw=function(){
    choose(1);releaseSelected('touch');});
  }
  return ret;
+};
+let comparisonCanvases=null;
+window.compareIndices=()=>{
+ verifyIndex=true;draw();verifyIndex=false;
+ if(!lastFaces?.length||!engine2FrameActive)throw Error('No 3D faces to compare');
+ if(!comparisonCanvases)comparisonCanvases=[false,true].map(indexed=>{
+  const canvas=document.createElement('canvas');
+  const gl=canvas.getContext('webgl',{alpha:true,depth:true,antialias:true});
+  return {canvas,gl,batch:window.PGHelmetGPU.createHelmetBatch(canvas,gl,false,indexed)};
+ });
+ const pixels=()=>comparisonCanvases.map(({canvas,gl,batch})=>{
+  if(!batch.begin(cv.width,cv.height,{width:W,height:H,near:1}))throw Error('Comparison begin failed');
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  if(!batch.submit(lastFaces)||!batch.flush())throw Error('Comparison draw failed');
+  const p=new Uint8Array(canvas.width*canvas.height*4);
+  gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,p);
+  if(gl.getError()!==gl.NO_ERROR)throw Error('Comparison pixel read failed');
+  return p;
+ });
+ const [a,b]=pixels();
+ let painted=0,changed=0;
+ for(let i=0;i<a.length;i+=4){
+  if(a[i+3])painted++;
+  if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3])changed++;
+ }
+ return {painted,changed,faces:lastFaces.length};
 };
 window.inspectCull=()=>{
  const collect=mode=>{
@@ -136,6 +165,10 @@ def run(browser, width, arm):
     call='projection,data.action,false,true,equipment)'
     assert page.count(call)==1
     page=page.replace(call,'projection,data.action,false,true,equipment,true)')
+   if indexed and arm:
+    factory='gpuLayers.batch.mesh(window.PGHelmetGPU?.createHelmetBatch)'
+    assert page.count(factory)==1
+    page=page.replace(factory,'gpuLayers.batch.mesh((canvas,gl)=>window.PGHelmetGPU?.createHelmetBatch(canvas,gl,false,true))')
    if bounded and arm:
     factory='gpuLayers.batch.mesh(window.PGHelmetGPU?.createHelmetBatch)'
     assert page.count(factory)==1
@@ -178,9 +211,9 @@ def run(browser, width, arm):
   except OSError:r.abort()
  context.route('**/*',route)
  p=context.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
- p.goto(base+'?drive3d=1'+('' if arm or bounded or lod or cull else '&engine2surface=regular'),wait_until='domcontentloaded')
+ p.goto(base+'?drive3d=1'+('' if arm or bounded or lod or cull or indexed else '&engine2surface=regular'),wait_until='domcontentloaded')
  p.wait_for_function('driveAudit().phase==="pre"')
- if arm or bounded or lod or cull:p.wait_for_function('driveAudit().renderer')
+ if arm or bounded or lod or cull or indexed:p.wait_for_function('driveAudit().renderer')
  report=[]
  image=None
  if lod:
@@ -196,6 +229,13 @@ def run(browser, width, arm):
   assert result['restored']['changed']==0,(label,result)
   return result
  variants={}
+ def compare_indices(label):
+  result=p.evaluate('compareIndices()')
+  assert result['painted']>200 and result['changed']==0,(label,result)
+  variants[label]=result
+ if indexed_visual and arm:
+  p.wait_for_function('driveAudit().settled')
+  compare_indices('presnap')
  if cull:
   p.wait_for_function('driveAudit().settled')
   variants['presnap']=inspect_cull('presnap')
@@ -210,12 +250,14 @@ def run(browser, width, arm):
   p.wait_for_function('driveAudit().phase==="post"',timeout=45000)
   row=p.evaluate('driveAudit()')
   assert len(row['measures']['wholeDraw'])>4 and isinstance(row['record']['epa'],(float,int)),row
+  if indexed:assert row['renderer'] and len(row['measures']['faceCount'])>4,row
   if mode=='run':assert row['record']['result']=='HANDOFF',row
   if mode=='roll':assert row['record']['roll']['dir']==1 and row['record']['release']==.98,row
   if fault and arm:
    injected=p.evaluate('window.pgFault')
    assert injected and 1<=injected['draws']<=12 and injected['backend']=='canvas-all22',injected
    if j==0:print(json.dumps({'width':width,'fault':injected}),file=sys.stderr,flush=True)
+  if indexed_visual and arm:compare_indices(f'{mode}-end')
   if cull:
    variants[f'{mode}-end']=inspect_cull(mode)
   if mode in ('pass','roll'):
@@ -223,9 +265,10 @@ def run(browser, width, arm):
    p.wait_for_function('driveAudit().phase==="film"')
    p.locator('#vtapeadvanced').tap()
    assert p.locator('#vscrub').is_visible()
-   if cull:
+   if cull or indexed_visual and arm:
     p.locator('#vscrub').evaluate("(e)=>{e.value=450;e.dispatchEvent(new Event('input',{bubbles:true}));}")
-    variants[f'{mode}-film']=inspect_cull(f'{mode} film')
+    if cull:variants[f'{mode}-film']=inspect_cull(f'{mode} film')
+    else:compare_indices(f'{mode}-film')
    p.get_by_role('button',name='BACK TO GRADE',exact=True).tap()
    assert p.evaluate('driveAudit().record')==row['record']
   report.append(row)
@@ -233,6 +276,7 @@ def run(browser, width, arm):
   print(json.dumps({'width':width,'arm':arm,'snap':mode,'result':row['record']['result']}),file=sys.stderr,flush=True)
  assert not errors,errors
  context.close()
+ if indexed_visual and arm:print(json.dumps({'width':width,'indexedVisual':variants}),file=sys.stderr,flush=True)
  if cull:print(json.dumps({'width':width,'cullVisual':variants}),flush=True)
  return report,image
 
@@ -260,5 +304,5 @@ with sync_playwright() as pw:
     if t:out[key]={'n':len(t),'mean':round(statistics.mean(t),3),
                    **({'over50':sum(x>50 for x in t)} if key!='faceCount' else {}),'p50':round(statistics.median(t),3),'p95':round(t[int(.95*(len(t)-1))],3)}
    return out
-  print(json.dumps({'width':width,'records':[r['record'] for r in a],'baseline' if bounded or lod else 'standard':metrics(a),'distantMesh' if lod else 'bounded' if bounded else 'preview':metrics(c),'visual':pixels}),flush=True)
+  print(json.dumps({'width':width,'records':[r['record'] for r in a],'baseline' if bounded or lod or indexed else 'standard':metrics(a),'indexed' if indexed else 'distantMesh' if lod else 'bounded' if bounded else 'preview':metrics(c),'visual':pixels}),flush=True)
  b.close()

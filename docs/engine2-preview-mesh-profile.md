@@ -223,3 +223,43 @@ unindexed bytes versus 5,027,616 using per-face vertices and 16-bit
 indices, 22.7% less combined data. That is a sizing calculation, not a
 measured frame-rate improvement. Require expanded triangle equality and
 matching GPU pixels before the timing comparison.
+
+### Indexed triangles preserve the 3D picture · December 19, 10:40 a.m. ET
+
+Built a research-only shared 3D draw with per-face corner reuse and
+16-bit triangle indices. It keeps every triangle, color, winding,
+primitive order and draw-time error check. It adds a second buffer
+upload and unbinds the index buffer before sprites are drawn.
+Standalone Helmet Cam, ordinary shared preview, and the live site
+do not select this path.
+
+`node scripts/engine2_indexed_mesh_test.cjs` expanded the indices back
+to the existing float stream: all 132 pass and run frames matched exactly
+(wide and detail walkthroughs). Across these frames the uploaded
+positions, colors and indices require 34,846,176 bytes instead of
+45,063,936, down 22.7%. Invalid appends rolled back both buffers and the
+16-bit boundary did not wrap. The ordinary geometry digest still passed
+all 396 frames.
+
+`renderer_stage_touch_profile.py --indexed-visual` renders the same
+captured faces through both methods and compares the mesh framebuffers.
+All 14 pairs matched pixel-for-pixel; each contained 5,243–9,319
+nontransparent pixels. Live matched drives also retained the outcome,
+pocket and rollout release timing, EPA, rating, saves and Film Room
+at both phone widths. Context-loss fallback remains unchanged in code
+but has not yet been injected with this indexed path.
+
+A separate `--indexed` pass did not create the extra readback contexts:
+
+| Software Chromium active callbacks | Existing p95 / gaps above 50 ms | Indexed p95 / gaps above 50 ms |
+| --- | ---: | ---: |
+| 390×844 | 33.3 ms / 6 of 565 | 16.8 ms / 0 of 585 |
+| 320×658 | 16.8 ms / 0 of 604 | 16.7 ms / 0 of 602 |
+
+Whole JS draw p95 was 23.3 → 16.3 ms and 7.6 → 6.5 ms at the two
+widths. The separate readback drive showed the same direction at 390 px
+(33.3 → 16.8 ms p95, 6 → 3 long gaps), with both 320 px arms near
+16.7 ms and no long gaps. This is software Chromium only. Hold this on
+the research branch until repeat timing under WebKit and an injected GL
+loss show no regression; an opt-in live comparison may then be warranted.
+It is not a native iPhone result or approval to change the default.
