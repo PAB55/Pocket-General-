@@ -44,3 +44,17 @@ tap-to-motion was 144 → 111 ms. Chromium tap-to-motion was 118 → 100 ms;
 its sample mixed worker and fallback, so it is not a worker timing result.
 Both browser runs kept release, rollout direction, outcome, EPA and rating.
 These timings are not measurements from an iPhone.
+
+## V6.99.25: precompute fixed player motion inputs
+
+Precompute each receiver's seeded speed and acceleration, each defender's
+seeded man-coverage delay, and each rusher's speed and acceleration factors
+once per trajectory. The player ratings, movement math and evaluation order of
+each simulated frame stay unchanged. The browser fallback mirrors worker 716.
+
+The V6.99.24 rollout-cache benchmark and a second matrix
+(`scripts/seeded_motion_bench.cjs BASELINE_WORKER`) with varied player ratings
+matched all 92,288 frames across 128 modeled plays,
+including contact and pocket limits. The two Node runs used 256 paired
+timings per matrix and saved 2.4 ms and 2.2 ms at the paired median. This is
+kernel time, not a native iPhone tap-to-motion measurement.
