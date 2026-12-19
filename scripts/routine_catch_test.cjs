@@ -6,7 +6,7 @@ function pocketOnly(src){
  return src.replace(/^ \/\/ Once an accurate pass[^]*?^ const cleanWindow=difficulty>1\.05&&catchContext/m,' const cleanWindow=difficulty>1.05&&!extended');
 }
 function previous(src){
- return pocketOnly(src).replace(/^\/\/ Routine catches[^]*?^function resolvePassFlight\(/m,'function resolvePassFlight(')
+ return pocketOnly(src).replace(/^\/\/ Routine catches[^]*?^\/\/ A downfield defensive tip/m,'// A downfield defensive tip')
   .replace('cleanWaitUntil=null,routineWaitStart=null;','cleanWaitUntil=null;')
   .replace(/^    \/\/ If a truly wide-open[^]*?^    const stillClosing=/m,'    const stillClosing=')
   .replace('if(!stillClosing&&!routineWait){','if(!stillClosing){')
@@ -56,7 +56,7 @@ module.exports={pocketOnly,previous,run};
 if(require.main===module){
  const fn=source.slice(source.indexOf('function routineCatchChance('),source.indexOf('function resolvePassFlight('));
  const chance=new Function('const cl=(x,l,h)=>Math.max(l,Math.min(h,x));'+fn+';return routineCatchChance')();
- assert.equal(chance(.92,5,.40,1.85,75),.945);
+ assert.equal(chance(.92,5.25,.40,1.85,75),.975);
  assert.equal(chance(.66,5,1.3,1.85,75),.66,'Stretch catches keep their original chance.');
  assert.equal(chance(.64,2.8,.55,1.85,75),.64,'A contested catch should not be helped.');
  assert.equal(chance(.90,5,.55,2.9,75),.90,'A high ball is not a routine catch.');

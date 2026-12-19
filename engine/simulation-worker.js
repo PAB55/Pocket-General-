@@ -682,7 +682,12 @@ function receiverCatchChance(separation,reach,pressure,hands,accuracy,offPlatfor
 function routineCatchChance(chance,sep,reach,height,hands){
  const shape=cl((1.02-reach)/.28,0,1)*cl((sep-3.75)/.75,0,1)*Math.min(cl((height-.85)/.30,0,1),cl((2.65-height)/.35,0,1));
  const target=.945+cl((hands-75)*.001,-.025,.025);
- return chance+Math.max(0,target-chance)*shape;
+ const standard=chance+Math.max(0,target-chance)*shape;
+ // Keep contested and stretch catches on the existing model. Only a ball
+ // within a normal two-hand window can use the higher routine-catch floor.
+ const pocket=cl((.85-reach)/.15,0,1)*cl((sep-4.5)/.75,0,1)*Math.min(cl((height-1.15)/.25,0,1),cl((2.30-height)/.25,0,1));
+ const secure=.975+cl((hands-75)*.0006,-.012,.013);
+ return standard+Math.max(0,secure-standard)*pocket;
 }
 // A downfield defensive tip keeps the rebound arc. The original target or a
 // different nearby coverage defender gets one chance, depending on who reaches it.
