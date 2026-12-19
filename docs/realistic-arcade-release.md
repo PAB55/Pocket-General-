@@ -19,3 +19,17 @@ shaping intact. Stop the ongoing task when the named release gates pass or
 when the remaining gates genuinely require external evidence.
 
 Post-whistle regressions: `node scripts/post_play_dock_test.cjs` covers campaign summaries, result and EPA text, and exclusion of other modes. Touch tests at 390×844 and 320×658 check that Next Snap is visible before scrolling, the dock does not overlap film and disappears on the next snap, and standard Daily Five remains unchanged.
+
+### Daily Five incompletion debrief (V6.99.25)
+
+The completed-play card now surfaces the recorded cause on incompletions
+without opening Film Room, and separately describes the modeled decision.
+It reports an actual recorded drop, deflection, placement miss, or difficult
+attempt as appropriate; it does not infer a drop from an incomplete result.
+Other modes, outcomes, scoring, saved forecasts, and controls are unchanged.
+
+`node scripts/daily_incompletion_coaching_test.cjs` exercises recorded
+drop, miss, batted ball, and difficult-catch evidence. The Chromium touch
+audit at 390×844 and 320×658 uses five settled Daily Five plays at each size,
+checks the inline explanation and Film Room return, and verifies no change
+in actual results, release times, recorded EPA or passer rating.
