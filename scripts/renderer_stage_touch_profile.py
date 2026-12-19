@@ -5,6 +5,10 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
+from io import BytesIO
+from PIL import Image, ImageChops
+lod_visual='--lod-visual' in sys.argv
+lod=lod_visual or '--lod' in sys.argv
 fault='--fault' in sys.argv
 bounded=fault or '--bounded' in sys.argv
 widths=[int(x) for x in sys.argv[1:] if x.isdigit()] or [390,320]
@@ -12,7 +16,7 @@ base='https://pab55.github.io/Pocket-General-/'
 raw=(root/'index.html').read_text()
 i=raw.rindex('})();')
 hook="""
-let task=null,used=false,moved=false,measures={},locked=false,previousActive=null;
+let task=null,used=false,moved=false,measures={},locked=false,previousActive=null,visualProbe=false;
 const nativeDraw=draw;
 const active=()=>['live','flight','yac','scramble'].includes(phase)&&!physicsPending;
 function sampleCall(key,fn,args,context){
@@ -39,7 +43,15 @@ drawStadiumAtmosphere=function(...a){return sampleCall('atmosphere',savedAtmosph
 paintEngine2Preview=function(...a){
  if(!locked&&window.PGEngine2Players3D){
   const shader=window.PGEngine2Players3D.buildFaces;
-  window.PGEngine2Players3D.buildFaces=function(...p){return sampleCall('buildFaces',shader,p,this);};
+  window.PGEngine2Players3D.buildFaces=function(...p){
+   if(visualProbe){
+    const i=p[0].entities.findIndex(e=>e.team==='defense');
+    p[1]=p[1].slice();p[1][i*2]=-12;p[1][i*2+1]=p[6].top-p[6].depth*.27;
+   }
+   const result=sampleCall('buildFaces',shader,p,this);
+   if(active())(measures.faceCount??=[]).push(result.faces.length);
+   return result;
+  };
   locked=true;
  }
  const result=sampleCall('preview',savedP,a,this);
@@ -73,6 +85,12 @@ draw=function(){
  }
  return ret;
 };
+window.pinVisualUniforms=probe=>{
+ visualProbe=probe;
+ const get=uniformVisual;
+ uniformVisual=(_,def)=>get(def?'DEN':'BUF',def);
+ draw();
+};
 window.armDriveAudit=mode=>{
  task=mode;used=false;moved=false;measures={};previousActive=null;
  if(task==='run')callRunBall('INSIDE ZONE',1);
@@ -90,6 +108,10 @@ def run(browser, width, arm):
  def asset(f):
   if f=='index.html':
    page=source
+   if lod and arm:
+    call='projection,data.action,false,true,equipment)'
+    assert page.count(call)==1
+    page=page.replace(call,'projection,data.action,false,true,equipment,true)')
    if bounded and arm:
     factory='gpuLayers.batch.mesh(window.PGHelmetGPU?.createHelmetBatch)'
     assert page.count(factory)==1
@@ -125,10 +147,23 @@ def run(browser, width, arm):
   except OSError:r.abort()
  context.route('**/*',route)
  p=context.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
- p.goto(base+'?drive3d=1'+('' if arm or bounded else '&engine2surface=regular'),wait_until='domcontentloaded')
+ p.goto(base+'?drive3d=1'+('' if arm or bounded or lod else '&engine2surface=regular'),wait_until='domcontentloaded')
  p.wait_for_function('driveAudit().phase==="pre"')
- if arm or bounded:p.wait_for_function('driveAudit().renderer')
+ if arm or bounded or lod:p.wait_for_function('driveAudit().renderer')
  report=[]
+ image=None
+ if lod:
+  field=p.locator('.field-column canvas').filter(visible=True).first
+  # Capture the settled field, not the post-play report or any browser chrome.
+  p.wait_for_function('driveAudit().settled')
+  p.evaluate('pinVisualUniforms',lod_visual)
+  p.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
+  image=Image.open(BytesIO(field.screenshot())).convert('RGB')
+  if os.environ.get('PG_LOD_IMAGES'):image.save(Path(os.environ['PG_LOD_IMAGES'])/f'{width}-{arm}.png')
+ if lod_visual:
+  assert not errors,errors
+  context.close()
+  return report,image
  for j,mode in enumerate(('run','pass','roll','sack')):
   p.wait_for_function('driveAudit().settled&&driveAudit().phase==="pre"')
   p.evaluate('armDriveAudit',mode)
@@ -154,7 +189,7 @@ def run(browser, width, arm):
   print(json.dumps({'width':width,'arm':arm,'snap':mode,'result':row['record']['result']}),file=sys.stderr,flush=True)
  assert not errors,errors
  context.close()
- return report
+ return report,image
 
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],
@@ -162,14 +197,20 @@ with sync_playwright() as pw:
  for width in widths:
   arms=[run(b,width,arm) for arm in ((0,1) if width==390 else (1,0))]
   if width==320:arms.reverse()
-  a,c=arms
+  (a,ai),(c,ci)=arms
+  pixels=None
+  if lod:
+   assert ai.size==ci.size,(ai.size,ci.size)
+   diff=ImageChops.difference(ai,ci)
+   pixels={'size':ai.size,'box':diff.getbbox(),'changed':sum(x!=b'\0\0\0' for x in map(bytes,zip(*(iter(diff.tobytes()),)*3)))}
+   if lod_visual:assert pixels['box'] and pixels['box'][3]<ai.height*.34,pixels
   assert [(r['record'],r['snaps'],r['saves']) for r in a]==[(r['record'],r['snaps'],r['saves']) for r in c]
   def metrics(arm):
    out={}
-   for key in ('activeDrawGap','wholeDraw','labels','field','preview','buildFaces','beginLayer','tagsAndTargets','atmosphere','spriteFlush','meshSubmit','meshFlush','meshBufferData','meshDrawArrays','meshGetError'):
+   for key in ('activeDrawGap','faceCount','wholeDraw','labels','field','preview','buildFaces','beginLayer','tagsAndTargets','atmosphere','spriteFlush','meshSubmit','meshFlush','meshBufferData','meshDrawArrays','meshGetError'):
     t=sorted(x for row in arm for x in row['measures'].get(key,[]))
     if t:out[key]={'n':len(t),'mean':round(statistics.mean(t),3),
-                   'over50':sum(x>50 for x in t),'p50':round(statistics.median(t),3),'p95':round(t[int(.95*(len(t)-1))],3)}
+                   **({'over50':sum(x>50 for x in t)} if key!='faceCount' else {}),'p50':round(statistics.median(t),3),'p95':round(t[int(.95*(len(t)-1))],3)}
    return out
-  print(json.dumps({'width':width,'records':[r['record'] for r in a],'baseline' if bounded else 'standard':metrics(a),'bounded' if bounded else 'preview':metrics(c)}),flush=True)
+  print(json.dumps({'width':width,'records':[r['record'] for r in a],'baseline' if bounded or lod else 'standard':metrics(a),'distantMesh' if lod else 'bounded' if bounded else 'preview':metrics(c),'visual':pixels}),flush=True)
  b.close()

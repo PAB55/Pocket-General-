@@ -164,3 +164,34 @@ Next test a smaller distant-player mesh while keeping the foreground QB
 and receiver readability intact. Check same-play silhouettes and role
 cues, as well as browser frame pacing, before considering live opt-in.
 These software Chromium times are not native iPhone results.
+
+### Simplifying distant helmets did not help enough · December 19, 9:42 a.m. ET
+
+The experiment retains the full body, ground anchor, jersey, and movement.
+Only helmets for unengaged non-carrier defenders in the far two-fifths of
+the field model are simplified. Offense (including QB and receivers), ball
+carriers, engaged defenders and the ordinary preview keep the same meshes.
+
+- `node scripts/engine2_distant_mesh_test.cjs`: 22 fewer faces per
+  fully visible qualifying defender; protected-case meshes and anchors
+  matched exactly. The ordinary geometry digest matched all 396 frames.
+- `renderer_stage_touch_profile.py --lod-visual`: held uniforms constant
+  and placed one defender in camera range for a synthetic visual check.
+  The composited screenshot changed only 82 pixels in a 14×12 device-pixel
+  rectangle at 390 px and 67 pixels in an 11×11 rectangle at 320 px,
+  both around that helmet. Foreground, field and route labels were identical.
+- `renderer_stage_touch_profile.py --lod`: all four matched interactive
+  snaps per arm at both widths retained outcomes, release times, EPA,
+  passer rating, saves and Film Room. Mean face counts fell by only about
+  three (2,684 → 2,681) on the actual drives.
+
+| Software Chromium callbacks | Ordinary p95 / gaps above 50 ms | Simplified p95 / gaps above 50 ms |
+| --- | ---: | ---: |
+| 390×844 | 33.3 ms / 4 of 571 | 33.2 ms / 3 of 574 |
+| 320×658 | 16.8 ms / 4 of 575 | 16.8 ms / 0 of 600 |
+
+Do not publish this variant: the change barely reduced work on real
+preview snaps, p95 did not improve, and rare-stall differences in one
+short comparison do not establish a win. Next investigate reducing
+invisible GPU work (face winding/culling) with exact-looking frames,
+before reducing visible detail. This is not physical iPhone validation.

@@ -13,6 +13,7 @@
    return [Math.sin(a)*Math.sin(b),-Math.cos(a),Math.sin(a)*Math.cos(b)];
   });
  });
+ const distantHelmetRings=[sphereRings[0],sphereRings[2],sphereRings[4]];
  const smooth=x=>{const u=clamp(x,0,1);return u*u*(3-2*u);};
  // Possession is a replay decoration fixed by the recorded mesh, release and arrival.
  // Prep poses reference event times, but never advance the ball or read future positions.
@@ -107,7 +108,7 @@
   }
   return {angle,plant,stride,braced,down,stagger,width,pelvis,torso,head,limbs,ballPoint};
  }
- function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null,frontOnly=false,packedColor=false,appearance=null){
+ function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null,frontOnly=false,packedColor=false,appearance=null,distantMesh=false){
   const faces=[],silhouettes=[],refinedMotion=appearance==='pads-motion',equipment=appearance==='pads'||refinedMotion,horizontal=equipment?1.65:1.44,vertical=equipment?1.12:1.25;
   const pixel=(x,y,z)=>{
    const p=project(x,z,width,height,camera);
@@ -135,6 +136,9 @@
    if(z>camera.top+4||z<camera.top-camera.depth-4)continue;
    const ground=project(x,z,width,height,camera);
    if(ground.x< -24||ground.x>width+24||ground.y< -24||ground.y>height+24)continue;
+   // Keep the QB, eligible receivers, ball carrier and any active contact at full detail.
+   const distant=distantMesh===true&&equipment&&e.team==='defense'&&i!==0&&i!==action?.owner&&
+    !(contact?.weight[i]>0)&&z>=camera.top-camera.depth*.4&&ground.y>=0;
    const a=rig(e,positions,locomotion,contact,i,action,equipment,refinedMotion),sn=Math.sin(a.angle),cs=Math.cos(a.angle),p=e.palette||(meshPalettes[e.id==='QB'?'qb':e.team]||meshPalettes.offense);
    const vertices=new Map();
    const vertex=p=>{
@@ -168,13 +172,13 @@
    }
    function helmet(){
     const rx=equipment?.178:.147,ry=equipment?.181:.165,rz=equipment?.183:.157;
-    const sphere=sphereRings.map(r=>r.map(([x,y,z])=>[a.head[0]+x*rx,a.head[1]+y*ry,a.head[2]+z*rz]));
-    for(let r=0;r<4;r++)for(let j=0;j<8;j++){
+    const sphere=(distant?distantHelmetRings:sphereRings).map(r=>r.map(([x,y,z])=>[a.head[0]+x*rx,a.head[1]+y*ry,a.head[2]+z*rz]));
+    for(let r=0;r<sphere.length-1;r++)for(let j=0;j<8;j++){
      const k=(j+1)%8,l=sphere[r],u=sphere[r+1];
-     const v=r===0?[l[j],u[k],u[j]]:r===3?[l[j],l[k],u[j]]:[l[j],l[k],u[k],u[j]];
+     const v=r===0?[l[j],u[k],u[j]]:r===sphere.length-2?[l[j],l[k],u[j]]:[l[j],l[k],u[k],u[j]];
      face(v,j===3||j===7?p[2]:p[1]);
     }
-    for(const y of [-.07,-.107]){
+    for(const y of (distant?[-.07]:[-.07,-.107])){
      const [x,h,z]=a.head;
      const bill=equipment?.121:.104,edge=equipment?.159:.127;
      segment([x-bill,h+y,z+edge],[x+bill,h+y,z+edge],equipment?.019:.015,.011,.015,.011,p[3]);
