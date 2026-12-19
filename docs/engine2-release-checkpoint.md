@@ -94,3 +94,25 @@ The test verifies rendered pose inputs and interaction, not whether
 actual help blocks look convincing or how an iPhone will pace. Keep
 the branch isolated. Next, inspect matched same-time run/film frames
 and verify temporary WebGL loss for the new flag before preview promotion.
+
+### Context-loss and visual check · December 19, 2:41 a.m. ET
+
+Run `CHROMIUM_PATH=/path/to/chromium python scripts/engine2_paired_blocks_visual_audit.py`
+on the research branch (screenshots are local; optional `AUDIT_DIR`).
+At both touch sizes, intentionally lost the shared WebGL context
+during the candidate's active Inside Zone handoff. Canvas All-22 took
+over, credited the run once, allowed the next snap and a 13-yard
+completion, and kept Film Room usable. The paired 3D, old 3D, and
+fallback arms matched outcomes, EPA, 118.8 rating after the pass, snap
+counts, and saved values. Context restoration is not claimed; Canvas
+remained active through this page session.
+
+Six matched frames across both viewport widths at 0.60, 0.80 and
+1.00 s each showed five reciprocal block pairs in both 3D versions.
+Those fixed-time screenshots were generated from the saved run through
+the live-pose draw path, not a replay-rate or motion-quality measure.
+They do not show a perceptible improvement on those common contact
+frames. The prior moving audit detected occasional one-sided poses,
+but without a perceptible gain established, keep this off the live
+preview. No default rendering or football change. Rather than promote
+from pose counts, prioritize a clearer visual or coaching improvement.
