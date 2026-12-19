@@ -123,3 +123,44 @@ immediate context-loss handling and checks on first use and resize.
 Measure exact visuals, functional fallback including an injected GL
 error, and frame pacing before considering a release. Leave normal
 All-22 and separate Helmet Cam unmodified.
+
+### Bounded polling does not improve pacing · December 19, 8:45 a.m. ET
+
+The test-only shared-preview arm checks the first frame, a backing-size
+change, then after 12 draws or 200 ms (whichever comes first, measured on
+draws). Context loss is still checked immediately. Standalone Helmet Cam
+and the shared preview's normal error polling are unchanged; the test
+page alone wires up this option.
+
+Run `node scripts/engine2_mesh_check_test.cjs` for exact GL command parity
+apart from the poll calls, unchanged default/standalone cadence, fake
+driver-error bounds and immediate context loss. The existing geometry
+parity suite also matched all 396 frames. Run the matched-drive test with
+`CHROMIUM_PATH=/path/to/chromium python scripts/renderer_stage_touch_profile.py --bounded`.
+This compares the existing shared 3D preview to the same 3D preview with
+bounded polling, not 2D to 3D. Each arm completed handoff +1, pocket pass
++13, rollout pass +15 and sack −7. Records, EPA, passer rating and saves
+matched at both phone widths and Film Room remained usable. A separate
+390 px fault run (`--fault 390`) forced a harmless WebGL invalid-enum
+error during the handoff. Canvas All-22 took over within five draws
+(89.3 ms); the handoff and next three snaps, stats and Film Room still
+matched the ordinary preview.
+
+| Active frame callbacks | Every frame | Bounded polling |
+| --- | ---: | ---: |
+| 390×844, p95 interval / gaps above 50 ms | 50.0 ms / 18 of 469 | 66.6 ms / 34 of 394 |
+| 320×658, p95 interval / gaps above 50 ms | 33.4 ms / 8 of 544 | 50.0 ms / 17 of 468 |
+
+The median interval was 16.7 ms in all four arms. Across the active draws,
+checking fell from 470 to 52 calls at 390 px and 545 to 52 at 320 px;
+the p95 time inside those calls rose from 34.6 to 86.9 ms and from 24.5
+to 77.9 ms respectively. A preliminary draw-timestamp run showed the
+same increase in long gaps at both sizes. Treat these shared-cloud
+comparisons as directional rather than device performance estimates.
+
+Do not change the public preview or standard rendering. Fewer polls
+concentrated the wait into longer stalls instead of reliably reducing it.
+Next test a smaller distant-player mesh while keeping the foreground QB
+and receiver readability intact. Check same-play silhouettes and role
+cues, as well as browser frame pacing, before considering live opt-in.
+These software Chromium times are not native iPhone results.

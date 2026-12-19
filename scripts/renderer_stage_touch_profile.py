@@ -5,11 +5,14 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
+fault='--fault' in sys.argv
+bounded=fault or '--bounded' in sys.argv
+widths=[int(x) for x in sys.argv[1:] if x.isdigit()] or [390,320]
 base='https://pab55.github.io/Pocket-General-/'
 raw=(root/'index.html').read_text()
 i=raw.rindex('})();')
 hook="""
-let task=null,used=false,moved=false,measures={},locked=false;
+let task=null,used=false,moved=false,measures={},locked=false,previousActive=null;
 const nativeDraw=draw;
 const active=()=>['live','flight','yac','scramble'].includes(phase)&&!physicsPending;
 function sampleCall(key,fn,args,context){
@@ -51,6 +54,14 @@ paintEngine2Preview=function(...a){
 };
 field=function(...a){return sampleCall('field',savedF,a,this);};
 placeReceiverTags=function(...a){return sampleCall('labels',savedL,a,this);};
+const nativeTick=tick;
+tick=function(now){
+ if(active()){
+  if(previousActive!==null)(measures.activeDrawGap??=[]).push(now-previousActive);
+  previousActive=now;
+ }else previousActive=null;
+ return nativeTick(now);
+};
 draw=function(){
  const ret=sampleCall('wholeDraw',nativeDraw,[],this);
  if(task==='roll'&&!moved&&phase==='live'&&t>=.56&&!physicsPending){
@@ -63,7 +74,7 @@ draw=function(){
  return ret;
 };
 window.armDriveAudit=mode=>{
- task=mode;used=false;moved=false;measures={};
+ task=mode;used=false;moved=false;measures={};previousActive=null;
  if(task==='run')callRunBall('INSIDE ZONE',1);
 };
 window.driveAudit=()=>({phase,settled:!preShift,renderer:engine2FrameActive,measures,
@@ -77,7 +88,25 @@ def run(browser, width, arm):
   device_scale_factor=3,has_touch=True,is_mobile=True,service_workers='block')
  requests=[]
  def asset(f):
-  if f=='index.html':return source
+  if f=='index.html':
+   page=source
+   if bounded and arm:
+    factory='gpuLayers.batch.mesh(window.PGHelmetGPU?.createHelmetBatch)'
+    assert page.count(factory)==1
+    page=page.replace(factory,'gpuLayers.batch.mesh((canvas,gl)=>window.PGHelmetGPU?.createHelmetBatch(canvas,gl,true))')
+   if not (fault and arm):return page
+   return page.replace('const ret=sampleCall', '''
+ if(task==='run'&&active()&&engine2FrameActive&&t>=.15&&!window.pgFault){
+  const gl=gpuLayers.canvas.getContext('webgl');
+  if(gl){gl.enable(-1);window.pgFault={draws:0,elapsed:null,at:performance.now()};}
+ }
+ const ret=sampleCall''').replace(" if(task==='roll'", '''
+ if(window.pgFault&&window.pgFault.elapsed===null){
+  window.pgFault.draws++;
+  if(!engine2FrameActive){window.pgFault.elapsed=performance.now()-window.pgFault.at;window.pgFault.backend=performanceBackend();}
+ }
+ if(task==='roll' ''')
+
   if f!='engine/helmet-gpu.js':return (root/f).read_bytes()
   text=(root/f).read_text()
   for token,name in [('gl.bufferData(gl.ARRAY_BUFFER,writer.data(),gl.STREAM_DRAW)','meshBufferData'),
@@ -96,9 +125,9 @@ def run(browser, width, arm):
   except OSError:r.abort()
  context.route('**/*',route)
  p=context.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
- p.goto(base+'?drive3d=1'+('' if arm else '&engine2surface=regular'),wait_until='domcontentloaded')
+ p.goto(base+'?drive3d=1'+('' if arm or bounded else '&engine2surface=regular'),wait_until='domcontentloaded')
  p.wait_for_function('driveAudit().phase==="pre"')
- if arm:p.wait_for_function('driveAudit().renderer')
+ if arm or bounded:p.wait_for_function('driveAudit().renderer')
  report=[]
  for j,mode in enumerate(('run','pass','roll','sack')):
   p.wait_for_function('driveAudit().settled&&driveAudit().phase==="pre"')
@@ -109,6 +138,10 @@ def run(browser, width, arm):
   assert len(row['measures']['wholeDraw'])>4 and isinstance(row['record']['epa'],(float,int)),row
   if mode=='run':assert row['record']['result']=='HANDOFF',row
   if mode=='roll':assert row['record']['roll']['dir']==1 and row['record']['release']==.98,row
+  if fault and arm:
+   injected=p.evaluate('window.pgFault')
+   assert injected and 1<=injected['draws']<=12 and injected['backend']=='canvas-all22',injected
+   if j==0:print(json.dumps({'width':width,'fault':injected}),file=sys.stderr,flush=True)
   if mode in ('pass','roll'):
    p.get_by_role('button',name='TEACH TAPE',exact=True).tap()
    p.wait_for_function('driveAudit().phase==="film"')
@@ -126,17 +159,17 @@ def run(browser, width, arm):
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],
   args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
- for width in (int(sys.argv[1]),) if len(sys.argv)>1 else (390,320):
+ for width in widths:
   arms=[run(b,width,arm) for arm in ((0,1) if width==390 else (1,0))]
   if width==320:arms.reverse()
   a,c=arms
   assert [(r['record'],r['snaps'],r['saves']) for r in a]==[(r['record'],r['snaps'],r['saves']) for r in c]
   def metrics(arm):
    out={}
-   for key in ('wholeDraw','labels','field','preview','buildFaces','beginLayer','tagsAndTargets','atmosphere','spriteFlush','meshSubmit','meshFlush','meshBufferData','meshDrawArrays','meshGetError'):
+   for key in ('activeDrawGap','wholeDraw','labels','field','preview','buildFaces','beginLayer','tagsAndTargets','atmosphere','spriteFlush','meshSubmit','meshFlush','meshBufferData','meshDrawArrays','meshGetError'):
     t=sorted(x for row in arm for x in row['measures'].get(key,[]))
     if t:out[key]={'n':len(t),'mean':round(statistics.mean(t),3),
-                   'p50':round(statistics.median(t),3),'p95':round(t[int(.95*(len(t)-1))],3)}
+                   'over50':sum(x>50 for x in t),'p50':round(statistics.median(t),3),'p95':round(t[int(.95*(len(t)-1))],3)}
    return out
-  print(json.dumps({'width':width,'records':[r['record'] for r in a],'standard':metrics(a),'preview':metrics(c)}),flush=True)
+  print(json.dumps({'width':width,'records':[r['record'] for r in a],'baseline' if bounded else 'standard':metrics(a),'bounded' if bounded else 'preview':metrics(c)}),flush=True)
  b.close()
