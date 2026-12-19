@@ -25,7 +25,7 @@
  }
  // Maps the already-rendered production snapshot to a mesh. The bridge does
  // not read or update the worker, ball, play clock, hit targets or scoring.
- function frame(q,qPose,players,uniforms,time=null,handoffAt=null,refinedMotion=false){
+ function frame(q,qPose,players,uniforms,time=null,handoffAt=null,refinedMotion=false,pairedBlocks=false){
   if(!q||!Array.isArray(players)||players.length!==21)return null;
   const records=[{p:q,pose:qPose,qb:true},...players],entities=[],xy=new Float32Array(44),motion=new Float32Array(176),weights=new Float32Array(22),kind=new Uint8Array(22),partner=new Int8Array(22).fill(-1);
   const offense=palette(uniforms.offense),defense=palette(uniforms.defense);
@@ -49,7 +49,17 @@
    if(refinedMotion){
     if(m.tackle>0&&(m.carry||!m.tackleActor)){kind[i]=6;weights[i]=ease(m.tackle);}
     else if(m.tackleActor>0){kind[i]=4;weights[i]=ease(m.tackleActor);partner[i]=contactIndex;}
-    else if(a.l&&m.engaged&&contactIndex>=0){const d=Math.hypot(a.p.x-m.contact.x,a.p.z-m.contact.z);kind[i]=1;weights[i]=.68*ease((1.95-d)/.82);partner[i]=contactIndex;}
+    else if(a.l&&m.engaged&&contactIndex>=0){
+     const other=records[contactIndex],p=other.pose||{};
+     // A display-only pair requires reciprocal proximity evidence. A rusher
+     // cannot engage two blockers at once or still block while tackling.
+     const matched=other.l&&!!other.d!==!!a.d&&p.engaged&&p.contact===a.p&&
+       !m.carry&&!p.carry&&!(m.tackle>0||p.tackle>0||m.tackleActor>0||p.tackleActor>0);
+     if(!pairedBlocks||matched){
+      const d=Math.hypot(a.p.x-other.p.x,a.p.z-other.p.z),weight=.68*ease((1.95-d)/.82);
+      if(weight>0||!pairedBlocks){kind[i]=1;weights[i]=weight;partner[i]=contactIndex;}
+     }
+    }
    }else if(m.carry&&m.tackle>0){kind[i]=6;weights[i]=clamp(m.tackle);}
    else if(m.tackleActor>0){kind[i]=4;weights[i]=clamp(m.tackleActor);partner[i]=contactIndex;}
    else if(m.tackle>.7){kind[i]=6;weights[i]=clamp(m.tackle);}

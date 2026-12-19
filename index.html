@@ -5183,6 +5183,7 @@ const engine2Params=new URLSearchParams(window.location?.search||''),engine2Driv
 const engine2PreviewRequested=engine2Params.get('engine2')==='1'||engine2DriveRequested&&engine2Surface!=='regular';
 const engine2SharedSurface=engine2PreviewRequested&&(engine2Surface==='shared'||engine2DriveRequested&&engine2Surface!=='copy');
 const engine2BroadcastCamera=engine2DriveRequested&&engine2SharedSurface&&engine2Params.get('engine2camera')!=='classic',engine2ReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const engine2PairedBlocks=engine2Params.get('engine2contact')==='paired';
 const engine2MotionRefinement=engine2DriveRequested&&engine2SharedSurface&&engine2Params.get('engine2style')!=='classic'&&engine2Params.get('engine2motion')!=='classic';
 function engine2DriveScenario(){
  pendingHistoricalKey=null;
@@ -5213,7 +5214,7 @@ function paintEngine2Preview(q,qPose,players,animationEvent){
    if(!batch)throw Error('3D preview unavailable');engine2PreviewGPU={canvas,batch};
   }
   const handoffAt=animationEvent?.result==='HANDOFF'?animationEvent.catchAt:phase==='live'&&pendingRunMesh?.kind==='handoff'?pendingRunMesh.at:null;
-  const data=window.PGEngine2LivePreview.frame(q,qPose,players,{offense:uniformVisual(gameBoard?.off,false),defense:uniformVisual(gameBoard?.def,true)},t,handoffAt,engine2MotionRefinement);
+  const data=window.PGEngine2LivePreview.frame(q,qPose,players,{offense:uniformVisual(gameBoard?.off,false),defense:uniformVisual(gameBoard?.def,true)},t,handoffAt,engine2MotionRefinement,engine2PairedBlocks);
   if(!data)return false;
   const cam={top:viewTop(),depth:VIEW_YARDS};
   const projection=(x,z,w,h)=>{const p=all22Project({x,z},w,h,cam.top,cam.depth);return {x:p.x,y:p.y,scale:p.k};};
@@ -5235,7 +5236,7 @@ if(engine2PreviewRequested){
  const loadPreview=src=>new Promise((resolve,reject)=>{
   const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=reject;document.head.append(script);
  });
- Promise.all([loadPreview('./engine/engine2-live-preview.js?v=4'),loadPreview('./engine/engine2-players3d.js?v=9')]).then(()=>draw()).catch(()=>{engine2PreviewDisabled=true;});
+ Promise.all([loadPreview('./engine/engine2-live-preview.js?v=5'),loadPreview('./engine/engine2-players3d.js?v=9')]).then(()=>draw()).catch(()=>{engine2PreviewDisabled=true;});
 }
 function performanceBackend(){return engine2FrameActive?'gpu-engine2-preview':helmet?(helmetGPUUsed?'gpu-helmet':'canvas-helmet'):gpuStatus==='WebGL · field + batched player sprites'?'gpu-field':gpuStatus==='WebGL · batched player sprites / Canvas field'?'gpu-sprites':'canvas-all22';}
 function draw(){let saved=t,drawStarted=performance.now();try{if(phase==='live')syncLiveThrowAway();if(highFieldReview()&&density<3)resolutionDirty=true;if(fixedReplayDensity===null&&ultra&&activeAnimation()&&density>(mobileGame()?mobileDensityCap:3)+.01)resolutionDirty=true;if(phase==='choose')t=release;try{drawFrame();}catch(error){if(!gpuFrameActive)throw error;disableSpriteLayer('GPU render failed; Canvas 2D fallback');g=baseContext;drawFrame();}}finally{g=baseContext;gpuFrameActive=false;gpuFieldActive=false;t=saved;let now=performance.now();captureActiveDraw(now-drawStarted,phase);window.PGPerf?.draw(now-drawStarted,phase,performanceBackend());window.PGPerf?.rendered(now,phase);}}

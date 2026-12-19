@@ -46,3 +46,27 @@ an iPhone frame-rate measurement.
 3. **Release:** only after the above passes, consider widening the preview. No new lab feature is on this release's critical path. Treat broader incompletion calibration as a separate gameplay workstream; keep the narrowly tested clean-pocket fix, and evaluate pressure, rollout and depth independently before changing their outcomes.
 
 QB Dimes reference review (one guided snap): the recommended receiver was the fourth read (Z comeback against Cover 3). It showed why it worked on the break and compared first-down and interception odds across alternative throws. Use that as a feedback benchmark, not as evidence about NFL outcome rates or a reason to replace the engine.
+
+## Reciprocal line contact candidate · December 19 ET
+
+Research flag: `?drive3d=1&engine2contact=paired` in this checkout only.
+The candidate keeps an All-22 3D block pose only when the nearby
+offensive and defensive linemen point to one another; a resolved
+tackle or possession pose takes precedence. Both bodies share one
+distance-based weight. This uses existing display proximity, not
+charted responsibilities, and is not a pass-protection or double-team
+simulation change.
+
+`node scripts/engine2_paired_blocks_test.cjs` exercised 16 resolved
+runs (four concepts, both directions, two seeds), 1,784 sampled
+frames, and 80 generated meshes. It retained 6,586 paired frame
+contacts and removed 1,674 one-sided pose signals. Player positions,
+locomotion inputs, possession, and the single authoritative ball
+were unchanged. Existing contact, motion and preview suites passed.
+
+Do not promote from these counts alone. Shared-surface 3D next needs
+a foreground browser drive against the old preview at both touch
+sizes: check that one-sided contact is less distracting without
+losing the look of genuine help blocks, that the standard renderer
+and replay remain intact, and that pacing does not regress.
+Physical iPhone qualification is still separate.
