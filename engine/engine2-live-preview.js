@@ -46,11 +46,13 @@
    motion[k+5]=Number.isFinite(m.cycle)?m.cycle*(2.2/(2*Math.PI)):0;
    motion[k+6]=revised?.plant??clamp(m.plant);motion[k+7]=clamp(m.run);
    const contactIndex=m.contact?records.findIndex(x=>x.p===m.contact):-1;
+   // A sacked QB has the down envelope but no carry flag.
+   const sackedQB=!!a.qb&&!m.tackleActor;
    if(refinedMotion){
     if(m.tackle>0&&(m.carry||!m.tackleActor)){kind[i]=6;weights[i]=ease(m.tackle);}
     else if(m.tackleActor>0){kind[i]=4;weights[i]=ease(m.tackleActor);partner[i]=contactIndex;}
     else if(a.l&&m.engaged&&contactIndex>=0){const d=Math.hypot(a.p.x-m.contact.x,a.p.z-m.contact.z);kind[i]=1;weights[i]=.68*ease((1.95-d)/.82);partner[i]=contactIndex;}
-   }else if(m.carry&&m.tackle>0){kind[i]=6;weights[i]=clamp(m.tackle);}
+   }else if((m.carry||sackedQB)&&m.tackle>0){kind[i]=6;weights[i]=clamp(m.tackle);}
    else if(m.tackleActor>0){kind[i]=4;weights[i]=clamp(m.tackleActor);partner[i]=contactIndex;}
    else if(m.tackle>.7){kind[i]=6;weights[i]=clamp(m.tackle);}
    else if(a.l&&m.engaged){kind[i]=1;weights[i]=.68;partner[i]=contactIndex;}
