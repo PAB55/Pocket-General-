@@ -18,13 +18,36 @@ function sampleCall(key,fn,args,context){
  (measures[key]??=[]).push(performance.now()-at);return value;
 }
 const savedP=paintEngine2Preview,savedF=field,savedL=placeReceiverTags;
+window.pgRenderStage=sampleCall;
+const savedBegin=beginSpriteLayer,savedTags=drawReceiverTags,savedAtmosphere=drawStadiumAtmosphere;
+let spriteBatch=null,meshBatch=null;
+beginSpriteLayer=function(...a){
+ const result=sampleCall('beginLayer',savedBegin,a,this);
+ const batch=gpuLayers?.batch;
+ if(batch&&batch!==spriteBatch){
+  spriteBatch=batch;
+  const fn=batch.flush;batch.flush=function(...b){return sampleCall('spriteFlush',fn,b,this);};
+ }
+ return result;
+};
+drawReceiverTags=function(...a){return sampleCall('tagsAndTargets',savedTags,a,this);};
+drawStadiumAtmosphere=function(...a){return sampleCall('atmosphere',savedAtmosphere,a,this);};
+
 paintEngine2Preview=function(...a){
  if(!locked&&window.PGEngine2Players3D){
   const shader=window.PGEngine2Players3D.buildFaces;
   window.PGEngine2Players3D.buildFaces=function(...p){return sampleCall('buildFaces',shader,p,this);};
   locked=true;
  }
- return sampleCall('preview',savedP,a,this);
+ const result=sampleCall('preview',savedP,a,this);
+ const batch=engine2PreviewGPU?.batch;
+ if(batch&&batch!==meshBatch){
+  meshBatch=batch;
+  for(const [key,name] of [['flush','meshFlush'],['submit','meshSubmit']]){
+   const fn=batch[key];batch[key]=function(...b){return sampleCall(name,fn,b,this);};
+  }
+ }
+ return result;
 };
 field=function(...a){return sampleCall('field',savedF,a,this);};
 placeReceiverTags=function(...a){return sampleCall('labels',savedL,a,this);};
@@ -53,12 +76,22 @@ def run(browser, width, arm):
  context=browser.new_context(viewport={'width':width,'height':844 if width==390 else 658},
   device_scale_factor=3,has_touch=True,is_mobile=True,service_workers='block')
  requests=[]
+ def asset(f):
+  if f=='index.html':return source
+  if f!='engine/helmet-gpu.js':return (root/f).read_bytes()
+  text=(root/f).read_text()
+  for token,name in [('gl.bufferData(gl.ARRAY_BUFFER,writer.data(),gl.STREAM_DRAW)','meshBufferData'),
+                     ('gl.drawArrays(gl.TRIANGLES,0,writer.count)','meshDrawArrays'),
+                     ('gl.getError()','meshGetError')]:
+   assert text.count(token)==1,(name,text.count(token))
+   text=text.replace(token,f"(window.pgRenderStage?window.pgRenderStage('{name}',()=>{token},[],null):{token})")
+  return text
  def route(r):
   u=r.request.url
   if not u.startswith(base):return r.abort()
   f=urlsplit(u[len(base):]).path or 'index.html';requests.append(f)
   if f.endswith(('.json','.csv','.gz')):return r.abort()
-  try:r.fulfill(status=200,body=source if f=='index.html' else (root/f).read_bytes(),
+  try:r.fulfill(status=200,body=asset(f),
     content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
   except OSError:r.abort()
  context.route('**/*',route)
@@ -100,7 +133,7 @@ with sync_playwright() as pw:
   assert [(r['record'],r['snaps'],r['saves']) for r in a]==[(r['record'],r['snaps'],r['saves']) for r in c]
   def metrics(arm):
    out={}
-   for key in ('wholeDraw','labels','field','preview','buildFaces'):
+   for key in ('wholeDraw','labels','field','preview','buildFaces','beginLayer','tagsAndTargets','atmosphere','spriteFlush','meshSubmit','meshFlush','meshBufferData','meshDrawArrays','meshGetError'):
     t=sorted(x for row in arm for x in row['measures'].get(key,[]))
     if t:out[key]={'n':len(t),'mean':round(statistics.mean(t),3),
                    'p50':round(statistics.median(t),3),'p95':round(t[int(.95*(len(t)-1))],3)}

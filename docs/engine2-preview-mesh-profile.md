@@ -95,3 +95,31 @@ large enough to justify investigation, but does not explain all of the
 whole-draw cost. Next isolate the shared mesh flush/upload from labels,
 uniforms and overlays at matched frame inputs. Do not promote 3D or the
 label change based on this run.
+
+### Shared WebGL flush trace · December 19, 7:40 a.m. ET
+
+Run the same `renderer_stage_touch_profile.py` at 390 and 320
+(no argument runs both, reversing comparison order at 320). The audit
+wraps drawing calls only in the test page; no production source was changed.
+
+| Software Chromium p95 | 390×844 standard / 3D | 320×658 standard / 3D |
+| --- | ---: | ---: |
+| Whole JS draw | 1.8 / 17.1 ms | 1.5 / 8.9 ms |
+| Shared sprite flush | 0.2 / 12.1 ms | 0.2 / 3.9 ms |
+| 3D mesh flush, inside sprite flush | — / 12.1 ms | — / 3.8 ms |
+| WebGL getError, inside mesh flush | — / 12.0 ms | — / 3.7 ms |
+| JS bufferData call | — / 0.1 ms | — / 0.1 ms |
+| Labels and touch targets, including layout | 0.2 / 0.2 ms | 0.2 / 0.2 ms |
+
+Both widths and both renderers matched all four plays, including release,
+EPA, rating and saves. These durations are CPU-side observations and
+must not be added across nested stages. Cheap JS upload/draw calls do not
+imply cheap GPU work. The synchronous error check is where the software
+browser spent most of the measured mesh flush time, not proof of the
+underlying hardware wait nor evidence about native iPhone Safari.
+
+Next isolate a shared-preview-only bounded error-check cadence. Preserve
+immediate context-loss handling and checks on first use and resize.
+Measure exact visuals, functional fallback including an injected GL
+error, and frame pacing before considering a release. Leave normal
+All-22 and separate Helmet Cam unmodified.
