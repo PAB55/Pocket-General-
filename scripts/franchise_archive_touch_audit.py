@@ -50,6 +50,17 @@ with sync_playwright() as pw:
         assert not panel.get_by_text("Year 3 · Archived",exact=False).count()
         d.get_by_role("button",name="OPEN DYNASTY HUB").tap()
         history.tap()
+        compare=panel.get_by_text("Compare seasons · scoring",exact=True)
+        compare.tap()
+        scoring=panel.get_by_role("table",name="Recorded regular-season scoring by year")
+        assert scoring.is_visible()
+        rows=scoring.locator("tbody tr")
+        assert [r.split()[:2] for r in rows.all_inner_texts()]==[["Year",str(y)] for y in (4,3,2,1)]
+        assert rows.nth(0).locator("td").all_text_contents()==["1","30.0","23.0","+7.0"]
+        assert rows.nth(1).locator("td").all_text_contents()==["1","30.0","9.0","+21.0"]
+        assert rows.nth(2).locator("td").all_text_contents()==["2","25.0","28.0","-3.0"]
+        assert rows.nth(3).locator("td").all_text_contents()==["—","—","—","—"]
+        assert scoring.evaluate("el=>el.parentElement.clientWidth<=el.closest('#fp-history').clientWidth")
         year=panel.locator(":scope > details")
         assert year.count()==4,(year.count(),panel.inner_text(),d.locator("#dashname").inner_text(),errors)
         assert ["Year "+str(k) for k in (4,3,2,1)]==[s[:6] for s in year.locator(":scope > summary").all_text_contents()]
@@ -72,6 +83,8 @@ with sync_playwright() as pw:
         history.tap()
         assert panel.get_by_text("L 10–20",exact=True).count()==1
         assert not panel.get_by_text("Year 4",exact=False).count()
+        panel.get_by_text("Compare seasons · scoring",exact=True).tap()
+        assert panel.get_by_role("row").filter(has_text="Year 1").locator("td").all_text_contents()==["1","10.0","20.0","-10.0"]
         assert save()==before
         assert not errors,errors
         print(json.dumps({"width":w,"height":h,"legacy":True,"epaMissing":True,"recordedFinals":True,"separateSaves":True,"saveUnchanged":True,"noOverflow":True}),flush=True)

@@ -64,3 +64,17 @@ game are not inferred. Partial, missing, and zero-attempt lines are not
 used. This is not a claim about who took the first snap. Existing saves
 and player stats are read-only. Verified in the Dynasty hub at 320×658
 and 390×844 with a manual promotion, reload, and saved box score.
+
+**History → Compare seasons · scoring (V6.99.29)** places the current
+season next to the archived seasons. Each row gives the number of saved
+regular-season finals, points scored and allowed per game, and scoring
+margin per game. Rates account for unequal numbers of saved finals;
+they are not a forecast of the rest of the season. Playoffs, missing or
+ambiguous scores, and legacy totals without finals do not enter the
+comparison. Dynasty and Career are separate and opening the comparison
+never writes to a save.
+
+`node scripts/franchise_season_scoring_test.cjs` covers missing final
+scores, duplicate weeks, zero-point games, partial archives and playoff
+exclusion. The archive touch audit checks the actual table and save
+isolation at 320×658 and 390×844.
