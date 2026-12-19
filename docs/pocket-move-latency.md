@@ -68,3 +68,20 @@ timing for all five plays in either run. They cannot separate computation from
 fallback scheduling, but the repeat is enough to withhold default promotion.
 Instrument worker success, rejection, timeout and fallback at matched rollout
 inputs before another release attempt.
+
+### Chromium worker trace
+
+The updated touch audit places test-only timing marks around posting, the
+worker reply, response validation, timeout, and fallback. It does not change
+the live game. Run it on Chromium with the V6.99.24 checkout as the baseline.
+
+In a fresh five-snap paired run, all ten rollout requests returned successfully
+and passed validation. No timeout, rejection, or fallback reproduced. Worker
+compute median improved from 67.8 to 58.5 ms, but overall tap-to-motion was
+98 vs. 118 ms; a candidate frame spent 25 ms between receiving the result and
+finishing validation/unpacking, versus 1–10 ms in the baseline. This is a
+candidate explanation for variable responsiveness, not proof that it caused
+the earlier missing samples. A fresh 64-play Node rerun also matched all
+frames, with ~1.3 ms median savings. Keep V6.99.24 live. Next isolate typed-array
+validation/unpacking under comparable render load before considering any
+further rollout change.

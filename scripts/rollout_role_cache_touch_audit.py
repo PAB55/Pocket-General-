@@ -16,6 +16,10 @@ requestTrajectory=function(input,accept,fail,job){
  return requestOriginal(input,(result,ms)=>{if(measure)measure.workerMs=ms;return accept(result,ms);},fail,job);
 };
 
+window.rollTrace=(event,value=null)=>{
+ if(probe&&phase==='live'&&extended&&physicsPending&&probe.ready==null)
+  (probe.events??=[]).push([event,performance.now()-probe.tap,value]);
+};
 resumePlayback=function(...args){
  if(probe&&extended&&!physicsPending&&phase==='live'&&probe.ready==null)probe.ready=performance.now();
  return resumeOriginal(...args);
@@ -59,6 +63,22 @@ with sync_playwright() as pw:
  all_rows=[]
  for src in (Path(sys.argv[2]),Path(sys.argv[2]) if mode=='baseline' else Path(__file__).resolve().parents[1]):
   raw=(src/'index.html').read_text()
+  def patch(a,b):
+   global raw
+   assert raw.count(a)==1,a
+   raw=raw.replace(a,b)
+  # Test-only marks in the real worker reply, decode, and fallback paths.
+  patch("if(!pending)return;trajectoryPending.delete", "if(!pending){window.rollTrace?.('stale-reply',m.id);return;}window.rollTrace?.(m.ok?'worker-reply':'worker-reject',m.ok?m.computeMs:m.error);trajectoryPending.delete")
+  patch("trajectoryWorker.onerror=()=>{let requests=", "trajectoryWorker.onerror=event=>{window.rollTrace?.('worker-error',event.message||null);let requests=")
+  patch("trajectoryWorker.postMessage({id,input,job},job?[job.timeline.frames.buffer]:[]);return true;",
+        "trajectoryWorker.postMessage({id,input,job},job?[job.timeline.frames.buffer]:[]);window.rollTrace?.('posted',id);return true;")
+  patch("}catch{trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;return false;}",
+        "}catch(error){window.rollTrace?.('post-error',String(error));trajectoryPending.clear();trajectoryWorker?.terminate();trajectoryWorker=null;return false;}")
+  patch("try{finish(fallback(),null);}catch(error)", "try{window.rollTrace?.('fallback-start');const result=fallback();window.rollTrace?.('fallback-end');finish(result,null);}catch(error)")
+  patch("if(physicsPending!==state)return;trajectoryPending.clear();trajectoryWorker?.terminate();",
+        "if(physicsPending!==state)return;window.rollTrace?.('timeout');trajectoryPending.clear();trajectoryWorker?.terminate();")
+  patch("if(result)finish(result,ms);else fail();},fail,job))fail();",
+        "window.rollTrace?.(result?'validated':'invalid-result',kind);if(result)finish(result,ms);else fail();},fail,job))fail();")
   i=raw.rindex('})();');html=raw[:i]+hook+raw[i:]
   c=b.new_context(viewport={'width':width,'height':height},is_mobile=True,has_touch=True,device_scale_factor=3,service_workers='block')
   def route(q):
@@ -106,6 +126,7 @@ def metrics(arm):
 a,b=metrics(before),metrics(after)
 same=[recorded(a)==recorded(b) and a['roll']==b['roll'] for a,b in zip(before,after)]
 print(json.dumps(dict(mode=mode,engine=engine,same=same,old=a,new=b,
+ traces=[[r['probe'].get('events',[]) for r in arm] for arm in (before,after)],
  records=[[(r['roll']['dir'],r['physics']['result'],r['physics']['epa']) for r in arm] for arm in (before,after)])),flush=True)
 if mode in ('worker','sync'):
  assert all(same),(a,b)
