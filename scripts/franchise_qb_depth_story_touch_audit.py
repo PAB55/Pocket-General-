@@ -65,9 +65,17 @@ with sync_playwright() as pw:
   p.evaluate('seedQBDepthFinal()')
   complete=save()
   dlg=open_hub();dlg.get_by_role('tab',name='Overview',exact=True).tap()
-  dlg.get_by_text('Backup <QB> after the QB change',exact=True).wait_for()
+  dlg.locator('#fp-overview').get_by_text('Backup <QB> after the QB change',exact=True).wait_for()
   dlg.get_by_text('First fully tracked passing line after the move:',exact=False).wait_for()
   assert '11/18 for 151 yd vs MIA (Week 4)' in dlg.inner_text()
+  dlg.get_by_role('tab',name='Recaps',exact=True).tap()
+  recap=dlg.locator('#fp-recaps')
+  followup=recap.get_by_role('region',name='QB depth chart follow-up')
+  assert followup.count()==1 and followup.is_visible()
+  assert '11/18 for 151 yd' in followup.inner_text()
+  assert 'Backup <QB> replaced Starter <QB>' in followup.inner_text()
+  assert 'Week 4' in followup.locator('..').locator('summary').first.inner_text()
+  assert recap.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
   assert save()==complete
   assert not err,err
   print(json.dumps({'engine':engine,'width':w,'unrelated_saves_and_stats_unchanged':True,'promotion_reload_and_passing_line':True}),flush=True)

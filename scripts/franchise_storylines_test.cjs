@@ -3,7 +3,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const s=fs.readFileSync(require.resolve('../index.html'),'utf8');
 const slice=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 const {franchiseStorylines:stories,franchiseStorylinesHTML:render,franchiseWireTimeline:timeline,franchiseMatchupStakes:stakes,franchiseMatchupStakesHTML:stakeHTML}=new Function(
- slice('function safeHistory(','function historyScore(')+slice('function franchiseRecapGameLabel(','function franchiseGamePlayerSummary(')+slice('function franchiseStorylines(','function franchiseHubHTML(')+'return {franchiseStorylines,franchiseStorylinesHTML,franchiseWireTimeline,franchiseMatchupStakes,franchiseMatchupStakesHTML};'
+ slice('function safeHistory(','function historyScore(')+slice('function franchiseQBDecisionHistory(','function franchiseQBDecisionHistoryHTML(')+slice('function franchiseRecapGames(','function franchiseGamePlayerSummary(')+slice('function franchiseStorylines(','function franchiseHubHTML(')+'return {franchiseStorylines,franchiseStorylinesHTML,franchiseWireTimeline,franchiseMatchupStakes,franchiseMatchupStakesHTML};'
 )();
 const line=(id,name,attempts,catches,yards)=>({id,name,pos:'QB',stats:{attempts,catches,yards}});
 const boxes=[line('a','A <QB>',10,6,112),line('b','B QB',8,5,67)];

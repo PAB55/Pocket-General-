@@ -55,3 +55,12 @@ Byes and finished games do not show a next-game preview.
 using the same saved score and streak as the timeline. The season finale
 also shows the stored champion. **Weekly Recap** opens the current
 franchise's recaps without advancing the schedule.
+
+**Recaps → QB Depth Chart Follow-up (V6.99.26)** connects a manual QB
+promotion to the first completed game with a fully tracked passing line
+for that player. A later recorded QB change cuts off attribution to an
+earlier promotion; same-week changes of unknown order relative to the
+game are not inferred. Partial, missing, and zero-attempt lines are not
+used. This is not a claim about who took the first snap. Existing saves
+and player stats are read-only. Verified in the Dynasty hub at 320×658
+and 390×844 with a manual promotion, reload, and saved box score.

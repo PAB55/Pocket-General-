@@ -1,8 +1,8 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),s=fs.readFileSync(require.resolve('../index.html'),'utf8');
 const extract=(a,b)=>s.slice(s.indexOf('function '+a+'('),s.indexOf('function '+b+'('));
-const api=new Function('promotePlayer',extract('franchiseQBDecisionHistory','franchiseStorylines')+extract('franchiseQBDepthStory','franchiseWireTimeline')+
- 'return {promoteFranchiseDepth,franchiseQBDepthStory};')((c,id)=>{
+const api=new Function('promotePlayer',extract('franchiseRecapGames','franchiseRecapGameLabel')+extract('franchiseQBDecisionHistory','franchiseStorylines')+extract('franchiseQBFollowUps','franchiseWireTimeline')+
+ 'return {promoteFranchiseDepth,franchiseQBDepthStory,franchiseQBFollowUps};')((c,id)=>{
  const i=c.depth.findIndex(x=>c.roster.find(p=>p.id===x)?.pos===c.roster.find(p=>p.id===id)?.pos);
  if(i<0||c.depth.includes(id))return false;c.depth[i]=id;return true;
 });
@@ -33,3 +33,17 @@ assert.equal(archived.franchiseQBDecisionHistoryHTML({year:1}), '');
 assert.equal(archived.franchiseQBDecisionHistoryHTML({year:3,qbDepthHistory:old.qbDepthHistory}), '');
 assert(s.includes('archive=[...old.prior,archiveFranchiseYear(old)]'));
 console.log('Previous single-decision saves, multiple changes, year archive and safe read-only display passed.');
+
+const follow=api.franchiseQBFollowUps;
+assert.deepEqual(follow(c).map(x=>x.game.week),[6]);
+assert.deepEqual(follow(p).map(x=>x.game.week),[5]);
+assert.deepEqual(follow(m),[]);
+const reverse=make();assert(promote(reverse,'b'));assert(promote(reverse,'a'));
+reverse.results=[game(4,0),game(5,0)];
+assert.deepEqual(follow(reverse),[],'A reversed same-week promotion cannot claim a later passing line');
+const historical=make();assert(promote(historical,'b'));historical.week=7;assert(promote(historical,'a'));
+historical.results=[game(4,2),game(5,0),game(6,0)];
+const prior=JSON.stringify(historical);
+assert.deepEqual(follow(historical).map(x=>x.game.week),[5]);
+assert.equal(JSON.stringify(historical),prior);
+console.log('Recap follows the first fully tracked line only, with reversal and read-only guards.');
