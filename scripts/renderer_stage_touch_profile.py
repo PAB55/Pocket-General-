@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 from io import BytesIO
 from PIL import Image, ImageChops
+cull='--cull' in sys.argv
 lod_visual='--lod-visual' in sys.argv
 lod=lod_visual or '--lod' in sys.argv
 fault='--fault' in sys.argv
@@ -85,6 +86,29 @@ draw=function(){
  }
  return ret;
 };
+window.inspectCull=()=>{
+ const collect=mode=>{
+  window.pgCull=mode;draw();
+  if(!engine2FrameActive)throw Error('3D unavailable');
+  const canvas=gpuLayers.canvas,gl=canvas.getContext('webgl'),w=canvas.width,h=canvas.height;
+  const pixels=new Uint8Array(w*h*4);
+  gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+  if(gl.getError()!==gl.NO_ERROR)throw Error('readPixels failed');
+  return pixels;
+ };
+ const original=collect(null);
+ const compare=pixels=>{
+  let changed=0,significant=0,max=0;
+  for(let i=0;i<pixels.length;i+=4){
+   const d=Math.max(Math.abs(pixels[i]-original[i]),Math.abs(pixels[i+1]-original[i+1]),
+                    Math.abs(pixels[i+2]-original[i+2]),Math.abs(pixels[i+3]-original[i+3]));
+   if(d){changed++;max=Math.max(max,d);if(d>16)significant++;}
+  }
+  return {changed,significant,max};
+ };
+ const results={cw:compare(collect('cw')),ccw:compare(collect('ccw')),restored:compare(collect(null))};
+ return results;
+};
 window.pinVisualUniforms=probe=>{
  visualProbe=probe;
  const get=uniformVisual;
@@ -131,6 +155,13 @@ def run(browser, width, arm):
 
   if f!='engine/helmet-gpu.js':return (root/f).read_bytes()
   text=(root/f).read_text()
+  if cull:
+   original='gl.disable(gl.CULL_FACE);'
+   assert text.count(original)==1
+   text=text.replace(original,original+'''if(sharedGL&&window.pgCull){gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.frontFace(window.pgCull==='cw'?gl.CW:gl.CCW);}''')
+   original='if(sharedGL)gl.disable(gl.DEPTH_TEST);'
+   assert text.count(original)==1
+   text=text.replace(original,original+'''if(sharedGL&&window.pgCull){gl.disable(gl.CULL_FACE);gl.frontFace(gl.CCW);}''')
   for token,name in [('gl.bufferData(gl.ARRAY_BUFFER,writer.data(),gl.STREAM_DRAW)','meshBufferData'),
                      ('gl.drawArrays(gl.TRIANGLES,0,writer.count)','meshDrawArrays'),
                      ('gl.getError()','meshGetError')]:
@@ -147,9 +178,9 @@ def run(browser, width, arm):
   except OSError:r.abort()
  context.route('**/*',route)
  p=context.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
- p.goto(base+'?drive3d=1'+('' if arm or bounded or lod else '&engine2surface=regular'),wait_until='domcontentloaded')
+ p.goto(base+'?drive3d=1'+('' if arm or bounded or lod or cull else '&engine2surface=regular'),wait_until='domcontentloaded')
  p.wait_for_function('driveAudit().phase==="pre"')
- if arm or bounded or lod:p.wait_for_function('driveAudit().renderer')
+ if arm or bounded or lod or cull:p.wait_for_function('driveAudit().renderer')
  report=[]
  image=None
  if lod:
@@ -160,6 +191,14 @@ def run(browser, width, arm):
   p.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
   image=Image.open(BytesIO(field.screenshot())).convert('RGB')
   if os.environ.get('PG_LOD_IMAGES'):image.save(Path(os.environ['PG_LOD_IMAGES'])/f'{width}-{arm}.png')
+ def inspect_cull(label):
+  result=p.evaluate('inspectCull()')
+  assert result['restored']['changed']==0,(label,result)
+  return result
+ variants={}
+ if cull:
+  p.wait_for_function('driveAudit().settled')
+  variants['presnap']=inspect_cull('presnap')
  if lod_visual:
   assert not errors,errors
   context.close()
@@ -177,11 +216,16 @@ def run(browser, width, arm):
    injected=p.evaluate('window.pgFault')
    assert injected and 1<=injected['draws']<=12 and injected['backend']=='canvas-all22',injected
    if j==0:print(json.dumps({'width':width,'fault':injected}),file=sys.stderr,flush=True)
+  if cull:
+   variants[f'{mode}-end']=inspect_cull(mode)
   if mode in ('pass','roll'):
    p.get_by_role('button',name='TEACH TAPE',exact=True).tap()
    p.wait_for_function('driveAudit().phase==="film"')
    p.locator('#vtapeadvanced').tap()
    assert p.locator('#vscrub').is_visible()
+   if cull:
+    p.locator('#vscrub').evaluate("(e)=>{e.value=450;e.dispatchEvent(new Event('input',{bubbles:true}));}")
+    variants[f'{mode}-film']=inspect_cull(f'{mode} film')
    p.get_by_role('button',name='BACK TO GRADE',exact=True).tap()
    assert p.evaluate('driveAudit().record')==row['record']
   report.append(row)
@@ -189,12 +233,16 @@ def run(browser, width, arm):
   print(json.dumps({'width':width,'arm':arm,'snap':mode,'result':row['record']['result']}),file=sys.stderr,flush=True)
  assert not errors,errors
  context.close()
+ if cull:print(json.dumps({'width':width,'cullVisual':variants}),flush=True)
  return report,image
 
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],
   args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  for width in widths:
+  if cull:
+   run(b,width,1)
+   continue
   arms=[run(b,width,arm) for arm in ((0,1) if width==390 else (1,0))]
   if width==320:arms.reverse()
   (a,ai),(c,ci)=arms

@@ -195,3 +195,31 @@ preview snaps, p95 did not improve, and rare-stall differences in one
 short comparison do not establish a win. Next investigate reducing
 invisible GPU work (face winding/culling) with exact-looking frames,
 before reducing visible detail. This is not physical iPhone validation.
+
+### Skipping back faces fails the picture check · December 19, 10:19 a.m. ET
+
+`CHROMIUM_PATH=/path/to/chromium python scripts/renderer_stage_touch_profile.py --cull`
+tries each WebGL front-face winding inside the shared 3D **mesh draw only**.
+The test freezes one presnap frame, four play ends (handoff, pocket pass,
+rollout pass, sack) and two Film Room frames at each phone width. It reads
+the framebuffer synchronously with culling off, with each winding, then
+again with culling off; the final baseline reproduced every pixel at all
+14 positions. Field, shadows, tags and normal draw state never enable
+culling. The test code does not change the shipped renderer.
+
+| Width | Pixels changed with CW fronts | Pixels changed with CCW fronts |
+| --- | ---: | ---: |
+| 390 px | 4,943–8,819 | 998–1,759 |
+| 320 px | 5,052–6,385 | 693–1,526 |
+
+Neither winding passed the visual gate. Even the better CCW arm changed
+98–317 pixels per sample by more than 16 in at least one RGBA channel.
+No performance claim or release follows this result.
+
+Next test reusing the four vertices of each quad while preserving its
+two triangles and submission order. A storage count across 18 wide
+passing frames (3 demo scenarios × 6 frozen times) estimates 6,500,736
+unindexed bytes versus 5,027,616 using per-face vertices and 16-bit
+indices, 22.7% less combined data. That is a sizing calculation, not a
+measured frame-rate improvement. Require expanded triangle equality and
+matching GPU pixels before the timing comparison.
