@@ -1,0 +1,50 @@
+"""Collect presnap inputs from local released assets in touch Chromium; no user data."""
+import json
+import mimetypes
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+url = 'https://pab55.github.io/Pocket-General-/'
+source = (root / 'index.html').read_text()
+at = source.rindex('})();')
+html = source[:at] + '''
+window.closingAudit = () => ({mode, phase, ready: !preShift && !!sim.length, input: simulationInput()});
+window.closingNext = () => next();
+''' + source[at:]
+
+def route(q):
+    if not q.request.url.startswith(url):
+        return q.abort()
+    name = urlsplit(q.request.url[len(url):]).path or 'index.html'
+    local = root / name
+    if not local.is_file():
+        return q.abort()
+    q.fulfill(body=html if name == 'index.html' else local.read_bytes(),
+              content_type=mimetypes.guess_type(local)[0] or 'application/octet-stream')
+
+samples = []
+with sync_playwright() as pw:
+    b = pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'], args=['--disable-gpu'])
+    for day in [14, 15, 16, 19, 20]:
+        c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
+        c.route('**/*', route)
+        p = c.new_page()
+        errors = []
+        p.on('pageerror', lambda error: errors.append(str(error)))
+        p.clock.set_fixed_time(datetime(2026, 12, day, 18, tzinfo=timezone.utc))
+        p.goto(url, wait_until='domcontentloaded')
+        p.locator('#navdaily').tap()
+        p.wait_for_timeout(600)
+        for snap in range(1, 6):
+            p.wait_for_function("closingAudit().mode==='daily' && closingAudit().phase==='pre' && closingAudit().ready")
+            samples.append({'day': day, 'snap': snap, **p.evaluate('closingAudit().input')})
+            if snap < 5:
+                p.evaluate('closingNext()')
+        assert not errors, errors
+        c.close()
+    b.close()
+print(json.dumps(samples))
