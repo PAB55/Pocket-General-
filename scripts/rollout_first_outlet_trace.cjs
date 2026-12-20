@@ -15,7 +15,12 @@ function plan(f,i){
  return {...f,extended:true,ex,side,scenarioInfo:{...f.scenarioInfo,playerRollout:true}};
 }
 const summarize=(rows,k)=>({cases:rows.length,meanLateralTarget:rows.reduce((s,r)=>s+r.target.x*r.side,0)/Math.max(rows.length,1),movedInward:rows.filter(r=>(r.receiver.x-r.target.x)*r.side>=2).length,movedInwardFour:rows.filter(r=>(r.receiver.x-r.target.x)*r.side>=4).length,movedOutward:rows.filter(r=>(r.target.x-r.receiver.x)*r.side>=2).length,meanTargetDistance:rows.reduce((s,r)=>s+Math.hypot(r.target.x-r.receiver.x,r.target.z-r.receiver.z),0)/Math.max(rows.length,1),viableAtLeastOnce:rows.filter(r=>r.firstViable!==null).length,viableBy70:rows.filter(r=>r.firstViable!==null&&r.firstViable<=.70).length,deadBefore70:rows.filter(r=>r.latestAccessible<.70).length});
-const viable=c=>c?.type!=='lob'&&c?.diagnostics.forecastReachable&&c.diagnostics.targetDepth>=0&&c.diagnostics.targetDepth<=10&&c.diagnostics.forecastCatchSeparation>=2.5&&c.catchChance>=.60&&c.pickRisk<=.06;
+function blockers(c){
+ if(!c)return ['missing'];
+ const f=c.diagnostics;if(c.type==='lob')return ['style'];
+ return [f.targetDepth<0||f.targetDepth>10?'depth':null,!f.forecastReachable?'reach':null,f.forecastReachable&&f.forecastCatchSeparation<2.5?'contest':null,c.pickRisk>.06?'lane':null,c.catchChance<.60?'odds':null].filter(Boolean);
+}
+const viable=c=>blockers(c).length===0;
 function run(fixtures,label){
  let noOutlet=0;const rows=[];
  for(const [i,f] of fixtures.entries()){
@@ -25,13 +30,19 @@ function run(fixtures,label){
   assert(trace.length<=1);
   if(!trace.length){noOutlet++;continue;}
   const r=trace[0],deltas=[.35,.55,.70,.85,1.05];
-  let firstViable=null,latestAccessible=0;
+  let firstViable=null,latestAccessible=0;const decisionWindows=[];
   for(const dt of deltas){
    const p=base.calculateSimulation(input,{kind:'throw-probe',release:input.ex+dt,diagnostics:true});
-   if(!p.available)continue;latestAccessible=dt;
+   if(!p.available){decisionWindows.push({dt,unavailable:true});continue;}latestAccessible=dt;
+   const assigned=p.candidates.filter(c=>c.receiver===r.index&&c.type!=='lob');
+   const options=['bullet','touch'].map(type=>{
+    const c=assigned.find(c=>c.type===type),f=c?.diagnostics;
+    return {type,blockers:blockers(c),depth:f?.targetDepth??null,arrivalGap:f?.forecastCatchSeparation??null,releaseGap:f?.releaseSeparation??null,reach:f?.forecastAttempt?.reach??null,catchChance:c?.catchChance??null,pickRisk:c?.pickRisk??null};
+   });
+   decisionWindows.push({dt,options,otherSafe:p.candidates.filter(c=>c.receiver!==r.index&&viable(c)).map(c=>[c.receiver,c.type])});
    if(firstViable===null&&p.candidates.some(c=>c.receiver===r.index&&viable(c)))firstViable=dt;
   }
-  rows.push({...r,label,latestAccessible,firstViable,seed:input.seedPlay,concept:input.s[0],cover:input.s[5]});
+  rows.push({...r,label,latestAccessible,firstViable,decisionWindows,day:f.day??null,snap:f.snap??null,seed:input.seedPlay,concept:input.s[0],cover:input.s[5]});
  }
  const groups={all:rows,outside:rows.filter(r=>r.receiver.x*r.side>=10),inside:rows.filter(r=>r.receiver.x*r.side<10),outsidePulledIn:rows.filter(r=>r.receiver.x*r.side>=10&&(r.receiver.x-r.target.x)*r.side>=4),outsideNotPulledIn:rows.filter(r=>r.receiver.x*r.side>=10&&(r.receiver.x-r.target.x)*r.side<4)};
  return {label,noOutlet,groups:Object.fromEntries(Object.entries(groups).map(([key,rows])=>[key,summarize(rows)])),rows};
