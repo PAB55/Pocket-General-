@@ -4860,8 +4860,13 @@ function eventPose(e,at,key,i,cvCount,reduced=false){
  const empty={catchBlend:0,missBlend:0,carry:false,tackle:0,throwBlend:0};
  if(!e||!Number.isFinite(at))return empty;
  if(key==='qb'&&e.i>=0&&Number.isFinite(e.release)){const elapsed=at-e.release;if(elapsed>=0&&elapsed<=.30)return {...empty,throwBlend:Math.sin(Math.PI*(.25+.75*elapsed/.30))};}
+ // Animate only the defender credited with the actual touch, not the nearest player.
+ const tip=e.passContact,tipDt=at-e.release-tip?.at;
+ const actor=tip?.rusher?key==='ru'&&i===tip.defender-cvCount:key==='cv'&&i===tip?.defender;
+ const tipBlend=!reduced&&tip?.kind==='tip'&&actor&&Number.isInteger(tip.defender)&&tip.defender>=0&&Number.isFinite(tipDt)&&tip.at>0
+  ?.9*cl(1-Math.abs(tipDt)/(tipDt<0?Math.min(.09,tip.at*.7):.14),0,1):0;
  const target=e.result==='INTERCEPTION'?(Number.isInteger(e.pickDef)&&(key==='cv'&&i===e.pickDef||key==='ru'&&i===e.pickDef-cvCount&&e.pickDef>=cvCount)):e.result==='HANDOFF'?key==='rx'&&i===4:e.i>=0?key==='rx'&&i===e.i:key==='qb';
- if(!target)return empty;
+ if(!target)return tipBlend?{...empty,tipBlend}:empty;
  const caught=e.result==='COMPLETE'||e.result==='INTERCEPTION',catchAt=Number.isFinite(e.catchAt)?e.catchAt:caught?e.end:null;
  const catchBlend=caught&&Number.isFinite(catchAt)?cl(1-Math.abs(at-catchAt)/(at<catchAt?.24:.32),0,1):0;
  let missBlend=0;
@@ -4872,7 +4877,7 @@ function eventPose(e,at,key,i,cvCount,reduced=false){
  }
  const carry=Number.isFinite(e.catchAt)&&at>=e.catchAt&&!!e.runFrames;
  const tackle=(e.deadReason==='TACKLED'||e.result==='SACK')&&Number.isFinite(e.end)?cl((at-e.end+.24)/.24,0,1):0;
- return {catchBlend,missBlend,carry,tackle,throwBlend:0};
+ return {catchBlend,missBlend,carry,tackle,throwBlend:0,...(tipBlend?{tipBlend}:{})};
 }
 // Animate only a nearby opponent at the resolved tackle, without changing play outcomes.
 function visualTackleContact(e,at,f,q){
@@ -4947,6 +4952,7 @@ function helmetMesh(p,pose,uniform,def,linePlayer,camera){
  const shoulderJoint=[sign*shoulder*.88,base+.38,lean],elbow=[sign*(shoulder+.085),base+.14,lean-stride*.14+(engaged?.18:0)],hand=[sign*(shoulder+.075),base-.015,lean-stride*.25+(engaged?.34:0)];
  if(m.carry){elbow[0]=sign*shoulder*.82;hand[0]=sign*.115;hand[1]=base+.23;hand[2]=lean+.23;}
  if(catching){elbow[1]=lerp(elbow[1],base+.49,catching);hand[0]=lerp(hand[0],sign*.12,catching);hand[1]=lerp(hand[1],base+.77,catching);hand[2]=lerp(hand[2],lean+.23,catching);}
+ if(m.tipBlend&&sign===1&&!m.carry){elbow[1]=lerp(elbow[1],base+.56,m.tipBlend);hand[1]=lerp(hand[1],base+.94,m.tipBlend);hand[2]=lerp(hand[2],lean+.30,m.tipBlend);}
  segment(elbow,shoulderJoint,.065*size,.07*size,.095*size,.09*size,u.jersey,u.trim);segment(hand,elbow,.047*size,.047*size,.064*size,.066*size,u.highlight);segment([hand[0],hand[1]-.035,hand[2]],hand,.045,.043,.045,.043,u.trim);
  }
  faces.sort((a,b)=>b.depth-a.depth);return faces;
@@ -5040,6 +5046,7 @@ function tacticalSprite(x,y,r,def,color,role,pose=null,uniform=null,p=null){
   let kneeX=hip+(fx-hip)*.52+side*.45,kneeY=(-5+crouch+fy)*.5-Math.max(0,stride)*1.35;stroke(hip,-5+crouch,kneeX,kneeY,u.edge,4.1);stroke(kneeX,kneeY,fx,fy,u.edge,4.1);stroke(hip,-5+crouch,kneeX,kneeY,u.pants,2.8);stroke(kneeX,kneeY,fx,fy,u.pants,2.8);stroke(fx-.8,fy,fx+1,fy,'#18252b',2.1);
   let handX=side*7+lean-side*step*dx*2,handY=-5-bob+side*step*dy*2;if(engaged){handX=side*4.8+dx*3.5+lean;handY=-8+dy*3.5+crouch;}if(event.carry){handX=side*3.5+lean;handY=-6+crouch;}if(m.rollTuck){handX=mix(handX,side*3.1+lean,m.rollTuck);handY=mix(handY,-7+crouch,m.rollTuck);}
   if(event.catchRing){handX=mix(handX,side*3.5,event.catchRing);handY=mix(handY,-16-bob,event.catchRing);}else if(m.missBlend){handX=mix(handX,side*9+lean,m.missBlend);handY=mix(handY,-16-bob,m.missBlend);}if(m.throwBlend&&side===1){handX=mix(handX,5+lean,m.throwBlend);handY=mix(handY,-20-bob,m.throwBlend);}
+  if(m.tipBlend&&side===1&&!event.carry){handX=mix(handX,8+lean,m.tipBlend);handY=mix(handY,-23-bob,m.tipBlend);}
   let ax=side*6+lean,ay=-11-bob+crouch,elbowX=mix(ax,handX,.5)+side*.65,elbowY=mix(ay,handY,.5)+1.1;stroke(ax,ay,elbowX,elbowY,u.edge,3.5);stroke(elbowX,elbowY,handX,handY,u.edge,3.5);stroke(ax,ay,elbowX,elbowY,u.jersey,2.4);stroke(elbowX,elbowY,handX,handY,u.jersey,2.4);oval(handX,handY,1.15,1.25,'#e3c2a2');
  }
  paint.save();paint.translate(lean,-bob+crouch+event.tackle*3.2);paint.rotate(dx*effort*.12+tackleLean+(m.rollLean||0)*.105);paint.drawImage(tacticalBody(def,uniform),-12,-22.4,24,24);paint.restore();

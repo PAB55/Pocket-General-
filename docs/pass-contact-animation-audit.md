@@ -34,3 +34,17 @@ defender and timestamp, distinct from catching or carrying. Test both live
 and Film Room on matched touch-browser snaps, including rushed batted balls,
 secondary recoveries and reduced motion. Do not alter movement, interception
 or catch outcomes, scoring, or physics. No production change in this audit.
+
+## Branch-only prototype
+
+The prototype raises one hand on the defender credited with a tip. It uses
+the recorded defender index and timestamp; the windup is at most 90 ms and
+recovery at most 140 ms. It never starts a catch or carry pose, animates
+no other player, and is suppressed by reduced motion. The standard All-22
+sprite (Canvas or WebGL batch) and Helmet Cam consume the cue; the opt-in
+Engine 2.0 mesh and minimalist read tokens are unchanged.
+
+The same 5,400-choice event check now confirms the cue on all 208
+unrecovered deflections. Sixteen secured tips retain distinct first-touch
+and recovery poses. Miss/catch/interception geometry and all worker
+probe outputs are unchanged. No native-device performance claim.

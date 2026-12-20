@@ -37,7 +37,15 @@ for(let i=0;i<96;i++)for(const release of [.82,1.19,1.55,2.07]){
   }
   if(p?.kind==='tip'){
    assert.equal(pose(e.release+p.at,'rx',e.i).missBlend,0);
-   if(e.tipRecovery?.secured){counts.recoveredTips++;continue;}
+   if(e.tipRecovery?.secured){
+    const key=p.rusher?'ru':'cv',j=p.rusher?p.defender-n:p.defender;
+    const contact=pose(e.release+p.at,key,j),sec=e.release+e.tipRecovery.time;
+    assert(contact.tipBlend>.89&&!contact.carry&&!contact.catchBlend);
+    assert(!pose(sec,key,j).tipBlend);
+    const recovery=e.tipRecovery.offense?pose(sec,'rx',e.i):pose(sec,'cv',e.tipRecovery.defender);
+    assert(recovery.catchBlend>.99);
+    counts.recoveredTips++;continue;
+   }
   }
   const isMiss=c.result==='INCOMPLETE'&&!p&&a, isTip=p?.kind==='tip';
   if(!isMiss&&!isTip&&p?.kind!=='pick')continue;
@@ -65,7 +73,11 @@ for(let i=0;i<96;i++)for(const release of [.82,1.19,1.55,2.07]){
    const recordedPose=pose(at,key,j);
    if(isTip){
     const id=p.rusher?'rushersTip':'backsTip';counts[id]++;
-    counts.tipPose+=+(recordedPose.catchBlend>0||recordedPose.missBlend>0);
+    counts.tipPose+=+(recordedPose.tipBlend>0);
+    assert(recordedPose.tipBlend>.89&&!recordedPose.carry&&!recordedPose.catchBlend&&!recordedPose.missBlend);
+    assert(!pose(at,key,j,true).tipBlend);
+    assert(!pose(at,key,(j+1)%frame[key].length).tipBlend);
+    assert(!pose(at+.2,key,j).tipBlend);
     examples[id]??={i,release,receiver:e.i,type:e.type,at,defender:p.defender,ballToDefender:gap,pose:recordedPose};
    }else{counts.interceptions++;assert(recordedPose.catchBlend>.99);}
   }
