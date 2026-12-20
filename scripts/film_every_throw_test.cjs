@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 function verifyEveryThrow(source){
  const start=source.indexOf('function filmComparisonFrame('),end=source.indexOf('function renderEveryThrow(',start);
  assert(start>=0&&end>start);
- const {filmComparisonFrame,filmThrowGroups,filmThrowPercent,modeledPickLabel,filmThrowYardage,filmThrowRiskDifference}=new Function(source.slice(start,end)+';return {filmComparisonFrame,filmThrowGroups,filmThrowPercent,modeledPickLabel,filmThrowYardage,filmThrowRiskDifference};')();
+ const {filmComparisonFrame,filmThrowGroups,filmThrowPercent,modeledPickLabel,filmThrowYardage,filmThrowRiskDifference,filmArrivalWindows}=new Function(source.slice(start,end)+';return {filmComparisonFrame,filmThrowGroups,filmThrowPercent,modeledPickLabel,filmThrowYardage,filmThrowRiskDifference,filmArrivalWindows};')();
  const pass=(i,type,release=2.2)=>({i,type,release,prob:.55,risk:.16});
  const rows=[pass(4,'touch'),pass(1,'lob'),pass(4,'bullet'),pass(1,'touch'),pass(4,'lob'),pass(1,'bullet')];
  const e={i:1,type:'touch',release:2.2,rankedChoices:[...rows,pass(4,'lob'),pass(3,'bullet',2.1),pass(2,'spike'),pass(-1,'touch'),null]};
@@ -26,6 +26,12 @@ function verifyEveryThrow(source){
  assert.match(filmThrowRiskDifference({risk:.17},{risk:.17}),/same modeled/);
  assert.equal(filmThrowRiskDifference({},{}),'');
  assert.match(source,/if\(phase!=='film'\|\|record!==e\)return;/);
+ const modeled={throws:[{type:'bullet',filmArrival:{atRelease:0,direct:{seconds:.42,gap:0}}},
+  {type:'touch',filmArrival:{atRelease:0,direct:null}},
+  {type:'lob',filmArrival:{atRelease:0,direct:{seconds:NaN,gap:5}}},{type:'legacy'}]};
+ assert.deepEqual(filmArrivalWindows(modeled),{initial:0,rows:[{type:'bullet',direct:{seconds:.42,gap:0}},
+  {type:'touch',direct:null},{type:'lob',direct:null}]});
+ assert.deepEqual(filmArrivalWindows(),{initial:null,rows:[]});
  const discard={i:-1,result:'THROW AWAY',end:2.2,throwawayChoices:[...rows,pass(3,'bullet',2.1)],score:25,gain:0};
  const after=JSON.stringify(discard);
  assert.equal(filmComparisonFrame(discard),2.2);
