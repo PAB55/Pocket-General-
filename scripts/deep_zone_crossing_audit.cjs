@@ -81,4 +81,5 @@ function run(seed,count){
  assert(Object.entries(counts).some(([k,v])=>k.endsWith('DEEP CROSS')&&v.default.boundaryCrossings>0),'must exercise a live deep crossing');
  return {seed,count,counts,examples};
 }
-console.log(JSON.stringify(run(Number(process.argv[2]??550481),Number(process.argv[3]??30))));
+module.exports={input,trace,newStats};
+if(require.main===module)console.log(JSON.stringify(run(Number(process.argv[2]??550481),Number(process.argv[3]??30))));
