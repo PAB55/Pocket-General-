@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),s=fs.readFileSync(require.resolve('../index.html'),'utf8');
 const fn=n=>{const a=s.indexOf('function '+n+'('),b=s.indexOf('\n}',a);assert(a>=0&&b>a);return s.slice(a,b+2);};
-const checkpoint=new Function(fn('actualPassExplanation')+'\n'+fn('filmContactCheckpoint')+'\nreturn filmContactCheckpoint;')();
+const checkpoint=new Function(fn('recordedCatchHeight')+'\n'+fn('actualPassExplanation')+'\n'+fn('filmContactCheckpoint')+'\nreturn filmContactCheckpoint;')();
 const p={i:1,result:'INCOMPLETE',release:1,end:3};
 assert.equal(checkpoint(null),null);
 assert.equal(checkpoint(p),null,'No invented ball-arrival marker');

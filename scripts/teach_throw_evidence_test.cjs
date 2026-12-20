@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const s=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const part=s.match(/^function actualPassExplanation\(e\)\{[^]*?^\}/m)?.[0];
-assert(part);const reason=new Function(part+';return actualPassExplanation')();
+assert(part);const reason=new Function(s.match(/^function recordedCatchHeight\(e\)\{[^]*?^\}/m)[0]+'\n'+part+';return actualPassExplanation')();
 const base={i:1,release:1.19,end:2.1,result:'INCOMPLETE'};
 const attempt={elapsed:.33,separation:6.21,reach:.42};
 let r=reason({...base,deadReason:'DROPPED PASS',catchAttempt:attempt});

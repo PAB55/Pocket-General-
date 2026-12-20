@@ -5,7 +5,7 @@ function get(n){
  const i=html.indexOf('function '+n+'('),end=html.indexOf('\n}',i);
  assert(i>=0&&end>i);return html.slice(i,end+2);
 }
-const test=new Function(['rolloutPassEvidence','actualPassExplanation','passFeedbackRows','recordedPlacementEvidence','passFeedbackHTML'].map(get).join('\n')+';return {rolloutPassEvidence,passFeedbackHTML}')();
+const test=new Function(['recordedCatchHeight','rolloutPassEvidence','actualPassExplanation','passFeedbackRows','recordedPlacementEvidence','passFeedbackHTML'].map(get).join('\n')+';return {rolloutPassEvidence,passFeedbackHTML}')();
 const e={i:1,result:'INCOMPLETE',release:1.60,end:2.8,rollVisual:{at:.85,dir:-1},pressure:2.2,releaseSeparation:4.4,catchAttempt:{elapsed:.6,separation:1.6,reach:1.1}};
 const desc=test.rolloutPassEvidence(e);
 assert.match(desc,/Rolled left and released 0\.75s later.*2\.2 yd from the QB.*4\.4 yd at release, 1\.6 yd at the catch attempt/);

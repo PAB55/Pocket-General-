@@ -5,7 +5,7 @@ const extract=n=>{
  const a=source.indexOf('function '+n+'('),b=source.indexOf('\n}',a);
  assert(a>=0&&b>a);return source.slice(a,b+2);
 };
-const api=new Function('const footballReadValue=e=>e?.decisionValue;'+['actualPassExplanation','commandMargin','conciseCoaching'].map(extract).join('\n')+';return {actualPassExplanation,conciseCoaching};')();
+const api=new Function('const footballReadValue=e=>e?.decisionValue;'+['recordedCatchHeight','actualPassExplanation','commandMargin','conciseCoaching'].map(extract).join('\n')+';return {actualPassExplanation,conciseCoaching};')();
 const review={actual:{name:'Slot',route:'out',type:'touch',sep:4,release:1},best:{i:1,type:'touch'}};
 const pass={i:1,type:'touch',result:'INCOMPLETE',release:1,end:2,decisionValue:1.5,best:{i:1,type:'touch',decisionValue:1.5}};
 function explain(event){return api.conciseCoaching(event,review,api.actualPassExplanation(event));}
