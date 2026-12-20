@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-root = Path(__file__).resolve().parents[1]
+root = Path(os.environ.get('AUDIT_ASSET_ROOT', Path(__file__).resolve().parents[1]))
 url = 'https://pab55.github.io/Pocket-General-/'
 source = (root / 'index.html').read_text()
 at = source.rindex('})();')
@@ -38,6 +38,8 @@ with sync_playwright() as pw:
         p.on('pageerror', lambda error: errors.append(str(error)))
         p.clock.set_fixed_time(datetime(2026, 12, day, 18, tzinfo=timezone.utc))
         p.goto(url, wait_until='domcontentloaded')
+        if os.environ.get("AUDIT_SETTLE_ASSETS") == "1":
+            p.wait_for_load_state("networkidle")
         p.locator('#navdaily').tap()
         p.wait_for_timeout(600)
         for snap in range(1, 6):
