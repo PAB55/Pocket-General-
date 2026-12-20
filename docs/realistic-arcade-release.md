@@ -61,3 +61,19 @@ times, EPA, passer rating and catch evidence; it checks that the target
 moves during live flight and at the recorded Film Room catch-attempt jump
 without moving the football or changing the release pose. These are
 browser tests, not a physical iPhone result.
+
+### Recorded rollout context in Film Room (V6.99.32)
+
+A targeted manual rollout pass now shows one compact evidence line:
+which way the QB rolled, time from the rollout command to release, the
+nearest rusher's distance from the QB at release, and the receiver's
+nearest-defender gap at release and at a recorded catch attempt. A miss
+without a catch attempt shows no invented arrival gap. The two closest
+defenders may differ; the display does not assume one defender's path
+or blame release pressure for a particular pass result. Normal pocket
+throws, live hints, grades, game physics, and the worker are not modified.
+
+`node scripts/rollout_pass_evidence_test.cjs` checks display and evidence
+gates. The matched touch audit compares three rollout throws and two
+pocket controls per phone width, including Film Room release and back
+navigation, with unchanged results and recorded stats.
