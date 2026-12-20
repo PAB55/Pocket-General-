@@ -77,3 +77,19 @@ throws, live hints, grades, game physics, and the worker are not modified.
 gates. The matched touch audit compares three rollout throws and two
 pocket controls per phone width, including Film Room release and back
 navigation, with unchanged results and recorded stats.
+
+### Separate Daily Five QB style from the box score (V6.99.33)
+
+After the fifth snap, the QB style headline now uses release time,
+intended depth and the existing tight-window proxy. A touchdown or pick
+no longer feeds the headline through the five-play passer-rating
+comparison. If other style candidates are within 0.20 normalized
+distance of the leader, show up to three close references without a
+single-player portrait. The side-by-side metric bars clearly label
+that the first reference is shown. No invented match without profiles.
+
+Passer rating and decision grade remain visible as the player's own
+stats, separate from real-season style references. No gameplay, stat,
+worker, saved history, or rating-calculation changes. The ranker unit
+test and matched Daily Five touch audit cover the five-snap gate,
+reference labels and unchanged outcomes/rating at two phone widths.
