@@ -6532,6 +6532,8 @@ function coachBreakdown(e){
 }
 // Keep a single modeled throw in memory until the next snap. No upload, account data or save export.
 let throwEvidence=null;
+const placementFilmPreview=new URLSearchParams(location.search).get('filmplacement')==='1';
+
 function captureThrowEvidence(event){
  if(scenarioInfo?.tracking)return null;
  const {s:play,scenarioInfo:info,seedPlay,extended,ex,side,mir,difficulty,selectedQB,PROFILES,RECEIVERS,protection,passStyle,calledRun,campaign,calibrationLeague,calibrationDefense}=simulationInput();
@@ -6544,7 +6546,7 @@ function captureThrowEvidence(event){
   calibrationLeague:rates(calibrationLeague),calibrationDefense:rates(calibrationDefense)
  };
  // sim is replaced by a new array on trajectory rebuild, never rewritten by pass or YAC playback.
- return {input:structuredClone(input),event:structuredClone(event),frames:sim};
+ return {input:structuredClone(input),event:structuredClone(event),frames:sim,placementInput:placementFilmPreview&&mode==='daily'?structuredClone(simulationInput()):null};
 }
 function throwEvidenceOutcome(e){
  const fields=['i','type','release','result','deadReason','gain','end','catchAt','catchGain','yac','offTarget','executionChance','catchAttempt','passContact','tipRecovery','returnYards','returnTD'];
@@ -6814,6 +6816,47 @@ function filmThrowRiskDifference(a,chosen){
  if(!delta)return ' About the same modeled interception risk as your throw.';
  return ' '+Math.abs(delta).toFixed(1)+' percentage points '+(delta>0?'more':'less')+' interception risk than your throw.';
 }
+function placementForecastControl(recorded,defaultChoice){
+ const evidence=throwEvidence;
+ if(!evidence?.placementInput||!defaultChoice||recorded.release!==evidence.event.release)return null;
+ const panel=document.createElement('section'),button=document.createElement('button'),status=document.createElement('p');
+ panel.className='film-placement-preview';button.type='button';button.textContent='Estimate off-target risk';
+ status.setAttribute('role','status');panel.append(button,status);
+ let selected=defaultChoice,expectedAlt=null,pending=null;
+ const positionTaken=()=>phase==='film'&&record===recorded&&panel.isConnected&&filmAlt===expectedAlt;
+ const cancel=()=>{if(pending){clearTimeout(pending.timer);pending.worker.terminate();pending=null;}};
+ const select=choice=>{cancel();selected=choice;expectedAlt=choice;button.disabled=false;status.textContent='';};
+ button.onclick=()=>{
+  if(!positionTaken()||pending)return;
+  if(typeof Worker==='undefined'){status.textContent='Experimental estimate unavailable.';return;}
+  const old=selected;let handle=null;
+  try{
+   const worker=new Worker('./engine/simulation-worker.js?filmplacement=preview1');
+   handle=pending={worker,timer:null};
+   button.disabled=true;status.textContent='Checking possible off-target paths…';
+   const finish=m=>{
+    if(pending!==handle)return;
+    cancel();
+    if(!positionTaken()||selected!==old)return;
+    button.disabled=false;
+    const r=m?.ok?m.result:null;
+    if(!r||r.i!==old.i||r.type!==old.type||r.release!==old.release||
+       ![r.catch,r.pick].every(x=>Number.isFinite(x)&&x>=0&&x<=1)||r.catch+r.pick>1+1e-9){
+     status.textContent='Experimental estimate unavailable.';return;
+    }
+    const pct=v=>v>0&&v<.01?'less than 1%':v===0?'none in sampled paths':Math.round(v*100)+'%';
+    status.textContent='Experimental · '+receiverDisplayName(old.i)+' '+old.type.toUpperCase()+' · Catch '+pct(r.catch)+' · Pick '+pct(r.pick)+'. Estimates include four possible off-target paths. No change to grade or EPA.';
+    if(Number.isFinite(m.computeMs))panel.dataset.workerMs=String(m.computeMs);
+   };
+   worker.onmessage=event=>finish(event.data);worker.onerror=()=>finish(null);
+   handle.timer=setTimeout(()=>finish(null),2000);
+   const event=Object.fromEntries(['i','type','release','travel','ground','pressure','from','target','reactions'].map(k=>[k,old[k]]));
+   const timeline=packLiveTimeline(evidence.frames);
+   worker.postMessage({id:1,input:evidence.placementInput,job:{kind:'film-placement-forecast',event,timeline}},[timeline.frames.buffer]);
+  }catch{cancel();button.disabled=false;status.textContent='Experimental estimate unavailable.';}
+ };
+ return {panel,select};
+}
 function renderEveryThrow(e){
  const groups=filmThrowGroups(e);if(!groups.length)return null;
  const at=filmComparisonFrame(e),discard=e.i<0,best=discard?e.throwawayChoices.find(a=>groups.some(g=>g.throws.includes(a))):e.best;
@@ -6829,6 +6872,8 @@ function renderEveryThrow(e){
  if(topEPA){const label=receiverDisplayName(topEPA.i)+' '+topEPA.type.toUpperCase();add(panel,'p','Top projected EPA: '+label+' '+epaFmt(topEPA.filmEPA)+'. This weights catch, miss and pick odds using the same points model as your recorded EPA. Pick EPA includes one modeled return, not a guarantee of the return yards.');}else add(panel,'p','Projected EPA is unavailable without a regulation clock and a modeled spot for each possible outcome.');
  if(groups.some(g=>g.throws.some(a=>a.risk===0)))add(panel,'small','No pick modeled means no interception found on the intended flight. An off-target throw can still be intercepted.','film-throw-risk-note');
  const detail=add(panel,'p','','film-throw-detail');detail.setAttribute('role','status');
+ const placement=placementFilmPreview?placementForecastControl(e,choice):null;
+ if(placement)panel.append(placement.panel);
  const lane=add(panel,'button','View selected lane');lane.type='button';lane.onclick=()=>$('vfield').scrollIntoView({block:'nearest'});
  const describe=(a)=>receiverDisplayName(a.i)+' · '+adjustedRouteLabel(a.i,at)+' · '+a.type.toUpperCase()
   +' | First down '+filmThrowYardage(a).first+' · 20+ yards '+filmThrowYardage(a).explosive+' · '+modeledPickLabel(a.risk)
@@ -6852,6 +6897,7 @@ function renderEveryThrow(e){
    button.onclick=()=>{
     if(phase!=='film'||record!==e)return;
     replay=false;cancelAnimationFrame(raf);filmAlt=a;t=at;
+    placement?.select(a);
     $('vplay').textContent='PLAY REPLAY';$('vcompare').textContent=describe(a);detail.textContent=describe(a);
     lane.hidden=false;filmDraw();
    };

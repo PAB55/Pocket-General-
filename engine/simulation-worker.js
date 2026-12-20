@@ -728,6 +728,12 @@ function resolvePassFlight(e,forecast=false){
  const releaseGap=protectedReleaseGap(e.release,e.pressure);
  const execution=releaseAccuracy(Math.max(0,e.target.z),releaseGap,PROFILES[selectedQB][3],releaseMovement(e.release),e.type,difficulty);e.executionChance=execution;
  if(!forecast&&noise(8251+e.i*137+Math.round(e.release*100)*3+({bullet:1,touch:2,lob:3}[e.type])*71)>=execution){let dx=e.target.x-e.from.x,dz=e.target.z-e.from.z,len=Math.hypot(dx,dz)||1,sign=noise(8267+e.i*43)<.5?-1:1,miss=.85+Math.pow(noise(8279+e.i*31+Math.round(e.release*100)),1.6)*3.3;e.intendedTarget={...e.target};e.target=P(e.target.x+sign*dz/len*miss,e.target.z-sign*dx/len*miss);e.reactions=passReactions(e.release,e.travel,e.target);e.offTarget=true;}
+ if(forecast&&Number.isFinite(e.placementPreviewOffset)){
+  const dx=e.target.x-e.from.x,dz=e.target.z-e.from.z,len=Math.hypot(dx,dz)||1,offset=e.placementPreviewOffset;
+  e.intendedTarget={...e.target};
+  e.target=P(e.target.x+dz/len*offset,e.target.z-dx/len*offset);
+  e.reactions=passReactions(e.release,e.travel,e.target);e.offTarget=true;
+ }
  const intendedDepth=(e.intendedTarget??e.target).z;
  const players=capturePlayers(e.release),frames=[],speed=RECEIVERS[e.i][5],reactionMap=new Map(e.reactions.map(x=>[x.i,x]));
  // For clean, on-target passes, do not force an early fringe attempt while the ball is still closing.
@@ -1488,6 +1494,19 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
   sim=unpackSimulation(job.timeline);
   if(job.kind==='reference'){if(!Number.isFinite(job.pocket)||job.pocket<=0||job.pocket>MAX_LIVE)throw Error('Invalid reference pocket');limit=job.pocket;return calculateReference();}
   const e={...job.event};
+  if(job.kind==='film-placement-forecast'){
+   if(scenarioInfo?.tracking||!Number.isInteger(e.i)||e.i<0||e.i>=5||!['bullet','touch','lob'].includes(e.type)||
+      ![e.release,e.travel,e.ground,e.pressure,e.from?.x,e.from?.z,e.target?.x,e.target?.z].every(Number.isFinite)||
+      e.release<0||e.release>MAX_LIVE||e.travel<=0||e.travel>MAX_LIVE||e.ground<e.travel||e.ground>MAX_LIVE||!Array.isArray(e.reactions))
+    throw Error('Invalid Film Room forecast');
+   const gravity=10.72,vz=(1.85-2.15+.5*gravity*e.travel*e.travel)/e.travel;
+   e.height=u=>Math.max(0,2.15+vz*u-.5*gravity*u*u);
+   const nominal=resolvePassFlight({...e},true),weight=nominal.executionChance;
+   const displaced=[.25,.75].flatMap(q=>[-1,1].map(sign=>resolvePassFlight({...e,placementPreviewOffset:sign*(.85+3.3*q**1.6)},true)));
+   const branch=f=>[Math.min(1-f.forecastRisk,f.forecastCatch/f.executionChance),f.forecastRisk];
+   const totals=branch(nominal).map((v,k)=>weight*v+(1-weight)*displaced.reduce((n,f)=>n+branch(f)[k],0)/displaced.length);
+   return {release:e.release,i:e.i,type:e.type,catch:totals[0],pick:totals[1]};
+  }
   if(job.kind==='pass'){
    // Restore the non-cloneable analytic height function using the original ballistic constants.
    const travel=e.travel,gravity=10.72,vz=(1.85-2.15+.5*gravity*travel*travel)/travel;
