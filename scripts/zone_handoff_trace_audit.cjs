@@ -7,7 +7,7 @@ assert.equal(raw.split(review).length,2);assert.equal(raw.split(output).length,2
 const shim=new Module(filename,module);shim.filename=filename;shim.paths=Module._nodeModulePaths(path.dirname(filename));
 shim._compile(raw.replace(review,`if(job?.kind==='assignment-trace'&&time<=3.5){
   const threats=recognized.map((p,i)=>isBlocker(i)?P(p.x,-100):p);
-  zoneChecks.push({t:time,active:zone.slice(),threats,defenders:cv.map(p=>P(p.x,p.z)),bases,flags,eligible:zoneEligible});
+  zoneChecks.push({t:time,active:zone.slice(),threats,receivers:sim[j].rx,defenders:cv.map(p=>P(p.x,p.z)),bases,flags,eligible:zoneEligible});
  }zoneMemory=zone;nextZoneReview=`).replace('function buildSim(){','const zoneChecks=[];\nfunction buildSim(){').replace(output,`if(job?.kind==='assignment-trace'){buildSim();return {reviews:zoneChecks.filter(r=>r.t<limit),limit};}\n `+output),filename);
 const audit=shim.exports,{fixture}=require('./open_pocket_audit.cjs');
 const layouts={
@@ -61,6 +61,8 @@ function accumulate(out,trace){
   }
  }
 }
+module.exports={audit,stock,accumulate,layouts,make};
+if(require.main===module){
 const seed=Number(process.argv[2]??603251),n=Number(process.argv[3]??80),scopes={},examples=[],outcomes={};
 const empty=()=>({reviews:0,assignments:0,vacantWithUnassigned:0,deepVacantWithUnassigned:0,handoffs:0,deepHandoffs:0,oneReviewGaps:0,deepOneReviewGaps:0});
 for(let i=0;i<n;i++){
@@ -99,3 +101,4 @@ for(let i=0;i<n;i++){
  if((pa.deepOneReviewGaps!==pb.deepOneReviewGaps||pa.assignments!==pb.assignments)&&examples.length<12)examples.push({i,shell:x.s[5],call:x.s[0],pa,pb});
 }
 console.log(JSON.stringify({scope:'Modeled 60 Hz trajectories; review labels are not claims of coverage effectiveness',seed,n,scopes,outcomes,examples}));
+}
