@@ -26,10 +26,11 @@ def route(q):
     q.fulfill(body=html if name == 'index.html' else local.read_bytes(),
               content_type=mimetypes.guess_type(local)[0] or 'application/octet-stream')
 
+days = [int(day) for day in os.environ.get("AUDIT_DAYS", "14,15,16,17,18,19,20").split(",")]
 samples = []
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'], args=['--disable-gpu'])
-    for day in [14, 15, 16, 17, 18, 19, 20]:
+    for day in days:
         c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
         c.route('**/*', route)
         p = c.new_page()
