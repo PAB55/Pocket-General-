@@ -19,9 +19,8 @@ other plays, and the worker times out rather than falling back onto the
 main thread during replay. Below 1% positive risk is never printed as zero;
 zero is presented as no interception found in the sampled paths.
 
-Still to qualify: WebKit touch flow, close/reopen and disabled-worker
-handling, and an actual iPhone timing/replay check before enabling the
-preview in production.
+Still to qualify before enabling this preview in production: actual iPhone
+timing and replay responsiveness. Browser emulation is not device evidence.
 
 ## Touch Chromium prototype result
 
@@ -33,3 +32,22 @@ were 75–129 ms across the ten taps, including 12–23 ms worker computation.
 This is not native Safari evidence. No production assets changed.
 
 `AUDIT_WIDTH=390 CHROMIUM_PATH=/path/to/chromium python scripts/film_miss_forecast_touch_audit.py /path/to/v6.99.35-checkout`
+
+## Replay lifecycle follow-up
+
+The selection now stays in sync with the replay. Scrubbing away from an
+alternate cancels its worker and restores the recorded throw as the
+default. Leaving Film Room, starting Teach Tape, entering a new snap, or
+rebuilding Film Room disposes of the request. If a preview worker cannot
+start, the existing comparisons remain available, with no main-thread
+fallback. This change does not touch worker simulation code or the
+non-preview forecast.
+
+Five matched snaps per browser (Chromium at 320×658 and Linux WebKit at
+390×844) preserved actual outcomes, placement, catch attempts, EPA and
+passer rating. Both touch suites delayed replies after receipt and
+verified cancellation after scrub, close/reopen, and switching throws.
+Both disabled just the preview worker, verified normal comparisons
+remained available, and retried successfully. No production change.
+
+`AUDIT_BROWSER=webkit AUDIT_WIDTH=390 python scripts/film_miss_forecast_touch_audit.py /path/to/v6.99.35-checkout`

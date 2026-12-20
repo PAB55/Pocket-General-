@@ -9,12 +9,24 @@ BASE='https://pab55.github.io/Pocket-General-/'
 HOOK="""
 let sentPlacement=false,lookForMiss=false;
 window.delayPlacementReply=false;
+window.disablePlacementWorker=false;
+window.placementPreviewActive=0;
+window.placementQueuedReplies=0;
 const OriginalWorker=window.Worker;
 window.Worker=class extends OriginalWorker{
- constructor(url,...args){super(url,...args);this.preview=String(url).includes('filmplacement=preview1');}
+ constructor(url,...args){
+  const preview=String(url).includes('filmplacement=preview1');
+  if(preview&&window.disablePlacementWorker)throw Error('Preview worker disabled for test');
+  super(url,...args);this.preview=preview;
+  if(this.preview)window.placementPreviewActive++;
+ }
+ terminate(){
+  if(this.preview){window.placementPreviewActive--;this.preview=false;}
+  return super.terminate();
+ }
  set onmessage(handler){
   if(!this.preview||!window.delayPlacementReply){super.onmessage=handler;return;}
-  super.onmessage=(msg)=>setTimeout(()=>handler(msg),350);
+  super.onmessage=(msg)=>{window.placementQueuedReplies++;setTimeout(()=>handler(msg),1200);};
  }
 };
 
@@ -52,7 +64,8 @@ window.placementAudit=()=>{
 width=int(os.environ.get('AUDIT_WIDTH','390'))
 height=844 if width==390 else 658
 with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],args=['--disable-gpu'])
+    browser=os.environ.get('AUDIT_BROWSER','chromium')
+    b=pw.webkit.launch() if browser=='webkit' else pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],args=['--disable-gpu'])
     all_rows=[]; wall=[]; compute=[]
     for idx,src in enumerate((Path(sys.argv[1]),Path(__file__).resolve().parents[1])):
         raw=(src/'index.html').read_text()
@@ -84,13 +97,31 @@ with sync_playwright() as pw:
                 status=out.get_by_role('status')
                 run=out.get_by_role('button',name='Estimate off-target risk')
                 assert out.is_visible() and status.inner_text()==''
-                if j==1:
-                    p.evaluate('window.delayPlacementReply=true')
+                if j in (0,1,2):
+                    p.evaluate('window.delayPlacementReply=true; window.placementQueuedReplies=0')
+                    if j==0:
+                        p.locator('#vfilmnotes .film-throw-grid button').last.tap()
                     run.tap()
-                    p.locator('#vfilmnotes .film-throw-grid button').last.tap()
-                    p.wait_for_timeout(550)
+                    p.wait_for_function('window.placementQueuedReplies===1')
+                    if j==0:
+                        p.locator('#vscrub').evaluate("(e)=>{e.value=600;e.dispatchEvent(new Event('input'));}")
+                    elif j==1:
+                        p.get_by_role('button',name='BACK TO GRADE',exact=True).tap()
+                        assert p.evaluate('window.placementPreviewActive')==0
+                        p.get_by_role('button',name='Compare every throw',exact=True).tap()
+                    else:
+                        p.locator('#vfilmnotes .film-throw-grid button').last.tap()
+                    assert p.evaluate('window.placementPreviewActive')==0
+                    p.wait_for_timeout(1250)
                     assert status.inner_text()=='' and run.is_enabled()
                     p.evaluate('window.delayPlacementReply=false')
+                if j==3:
+                    p.evaluate('window.disablePlacementWorker=true')
+                    run.tap()
+                    assert status.inner_text()=='Experimental estimate unavailable.'
+                    assert run.is_enabled() and p.evaluate('window.placementPreviewActive')==0
+                    assert p.locator('.film-throw-grid button').count()>=3
+                    p.evaluate('window.disablePlacementWorker=false')
                 start=time.monotonic();run.tap()
                 p.wait_for_function("document.querySelector('.film-placement-preview p')?.textContent.startsWith('Experimental ·')",timeout=4000)
                 wall.append((time.monotonic()-start)*1000)
@@ -108,4 +139,4 @@ with sync_playwright() as pw:
 before,after=all_rows
 assert before==after,(before,after)
 assert any(r['miss'] for r in after) and any(not r['miss'] for r in after),after
-print(json.dumps({'width':width,'matched':len(after),'results_and_EPA_identical':True,'tap_to_result_ms':wall,'worker_compute_ms':compute,'delayed_response_discarded':True}))
+print(json.dumps({'browser':browser,'width':width,'matched':len(after),'results_and_EPA_identical':True,'tap_to_result_ms':wall,'worker_compute_ms':compute,'delayed_response_discarded_after':['scrub','close/reopen','alternate selection'],'unavailable_worker_recovered':True}))
