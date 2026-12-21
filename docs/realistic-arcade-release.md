@@ -93,3 +93,23 @@ stats, separate from real-season style references. No gameplay, stat,
 worker, saved history, or rating-calculation changes. The ranker unit
 test and matched Daily Five touch audit cover the five-snap gate,
 reference labels and unchanged outcomes/rating at two phone widths.
+
+### Repeatable 2026 Daily Five sets (V6.99.52)
+
+Standard and Elite use separate, deterministic same-day sets based on the
+historical game situations already bundled for 2026. Supplemental downloads
+and previously played IDs no longer replace the original five setups. An
+in-progress set keeps its UTC day; a new set uses the current UTC day. Elite
+still finishes at fourth-and-seven on the opponent's 25. Other source years,
+Coach, Season, and Franchise keep their existing scenario selection.
+
+This stabilizes the game situations, not throws across different player,
+difficulty, calibration, or renderer settings. No catch, EPA, grading, roster,
+or save changes. "Historical" continues to denote the source game state;
+routes and coverage may be modeled.
+
+`daily_pinned_deck_touch_audit.py` covers full Standard and Elite setups at two
+phone widths with no supplemental archive, a loaded archive and used IDs, and
+archive arrival after opening the set. `daily_touch_outcome_parity.py` checks
+same-input outcomes and Film Room navigation through five played snaps;
+compare cold and warm JSON output with the same width and QB controls.
