@@ -5236,7 +5236,7 @@ $('vfieldstyle').onchange=()=>{root.dataset.fieldstyle=$('vfieldstyle').value;pe
 try{let saved=JSON.parse(localStorage.getItem('pg-renderer-v1')||'{}');if(['canvas','sprites'].includes(saved.mode))$('vrenderer').value=saved.mode;}catch{}
 function rendererStatus(value){if(gpuStatus!==value){gpuStatus=value;$('vrenderstatus').textContent=value;}}
 function hideSpriteLayers(){gpuLayoutDirty=true;if(gpuLayers){if(!gpuLayers.canvas.hidden)gpuLayers.canvas.hidden=true;if(!gpuLayers.overlay.hidden)gpuLayers.overlay.hidden=true;}gpuFrameActive=false;gpuFieldActive=false;g=baseContext;}
-function disableSpriteLayer(reason){gpuDisabled=true;hideSpriteLayers();rendererStatus(reason);}
+function disableSpriteLayer(reason){gpuDisabled=true;hideSpriteLayers();rendererStatus(reason);if(engine2PreviewRequested)disableEngine2Preview();}
 let helmetGPU=null,helmetGPUDisabled=false,helmetGPUQueue=null,helmetGPUUsed=false;
  $('vhelmetgpu').value=readStore('pg-helmet-gpu-v1',{}).enabled?'on':'off';$('vhelmetgpu').onchange=()=>{persist('pg-helmet-gpu-v1',{enabled:$('vhelmetgpu').value==='on'});draw();};
 function beginHelmetGPU(){
@@ -5282,13 +5282,21 @@ function enterEngine2Drive(){
  const banner=document.createElement('section');banner.className='engine2-drive-banner';banner.setAttribute('aria-label','Engine 2.0 drive comparison');
  const heading=document.createElement('strong');heading.textContent=useIndexedMesh?'3D DRIVE · INDEXED PREVIEW':engine2SharedSurface?'3D DRIVE PREVIEW':engine2PreviewRequested?'3D DRIVE · ORIGINAL RENDERER':'DRIVE · STANDARD RENDERER';
  const info=document.createElement('small');info.textContent='One live drive. Call the plays and play QB.';
- banner.append(heading,info);
+ const fallback=document.createElement('small');fallback.id='vengine2fallback';fallback.setAttribute('role','status');
+ banner.append(heading,info,fallback);
  const switcher=document.createElement('a');switcher.href=engine2PreviewRequested?'?drive3d=1&engine2surface=regular':'?drive3d=1';switcher.textContent=engine2PreviewRequested?'Compare standard renderer':'Compare 3D renderer';
  const exit=document.createElement('a');exit.href=location.pathname;exit.textContent='Back to regular game';
- const links=document.createElement('nav');links.className='engine2-drive-banner';links.setAttribute('aria-label','Switch preview renderer');links.append(switcher,exit);root.querySelector('.field-column').prepend(banner);root.append(links);
+ const links=document.createElement('nav');links.className='engine2-drive-banner';links.setAttribute('aria-label','Switch preview renderer');links.append(switcher,exit);root.querySelector('.field-column').prepend(banner);root.append(links);syncEngine2Fallback();
  $('vmode').value='coach';$('vthrowtiming').value='continuous';scrimmageCoachRole='both';helmetPreferred=false;reset();
 }
 let engine2PreviewGPU=null,engine2PreviewDisabled=false,engine2FrameActive=false;
+function syncEngine2Fallback(){
+ const status=$('vengine2fallback');
+ if(status&&engine2PreviewDisabled&&!status.textContent)status.textContent='3D preview unavailable. Continuing with the standard renderer.';
+}
+function disableEngine2Preview(){
+ engine2PreviewDisabled=true;engine2FrameActive=false;engine2PreviewGPU=null;syncEngine2Fallback();
+}
 function paintEngine2Preview(q,qPose,players,animationEvent){
  if(!engine2PreviewRequested||engine2PreviewDisabled||!gpuFrameActive||helmet||readFieldView()||!window.PGEngine2LivePreview||!window.PGEngine2Players3D)return false;
  try{
@@ -5314,13 +5322,13 @@ function paintEngine2Preview(q,qPose,players,animationEvent){
   }
   if(engine2SharedSurface?!gpuLayers.batch.queueMesh(grounded):!batch.flush())throw Error('3D preview draw failed');
   if(!engine2SharedSurface)g.drawImage(canvas,0,0,W,H);engine2FrameActive=true;rendererStatus('Engine 2.0 · live 3D preview');return true;
- }catch{engine2PreviewDisabled=true;engine2FrameActive=false;return false;}
+ }catch{disableEngine2Preview();return false;}
 }
 if(engine2PreviewRequested){
  const loadPreview=src=>new Promise((resolve,reject)=>{
   const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=reject;document.head.append(script);
  });
- Promise.all([loadPreview('./engine/engine2-live-preview.js?v=5'),loadPreview('./engine/engine2-players3d.js?v=10')]).then(()=>draw()).catch(()=>{engine2PreviewDisabled=true;});
+ Promise.all([loadPreview('./engine/engine2-live-preview.js?v=5'),loadPreview('./engine/engine2-players3d.js?v=10')]).then(()=>draw()).catch(disableEngine2Preview);
 }
 function performanceBackend(){return engine2FrameActive?'gpu-engine2-preview':helmet?(helmetGPUUsed?'gpu-helmet':'canvas-helmet'):gpuStatus==='WebGL · field + batched player sprites'?'gpu-field':gpuStatus==='WebGL · batched player sprites / Canvas field'?'gpu-sprites':'canvas-all22';}
 function draw(){let saved=t,drawStarted=performance.now();try{if(phase==='live')syncLiveThrowAway();if(highFieldReview()&&density<3)resolutionDirty=true;if(fixedReplayDensity===null&&ultra&&activeAnimation()&&density>(mobileGame()?mobileDensityCap:3)+.01)resolutionDirty=true;if(phase==='choose')t=release;try{drawFrame();}catch(error){if(!gpuFrameActive)throw error;disableSpriteLayer('GPU render failed; Canvas 2D fallback');g=baseContext;drawFrame();}}finally{g=baseContext;gpuFrameActive=false;gpuFieldActive=false;t=saved;let now=performance.now();captureActiveDraw(now-drawStarted,phase);window.PGPerf?.draw(now-drawStarted,phase,performanceBackend());window.PGPerf?.rendered(now,phase);}}

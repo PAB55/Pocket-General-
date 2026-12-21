@@ -48,3 +48,20 @@ This is a 3D initialization/mesh-failure check, not a WebGL context-loss
 test or physical iPhone qualification. These three scripted choices are
 a renderer comparison, not evidence about tuned catch rates. The harness
 does not change live or branch gameplay.
+
+### In-flight 3D fallback and diagnostics
+
+The opt-in Coach drive now shows a persistent, accessible fallback notice
+when the 3D assets fail to load, the mesh fails, or the shared WebGL
+surface becomes permanently unavailable. The notice does not restart
+the snap or change the requested renderer preference. Healthy preview
+and the ordinary renderer retain their existing status.
+
+The touch audit also injects a mesh exception and loses the real WebGL
+context through `WEBGL_lose_context` during the second snap's live ball
+flight, after verifying that the first snap used indexed 3D. A mesh
+failure recovers with WebGL players and field; a shared WebGL context
+loss recovers with Canvas All-22. The test checks the recorded snap,
+Teach Tape, the next rollout snap, and the actual renderer used.
+This is a software-rendered browser test, not physical iPhone evidence
+or a basis for enabling the preview by default.

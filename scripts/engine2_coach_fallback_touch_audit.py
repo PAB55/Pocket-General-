@@ -8,11 +8,28 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://pab55.github.io/Pocket-General-/'
 HOOK = """
-let auditedCall='', rolled=false, sent=false, backends=new Set();
+let auditedCall='', rolled=false, sent=false, backends=new Set(), faultArmed=false;
 const auditDraw=draw;
 draw=function(){
  const rv=auditDraw();
  if(['live','flight','yac','scramble'].includes(phase))backends.add(performanceBackend());
+ if(phase==='flight'&&auditedCall==='pocket'&&!faultArmed&&engine2FrameActive){
+  const fault=new URLSearchParams(location.search).get('auditFault');
+  if(fault==='mid-mesh'||fault==='mid-context'){
+   faultArmed=true;
+   if(fault==='mid-mesh'){
+    window.PGEngine2Players3D.buildFaces=()=>{
+     window.auditMeshFaults=(window.auditMeshFaults||0)+1;
+     throw Error('Injected in-flight mesh failure');
+    };
+   }else{
+    const gl=gpuLayers.canvas.getContext('webgl2')??gpuLayers.canvas.getContext('webgl');
+    const lose=gl?.getExtension('WEBGL_lose_context');
+    if(!lose)throw Error('Missing WebGL context-loss extension');
+    window.auditMeshFaults=1;lose.loseContext();
+   }
+  }
+ }
  if(auditedCall==='rollout'&&!rolled&&phase==='live'&&!physicsPending&&t>=.55){
   rolled=true;
   queueMicrotask(()=>{if(phase!=='live')return;t=.55;
@@ -33,7 +50,7 @@ window.armCoachAudit=call=>{auditedCall=call;rolled=sent=false;backends.clear();
 window.coachAudit=()=>{
  const e=record;
  return {phase, settled:!preShift, backends:[...backends], backend:performanceBackend(),disabled:engine2PreviewDisabled,
-  indexed:useIndexedMesh, errors:window.auditMeshFaults||0,
+  indexed:useIndexedMesh, errors:window.auditMeshFaults||0,status:$('vengine2fallback')?.textContent||'',
   play:{concept:s[0],cover:s[5],seed:seedPlay,spot:s[3],need:s[2],down:s[1],n,
    i:e?.i,result:e?.result,reason:e?.deadReason,end:e?.end,gain:e?.gain,release:e?.release,
    mesh:e?.catchAt,roll:e?.rollVisual,contact:e?.passContact,score:e?.score,epa:e?.epa?.value,
@@ -73,7 +90,7 @@ def audit(browser, width, renderer):
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.clock.set_fixed_time(datetime(2026,12,20,18,tzinfo=timezone.utc))
     suffix = '&engine2surface=regular' if renderer=='standard' else '&engine2mesh=indexed'
-    p.goto(BASE+'?drive3d=1'+suffix,wait_until='networkidle')
+    p.goto(BASE+'?drive3d=1'+suffix+'&auditFault='+renderer,wait_until='networkidle')
     p.wait_for_function("document.querySelector('#vcoachrole').value==='both'")
     rows = []
 
@@ -100,11 +117,17 @@ def audit(browser, width, renderer):
         else:
             assert play['release']==1.10 and play['i']>=0,r
             assert bool(play.get('roll'))==(call=='rollout'),r
-        if renderer=='indexed':
+        failed=renderer=='fault' or renderer.startswith('mid-') and call!='run'
+        if renderer=='indexed' or renderer.startswith('mid-') and call=='run':
             assert r['backends']==['gpu-engine2-preview'] and not r['disabled'] and r['indexed'],r
+        elif renderer.startswith('mid-'):
+            recovered='canvas-all22' if renderer=='mid-context' else 'gpu-field'
+            expected=['gpu-engine2-preview',recovered] if call=='pocket' else [recovered]
+            assert r['backends']==expected,r
         else:
             assert r['backends'] and all(x in {'gpu-field','gpu-sprites','canvas-all22'} for x in r['backends']),r
-            assert r['disabled']==(renderer=='fault') and r['errors']==int(renderer=='fault'),r
+        assert r['disabled']==failed and r['errors']==int(failed),r
+        assert r['status']==('3D preview unavailable. Continuing with the standard renderer.' if failed else ''),r
         button('TEACH TAPE').tap()
         p.wait_for_function("coachAudit().phase==='film'")
         film=p.evaluate('coachAudit()')
@@ -126,8 +149,8 @@ if __name__=='__main__':
         browser=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],
             args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         for width in widths:
-            a,b,c=[audit(browser,width,r) for r in ['standard','indexed','fault']]
-            assert a==b==c,[(i,{k:(x[k],y[k],z[k]) for k in x if not x[k]==y[k]==z[k]}) for i,(x,y,z) in enumerate(zip(a,b,c)) if not x==y==z]
+            a,*arms=[audit(browser,width,r) for r in ['standard','indexed','fault','mid-mesh','mid-context']]
+            assert all(a==b for b in arms), [(i,x,y) for b in arms for i,(x,y) in enumerate(zip(a,b)) if x!=y]
             print(json.dumps({'width':width,'snaps_per_renderer':len(a),'covers':[r['cover'] for r in a],
                 'results':[r['result'] for r in a],'yards':[r['gain'] for r in a],
                 'identical_physics_EPA_rating_grades':True,'failed_mesh_recovered':True}))
