@@ -65,3 +65,26 @@ loss recovers with Canvas All-22. The test checks the recorded snap,
 Teach Tape, the next rollout snap, and the actual renderer used.
 This is a software-rendered browser test, not physical iPhone evidence
 or a basis for enabling the preview by default.
+
+### Presentation continuity on the fault frame
+
+On the earlier fallback build, the same instant in flight rendered a
+nominal ball radius of 4.7 before either injected fault and 3.1 after it
+(a 34% drop), with contrast switched off. The recorded football position
+was unchanged. The renderer now keeps the already-active preview
+presentation for that snap and its Film review, even when player bodies
+fallback; it resets those presentation settings at the next snap.
+Reduced motion, Helmet Cam, and Read View remain independent.
+
+The audit captures the painted ball properties and the camera window
+immediately before failure and redraws that exact same simulation time
+after failure. It compares coordinates, radius, angle, contrast and
+camera window without judging by a screenshot or conflating frame-time
+motion with fallback. Test the repeatable fixtures at 390px and at
+320px with reduced motion. This is a renderer presentation check, not
+a device performance or pixel-identical raster claim.
+
+```sh
+PG_RENDERERS=standard,mid-mesh,mid-context python scripts/engine2_coach_fallback_touch_audit.py 390
+PG_REDUCED=1 PG_RENDERERS=standard,mid-mesh,mid-context python scripts/engine2_coach_fallback_touch_audit.py 320
+```

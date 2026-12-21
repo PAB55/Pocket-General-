@@ -8,15 +8,26 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://pab55.github.io/Pocket-General-/'
 HOOK = """
-let auditedCall='', rolled=false, sent=false, backends=new Set(), faultArmed=false;
-const auditDraw=draw;
+let auditedCall='', rolled=false, sent=false, backends=new Set(), faultArmed=false, beforeFault=null, afterFault=null;
+const auditDraw=draw,auditFootball=drawFootball;
+let visualBall=null;
+drawFootball=function(x,y,r,angle,spin,contrast){if(phase==='flight')visualBall={x,y,r,angle,contrast}; return auditFootball(x,y,r,angle,spin,contrast);};
+function visualReceipt(){return {ball:visualBall,cameraLow,t,backend:performanceBackend(),reduced:engine2ReducedMotion.matches};}
 draw=function(){
+  visualBall=null;
  const rv=auditDraw();
+ if(phase==='flight'&&beforeFault&&engine2PreviewDisabled&&!afterFault){
+  if(Math.abs(t-beforeFault.t)>1e-8){
+   const observed=t;
+   try{t=beforeFault.t;visualBall=null;auditDraw();afterFault=visualReceipt();}
+   finally{t=observed;visualBall=null;auditDraw();}
+  }else afterFault=visualReceipt();
+ }
  if(['live','flight','yac','scramble'].includes(phase))backends.add(performanceBackend());
- if(phase==='flight'&&auditedCall==='pocket'&&!faultArmed&&engine2FrameActive){
+ if(phase==='flight'&&flight&&t-flight.release>=.32&&auditedCall==='pocket'&&!faultArmed&&engine2FrameActive){
   const fault=new URLSearchParams(location.search).get('auditFault');
   if(fault==='mid-mesh'||fault==='mid-context'){
-   faultArmed=true;
+   faultArmed=true;beforeFault=visualReceipt();
    if(fault==='mid-mesh'){
     window.PGEngine2Players3D.buildFaces=()=>{
      window.auditMeshFaults=(window.auditMeshFaults||0)+1;
@@ -50,7 +61,7 @@ window.armCoachAudit=call=>{auditedCall=call;rolled=sent=false;backends.clear();
 window.coachAudit=()=>{
  const e=record;
  return {phase, settled:!preShift, backends:[...backends], backend:performanceBackend(),disabled:engine2PreviewDisabled,
-  indexed:useIndexedMesh, errors:window.auditMeshFaults||0,status:$('vengine2fallback')?.textContent||'',
+  indexed:useIndexedMesh,presented:engine2PresentedThisSnap,beforeFault,afterFault, errors:window.auditMeshFaults||0,status:$('vengine2fallback')?.textContent||'',
   play:{concept:s[0],cover:s[5],seed:seedPlay,spot:s[3],need:s[2],down:s[1],n,
    i:e?.i,result:e?.result,reason:e?.deadReason,end:e?.end,gain:e?.gain,release:e?.release,
    mesh:e?.catchAt,roll:e?.rollVisual,contact:e?.passContact,score:e?.score,epa:e?.epa?.value,
@@ -86,6 +97,8 @@ def audit(browser, width, renderer):
 
     c.route('**/*',route)
     p = c.new_page()
+    if os.getenv('PG_REDUCED')=='1':
+        p.emulate_media(reduced_motion='reduce')
     errors = []
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.clock.set_fixed_time(datetime(2026,12,20,18,tzinfo=timezone.utc))
@@ -112,6 +125,14 @@ def audit(browser, width, renderer):
         play=r['play']
         print(width,renderer,call,play['result'],play.get('roll'),r['backends'],flush=True)
         assert isinstance(play['epa'],(int,float)),r
+        if renderer.startswith('mid-') and call=='pocket':
+            before,after=r['beforeFault'],r['afterFault']
+            assert before and after and before['ball'] and after['ball'] and before['t']==after['t'],r
+            print(json.dumps({'visual':renderer,'width':width,'before':before,'after':after}), flush=True)
+            assert before['cameraLow']==after['cameraLow'] and before['ball']==after['ball'],(before,after)
+            assert r['presented'] and before['reduced']==after['reduced']==(os.getenv('PG_REDUCED')=='1'),r
+        if renderer.startswith('mid-') and call=='rollout':
+            assert not r['presented'],r
         if call=='run':
             assert play['result']=='HANDOFF',r
         else:
@@ -131,7 +152,7 @@ def audit(browser, width, renderer):
         button('TEACH TAPE').tap()
         p.wait_for_function("coachAudit().phase==='film'")
         film=p.evaluate('coachAudit()')
-        assert film['backend'] in r['backends'] and film['play']==play,(film,r)
+        assert film['backend'] in r['backends'] and film['play']==play and film['presented']==r['presented'],(film,r)
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.locator('#vtapeskip').tap()
         rows.append(play)
@@ -149,7 +170,7 @@ if __name__=='__main__':
         browser=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],
             args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         for width in widths:
-            a,*arms=[audit(browser,width,r) for r in ['standard','indexed','fault','mid-mesh','mid-context']]
+            a,*arms=[audit(browser,width,r) for r in os.getenv('PG_RENDERERS','standard,indexed,fault,mid-mesh,mid-context').split(',')]
             assert all(a==b for b in arms), [(i,x,y) for b in arms for i,(x,y) in enumerate(zip(a,b)) if x!=y]
             print(json.dumps({'width':width,'snaps_per_renderer':len(a),'covers':[r['cover'] for r in a],
                 'results':[r['result'] for r in a],'yards':[r['gain'] for r in a],
