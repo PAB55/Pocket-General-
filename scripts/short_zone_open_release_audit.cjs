@@ -25,8 +25,11 @@ const gate=`function playersAtReleaseOpen(e){
  return f.cv.concat(f.ru).every(d=>dist(d,f.rx[e.i])>=3);
 }
 `;
+const openReleaseSource=()=>original.replace(gateAnchor,gate+gateAnchor+'\n const releaseWasOpen=!extended&&e.pressure>=2.5&&playersAtReleaseOpen(e);').replace(anchor,anchor+patch);
+module.exports={openReleaseSource};
+if(require.main===module){
 const m=new Module(worker,module);m.filename=worker;m.paths=module.paths;
-m._compile(original.replace(gateAnchor,gate+gateAnchor+'\n const releaseWasOpen=!extended&&e.pressure>=2.5&&playersAtReleaseOpen(e);').replace(anchor,anchor+patch),worker);
+m._compile(openReleaseSource(),worker);
 const model=m.exports.calculateSimulation;
 const nonMan=r=>!['Cover 0 blitz','Cover 1','Cover 2 Man','Cover 1 Robber'].includes(r.cover);
 const eligible=r=>nonMan(r)&&r.type!=='bullet'&&r.d.targetDepth>=0&&r.d.targetDepth<=18;
@@ -86,4 +89,5 @@ for(const f of process.argv.slice(2)){
   january:group(rows.filter(r=>highPriority(r)&&String(r.day).startsWith('2027-01-')))
  };
  console.log(JSON.stringify({source:f,fixtures:fixtures.length,choices:rows.length,blocked,ineligibleExact:parity,groups}));
+}
 }
