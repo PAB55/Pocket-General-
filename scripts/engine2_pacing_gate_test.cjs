@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {createPerformanceMonitor}=require('../engine/performance');
+const index=fs.readFileSync(require.resolve('../index.html'),'utf8');
+const source=index.slice(index.indexOf('function createEngine2Qualification('),index.indexOf('function buildEngine2Qualification('));
+const create=new Function(source+';return createEngine2Qualification;')();
+const q=create(createPerformanceMonitor());
+function snap(backend,count,width=840){q.begin();for(let i=0;i<count;i++)q.frame(i*16.7,'live',backend,i/60,width,756);q.finish();}
+assert.match(q.report('3D'),/No active renderer samples yet/);
+for(let i=0;i<4;i++)snap('gpu-engine2-preview',32);
+assert.match(q.report('3D'),/4 completed same-renderer snaps · 124 recent intervals.*Need 5 snaps/);
+snap('gpu-engine2-preview',32);
+assert.match(q.report('3D'),/5 completed same-renderer snaps · 155 recent intervals.*Sample ready to compare/);
+q.begin();q.frame(0,'live','gpu-engine2-preview',0,840,756);q.frame(16.7,'live','canvas-all22',0,840,756);q.finish();
+assert.match(q.report('3D'),/1 mixed-renderer\/size snaps/);
+snap('gpu-engine2-preview',32,810);
+assert.match(q.report('3D'),/gpu-engine2-preview 810×756: 1 completed same-renderer snaps · 31 recent intervals.*Need 5 snaps/);
+q.reset();for(let i=0;i<5;i++)snap('gpu-field',6);
+assert.match(q.report('standard'),/5 completed same-renderer snaps · 25 recent intervals.*Need 5 snaps and 120 intervals/);
+q.reset();assert.match(q.report('standard'),/No active renderer samples yet/);
+console.log('pacing gate tests passed: 5 snaps and 120 intervals, surface separation, fallback and reset');

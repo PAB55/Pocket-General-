@@ -50,5 +50,5 @@
   return {record,frame,draw,pause,markSnap,rendered,snapshot,reset};
  }
  if(typeof module!=='undefined')module.exports={createPerformanceMonitor};
- else scope.PGPerf=createPerformanceMonitor();
+ else scope.PGPerf=Object.assign(createPerformanceMonitor(),{createSession:createPerformanceMonitor});
 })(typeof window!=='undefined'?window:globalThis);
