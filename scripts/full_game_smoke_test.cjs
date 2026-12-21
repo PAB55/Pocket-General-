@@ -38,18 +38,19 @@ seedPlay=hash32(g+':'+n);extended=false;side=0;if(learning)learning.prepare({gam
     else {let draw=r(),at=recognize?(nr>=6?.78+draw*.66:1.10+draw*1.35):1.25+draw*1.7;if(hesitate)at+=.35+r()*.50;if(auditOptions?.timing&&!run&&timingAudit.length<auditOptions.maxSnapsPerGame){const windows=[1,2,3,4].map(release=>release>=limit?{release,available:false,candidates:[]}:{release,available:true,pressure:pocketSpace(release),candidates:probe(release)});timingAudit.push({seed:g,snap:n,coverage:scheme,down:state.down,spot,deadline:limit,windows});}if(at>=limit){e.result='SACK';e.gain=Math.round(qb(limit).z);e.end=limit;}else{
      if(franchise&&rng(hash32(g+':scramble:'+n))()<.10){e=runAfterCatch({i:-1,result:'SCRAMBLE',gain:0,end:at});}else{let f=frameAt(at),options=f.rx.map((p,j)=>({j,depth:p.z,v:Math.min(...f.cv.map(d=>dist(p,d)))-Math.max(0,p.z-need-8)*.09+(r()-.5)*2.5})).filter(p=>!isBlocker(p.j)).sort((a,b)=>b.v-a.v),i=learning?learning.choose(options,at):options[0].j;
      let type=f.rx[i].z>17?'lob':f.rx[i].z>8?'touch':'bullet',from=qb(at),aim=leadThrow(from,type,at,time=>route(i,time),PROFILES[selectedQB][5],room+8);
-     let chosenProbe=null;
-     if(auditOptions&&throwAudit.length<auditOptions.maxSnapsPerGame){
+     if(auditOptions&&!auditOptions.coverTwoTrace&&throwAudit.length<auditOptions.maxSnapsPerGame){
       // Counterfactuals share release frame, protection, seed and QB attributes. No extra RNG draws.
       const candidates=probe(at);
-      if(auditOptions.coverTwoTrace)chosenProbe=candidates.find(c=>c.receiver===i&&c.type===type);
       throwAudit.push({seed:g,snap:n,coverage:scheme,down:state.down,spot,release:at,selected:{receiver:i,type},candidates});
      }
-     if(auditOptions?.coverTwoTrace&&scheme==='Cover 2'&&chosenProbe&&chosenProbe.targetDepth>=30){
+     const trace=!!(auditOptions?.coverTwoTrace&&scheme==='Cover 2'&&aim.target.z>=30);
+     e=resolvePassFlight({i,type,release:at,from,...aim,pressure:pocketSpace(at),reactions:passReactions(at,aim.travel,aim.target),...(trace?{captureCatchAttempt:true}:{})});
+     if(trace){
       const snapAt=t=>{const f=frameAt(t),z=coverTwoTrace[Math.floor(t/DT+1e-7)];if(!z)throw Error('Missing coverage trace');return {t,rx:f.rx,db:f.cv,zone:z.zone,flags:z.flags,landmarks:z.landmarks};};
-      coverageTrace.push({g,n,types,i,type,result:chosenProbe.result,depth:chosenProbe.targetDepth,release:snapAt(at),earlier:[.8,1.2,1.6,2,2.4].filter(v=>v<at).map(snapAt),arrival:Number.isFinite(chosenProbe.catchElapsed)?snapAt(at+chosenProbe.catchElapsed):null,observedCatchGap:chosenProbe.arrivalGap});
+      const end=e.catchAttempt?at+e.catchAttempt.elapsed:Math.min(e.end,at+aim.travel),steps=Math.max(0,Math.floor((end-.5)/.05));
+      coverageTrace.push({g,n,types,i,type,result:e.result,depth:aim.target.z,release:snapAt(at),earlier:[.8,1.2,1.6,2,2.4].filter(v=>v<at).map(snapAt),dense:Array.from({length:steps+1},(_,k)=>snapAt(.5+k*.05)),arrival:e.catchAttempt?snapAt(end):null,observedCatchGap:e.catchAttempt?.separation??null});
      }
-     e=resolvePassFlight({i,type,release:at,from,...aim,pressure:pocketSpace(at),reactions:passReactions(at,aim.travel,aim.target)});if(e.result==='COMPLETE')runAfterCatch(e);else if(e.result==='INTERCEPTION')runInterception(e);Object.assign(e,{score:0,sep:e.actualSeparation??2,read:0,timing:0,pass:0,eyeScore:0,chains:0});}}}
+     if(e.result==='COMPLETE')runAfterCatch(e);else if(e.result==='INTERCEPTION')runInterception(e);Object.assign(e,{score:0,sep:e.actualSeparation??2,read:0,timing:0,pass:0,eyeScore:0,chains:0});}}}
    }
    if(auditOptions?.cognition&&e.result==='HANDOFF'&&!calledRun?.sneak){if(!scenarioInfo.hybridRunReads||(e.runFrames?.length??0)<2)throw Error('Cognition handoff did not simulate');cognitionHandoffs++;}
    e.gain=Math.round(e.gain);if(learning)learning.observe(e);if(['HANDOFF','QB RUN'].includes(e.result))runDetails.push({concept:calledRun?.name??null,gain:e.gain,kind:e.result,start:e.runFrames?.[0]?.runner?.z??null,duration:e.end-e.catchAt,reason:e.deadReason,maxAbsX:Math.max(0,...(e.runFrames||[]).map(f=>Math.abs(f.runner?.x??0)))});if(e.result==='HANDOFF')rushing.push(e.gain);if(e.result==='SCRAMBLE')scrambles.push(e.gain);if(e.result==='QB RUN')designed.push(e.gain);broken+=e.brokenTackles||0;e.clockPolicy='normal';recordStats(c.gameStats,e);let end=['FIELD GOAL','PUNT','INTERCEPTION'].includes(e.result)||e.deadReason==='SAFETY'||e.gain>=room||state.down===4&&e.gain<need;
