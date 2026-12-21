@@ -1,0 +1,21 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),s=fs.readFileSync(require.resolve('../index.html'),'utf8');
+const part=(a,b)=>s.slice(s.indexOf('function '+a+'('),s.indexOf('function '+b+'('));
+const {form,render}=new Function(part('safeHistory','historyScore')+part('franchiseRecapGameLabel','franchiseResultLabel')+part('franchiseWeeklyRunForm','franchiseWeeklyRecapsHTML')+
+ 'return {form:franchiseWeeklyRunForm,render:franchiseWeeklyRunFormHTML};')();
+const line=(id,name,count,yards)=>({id,name,pos:'RB',stats:{rushAttempts:count,...(yards===undefined?{}:{rushYards:yards})}});
+const g=(week,stats,lines,startSnap=0)=>({week,opponent:'NYJ',points:21,opp:17,stats,playerLog:{lines,startSnap,trackedSnaps:28}});
+const low=g(1,{rushAtt:8,rushYds:0},[line('a','Zero <RB>',8)]),high=g(3,{rushAtt:12,rushYds:30},[line('b','Runner B',6,32),line('a','Zero <RB>',6,-2)]);
+const x={results:[high,low],postResults:[g(19,{rushAtt:8,rushYds:0},[line('a','Zero <RB>',8)])]},before=JSON.stringify(x);
+const y=form(x).get(high);assert.equal(y.delta,2.5);assert.equal(y.now.leaders.length,2);
+const html=render(y);assert.match(html,/8 carries, 0 yd, 0.0 yd\/carry/);assert.match(html,/Zero &lt;RB&gt; \(6 carries, -2 yd\)/);
+assert.equal(JSON.stringify(x),before);
+const none=(...results)=>assert.equal(form({results}).size,0);
+none(low,g(2,{rushAtt:8,rushYds:20},[line('b','Runner B',8,19)]));
+none(low,g(2,{rushAtt:8,rushYds:20},[line('b','Runner B',8,20)],1),high);
+none(low,g(2,{rushAtt:8,rushYds:null},[line('b','Runner B',8,20)]),high);
+none(low,g(2,{rushAtt:8,rushYds:20},[line('b','Runner B',4,20),line('b','Duplicate',4)]));
+none(low,g(2,{rushAtt:7,rushYds:20},[line('b','Runner B',7,20)]));
+none(low,g(2,{rushAtt:8,rushYds:8},[line('b','Runner B',8,8)]));
+none(low,low,high);
+console.log('Rushing-form note reconciles team/player records, preserves zeros and negatives, rejects insufficient, partial and duplicate data.');

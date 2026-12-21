@@ -2475,17 +2475,67 @@ function franchiseWeeklyQBFormHTML(story){
   safeHistory(line.name+'’s passer rating '+(delta>0?'rose':'fell')+' '+Math.abs(delta).toFixed(1)+' points')+'</h4><p>'+safeHistory(detail(priorGame,before))+
   '<br>'+safeHistory(detail(game,line))+'</p><p>Same quarterback, consecutive saved regular-season finals, at least 10 attempts in each. These two games show the change, not its cause.</p></section>';
 }
+function franchiseWeeklyRunForm(c){
+ const weeks=new Map(),repeated=new Set(),stories=new Map();
+ for(const g of Array.isArray(c.results)?c.results:[]){
+  if(!g||!Number.isSafeInteger(g.week)||g.week<1||g.week>18)continue;
+  if(weeks.has(g.week)){repeated.add(g.week);continue;}
+  weeks.set(g.week,g);
+ }
+ const evidence=g=>{
+  const log=g.playerLog,team=g.stats;
+  if(![g.points,g.opp].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=150)||
+    log?.startSnap!==0||!Number.isSafeInteger(log.trackedSnaps)||log.trackedSnaps<=0||!Array.isArray(log.lines)||
+    !Number.isSafeInteger(team?.rushAtt)||team.rushAtt<8||team.rushAtt>log.trackedSnaps||!Number.isSafeInteger(team.rushYds))return null;
+  const seen=new Set(),runners=[];
+  for(const l of log.lines){
+   if(!l?.stats||typeof l.stats!=='object')return null;
+   const count=Object.hasOwn(l.stats,'rushAttempts')?l.stats.rushAttempts:0;
+   const yards=Object.hasOwn(l.stats,'rushYards')?l.stats.rushYards:0;
+   if(!Number.isSafeInteger(count)||count<0||!Number.isSafeInteger(yards)||(!count&&yards!==0))return null;
+   if(!count)continue;
+   if(typeof l.id!=='string'||!l.id||seen.has(l.id)||typeof l.name!=='string'||!l.name.trim()||!['QB','RB','WR','TE','FB'].includes(l.pos))return null;
+   seen.add(l.id);runners.push({id:l.id,name:l.name,count,yards});
+  }
+  if(runners.reduce((n,r)=>n+r.count,0)!==team.rushAtt||runners.reduce((n,r)=>n+r.yards,0)!==team.rushYds)return null;
+  runners.sort((a,b)=>b.count-a.count||a.id.localeCompare(b.id));
+  const high=runners[0].count,leaders=runners.filter(r=>r.count===high);
+  return {game:g,count:team.rushAtt,yards:team.rushYds,average:team.rushYds/team.rushAtt,leaders};
+ };
+ let prior=null;
+ for(const [week,g] of Array.from(weeks).sort((a,b)=>a[0]-b[0])){
+  const now=repeated.has(week)?null:evidence(g);
+  if(prior&&now){
+   const delta=now.average-prior.average;
+   if(Math.abs(delta)>=1.5)stories.set(g,{prior,now,delta});
+  }
+  prior=now;
+ }
+ return stories;
+}
+function franchiseWeeklyRunFormHTML(story){
+ if(!story)return '';
+ const {prior,now,delta}=story;
+ const detail=x=>{
+  const game=franchiseRecapGameLabel(x.game,false)+' vs '+(x.game.opponent||'unknown opponent');
+  const leaders=x.leaders.map(r=>r.name+' ('+r.count+' carries, '+r.yards+' yd)').join('; ');
+  return game+': '+x.count+' carries, '+x.yards+' yd, '+x.average.toFixed(1)+' yd/carry. Most carries: '+leaders+'.';
+ };
+ return '<section class="franchise-player" style="overflow-wrap:anywhere" aria-label="Run game week-to-week form"><small>COACHING NOTE · RUSHING FORM</small><h4>Yards per carry '+
+  (delta>0?'rose':'fell')+' '+Math.abs(delta).toFixed(1)+'</h4><p>'+safeHistory(detail(prior))+'<br>'+safeHistory(detail(now))+
+  '</p><p>Consecutive saved regular-season finals with at least 8 carries each and complete player logs that match the team totals. This comparison does not explain why the numbers changed.</p></section>';
+}
 function franchiseWeeklyRecapsHTML(c,st){
  const rows=franchiseRecapGames(c);
  if(!rows.length)return '<p>Finish a game to see your weekly recap, box score and recorded player lines.</p>';
- const qbFollowUps=new Map(franchiseQBFollowUps(c).map(x=>[x.game,x])),qbForm=franchiseWeeklyQBForm(c);
+ const qbFollowUps=new Map(franchiseQBFollowUps(c).map(x=>[x.game,x])),qbForm=franchiseWeeklyQBForm(c),runForm=franchiseWeeklyRunForm(c);
  const print=({g,post})=>{
   const a=g.stats||{},num=x=>Number.isFinite(x)?x:'—';
   const players=(g.playerLog?.lines||[]).map(p=>({p,summary:franchiseGamePlayerSummary(p)})).filter(p=>p.summary);
   const games=post?[]:st.games.filter(x=>x.week===g.week&&x.away!==c.team&&x.home!==c.team);
   return '<p><strong>'+safeHistory(franchiseResultLabel(g))+'</strong> · '+safeHistory(c.team)+' vs '+safeHistory(g.opponent)+(g.overtime?' · OT':'')+'</p>'+
    franchiseTileHTML([['Pass yards',num(a.passYds)],['Rush yards',num(a.rushYds)],['Recorded EPA',a.epaCount>0&&Number.isFinite(a.epaSum)?epaFmt(a.epaSum):'—']])+
-   franchiseQBRecapHTML(qbFollowUps.get(g))+franchiseWeeklyQBFormHTML(qbForm.get(g))+
+   franchiseQBRecapHTML(qbFollowUps.get(g))+franchiseWeeklyQBFormHTML(qbForm.get(g))+franchiseWeeklyRunFormHTML(runForm.get(g))+
    '<div class="dashsection">PLAYER BOX SCORE</div>'+
    (g.playerLog?.startSnap>0?'<p>Partial log. Player recording started after the game began.</p>':'')+
    (players.length?players.map(({p,summary})=>'<div class="scoreline"><span>'+safeHistory(p.name)+' <small>'+safeHistory(p.pos)+'</small></span><b>'+safeHistory(summary)+'</b></div>').join(''):g.playerLog?'<p>No offensive counting stats were recorded for this game.</p>':'<p>No player game log was recorded for this game.</p>')+

@@ -16,6 +16,14 @@ window.seedFormAudit=()=>{
  const d=makeCamp('dynasty',3,[],'BUF');d.week=6;
  const low={attempts:14,catches:8,yards:78,picks:2},high={attempts:14,catches:11,yards:120,td:1};
  d.results=[game(1,'NE',high),game(2,'NYJ',low,true),game(3,'MIA',low),game(4,'NYJ',high)];
+ const rushing=(g,count,yards,stats)=>{
+  g.stats={rushAtt:count,rushYds:yards};
+  g.playerLog.lines.push({id:'test-runner',name:'Runner <RB>',pos:'RB',stats});
+ };
+ rushing(d.results[0],8,48,{rushAttempts:8,rushYards:48});
+ rushing(d.results[1],8,25,{rushAttempts:8,rushYards:25});
+ rushing(d.results[2],8,0,{rushAttempts:8});
+ rushing(d.results[3],10,40,{rushAttempts:10,rushYards:40});
  campaigns.dynasty=d;campaigns.career=makeCamp('career',5,[],'CHI');persist(CAMPKEY,campaigns);
 };
 """ + source[i:]
@@ -44,10 +52,15 @@ with sync_playwright() as pw:
         assert story.get_by_text("Week 3 vs MIA: 8/14, 78 yd, 0 TD, 2 INT, 33.3 rating.",exact=False).is_visible()
         assert story.get_by_text("Week 4 vs NYJ: 11/14, 120 yd, 1 TD, 0 INT, 126.2 rating.",exact=False).is_visible()
         assert not story.get_by_text("starter",exact=False).count()
+        rushing=panel.get_by_role("region",name="Run game week-to-week form")
+        assert rushing.count()==1 and rushing.is_visible()
+        assert rushing.get_by_role("heading",name="Yards per carry rose 4.0").is_visible()
+        assert rushing.get_by_text("Week 3 vs MIA: 8 carries, 0 yd, 0.0 yd/carry. Most carries: Runner <RB> (8 carries, 0 yd).",exact=False).is_visible()
+        assert rushing.get_by_text("Week 4 vs NYJ: 10 carries, 40 yd, 4.0 yd/carry. Most carries: Runner <RB> (10 carries, 40 yd).",exact=False).is_visible()
         panel.locator(":scope > details > summary").filter(has_text="Week 2").tap()
         assert panel.get_by_text("Partial log.",exact=False).is_visible()
         assert panel.evaluate("(e)=>e.scrollWidth<=e.clientWidth+2")
         assert before==save() and not errors,errors
-        print(json.dumps({"width":w,"recordedForm":True,"partialDoesNotBridge":True,"saveUnchanged":True,"noOverflow":True}),flush=True)
+        print(json.dumps({"width":w,"recordedForm":True,"recordedRushingForm":True,"partialDoesNotBridge":True,"saveUnchanged":True,"noOverflow":True}),flush=True)
         c.close()
     b.close()
