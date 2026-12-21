@@ -26,17 +26,23 @@ def route(q):
     q.fulfill(body=html if name == 'index.html' else local.read_bytes(),
               content_type=mimetypes.guess_type(local)[0] or 'application/octet-stream')
 
-days = [int(day) for day in os.environ.get("AUDIT_DAYS", "14,15,16,17,18,19,20").split(",")]
+def fixture_time(value):
+    if '-' not in value:
+        return int(value), datetime(2026, 12, int(value), 18, tzinfo=timezone.utc)
+    dt = datetime.fromisoformat(value).replace(hour=18, tzinfo=timezone.utc)
+    return value, dt
+
+days = [fixture_time(day) for day in os.environ.get("AUDIT_DAYS", "14,15,16,17,18,19,20").split(",")]
 samples = []
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'], args=['--disable-gpu'])
-    for day in days:
+    for day, instant in days:
         c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
         c.route('**/*', route)
         p = c.new_page()
         errors = []
         p.on('pageerror', lambda error: errors.append(str(error)))
-        p.clock.set_fixed_time(datetime(2026, 12, day, 18, tzinfo=timezone.utc))
+        p.clock.set_fixed_time(instant)
         p.goto(url, wait_until='domcontentloaded')
         if os.environ.get("AUDIT_SETTLE_ASSETS") == "1":
             p.wait_for_load_state("networkidle")
