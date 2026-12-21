@@ -2,8 +2,8 @@
 
 This is an observational probe of the layouts selected by the released
 Daily Five browser, not a hand-authored route matrix. HTML assets were
-pinned to c5e3e58cdfe91c43e75e3c2d1172a417290b755f2792b86d3f96c02629903266
-and matched the served page. The shipped and research worker bytes matched
+pinned to dc687312750d02b4419ddd958392d6af8edb34804e6f4745d2e0c736934f648f
+and matched the served page (HTML SHA-256 beginning 96b98723b3b8). The shipped and research worker bytes matched
 (SHA-256 starting 4f43457e8e26). Touch Chromium collected the settled
 input of each normal Daily Five snap at simulated dates Dec 1–21, 2026.
 There are no human throw outcomes and no changes to the game's selected
