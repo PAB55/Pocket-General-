@@ -19,7 +19,7 @@ const p=make();p.pending=true;assert(promote(p,'b'));p.results=[game(4,0),game(5
 const m=make();m.gameStats={snaps:7};assert(promote(m,'b'));m.results=[game(4,0)];assert.match(story(m).evidence,/No fully tracked/);
 const i=make();assert(promote(i,'b'));i.depth[0]='a';assert.equal(story(i),null);
 console.log('Explicit QB change, full first post-decision log, pending/midgame exclusion, injury, year and save isolation passed.');
-const archived=new Function('winRecord','safeHistory',extract('franchiseRecapGames','franchiseResultLabel')+extract('franchiseQBDecisionHistory','promoteFranchiseDepth')+extract('franchiseQBFollowUps','franchiseQBRecapHTML')+extract('archiveFranchiseYear','advanceCampaignCore')+'return {archiveFranchiseYear,franchiseQBDecisionHistoryHTML};')(()=> '1-0-0',x=>String(x).replaceAll('<','&lt;').replaceAll('>','&gt;'));
+const archived=new Function('winRecord','safeHistory',extract('franchiseRecapGames','franchiseResultLabel')+extract('franchiseQBDecisionHistory','promoteFranchiseDepth')+extract('franchiseQBFollowUps','franchiseQBRecapHTML')+extract('franchiseDraftArchive','advanceCampaignCore')+'return {archiveFranchiseYear,franchiseQBDecisionHistoryHTML};')(()=> '1-0-0',x=>String(x).replaceAll('<','&lt;').replaceAll('>','&gt;'));
 const legacy=make();legacy.qbDepthDecision={year:2,week:1,notBefore:1,former:'Original <QB>',id:'a',name:'A'};
 assert(promote(legacy,'b'));legacy.week=5;assert(promote(legacy,'a'));
 assert.deepEqual(legacy.qbDepthHistory.map(d=>d.name),['A','B','A']);

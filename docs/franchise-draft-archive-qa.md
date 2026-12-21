@@ -1,0 +1,7 @@
+# Draft-class archive QA on the V6.99.46 release base
+
+This archive change is based on `a2dfdef32e6eb148a80a2658a4b6ac143d560d74bdd51bb77c8ab22eb8f5e280`. It touches the archived season view and additive archive data only. Contact feedback and the simulation worker are unchanged; the existing pass-feedback test passed 1,157 assertions.
+
+The initial test fixture supplied only `{champion, finished}` for postseason data. The unmodified .46 release reproduced the Front Office blockage: `playoffHTML` called `p.seeds.filter` before rendering the Hub, but the fixture omitted `seeds` and `history`. This did not reach the draft picker and was not caused by the archive feature. Initializing the completed postseason with the production `newPlayoffs` shape restored OFFSEASON DRAFT → Front Office → START LEAGUE DRAFT on unmodified .46 at 320 and 390 CSS pixels. The corrected test now uses the actual picker buttons instead of calling picker functions from the fixture.
+
+Reproduce: `CHROMIUM_PATH=/path/to/chromium python scripts/franchise_draft_archive_touch_audit.py`. The audit checks seven user pick taps in a 224-pick simulated league draft, season rollover, saved selected IDs and positions/rounds/slots in History after reload, untouched legacy and Career data, and no save writes while viewing. Use `node scripts/franchise_draft_archive_test.cjs` for legacy missing-field and mixed-team receipt cases.
