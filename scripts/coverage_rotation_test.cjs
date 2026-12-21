@@ -2,9 +2,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const pick=name=>src.match(new RegExp('^function '+name+'\\([^\\n]*\\)\\{[^]*?^\\}','m'))[0];
-const make=new Function('const cl=(x,a,b)=>Math.max(a,Math.min(b,x));\n'+['routeFor','coverOnePracticeScenario','coverTwoPracticeScenario','coverThreePracticeScenario','coveragePracticeScenario'].map(pick).join('\n')+'\nreturn coveragePracticeScenario')();
+const make=new Function('const cl=(x,a,b)=>Math.max(a,Math.min(b,x));\n'+['routeFor','coverOnePracticeScenario','coverTwoPracticeScenario','coverThreePracticeScenario','coverFourPracticeScenario','coveragePracticeScenario'].map(pick).join('\n')+'\nreturn coveragePracticeScenario')();
 const w=require('../engine/simulation-worker'),{fixture}=require('./open_pocket_audit.cjs');
-const plans={cover1practice:['FLOOD','MESH','DAGGER'],cover2practice:['VERTICAL STRETCH','SMASH','SPACING'],cover3practice:['FLOOD','STICK','CURL FLAT']};
+const plans={cover1practice:['FLOOD','MESH','DAGGER'],cover2practice:['VERTICAL STRETCH','SMASH','SPACING'],cover3practice:['FLOOD','STICK','CURL FLAT'],cover4practice:['SPACING','DAGGER','SCISSORS']};
 let clips=0;
 for(const [mode,concepts] of Object.entries(plans)){
  const deck=Array.from({length:6},(_,n)=>make(mode,n));
@@ -23,7 +23,8 @@ for(const [mode,concepts] of Object.entries(plans)){
    assert.deepEqual(a.play[6],b.play[6]);
    assert.deepEqual([a.info.coverage,b.info.coverage],['Cover 1','Cover 3']);
   }else{
-   const ab=mode==='cover2practice'?'Cover 2':'Cover 3';
+   const ab=mode==='cover2practice'?'Cover 2':mode==='cover4practice'?'Cover 4':'Cover 3';
+   if(mode==='cover4practice')for(const v of [a,b]){assert(!v.info.practiceCoverThree);assert.match(v.info.source,/MODELED/);assert(v.info.practiceReview.length>30);}
    assert.deepEqual([a.info.coverage,b.info.coverage],[ab,ab]);
    assert.notDeepEqual(a.play[6][4],b.play[6][4]);
   }
