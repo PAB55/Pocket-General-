@@ -103,6 +103,12 @@
     l.elbow=blend(l.elbow,[.195,shoulderY+.10,lean+.18],qbThrow);
     l.hand=blend(l.hand,[.05,shoulderY+.075,lean+.37],qbThrow);
    }
+   // One hand at the recorded defensive touch; the play owns all ball state.
+   if(i===1&&!palm&&entity.team==='defense'&&action?.tipActor===index&&action.tip>0){
+    const tip=clamp(action.tip,0,1);
+    l.elbow=blend(l.elbow,[.255*width,shoulderY+.10,lean+.16],tip);
+    l.hand=blend(l.hand,[.21*width,headY+.26,lean+.30],tip);
+   }
    if(i===1&&palm)ballPoint=[l.hand[0],l.hand[1],l.hand[2]+.055];
   }
   return {angle,plant,stride,braced,down,stagger,width,pelvis,torso,head,limbs,ballPoint};

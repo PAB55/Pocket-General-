@@ -35,11 +35,13 @@
   const carrying=records.filter(x=>x.pose?.carry===true);
   const owner=carrying.length===1?records.indexOf(carrying[0]):rb>0&&time<handoffAt?0:-1;
   const exchange=rb>0?clamp(1-Math.abs(time-handoffAt)/(time<handoffAt?.20:.25)):0;
+  let tipActor=-1,tip=0;
   for(let i=0;i<records.length;i++){
    const a=records[i],j=i*2,k=i*8,m=a.pose||{};
    if(!Number.isFinite(a.p?.x)||!Number.isFinite(a.p?.z))return null;
    const role=a.qb?'QB':a.l?(a.d?'RUSH':'OL'):'SKILL';
    entities.push({id:a.qb?'QB':role+i,team:a.d?'defense':'offense',role,palette:a.d?defense:offense});
+   if(a.d&&tipActor<0&&i!==owner&&clamp(m.tipBlend)>0){tipActor=i;tip=clamp(m.tipBlend);}
    xy[j]=a.p.x;xy[j+1]=a.p.z;
    const revised=refinedMotion?presentationMotion(m,!!a.d):null,h=revised||(m.pace>.2&&m.heading?m.heading:{x:0,z:a.d?-1:1});
    motion[k]=h.x;motion[k+1]=h.z;
@@ -55,7 +57,7 @@
    else if(m.tackle>.7){kind[i]=6;weights[i]=clamp(m.tackle);}
    else if(a.l&&m.engaged){kind[i]=1;weights[i]=.68;partner[i]=contactIndex;}
   }
-  return {timeline:{entities},xy,motion,contact:{kind,partner,weight:weights},action:{owner,showBall:false,exchangeWith:rb,exchange,catching:owner>0?clamp(records[owner].pose?.catchBlend):0,throwing:clamp(qPose?.throwBlend)}};
+  return {timeline:{entities},xy,motion,contact:{kind,partner,weight:weights},action:{owner,tipActor,tip,showBall:false,exchangeWith:rb,exchange,catching:owner>0?clamp(records[owner].pose?.catchBlend):0,throwing:clamp(qPose?.throwBlend)}};
  }
  // Blend only observed camera targets with tapered weights. The camera
  // eases into and out of a follow without reacting to a single hard edge.

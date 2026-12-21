@@ -40,3 +40,29 @@ const rig=(i,action)=>model.rig(post.timeline.entities[i],post.xy,post.motion,po
 assert.notDeepEqual(rig(rbIndex,post.action).limbs,rig(rbIndex,{...post.action,owner:-1,exchange:0}).limbs);
 assert.deepEqual(Array.from(post.xy),Array.from(f.xy),'Visual handoff/carry poses cannot move a player');
 console.log({handoff:true,carry:true,pairedTackle:true,singleBall:true});
+
+// A tip is its own pose, never a catch, carry, or ball-render action.
+for(const k of [2,8])for(const strength of [.3,.9,1,NaN]){
+ const fresh=groups.map(({pose,...g})=>({...g,pose:{...pose,carry:false,tackle:0,tackleActor:0}}));
+ const base=assets.frame(q,pose,fresh,uniforms);
+ fresh[k].pose.tipBlend=strength;
+ const got=assets.frame(q,pose,fresh,uniforms);
+ assert.deepEqual(got.xy,base.xy);assert.deepEqual(got.motion,base.motion);assert.deepEqual(got.contact,base.contact);
+ assert.equal(got.action.owner,-1);assert.equal(got.action.showBall,false);assert.equal(got.action.catching,0);
+ const active=Number.isFinite(strength)?k+1:-1;
+ assert.equal(got.action.tipActor,active);
+ const rigAt=(b,i)=>model.rig(b.timeline.entities[i],b.xy,b.motion,b.contact,i,b.action);
+ for(let i=0;i<22;i++){
+  const r=rigAt(got,i),z=rigAt(base,i);
+  if(i===active){
+   assert(r.limbs[1].hand[1]>z.limbs[1].hand[1]);
+   assert.deepEqual({...r,limbs:[r.limbs[0],{...r.limbs[1],hand:z.limbs[1].hand,elbow:z.limbs[1].elbow}]},z);
+  }else{assert.deepEqual(r,z);}
+ }
+ const mesh=b=>model.buildFaces(b.timeline,b.xy,b.motion,b.contact,420,378,{top:40,depth:48},(x,z)=>({x:210+x*6,y:280-z*5,scale:.9}),b.action);
+ assert.equal(mesh(got).faces.length,mesh(base).faces.length);
+ assert.deepEqual(mesh(got).silhouettes,mesh(base).silhouettes);
+ fresh[k].pose.carry=true;
+ assert.equal(assets.frame(q,pose,fresh,uniforms).action.tipActor,-1);
+}
+console.log({tipActors:2,oneArmOnly:true,positionsAndBallUnchanged:true,meshBudgetUnchanged:true});
