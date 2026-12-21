@@ -827,6 +827,19 @@ function resolvePassFlight(e,forecast=false){
      }
     }
     const stillClosing=cleanWaitUntil!==null&&elapsed<cleanWaitUntil-1e-9&&nearest>=4.2&&reach>1.0;
+
+    // Allow a fast-closing short rollout to reach the hands on the next frame.
+    // Do not grant a second draw or stack this wait with the clean-window rule.
+    if(!routineWait&&!stillClosing&&catchContext&&extended&&side!==0&&difficulty>1.05&&
+        !cleanWindow&&!scenarioInfo?.tracking&&!e.offTarget&&e.pressure>=2.5&&e.target.z>=0&&e.target.z<=15&&
+        nearest>=3.2&&reach>.85&&elapsed<e.travel-DT&&z>=1.1&&z<=2.35&&routineWaitStart===null&&
+        frames[0].cv.concat(frames[0].ru).every(d=>dist(d,frames[0].rx[e.i])>=2.4)){
+      const dx=ball.x-receiver.x,dz=ball.z-receiver.z,vx=(e.target.x-e.from.x)/e.travel-receiver.vx,vz=(e.target.z-e.from.z)/e.travel-receiver.vz;
+      const nextReach=Math.hypot(dx+DT*vx,dz+DT*vz),height=e.height(elapsed+DT);
+      if(nextReach<=.55&&nextReach<=reach-.30&&height>=1.1&&height<=2.35){
+        routineWaitStart=elapsed;routineWait=true;
+      }
+    }
     if(!stillClosing&&!routineWait){
     if(cleanWindow)chance=routineCatchChance(chance,nearest,reach,z,RECEIVERS[e.i][2]);
     if(e.captureCatchAttempt)e.catchAttempt={elapsed,reach,separation:nearest,height:z,chance};if(forecast)forecastCatch=survival*chance*execution;

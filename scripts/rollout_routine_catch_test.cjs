@@ -1,7 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {fixture}=require('./open_pocket_audit.cjs'),{pocketOnly}=require('./routine_catch_test.cjs');
-const source=fs.readFileSync(path.join(__dirname,'../engine/simulation-worker.js'),'utf8');
+const {fixture}=require('./open_pocket_audit.cjs'),{withoutIntermediateRollout,pocketOnly}=require('./routine_catch_test.cjs');
+// Isolate the older wide-open retiming rule from the separate short-rollout gate.
+const source=withoutIntermediateRollout(fs.readFileSync(path.join(__dirname,'../engine/simulation-worker.js'),'utf8'));
 const load=s=>{const m={exports:{}};new Function('module',s)(m);return m.exports;};
 const old=load(pocketOnly(source)),next=load(source);
 assert.notEqual(pocketOnly(source),source);

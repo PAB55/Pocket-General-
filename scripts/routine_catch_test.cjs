@@ -2,8 +2,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {fixture}=require('./open_pocket_audit.cjs');
 const source=pocketOnly(fs.readFileSync(path.join(__dirname,'../engine/simulation-worker.js'),'utf8'));
+function withoutIntermediateRollout(src){
+ return src.replace(/^    \/\/ Allow a fast-closing short rollout[^]*?(?=^    if\(!stillClosing&&!routineWait\)\{)/m,'');
+}
 function pocketOnly(src){
- return src.replace(/^ \/\/ Once an accurate pass[^]*?^ const cleanWindow=difficulty>1\.05&&catchContext/m,' const cleanWindow=difficulty>1.05&&!extended');
+ return withoutIntermediateRollout(src).replace(/^ \/\/ Once an accurate pass[^]*?^ const cleanWindow=difficulty>1\.05&&catchContext/m,' const cleanWindow=difficulty>1.05&&!extended');
 }
 function previous(src){
  return pocketOnly(src).replace(/^\/\/ Routine catches[^]*?^\/\/ A downfield defensive tip/m,'// A downfield defensive tip')
@@ -52,7 +55,7 @@ function run(base,candidate,seed,n=56){
  assert(r.gains>=r.losses);
  return {...r,baselineRoutineChance:r.baselineRoutineChance/r.routineCatchN,candidateRoutineChance:r.candidateRoutineChance/r.routineCatchN};
 }
-module.exports={pocketOnly,previous,run};
+module.exports={withoutIntermediateRollout,pocketOnly,previous,run};
 if(require.main===module){
  const fn=source.slice(source.indexOf('function routineCatchChance('),source.indexOf('function resolvePassFlight('));
  const chance=new Function('const cl=(x,l,h)=>Math.max(l,Math.min(h,x));'+fn+';return routineCatchChance')();

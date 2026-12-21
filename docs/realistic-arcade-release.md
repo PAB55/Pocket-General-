@@ -142,3 +142,20 @@ the same decision grade (181) and the same review frame, while its recorded
 EPA changed. The historical tip-study fixture still has its pre-existing
 contact-probability mismatch versus an older source (also reproduced on
 V6.99.52); it is separate from this pass-timing change.
+
+### Take the next catch frame on a closing rollout pass (V6.99.54)
+
+A short, on-target manually rolled pass may wait one frame when the
+receiver is separated at release, the nearest defender is still clear,
+and the ball is projected to get substantially closer at chest height.
+The existing wide-open rule is separate. The added wait cannot stack,
+does not change pass aim or catch-rate parameters, and uses the same
+catch draw. Defender contacts remain active on the next frame.
+
+On 16,350 matched options from 61 sampled Coach setups, three catches
+were repaired: one in each of three scenario blocks. All 14,118 controls
+and recorded defensive contacts matched. This is a simulation audit,
+not NFL tracking calibration. Two repairs were reproduced through the
+Coach controls and Film Room at 375 and 390 CSS pixels and replayed from
+the saved throw on worker 718. The initiating MESH throw remained
+incomplete despite a better catch frame.
