@@ -17,9 +17,18 @@ window.seedQBDecision=(qualified)=>{
  }}));
  campaigns.dynasty=d;campaigns.career=ensureRoster(makeCamp('career',5,[],'CHI'));persist(CAMPKEY,campaigns);
 };
+window.recordQBFollowUpAudit=()=>{
+ const d=campaigns.dynasty,a=rosterStarters(d,'QB')[0];
+ d.results.push(...[4,5].map(week=>({week,opponent:'NYJ',points:24,opp:14,playerLog:{
+   startSnap:0,trackedSnaps:25,lines:[{id:a.id,name:a.name,pos:'QB',stats:{attempts:18,catches:12,yards:week===4?155:299}}]
+ }})));
+ persist(CAMPKEY,campaigns);
+};
 window.advanceQBHistoryAudit=()=>{
  const old=campaigns.dynasty;
- const next=makeCamp('dynasty',old.year+1,[archiveFranchiseYear(old)],old.team);
+ const archived=archiveFranchiseYear(old);
+ const legacy={...archived,year:old.year-1,qbDepthHistory:archived.qbDepthHistory.map(({notBefore,...d})=>({...d,year:old.year-1}))};
+ const next=makeCamp('dynasty',old.year+1,[legacy,archived],old.team);
  next.roster=old.roster;next.depth=old.depth.slice();
  campaigns.dynasty=next;persist(CAMPKEY,campaigns);
 };
@@ -70,6 +79,7 @@ with sync_playwright() as pw:
   assert history.get_by_text('Backup <QB> replaced Starter <QB>',exact=True).is_visible()
   assert history.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
   dlg.locator('#dashclose').tap()
+  p.evaluate('recordQBFollowUpAudit()')
   p.evaluate('advanceQBHistoryAudit()')
   after=save()
   p.reload(wait_until='domcontentloaded')
@@ -80,8 +90,16 @@ with sync_playwright() as pw:
   prev.get_by_text('QB depth chart history · 2',exact=True).tap()
   assert prev.get_by_text('Starter <QB> replaced Backup <QB>',exact=True).is_visible()
   assert prev.get_by_text('Backup <QB> replaced Starter <QB>',exact=True).is_visible()
+  assert prev.get_by_text('Week 4 · NYJ · 12/18 for 155 pass yd',exact=True).is_visible()
+  assert not prev.get_by_text('Week 5 · NYJ · 12/18 for 299 pass yd',exact=True).count()
+  legacy=history.locator(':scope > details').filter(has_text='Year 1 · Archived')
+  legacy.locator(':scope > summary').tap()
+  legacy.get_by_text('QB depth chart history · 2',exact=True).tap()
+  assert legacy.get_by_text('This save did not record when to start counting games after this move.',exact=True).count()==2
+  assert not legacy.get_by_text('Week 4 · NYJ · 12/18 for 155 pass yd',exact=True).count()
+  assert history.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
   assert not history.locator(':scope > details').first.get_by_text('QB depth chart history · 2',exact=True).count()
   assert save()==after
   assert not err,err
-  print(json.dumps({'engine':engine,'width':w,'unrelated_saves_and_stats_unchanged':True,'two_promotions_and_archived_reload':True}),flush=True)
+  print(json.dumps({'engine':engine,'width':w,'unrelated_saves_and_stats_unchanged':True,'two_promotions_and_archived_reload':True,'eligible_follow_up_and_legacy_no_inference':True}),flush=True)
   ctx.close()

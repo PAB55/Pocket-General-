@@ -2643,12 +2643,20 @@ function franchiseQBDecisionHistory(c){
  const list=Array.isArray(c.qbDepthHistory)?c.qbDepthHistory.filter(valid):[];
  return (list.length?list:valid(c.qbDepthDecision)?[c.qbDepthDecision]:[]).slice(-128);
 }
+function franchiseQBDecisionHasTiming(d){return Number.isSafeInteger(d.notBefore)&&d.notBefore>=d.week&&d.notBefore<=d.week+1;}
 function franchiseQBDecisionHistoryHTML(c){
  const q=franchiseQBDecisionHistory(c);if(!q.length)return '';
+ const followUps=new Map(franchiseQBFollowUps(c).map(x=>[x.decision,x]));
  return '<details class="leaguegroup"><summary>QB depth chart history · '+q.length+'</summary>'+
-  '<p>Manual QB changes recorded in this save, newest first. Injury substitutions are not included.</p><ul class="franchise-archive-games">'+
-  q.slice().reverse().map(d=>'<li class="franchise-player"><small>'+safeHistory(d.week>=19?'Playoff round '+(d.week-18):'Week '+d.week)+'</small><br><strong style="overflow-wrap:anywhere">'+
-    safeHistory(d.name+' replaced '+d.former)+'</strong></li>').join('')+'</ul></details>';
+  '<p>Manual QB changes, newest first. The first fully tracked passing line is shown when saved evidence ties it to the move. This does not establish who started.</p><ul class="franchise-archive-games">'+
+  q.slice().reverse().map(d=>{
+   const follow=followUps.get(d);
+   const receipt=follow?franchiseRecapGameLabel(follow.game,follow.game.week>=19)+' · '+(follow.game.opponent||'Unknown opponent')+' · '+
+    follow.line.stats.catches+'/'+follow.line.stats.attempts+' for '+follow.line.stats.yards+' pass yd':
+    franchiseQBDecisionHasTiming(d)?'No fully tracked passing line tied to this move.':'This save did not record when to start counting games after this move.';
+   return '<li class="franchise-player"><small>'+safeHistory(d.week>=19?'Playoff round '+(d.week-18):'Week '+d.week)+'</small><br><strong style="overflow-wrap:anywhere">'+
+    safeHistory(d.name+' replaced '+d.former)+'</strong><p style="overflow-wrap:anywhere">'+safeHistory(receipt)+'</p></li>';
+  }).join('')+'</ul></details>';
 }
 function promoteFranchiseDepth(c,id){
  const next=(c.roster||[]).find(p=>p.id===id),old=next?.pos==='QB'?(c.depth||[]).map(k=>c.roster.find(p=>p.id===k)).find(p=>p?.pos==='QB'):null;
@@ -2723,7 +2731,7 @@ function franchiseQBFollowUps(c){
   Number.isFinite(g.points)&&Number.isFinite(g.opp)&&g.playerLog?.startSnap===0&&
   Number.isSafeInteger(g.playerLog.trackedSnaps)&&g.playerLog.trackedSnaps>0&&Array.isArray(g.playerLog.lines)).sort((a,b)=>a.week-b.week);
  return moves.flatMap((d,i)=>{
-  if(!Number.isSafeInteger(d.notBefore)||d.notBefore<d.week||d.notBefore>d.week+1)return [];
+  if(!franchiseQBDecisionHasTiming(d))return [];
   const cutoff=moves.slice(i+1).reduce((w,next)=>Math.min(w,next.week),Infinity);
   for(const game of finals){
    if(game.week<d.notBefore||game.week>=cutoff)continue;
@@ -3366,7 +3374,7 @@ function requestCPUWeeklyTraining(c,done){
 }
 function advanceCampaign(){if(!camp?.pending||phase==='opponent')return;if(!requestCPUWeeklyTraining(camp,advanceCampaignCore))advanceCampaignCore();}
 function archiveFranchiseYear(old){
- const qbDepthHistory=franchiseQBDecisionHistory(old).map(d=>({year:d.year,week:d.week,former:d.former,id:d.id,name:d.name}));
+ const qbDepthHistory=franchiseQBDecisionHistory(old).map(d=>({year:d.year,week:d.week,former:d.former,id:d.id,name:d.name,...(franchiseQBDecisionHasTiming(d)?{notBefore:d.notBefore}:{})}));
  return {year:old.year,record:winRecord(old),stats:{...old.stats},results:old.results,postResults:old.postResults||[],champion:old.postseason?.champion||null,...(qbDepthHistory.length?{qbDepthHistory}:{})};
 }
 function advanceCampaignCore(){if(!camp?.pending)return;if(camp.complete){if(camp.cpuLeague&&!camp.draft){dash(camp.kind);return;}let d=createDraft(camp);saveCamp();if(!d.complete){dash(camp.kind);return;}let old=camp,archive=[...old.prior,archiveFranchiseYear(old)];settleFranchiseContracts(old);progressCPUOffseason(old);camp=makeCamp(old.kind,old.year+1,archive,old.team);camp.finance=old.finance;if(old.kind==='dynasty')camp.coachRole=old.coachRole;camp.cpuLeague=old.cpuLeague;camp.roster=old.roster;camp.roster.forEach(p=>{p.injury=null;if(!old.draft?.picks.includes(p.id))ageFranchisePlayer(p,old.year+1);else p.fatigue=0;p.careerStats??={};for(let [key,value] of Object.entries(p.stats||{}))if(Number.isFinite(value))p.careerStats[key]=(p.careerStats[key]||0)+value;p.stats={snaps:0,targets:0,catches:0,yards:0,td:0,attempts:0,picks:0,sacks:0,rushAttempts:0,rushYards:0,rushTD:0};});camp.depth=old.depth.slice();camp.sourceSeason=old.sourceSeason;camp.observedQBWeek=old.observedQBWeek;camp.realRosterSeason=old.realRosterSeason;camp.realRosterSource=old.realRosterSource;camp.realRosterCount=old.realRosterCount;camp.franchiseSeed=old.franchiseSeed;camp.defenseLearning=old.defenseLearning;camp.recentConcepts=[];}else{let priorWeek=camp.week;if(camp.regularComplete){if(!preparePlayoffs(camp)){saveCamp();showCampaignResult();return;}}else{camp.week++;while(camp.week<=camp.schedule.length&&!leagueFixture(camp,camp.week))camp.week++;}advanceInjuryWeek(camp,Math.max(0,camp.week-priorWeek-1));recoverFranchise(camp,0);camp.ot=null;camp.drive=0;camp.points=0;camp.quarter=1;camp.seconds=900;camp.defPoints=0;camp.timeouts=3;camp.opponentPossessions=0;camp.opponentSnaps=0;camp.offenseSeconds=0;camp.defenseSeconds=0;camp.gameStats=blankStats();camp.playerGameLog=null;camp.next={spot:25,down:1,need:10,n:0};camp.pending=false}camp.opp=oppPoints(camp);saveCamp();restoreCampaign()}
