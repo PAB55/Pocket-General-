@@ -40,6 +40,7 @@ window.seedSecondRollover=(pid)=>{
  d.results=[box(1,'NYJ',25,10,90)];
  d.postResults=[box(19,'KC',7,24,108)];
  d.stats=line(198);p.stats.yards=198;
+ d.postResults[0].playerLog.lines.push({id:'posted-only-id',name:'A <QB>',pos:'QB',stats:{attempts:3}});
  persist(CAMPKEY,campaigns);persist('pg-mode-v1',{mode:'dynasty'});
  return {regular:d.results,post:d.postResults};
 };
@@ -116,10 +117,22 @@ with sync_playwright() as pw:
         assert sections.count()==2
         for k,y in enumerate(split):
           box=sections.nth(k);box.locator('summary').tap()
-          assert box.get_by_text('QB · A <QB>',exact=False).is_visible()
+          assert box.locator('.scoreline').filter(has_text=str(y)+' pass yd').get_by_text('QB · A <QB>',exact=False).is_visible()
           assert box.get_by_text(str(y)+' pass yd',exact=False).is_visible()
           assert not box.get_by_text(str(split[1-k])+' pass yd',exact=False).count()
+      picker=panel.get_by_role('combobox',name='Player across seasons')
+      panel.get_by_text('Compare one player across years',exact=True).tap()
+      picker.select_option(fixture['pid'])
+      result=panel.locator('[data-player-season-results]')
+      assert result.get_by_text('On current roster.',exact=True).is_visible()
+      for yards in [71,90,108]:assert result.get_by_text(str(yards)+' pass yd',exact=False).is_visible()
+      assert not result.get_by_text('156 pass yd',exact=False).count()
+      assert result.get_by_text('Only a partial player line was saved.',exact=False).is_visible()
+      picker.select_option('posted-only-id')
+      assert result.get_by_text('Not on current roster; status outside this save is unknown.',exact=True).is_visible()
+      assert result.get_by_text('0/3, 0 pass yd',exact=False).is_visible()
+      assert not result.get_by_text('108 pass yd',exact=False).count()
       assert panel.evaluate('(el)=>el.scrollWidth<=el.clientWidth+2') and save()==twice and not errors,errors
-      print(json.dumps(dict(width=w,twoActualRollovers=True, archivedSamePlayerSplits={'2':[71,156],'3':[90,108]}, careerYards=536,saveUnchanged=True)),flush=True)
+      print(json.dumps(dict(width=w,twoActualRollovers=True, archivedSamePlayerSplits={'2':[71,156],'3':[90,108]}, careerYards=536,saveUnchanged=True,playerIdCompare=True)),flush=True)
       ctx.close()
     b.close()
