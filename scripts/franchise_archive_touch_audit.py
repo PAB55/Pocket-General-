@@ -12,11 +12,12 @@ source = source[:idx] + """
 window.seedArchiveAudit=()=>{
  const game=(week,opponent,points,opp,stats)=>({week,opponent,points,opp,stats});
  const line={...blankStats(),snaps:6,passYds:71,rushYds:22,attempts:4,completions:3,td:1,picks:0,epaCount:6,epaSum:1.25};
+ const qbGame=(g,name,attempts,stats={})=>({...g,playerLog:{startSnap:0,trackedSnaps:20,lines:[{id:'year-qb',pos:'QB',name,stats:{attempts,...stats}}]}});
  const d=makeCamp('dynasty',4,[],'BUF');
  d.results=[game(1,'MIA',30,23,line)];
  d.prior=[
   {year:1,record:'9-8-0',stats:{...line,passYds:111}},
-  {year:2,record:'11-6-0',results:[game(1,'NE',22,32,line),game(2,'MIA',28,24,{})],postResults:[game(19,'KC',14,10,{...line,passYds:81})],champion:'KC'},
+  {year:2,record:'11-6-0',results:[qbGame(game(1,'NE',22,32,line),'Archived <QB>',6,{catches:5,yards:75,td:1}),qbGame(game(2,'MIA',28,24,{}),'Archived <QB>',8)],postResults:[qbGame(game(19,'KC',14,10,{...line,passYds:81}),'Archived <QB>',18,{catches:18,yards:300,td:4})],champion:'KC'},
   {year:3,record:'12-5-0',results:[game(1,'NE',30,9,line)],postResults:[],champion:'BUF'}
  ];
  const c=makeCamp('career',2,[],'CHI');c.prior=[{year:1,record:'1-16-0',results:[game(5,'DET',10,20,line)]}];
@@ -61,6 +62,17 @@ with sync_playwright() as pw:
         assert rows.nth(2).locator("td").all_text_contents()==["2","25.0","28.0","-3.0"]
         assert rows.nth(3).locator("td").all_text_contents()==["—","—","—","—"]
         assert scoring.evaluate("el=>el.parentElement.clientWidth<=el.closest('#fp-history').clientWidth")
+        panel.get_by_text("Compare seasons · QB performance",exact=True).tap()
+        passing=panel.get_by_role("table",name="Recorded regular-season QB performance by year")
+        assert passing.is_visible()
+        qrows=passing.locator("tbody tr")
+        assert qrows.nth(0).locator("td").all_text_contents()==["No complete logs","0/1","—","—","—","—","—"]
+        played=qrows.nth(2).locator("td").all_text_contents()
+        assert played[:6]==["Archived <QB>2 passing games","2/2","5/14","75","1","0"]
+        assert played[6]=="78.0",played
+        assert qrows.nth(3).locator("td").all_text_contents()==["No usable finals","—","—","—","—","—","—"]
+        assert passing.evaluate("el=>el.parentElement.clientWidth<=el.closest('#fp-history').clientWidth && (el.scrollWidth<=el.parentElement.clientWidth || getComputedStyle(el.parentElement).overflowX==='auto')")
+        assert save()==before
         year=panel.locator(":scope > details")
         assert year.count()==4,(year.count(),panel.inner_text(),d.locator("#dashname").inner_text(),errors)
         assert ["Year "+str(k) for k in (4,3,2,1)]==[s[:6] for s in year.locator(":scope > summary").all_text_contents()]
@@ -87,6 +99,6 @@ with sync_playwright() as pw:
         assert panel.get_by_role("row").filter(has_text="Year 1").locator("td").all_text_contents()==["1","10.0","20.0","-10.0"]
         assert save()==before
         assert not errors,errors
-        print(json.dumps({"width":w,"height":h,"legacy":True,"epaMissing":True,"recordedFinals":True,"separateSaves":True,"saveUnchanged":True,"noOverflow":True}),flush=True)
+        print(json.dumps({"width":w,"height":h,"legacy":True,"epaMissing":True,"recordedFinals":True,"separateSaves":True,"saveUnchanged":True,"noOverflow":True,"qualifiedRecordedQBComparison":True}),flush=True)
         context.close()
     browser.close()

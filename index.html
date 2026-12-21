@@ -2601,6 +2601,50 @@ function franchiseScoringComparisonHTML(years){
   '<div class="franchise-table pg-stat-scroll" tabindex="0" role="region" aria-label="Season scoring comparison"><table class="leaguetable pg-stat-table">'+
   '<caption>Recorded regular-season scoring by year</caption><thead><tr><th scope="col">Season</th><th scope="col">Finals</th><th scope="col"><abbr title="Points for per game">For/G</abbr></th><th scope="col"><abbr title="Points against per game">Agst/G</abbr></th><th scope="col"><abbr title="Point differential per game">Diff/G</abbr></th></tr></thead><tbody>'+rows+'</tbody></table></div></details></section>';
 }
+function franchiseRecordedQBSeason(y){
+ const games=new Map(),duplicate=new Set(),players=new Map();
+ for(const g of Array.isArray(y?.results)?y.results:[]){
+  if(!g||!Number.isInteger(g.week)||g.week<1||g.week>18)continue;
+  if(games.has(g.week)){duplicate.add(g.week);continue;}
+  games.set(g.week,g);
+ }
+ let finals=0,logged=0;
+ for(const [week,g] of Array.from(games).sort((a,b)=>a[0]-b[0])){
+  if(duplicate.has(week)||![g.points,g.opp].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=150))continue;
+  finals++;
+  const box=g.playerLog;
+  if(box?.startSnap!==0||!Number.isSafeInteger(box.trackedSnaps)||box.trackedSnaps<=0||!Array.isArray(box.lines))continue;
+  logged++;
+  const seen=new Map();
+  for(const l of box.lines)if(typeof l?.id==='string'&&l.id)seen.set(l.id,(seen.get(l.id)||0)+1);
+  for(const l of box.lines){
+   if(l?.pos!=='QB'||seen.get(l?.id)!==1||!l.stats||!Number.isSafeInteger(l.stats.attempts)||l.stats.attempts<=0)continue;
+   const value=k=>Object.hasOwn(l.stats,k)?l.stats[k]:0; // Saved game logs store only nonzero deltas.
+   const attempts=l.stats.attempts,completions=value('catches'),passYds=value('yards'),td=value('td'),picks=value('picks');
+   if(![completions,passYds,td,picks].every(Number.isSafeInteger)||completions<0||td<0||picks<0||completions+picks>attempts||td>completions||(!completions&&passYds!==0))continue;
+   const row=players.get(l.id)||{id:l.id,name:'Unnamed QB',games:0,attempts:0,completions:0,passYds:0,td:0,picks:0};
+   if(typeof l.name==='string'&&l.name.trim())row.name=l.name;
+   row.games++;row.attempts+=attempts;row.completions+=completions;row.passYds+=passYds;row.td+=td;row.picks+=picks;
+   players.set(l.id,row);
+  }
+ }
+ const qb=Array.from(players.values()).filter(p=>p.games>=2&&p.attempts>=10).sort((a,b)=>b.attempts-a.attempts||b.games-a.games||a.id.localeCompare(b.id))[0];
+ return {finals,logged,qb};
+}
+function franchiseQBSeasonComparisonHTML(years){
+ if(years.length<2)return '';
+ const rows=years.map(y=>{
+  const {finals,logged,qb}=franchiseRecordedQBSeason(y);
+  const season='<th scope="row">Year '+safeHistory(y.year)+(y.active?' <small>(current)</small>':'')+'</th>';
+  const status=!finals?'No usable finals':!logged?'No complete logs':'No QB meets minimum';
+  const cells=qb?[qb.completions+'/'+qb.attempts,qb.passYds,qb.td,qb.picks,gameRating(qb)]:Array(5).fill('—');
+  return '<tr>'+season+'<td>'+safeHistory(qb?.name||status)+(qb?'<br><small>'+qb.games+' passing games</small>':'')+'</td><td>'+(finals?logged+'/'+finals:'—')+'</td>'+cells.map(x=>'<td>'+safeHistory(x)+'</td>').join('')+'</tr>';
+ }).join('');
+ return '<section aria-label="Year-to-year quarterback performance"><details class="leaguegroup"><summary>Compare seasons · QB performance</summary>'+
+  '<p>One QB per year: most attempts among those with at least 10 attempts across 2 fully tracked regular-season games. Logs shows complete player logs over usable saved finals. This does not identify the starter. Partial logs and playoffs are excluded. A dash means unavailable; zero is a recorded count.</p>'+
+  '<div class="franchise-table pg-stat-scroll" tabindex="0" role="region" aria-label="Season QB comparison"><table class="leaguetable pg-stat-table">'+
+  '<caption>Recorded regular-season QB performance by year</caption><thead><tr><th scope="col">Season</th><th scope="col">QB</th><th scope="col">Logs</th><th scope="col">C/A</th><th scope="col">Yds</th><th scope="col">TD</th><th scope="col">INT</th><th scope="col">Rating</th></tr></thead><tbody>'+rows+'</tbody></table></div></details></section>';
+}
 function franchiseHistoryHTML(c){
  const archive=Array.isArray(c.prior)?c.prior.filter(y=>y&&Number.isInteger(y.year)&&y.year>0&&y.year<c.year):[];
  const years=[{...c,active:true},...archive].sort((a,b)=>b.year-a.year);
@@ -2633,7 +2677,7 @@ function franchiseHistoryHTML(c){
    (champion?'<p>League champion: <strong>'+safeHistory(champion)+'</strong></p>':'')+content+franchiseQBDecisionHistoryHTML(y)+(!y.active?franchiseWireTimelineHTML(y):'')+'</details>';
  };
  return '<p>Season records, newest first. Scores and stats come from completed games in this save; no league standings are reconstructed for past years.</p>'+
-  (!archive.length?'<p>Finished seasons will appear here after you advance to the next year.</p>':'')+franchiseScoringComparisonHTML(years)+years.map(card).join('');
+  (!archive.length?'<p>Finished seasons will appear here after you advance to the next year.</p>':'')+franchiseScoringComparisonHTML(years)+franchiseQBSeasonComparisonHTML(years)+years.map(card).join('');
 }
 const franchiseTabs=[['overview','Overview','Franchise overview'],['recaps','Recaps','Weekly recaps'],['standings','Standings','League standings'],['playoffs','Playoffs','Playoff picture'],['leaders','Leaders','League passing leaders'],['team','Team stats','Team statistics'],['players','Players','Player statistics'],['roster','Roster','Roster and development'],['frontoffice','Front office','Front office'],['history','History','Year-to-year history']];
 const franchiseTabSelection={};
