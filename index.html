@@ -3166,8 +3166,10 @@ function recordedCatchHeight(e){
 // Daily Five reveals only completed-play facts; recommendations are explicitly modeled.
 function dailyPlayReveal(r,e){
  const yards=Number.isFinite(r.gain)?r.gain:0,run=['SCRAMBLE','HANDOFF','QB RUN'].includes(r.result),pass=r.result==='COMPLETE',td=(run||pass)&&yards>=100-r.spot;
- let outcome=e.returnTD?'PICK SIX':r.deadReason==='SAFETY'?'SAFETY':td?'TOUCHDOWN':r.result==='INCOMPLETE'&&r.passContact?.kind==='tip'?(r.passContact.rusher&&r.passContact.nearLine?'BATTED PASS':'PASS DEFLECTED'):r.result;
- let detail=pass||run||r.result==='SACK'?(yards>0?'+':'')+yards+' yd'+(pass&&Number.isFinite(r.yac)?' · '+r.yac+' YAC':''):r.result==='INTERCEPTION'&&Number.isFinite(e.returnYards)?e.returnYards+' return yd':r.result==='INCOMPLETE'&&e.offTarget?'Off-target throw':r.deadReason||'Play over';
+ const tipped=r.result==='INCOMPLETE'&&r.passContact?.kind==='tip',batted=tipped&&r.passContact.rusher&&r.passContact.nearLine;
+ let outcome=e.returnTD?'PICK SIX':r.deadReason==='SAFETY'?'SAFETY':td?'TOUCHDOWN':tipped?(batted?'BATTED PASS':'PASS DEFLECTED'):r.result;
+ // Prioritize what actually stopped the pass; launch placement remains available in Film Room.
+ let detail=pass||run||r.result==='SACK'?(yards>0?'+':'')+yards+' yd'+(pass&&Number.isFinite(r.yac)?' · '+r.yac+' YAC':''):r.result==='INTERCEPTION'&&Number.isFinite(e.returnYards)?e.returnYards+' return yd':tipped?(batted?'Batted at the line':'Defender got a hand on it first'):r.result==='INCOMPLETE'&&e.offTarget?'Off-target throw':r.deadReason||'Play over';
  const height=recordedCatchHeight(e);
  if(r.result==='INCOMPLETE'&&height)detail=height==='high'?'High catch attempt':'Low catch attempt';
  if(!td&&(pass||run)&&yards>=r.need)detail+=' · First down';

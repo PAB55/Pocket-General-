@@ -14,6 +14,21 @@ for(const invalid of [undefined,NaN,-1,1.15,2.30]){
  assert.equal(reveal({...base,...drop},{...drop,catchAttempt:{height:invalid}}).detail,'DROPPED PASS');
 }
 assert.equal(reveal({...base,...drop},{...drop,offTarget:true}).detail,'Off-target throw');
+
+const noAttempt={...base,result:'INCOMPLETE',gain:0,deadReason:'OFF TARGET · INCOMPLETE'};
+for(const nearLine of [true,false])for(const offTarget of [true,false]){
+ const tip={kind:'tip',rusher:nearLine,nearLine};
+ const r=reveal({...noAttempt,passContact:tip},{offTarget,passContact:tip});
+ assert.equal(r.outcome,nearLine?'BATTED PASS':'PASS DEFLECTED');
+ assert.equal(r.detail,nearLine?'Batted at the line':'Defender got a hand on it first');
+}
+assert.equal(reveal(noAttempt,{offTarget:true}).detail,'Off-target throw');
+assert.equal(reveal({...noAttempt,deadReason:'NO REACHABLE CATCH · TIMING / TRAJECTORY'},{offTarget:false}).detail,'NO REACHABLE CATCH · TIMING / TRAJECTORY');
+assert.equal(reveal({...base,...drop},{...drop,offTarget:false,catchAttempt:{height:2.18,separation:5.2,reach:.73}}).detail,'DROPPED PASS');
+const tipped={kind:'tip',rusher:false,nearLine:false};
+assert.equal(reveal({...base,passContact:tipped},{offTarget:true,tipRecovery:{secured:true,offense:true}}).detail,'+12 yd · 4 YAC · First down');
+assert.equal(reveal({...base,result:'INTERCEPTION',gain:0,passContact:tipped},{offTarget:true,returnYards:9,tipRecovery:{secured:true,offense:false}}).detail,'9 return yd');
+
 const e={i:0,result:'COMPLETE',release:1,catchAt:2,end:3,deadReason:'TACKLED',runFrames:[{}]};
 assert.equal(pose(e,.9,'qb',-1,7).throwBlend,0);assert.ok(pose(e,1.1,'qb',-1,7).throwBlend>.9);assert.equal(pose(e,1.1,'rx',1,7).throwBlend,0);assert.equal(pose(e,2,'rx',0,7).catchBlend,1);assert.ok(pose(e,2.85,'rx',0,7).tackle>0);assert.equal(pose(e,3,'rx',0,7).tackle,1);
 assert.ok(source.includes("if(mode==='daily')appendDailyReveal(el,r,e);"));assert.ok(source.includes('t=e.end;quickReview(e);'));assert.ok(source.includes("sessionStats.snaps===5"));
