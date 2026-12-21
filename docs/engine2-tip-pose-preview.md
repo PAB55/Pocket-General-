@@ -88,3 +88,24 @@ a device performance or pixel-identical raster claim.
 PG_RENDERERS=standard,mid-mesh,mid-context python scripts/engine2_coach_fallback_touch_audit.py 390
 PG_REDUCED=1 PG_RENDERERS=standard,mid-mesh,mid-context python scripts/engine2_coach_fallback_touch_audit.py 320
 ```
+
+### Linux WebKit cross-check
+
+At 390 CSS pixels in touch-sized Linux WebKit (Playwright WebKit 26.5),
+the healthy preview used actual indexed 3D, not the fallback. Across the
+standard renderer, healthy indexed 3D, forced mid-flight mesh failure
+and forced WebGL unavailability (12 matched snaps), the three-play
+Coach sequence and Film receipts matched. The mesh exception switched
+to WebGL sprites with exact same-frame ball position, radius, contrast,
+angle and camera projection. When WebGL was denied at startup, all
+three plays and Film ran with the Canvas All-22 renderer and the preview
+notice appeared. Independent WebKit and Chromium standard baseline
+receipts matched exactly on seed, outcome, yards, release, EPA, grade
+and passer rating. This does not simulate iPhone hardware, browser
+compositing performance, or a mid-flight WebKit context loss.
+
+```sh
+python -m playwright install webkit
+PG_BROWSER=webkit PG_RENDERERS=standard,indexed,mid-mesh,no-gpu \
+python scripts/engine2_coach_fallback_touch_audit.py 390
+```

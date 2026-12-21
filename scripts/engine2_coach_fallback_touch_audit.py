@@ -95,6 +95,13 @@ def audit(browser, width, renderer):
         except OSError:
             q.abort()
 
+    if renderer=='no-gpu':
+        c.add_init_script("""
+const getContext=HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext=function(kind,...args){
+ return /webgl/i.test(kind) ? null : getContext.call(this,kind,...args);
+};
+""")
     c.route('**/*',route)
     p = c.new_page()
     if os.getenv('PG_REDUCED')=='1':
@@ -105,6 +112,12 @@ def audit(browser, width, renderer):
     suffix = '&engine2surface=regular' if renderer=='standard' else '&engine2mesh=indexed'
     p.goto(BASE+'?drive3d=1'+suffix+'&auditFault='+renderer,wait_until='networkidle')
     p.wait_for_function("document.querySelector('#vcoachrole').value==='both'")
+    # WebKit may reject a shared WebGL surface before constructing the mesh.
+    # Assert the resulting backend instead of calling that path a 3D test.
+    initial=p.evaluate('coachAudit()')
+    no_webgl=initial['backend']=='canvas-all22' and initial['disabled']
+    if renderer=='no-gpu':
+        assert no_webgl,initial
     rows = []
 
     def button(label):
@@ -125,7 +138,7 @@ def audit(browser, width, renderer):
         play=r['play']
         print(width,renderer,call,play['result'],play.get('roll'),r['backends'],flush=True)
         assert isinstance(play['epa'],(int,float)),r
-        if renderer.startswith('mid-') and call=='pocket':
+        if renderer.startswith('mid-') and not no_webgl and call=='pocket':
             before,after=r['beforeFault'],r['afterFault']
             assert before and after and before['ball'] and after['ball'] and before['t']==after['t'],r
             print(json.dumps({'visual':renderer,'width':width,'before':before,'after':after}), flush=True)
@@ -138,8 +151,10 @@ def audit(browser, width, renderer):
         else:
             assert play['release']==1.10 and play['i']>=0,r
             assert bool(play.get('roll'))==(call=='rollout'),r
-        failed=renderer=='fault' or renderer.startswith('mid-') and call!='run'
-        if renderer=='indexed' or renderer.startswith('mid-') and call=='run':
+        failed=no_webgl or renderer=='fault' or renderer.startswith('mid-') and call!='run'
+        if no_webgl:
+            assert r['backends']==['canvas-all22'] and r['errors']==0,r
+        elif renderer=='indexed' or renderer.startswith('mid-') and call=='run':
             assert r['backends']==['gpu-engine2-preview'] and not r['disabled'] and r['indexed'],r
         elif renderer.startswith('mid-'):
             recovered='canvas-all22' if renderer=='mid-context' else 'gpu-field'
@@ -147,7 +162,7 @@ def audit(browser, width, renderer):
             assert r['backends']==expected,r
         else:
             assert r['backends'] and all(x in {'gpu-field','gpu-sprites','canvas-all22'} for x in r['backends']),r
-        assert r['disabled']==failed and r['errors']==int(failed),r
+        assert r['disabled']==failed and r['errors']==int(failed and not no_webgl),r
         assert r['status']==('3D preview unavailable. Continuing with the standard renderer.' if failed else ''),r
         button('TEACH TAPE').tap()
         p.wait_for_function("coachAudit().phase==='film'")
@@ -161,18 +176,24 @@ def audit(browser, width, renderer):
     assert not errors,errors
     assert len({x['cover'] for x in rows})==3,rows
     c.close()
+    print(json.dumps({'renderer':renderer,'width':width,'initial_backend':initial['backend'],
+                      'startup_fallback_without_webgl':no_webgl}),flush=True)
     return rows
 
 
 if __name__=='__main__':
     widths=[int(w) for w in sys.argv[1:]] or [390,320]
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],
+        browser_engine=os.getenv('PG_BROWSER','chromium')
+        assert browser_engine in ('chromium','webkit'),browser_engine
+        browser=pw.webkit.launch() if browser_engine=='webkit' else pw.chromium.launch(
+            executable_path=os.environ['CHROMIUM_PATH'],
             args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         for width in widths:
             a,*arms=[audit(browser,width,r) for r in os.getenv('PG_RENDERERS','standard,indexed,fault,mid-mesh,mid-context').split(',')]
             assert all(a==b for b in arms), [(i,x,y) for b in arms for i,(x,y) in enumerate(zip(a,b)) if x!=y]
-            print(json.dumps({'width':width,'snaps_per_renderer':len(a),'covers':[r['cover'] for r in a],
+            print(json.dumps({'browser':browser_engine,'width':width,'snaps_per_renderer':len(a),'covers':[r['cover'] for r in a],
                 'results':[r['result'] for r in a],'yards':[r['gain'] for r in a],
-                'identical_physics_EPA_rating_grades':True,'failed_mesh_recovered':True}))
+                'identical_physics_EPA_rating_grades':True,
+                'receipts':[{k:r.get(k) for k in ('concept','cover','seed','result','gain','release','epa','score','rating')} for r in a]}))
         browser.close()
