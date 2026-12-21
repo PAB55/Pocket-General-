@@ -5,7 +5,9 @@ const root=path.join(__dirname,'..');
 const source=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const workerText=fs.readFileSync(path.join(root,'engine/simulation-worker.js'),'utf8');
 const normal=require('../engine/simulation-worker.js');
-const lab=require('./physics_self_play.cjs').createLab(source,normal);
+const {createLab}=require('./physics_self_play.cjs');
+const diverse=process.argv.includes('--diverse');
+const lab=diverse?require('./diverse_physics_lab.cjs').createDiverseLab(source,normal,createLab):createLab(source,normal);
 const seam='zoneMemory=zone;nextZoneReview=time+(difficulty>1.05?.18:.24);';
 assert.equal(workerText.split(seam).length,2);
 const shadowCode=`
@@ -42,14 +44,14 @@ for(const [label,routes] of Object.entries(sets))for(const mirror of [-1,1]){
  const key=label+':'+mirror;const m=groups[key]={fixtureCount:0,triggered:0,beforeRelease:0,openPairs:0,allPasses:0,changed:0,baseComplete:0,nextComplete:0,basePick:0,nextPick:0,newPicks:0,wideLost:0,outsideChanged:0,outsideGapDelta:[]};
  for(const need of [7,10,13])for(const variant of [0,2,4])for(let seed=0;seed<3;seed++){
   const caseId=[label,mirror,need,variant,seed].join(':');
-  const q={...lab.scenario('cover-two-break:'+need+':'+variant+':'+seed),spot:35,down:2,need,variant,routes,mirror};
+  const q={...lab.scenario((diverse?'cover-two-break-held-20261221:':'cover-two-break:')+need+':'+variant+':'+seed,diverse),spot:35,down:2,need,variant,routes,mirror};
   const v=lab.input(q,'Cover 2'),frozen=JSON.stringify(v);m.fixtureCount++;
   // One prespecified release per seed; neither selection nor trigger knows throw choice.
   const release=[2.05,2.55,3.05][seed],job={kind:'throw-probe',release,diagnostics:true};
   const a=normal.calculateSimulation(v,job);events=[];const b=shadow(v,job);
   assert.equal(JSON.stringify(v),frozen);assert.equal(a.available,b.available);assert.equal(a.limit,b.limit);
   if(events.length){m.triggered++;m.beforeRelease+=Number(events.some(e=>e.time<=release));}
-  if(label!=='dig')assert.equal(events.length,0,'Control must not trigger: '+caseId);
+  if(label!=='dig'&&!diverse)assert.equal(events.length,0,'Control must not trigger: '+caseId);
   if(!events.length)assert.deepEqual(a,b,'Ungated physics drift: '+caseId);
   if(!a.available)continue;
   m.openPairs++;assert.equal(a.candidates.length,b.candidates.length);
@@ -68,4 +70,4 @@ for(const [label,routes] of Object.entries(sets))for(const mirror of [-1,1]){
   }
  }
 }
-console.log(JSON.stringify({scope:'Synthetic paired throw probes, no deployment',groups,flags},null,2));
+console.log(JSON.stringify({scope:'Synthetic paired throw probes, no deployment',diverse,groups,flags},null,2));
