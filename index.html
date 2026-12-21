@@ -2807,6 +2807,18 @@ function bindFranchisePlayerHistory(host,c){
  const m=franchisePlayerSeasonHistory(c);
  pick.addEventListener('change',()=>{out.innerHTML=franchisePlayerHistoryRows(m,pick.value);});
 }
+function franchiseArchivedDraftHTML(y){
+ const draft=y.draftClass;
+ if(!draft||!Array.isArray(draft.picks))return '';
+ const rows=draft.picks.filter(p=>p&&typeof p.id==='string'&&p.id);
+ return '<details class="leaguegroup" aria-label="Archived draft class"><summary>Draft class · '+rows.length+' recorded '+(rows.length===1?'pick':'picks')+'</summary>'+
+  '<p>'+safeHistory(draft.team||'Franchise')+' · Selections made after this season. Fictional prospects; a missing round or slot was not recorded.</p>'+
+  (rows.length?rows.map(p=>{
+   const slot=Number.isSafeInteger(p.round)&&Number.isSafeInteger(p.slot)?'Round '+p.round+' · Pick '+p.slot:'Round and slot unavailable';
+   return '<div class="scoreline" style="overflow-wrap:anywhere"><span>'+safeHistory(p.name||'Name unavailable')+
+    (p.pos?' · '+safeHistory(p.pos):'')+'<br><small>'+safeHistory(slot)+'</small></span></div>';
+  }).join(''):'<p>No selections were recorded in this completed draft.</p>')+'</details>';
+}
 function franchiseHistoryHTML(c){
  const archive=Array.isArray(c.prior)?c.prior.filter(y=>y&&Number.isInteger(y.year)&&y.year>0&&y.year<c.year):[];
  const years=[{...c,active:true},...archive].sort((a,b)=>b.year-a.year);
@@ -2836,7 +2848,7 @@ function franchiseHistoryHTML(c){
    franchiseTileHTML([['Pass yards',Number.isFinite(career.passYds)?career.passYds:'—'],['Rush yards',Number.isFinite(career.rushYds)?career.rushYds:'—'],['Passer rating',gameRating(career)],['Recorded EPA',career.epaCount>0&&Number.isFinite(career.epaSum)?epaFmt(career.epaSum):'—']]):
    phaseHTML(regular,'REGULAR SEASON')+phaseHTML(post,'POSTSEASON');
   return '<details class="leaguegroup" '+(y.active?'open':'')+'><summary>'+safeHistory(summary)+'</summary>'+
-   (champion?'<p>League champion: <strong>'+safeHistory(champion)+'</strong></p>':'')+content+franchiseQBDecisionHistoryHTML(y)+(!y.active?franchiseWireTimelineHTML(y):'')+'</details>';
+   (champion?'<p>League champion: <strong>'+safeHistory(champion)+'</strong></p>':'')+content+franchiseQBDecisionHistoryHTML(y)+(!y.active?franchiseArchivedDraftHTML(y)+franchiseWireTimelineHTML(y):'')+'</details>';
  };
  return '<p>Season records, newest first. Scores and stats come from completed games in this save; no league standings are reconstructed for past years.</p>'+
   (!archive.length?'<p>Finished seasons will appear here after you advance to the next year.</p>':'')+franchiseScoringComparisonHTML(years)+franchiseQBSeasonComparisonHTML(years)+franchisePlayerHistoryHTML(c)+years.map(card).join('');
@@ -3583,9 +3595,27 @@ function requestCPUWeeklyTraining(c,done){
  return true;
 }
 function advanceCampaign(){if(!camp?.pending||phase==='opponent')return;if(!requestCPUWeeklyTraining(camp,advanceCampaignCore))advanceCampaignCore();}
+function franchiseDraftArchive(old){
+ const d=old.draft;
+ if(d?.complete!==true||!Array.isArray(d.picks))return null;
+ const roster=new Map((Array.isArray(old.roster)?old.roster:[]).concat(Array.isArray(old.freeAgents)?old.freeAgents:[]).filter(p=>typeof p?.id==='string').map(p=>[p.id,p]));
+ const receipt=new Map();
+ for(const r of Array.isArray(d.leaguePicks)?d.leaguePicks:[]){
+  if(!r||r.team!==old.team||typeof r.id!=='string'||!r.id)continue;
+  receipt.set(r.id,receipt.has(r.id)?null:r);
+ }
+ const str=v=>typeof v==='string'&&v.trim()?v.trim():null;
+ const picks=[...new Set(d.picks.filter(id=>typeof id==='string'&&id.trim()))].map(id=>{
+  const row=receipt.get(id),player=roster.get(id),round=row?.round,slot=row?.slot;
+  const located=Number.isSafeInteger(round)&&round>=1&&round<=7&&Number.isSafeInteger(slot)&&slot>=1&&slot<=32;
+  return {id,name:str(row?.name)||str(player?.name),pos:str(row?.pos)||str(player?.pos),...(located?{round,slot}:{})};
+ });
+ return {team:str(old.team),picks};
+}
 function archiveFranchiseYear(old){
  const qbDepthHistory=franchiseQBDecisionHistory(old).map(d=>({year:d.year,week:d.week,former:d.former,id:d.id,name:d.name,...(franchiseQBDecisionHasTiming(d)?{notBefore:d.notBefore}:{})}));
- return {year:old.year,record:winRecord(old),stats:{...old.stats},results:old.results,postResults:old.postResults||[],champion:old.postseason?.champion||null,...(qbDepthHistory.length?{qbDepthHistory}:{})};
+ const draftClass=franchiseDraftArchive(old);
+ return {year:old.year,record:winRecord(old),stats:{...old.stats},results:old.results,postResults:old.postResults||[],champion:old.postseason?.champion||null,...(qbDepthHistory.length?{qbDepthHistory}:{}),...(draftClass?{draftClass}:{})};
 }
 function advanceCampaignCore(){if(!camp?.pending)return;if(camp.complete){if(camp.cpuLeague&&!camp.draft){dash(camp.kind);return;}let d=createDraft(camp);saveCamp();if(!d.complete){dash(camp.kind);return;}let old=camp,archive=[...old.prior,archiveFranchiseYear(old)];settleFranchiseContracts(old);progressCPUOffseason(old);camp=makeCamp(old.kind,old.year+1,archive,old.team);camp.finance=old.finance;if(old.kind==='dynasty')camp.coachRole=old.coachRole;camp.cpuLeague=old.cpuLeague;camp.roster=old.roster;camp.roster.forEach(p=>{p.injury=null;if(!old.draft?.picks.includes(p.id))ageFranchisePlayer(p,old.year+1);else p.fatigue=0;p.careerStats??={};for(let [key,value] of Object.entries(p.stats||{}))if(Number.isFinite(value))p.careerStats[key]=(p.careerStats[key]||0)+value;p.stats={snaps:0,targets:0,catches:0,yards:0,td:0,attempts:0,picks:0,sacks:0,rushAttempts:0,rushYards:0,rushTD:0};});camp.depth=old.depth.slice();camp.sourceSeason=old.sourceSeason;camp.observedQBWeek=old.observedQBWeek;camp.realRosterSeason=old.realRosterSeason;camp.realRosterSource=old.realRosterSource;camp.realRosterCount=old.realRosterCount;camp.franchiseSeed=old.franchiseSeed;camp.defenseLearning=old.defenseLearning;camp.recentConcepts=[];}else{let priorWeek=camp.week;if(camp.regularComplete){if(!preparePlayoffs(camp)){saveCamp();showCampaignResult();return;}}else{camp.week++;while(camp.week<=camp.schedule.length&&!leagueFixture(camp,camp.week))camp.week++;}advanceInjuryWeek(camp,Math.max(0,camp.week-priorWeek-1));recoverFranchise(camp,0);camp.ot=null;camp.drive=0;camp.points=0;camp.quarter=1;camp.seconds=900;camp.defPoints=0;camp.timeouts=3;camp.opponentPossessions=0;camp.opponentSnaps=0;camp.offenseSeconds=0;camp.defenseSeconds=0;camp.gameStats=blankStats();camp.playerGameLog=null;camp.next={spot:25,down:1,need:10,n:0};camp.pending=false}camp.opp=oppPoints(camp);saveCamp();restoreCampaign()}
 function campaignNextLabel(){return camp.pending?'GAME RESULTS':'NEXT DRIVE'}
