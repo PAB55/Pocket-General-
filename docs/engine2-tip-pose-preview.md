@@ -109,3 +109,35 @@ python -m playwright install webkit
 PG_BROWSER=webkit PG_RENDERERS=standard,indexed,mid-mesh,no-gpu \
 python scripts/engine2_coach_fallback_touch_audit.py 390
 ```
+
+### Qualify a matched drive without opening developer tools
+
+The collapsed **Drive pacing check** on the opt-in comparison page uses
+a separate, in-memory instance of the existing performance monitor.
+**Read drive sample** reports the actual renderer and backing size,
+completed single-renderer/single-size snaps, retained active-play
+interval count, p95 and intervals over 50 ms. Mixed-renderer or mixed-size
+snaps are counted separately rather than qualifying either backend.
+Frame intervals remain the monitor's rolling sample at each size.
+A row is ready to compare only with at least five qualifying snaps and
+120 intervals; this is a sample-size gate, never a device or FPS pass.
+
+Use **Match at fixed 1.50× mobile** to compare both arms at the same
+backing size. In browser testing automatic quality had three successive
+preview sizes (780×702, 683×614 and 585×527), which correctly could not
+be pooled. The fixed URL uses no saved preference, does not change
+normal rendering settings, and carries the setting across the
+comparison link.
+
+If the drive ends before five snaps, use **Repeat matched drive** and
+replay the same calls without switching camera or resolution. Repeating
+does not clear the pacing sample, restarting the page for the paired
+renderer does. Read both arms on the same physical phone under the same
+conditions before drawing device conclusions; cloud browser timing is
+only a harness check. The panel and sampler are not active in the normal
+game. No reports are uploaded or persisted.
+
+```sh
+node scripts/engine2_pacing_gate_test.cjs
+PG_PACING=1 PG_RENDERERS=standard,indexed python scripts/engine2_coach_fallback_touch_audit.py 390
+```

@@ -110,7 +110,8 @@ HTMLCanvasElement.prototype.getContext=function(kind,...args){
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.clock.set_fixed_time(datetime(2026,12,20,18,tzinfo=timezone.utc))
     suffix = '&engine2surface=regular' if renderer=='standard' else '&engine2mesh=indexed'
-    p.goto(BASE+'?drive3d=1'+suffix+'&auditFault='+renderer,wait_until='networkidle')
+    pacing=os.getenv('PG_PACING')=='1'
+    p.goto(BASE+'?drive3d=1'+suffix+'&auditFault='+renderer+('&drivepacing=fixed' if pacing else ''),wait_until='networkidle')
     p.wait_for_function("document.querySelector('#vcoachrole').value==='both'")
     # WebKit may reject a shared WebGL surface before constructing the mesh.
     # Assert the resulting backend instead of calling that path a 3D test.
@@ -123,7 +124,12 @@ HTMLCanvasElement.prototype.getContext=function(kind,...args){
     def button(label):
         return p.get_by_role('button',name=label,exact=True)
 
-    for call in ['run','pocket','rollout']:
+    if pacing:
+        assert 'drivepacing=fixed' in p.get_by_role('link',name='Compare 3D renderer' if renderer=='standard' else 'Compare standard renderer').get_attribute('href')
+        p.get_by_text('Drive pacing check',exact=True).tap()
+        p.get_by_role('button',name='Read drive sample',exact=True).tap()
+        assert 'No active renderer samples yet' in p.locator('#vengine2qualification').inner_text()
+    for step,call in enumerate(['run','pocket','rollout']*(2 if pacing else 1)):
         p.wait_for_function("coachAudit().phase==='pre'&&coachAudit().settled")
         p.evaluate('armCoachAudit',call)
         if call=='run':
@@ -171,10 +177,27 @@ HTMLCanvasElement.prototype.getContext=function(kind,...args){
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         p.locator('#vtapeskip').tap()
         rows.append(play)
-        if call!='rollout':
+        if pacing and step==2:
+            button('Read drive sample').tap()
+            report=p.locator('#vengine2qualification').inner_text()
+            assert '3 completed same-renderer snaps' in report and 'Sample ready to compare' not in report,report
+            button('Repeat matched drive').tap()
+        elif call!='rollout':
             button('NEXT SNAP').tap()
     assert not errors,errors
     assert len({x['cover'] for x in rows})==3,rows
+    if pacing:
+        button('Read drive sample').tap()
+        report=p.locator('#vengine2qualification').inner_text()
+        assert 'Fixed 1.50× mobile' in report,report
+        assert '6 completed same-renderer snaps' in report and 'Sample ready to compare' in report and 'p95' in report,report
+        print(report,flush=True)
+        button('Clear drive sample').tap()
+        assert 'No active renderer samples yet' in p.locator('#vengine2qualification').inner_text()
+        normal=c.new_page()
+        normal.goto(BASE,wait_until='networkidle')
+        assert not normal.get_by_text('Drive pacing check',exact=True).count()
+        normal.close()
     c.close()
     print(json.dumps({'renderer':renderer,'width':width,'initial_backend':initial['backend'],
                       'startup_fallback_without_webgl':no_webgl}),flush=True)
