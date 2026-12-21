@@ -113,3 +113,32 @@ phone widths with no supplemental archive, a loaded archive and used IDs, and
 archive arrival after opening the set. `daily_touch_outcome_parity.py` checks
 same-input outcomes and Film Room navigation through five played snaps;
 compare cold and warm JSON output with the same width and QB controls.
+
+### Resolve an open catch at the reachable frame (V6.99.53)
+
+The existing clean on-target catch window can wait briefly for a better
+two-hand opportunity. That narrow wait now also recognizes a slower
+closing ball if it projects into normal reach at chest height and the
+receiver remains clear. It is bounded to the existing three-frame window;
+the game uses the same draw and probability formula, with the geometry of
+the frame where the attempt is actually made. Contact remains live during
+the wait. Ball placement, contested catches, pressure gates, scoring,
+and replay formats are unchanged. Existing recorded throws require their
+matching worker version for exact reproduction.
+
+The paired shadow audit found 11 repairs across 23,880 candidate throws,
+with no changes to interceptions or the tight/pressured/deep controls.
+This is a simulation regression check, not validation against NFL tracking.
+
+In integration, the old one-frame fringe wait and any newly admitted
+two-hand wait share the same budget so they cannot stack. At 375 and
+390 CSS px, a fixed Shallow rollout caught the ball at 2.0667 s instead
+of missing at 2.0500 s. Film Room jumped to the same recorded frame; the
+exported event replays exactly on worker 717. A separate ordinary drop
+kept its outcome, grade and EPA. The 23,880-choice matrix was rerun
+against the integrated code, not only the scratch version.
+For the retimed Shallow throw, forcing only its actual catch draw produced
+the same decision grade (181) and the same review frame, while its recorded
+EPA changed. The historical tip-study fixture still has its pre-existing
+contact-probability mismatch versus an older source (also reproduced on
+V6.99.52); it is separate from this pass-timing change.

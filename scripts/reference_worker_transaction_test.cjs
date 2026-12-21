@@ -3,7 +3,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 function verify(source){
  const start=source.indexOf('let referenceRequest=null;'),end=source.indexOf('function passingReferenceApplicable(',start);
  assert(start>=0&&end>start);
+ const version=Number(source.match(/const SIMULATION_WORKER_VERSION=(\d+);/)?.[1]);assert(Number.isInteger(version));
  const make=new Function('Worker',`
+ const SIMULATION_WORKER_VERSION=${version};
  let benchmarkSnapshot=null,calledRun=null,sim=[{rx:[{x:0,z:0}],cv:[{x:1,z:1}],ru:[{x:2,z:2}],ol:[{x:3,z:3}]}],s=['TEST','1st',10,25,3.4,'Cover 3'],snapEPTable=new Map([['a',{n:50,sum:20}]]),gameBoard={quarter:2,seconds:10},clockPolicy='normal',fallbacks=0,telemetry=[];
  const window={PGPerf:{record:(k,v)=>telemetry.push([k,v])}},performance={now:()=>100};
  function routeName(){return 'go';}function inBenchmarkState(f){return f();}function lockSnapBenchmark(){fallbacks++;return {fallback:true};}
@@ -11,7 +13,7 @@ function verify(source){
  `+source.slice(start,end)+`
  return {seed:(run=null)=>{calledRun=run;benchmarkSnapshot={limit:4};},start:startReferenceRequest,cancel:cancelReferenceRequest,finish:deferredBenchmark,valid:validReferenceResult,state:()=>({referenceRequest,benchmarkSnapshot,fallbacks,telemetry})};`);
  const workers=[];
- class MockWorker{constructor(){this.terminated=0;workers.push(this);}postMessage(data,transfer){this.data=data;this.transfer=transfer;}terminate(){this.terminated++;}}
+ class MockWorker{constructor(url){assert.equal(url,'./engine/simulation-worker.js?v='+version);this.terminated=0;workers.push(this);}postMessage(data,transfer){this.data=data;this.transfer=transfer;}terminate(){this.terminated++;}}
  const app=make(MockWorker);
  const pt={x:0,z:1},best={i:0,type:'bullet',release:1,from:pt,target:pt,score:170,prob:.7,risk:.05,sep:2,space:3,pressure:2,expectedGain:8,decisionEPA:.1,decisionValue:.2,tdProbability:0,conversionProbability:.4};
  const result={scan:{tested:10,refined:5,step:.15,best,byReceiver:[best]},frame:Object.fromEntries(['rx','cv','ru','ol'].map(k=>[k,[pt]]))};

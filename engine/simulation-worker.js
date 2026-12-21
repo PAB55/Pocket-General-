@@ -814,12 +814,15 @@ function resolvePassFlight(e,forecast=false){
     // 50 ms, sample those frames before ruling on the ball. Recheck actual
     // coverage and reach every frame; defenders still get their normal contacts.
     let routineWait=false;
-    if(cleanWindow&&nearest>=4.65&&reach>.85&&elapsed<e.travel-DT&&e.height(elapsed+DT)>=1.05){
+    if(cleanWindow&&nearest>=4.2&&reach>.85&&elapsed<e.travel-DT&&e.height(elapsed+DT)>=1.05){
      const dx=ball.x-receiver.x,dz=ball.z-receiver.z,vx=(e.target.x-e.from.x)/e.travel-receiver.vx,vz=(e.target.z-e.from.z)/e.travel-receiver.vz;
      const bestT=cl(-(dx*vx+dz*vz)/(vx*vx+vz*vz||1),0,Math.min(3*DT,e.travel-elapsed));
      const bestReach=Math.hypot(dx+bestT*vx,dz+bestT*vz),nextReach=Math.hypot(dx+DT*vx,dz+DT*vz);
-     if(bestT>=DT&&bestReach<.90&&nextReach<=reach-.15){
-      if(routineWaitStart===null)routineWaitStart=elapsed;
+     const standardApproach=nearest>=4.65&&bestReach<.90&&nextReach<=reach-.15;
+     const handsWindow=bestReach<=.85&&nextReach<=reach-.075&&e.height(elapsed+bestT)>=1.1&&e.height(elapsed+bestT)<=2.45;
+     if(bestT>=DT&&(standardApproach||handsWindow)){
+      // A newly admitted hands window shares the earlier fringe-wait budget.
+      if(routineWaitStart===null)routineWaitStart=standardApproach||cleanWaitUntil===null?elapsed:Math.min(elapsed,cleanWaitUntil-DT);
       routineWait=elapsed<routineWaitStart+3*DT-1e-9;
      }
     }
