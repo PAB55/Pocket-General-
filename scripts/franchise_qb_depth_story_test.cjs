@@ -56,3 +56,17 @@ oldWithoutTiming.qbDepthHistory.forEach(d=>delete d.notBefore);
 assert.match(archived.franchiseQBDecisionHistoryHTML(oldWithoutTiming),/did not record when/);
 assert.doesNotMatch(archived.franchiseQBDecisionHistoryHTML(oldWithoutTiming),/147 pass yd/);
 console.log('Archived eligible QB follow-up survives; legacy timing is not inferred.');
+
+const zero=make();assert(promote(zero,'b'));
+const noCompletions=game(4,0);
+noCompletions.playerLog.lines[0].stats={attempts:10}; // The real recorder omits zero deltas.
+zero.results=[noCompletions,game(5,0)];
+const saved=JSON.stringify(zero);
+assert.equal(follow(zero)[0].game.week,4);
+assert.deepEqual(follow(zero)[0].line.stats,{attempts:10,catches:0,yards:0});
+assert.match(story(zero).evidence,/0\/10 for 0 yd vs MIA \(Week 4\)/);
+assert.match(archived.franchiseQBDecisionHistoryHTML(archived.archiveFranchiseYear(zero)),/Week 4 · MIA · 0\/10 for 0 pass yd/);
+assert.equal(JSON.stringify(zero),saved);
+noCompletions.playerLog.lines[0].stats.catches=null;
+assert.equal(follow(zero)[0].game.week,5,'Explicit corrupt values are not treated as missing sparse zero fields');
+console.log('First 0-for-10 game is preserved in the follow-up without inventing or modifying saved fields.');

@@ -2873,9 +2873,13 @@ function franchiseQBFollowUps(c){
   const cutoff=moves.slice(i+1).reduce((w,next)=>Math.min(w,next.week),Infinity);
   for(const game of finals){
    if(game.week<d.notBefore||game.week>=cutoff)continue;
-   const line=game.playerLog.lines.find(l=>l?.id===d.id&&l.pos==='QB'&&Number.isSafeInteger(l.stats?.attempts)&&l.stats.attempts>0&&
-    Number.isSafeInteger(l.stats.catches)&&l.stats.catches>=0&&l.stats.catches<=l.stats.attempts&&Number.isSafeInteger(l.stats.yards));
-   if(line)return [{decision:d,game,line}];
+   const line=game.playerLog.lines.find(l=>l?.id===d.id&&l.pos==='QB');
+   const stats=line?.stats,attempts=stats?.attempts;
+   if(!Number.isSafeInteger(attempts)||attempts<=0)continue;
+   // Game logs store sparse deltas; a missing stat in a valid passing line is zero.
+   const catches=Object.hasOwn(stats,'catches')?stats.catches:0,yards=Object.hasOwn(stats,'yards')?stats.yards:0;
+   if(Number.isSafeInteger(catches)&&catches>=0&&catches<=attempts&&Number.isSafeInteger(yards)&&(catches>0||yards===0))
+    return [{decision:d,game,line:{...line,stats:{...stats,catches,yards}}}];
   }
   return [];
  });
