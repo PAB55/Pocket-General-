@@ -29,3 +29,22 @@ No change to the simulation worker or default renderer. Keep the
 prototype off production until the renderer checks and existing
 iPhone acceptance gate are satisfied. This is not a mobile frame-rate
 claim.
+
+### Mixed Coach drive and failed preview
+
+`python scripts/engine2_coach_fallback_touch_audit.py` uses touch-sized
+Chromium (390 and 320 CSS pixels) and the same Coach drive in three arms:
+standard renderer, indexed preview, and an injected 3D mesh build failure.
+Wait for the defense's pre-snap shift to finish before each scripted
+play so device pacing does not change the input alignment. Call Inside
+Zone, then Stick from the pocket and Flood with a right rollout. The
+pass input is pegged to the same simulation timestamp in all three arms.
+Check the actual backend in live play and Teach Tape, parity on the
+recorded play/yardage/timing, grades, EPA and passer rating, and rotation
+through Cover 3, Cover 1 and Cover 2. The fault must occur exactly once;
+the rest of the drive and review must use the standard renderer.
+
+This is a 3D initialization/mesh-failure check, not a WebGL context-loss
+test or physical iPhone qualification. These three scripted choices are
+a renderer comparison, not evidence about tuned catch rates. The harness
+does not change live or branch gameplay.

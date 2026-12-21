@@ -1,0 +1,134 @@
+"""Match a live Coach drive across standard, indexed 3D and failed 3D."""
+import json, mimetypes, os, sys
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = 'https://pab55.github.io/Pocket-General-/'
+HOOK = """
+let auditedCall='', rolled=false, sent=false, backends=new Set();
+const auditDraw=draw;
+draw=function(){
+ const rv=auditDraw();
+ if(['live','flight','yac','scramble'].includes(phase))backends.add(performanceBackend());
+ if(auditedCall==='rollout'&&!rolled&&phase==='live'&&!physicsPending&&t>=.55){
+  rolled=true;
+  queueMicrotask(()=>{if(phase!=='live')return;t=.55;
+   $('vactions').querySelector('[data-qb-move="1"]').click();
+  });
+ }
+ if(auditedCall!=='run'&&!sent&&phase==='live'&&!physicsPending&&t>=1.10){
+  sent=true;
+  queueMicrotask(()=>{if(phase!=='live')return;t=1.10;playbackStamp=performance.now()+1000;
+   const i=readProgression().find(j=>availableReceiver(j,1.10));
+   if(i===undefined)throw Error('No receiver at fixed release');
+   choose(i);$('vadjust').querySelector('[data-trajectory=touch]').click();
+  });
+ }
+ return rv;
+};
+window.armCoachAudit=call=>{auditedCall=call;rolled=sent=false;backends.clear();};
+window.coachAudit=()=>{
+ const e=record;
+ return {phase, settled:!preShift, backends:[...backends], backend:performanceBackend(),disabled:engine2PreviewDisabled,
+  indexed:useIndexedMesh, errors:window.auditMeshFaults||0,
+  play:{concept:s[0],cover:s[5],seed:seedPlay,spot:s[3],need:s[2],down:s[1],n,
+   i:e?.i,result:e?.result,reason:e?.deadReason,end:e?.end,gain:e?.gain,release:e?.release,
+   mesh:e?.catchAt,roll:e?.rollVisual,contact:e?.passContact,score:e?.score,epa:e?.epa?.value,
+   stats:JSON.parse(JSON.stringify(sessionStats)),rating:$('vpassrating').textContent}};
+};
+"""
+FAULT = """
+window.PGEngine2Players3D.buildFaces=()=>{
+ window.auditMeshFaults=(window.auditMeshFaults||0)+1;
+ throw Error('Injected preview mesh failure');
+};
+"""
+
+
+def audit(browser, width, renderer):
+    h = 844 if width == 390 else 658
+    c = browser.new_context(viewport={'width':width,'height':h},is_mobile=True,has_touch=True,device_scale_factor=2,service_workers='block')
+    raw = (ROOT/'index.html').read_text()
+    i = raw.rindex('})();')
+    html = raw[:i]+HOOK+raw[i:]
+
+    def route(q):
+        if not q.request.url.startswith(BASE):
+            return q.abort()
+        f = urlsplit(q.request.url[len(BASE):]).path or 'index.html'
+        try:
+            body = html if f=='index.html' else (ROOT/f).read_bytes()
+            if f=='engine/engine2-players3d.js' and renderer=='fault':
+                body += FAULT.encode()
+            q.fulfill(status=200,body=body,content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
+        except OSError:
+            q.abort()
+
+    c.route('**/*',route)
+    p = c.new_page()
+    errors = []
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.clock.set_fixed_time(datetime(2026,12,20,18,tzinfo=timezone.utc))
+    suffix = '&engine2surface=regular' if renderer=='standard' else '&engine2mesh=indexed'
+    p.goto(BASE+'?drive3d=1'+suffix,wait_until='networkidle')
+    p.wait_for_function("document.querySelector('#vcoachrole').value==='both'")
+    rows = []
+
+    def button(label):
+        return p.get_by_role('button',name=label,exact=True)
+
+    for call in ['run','pocket','rollout']:
+        p.wait_for_function("coachAudit().phase==='pre'&&coachAudit().settled")
+        p.evaluate('armCoachAudit',call)
+        if call=='run':
+            for label in ['RUN BALL','ZONE','INSIDE ZONE','RIGHT']:
+                button(label).tap()
+        else:
+            button('CALL PASS').tap()
+            button('STICK' if call=='pocket' else 'FLOOD').tap()
+            button('SNAP BALL').tap()
+        button('TEACH TAPE').wait_for(timeout=25000)
+        r=p.evaluate('coachAudit()')
+        play=r['play']
+        print(width,renderer,call,play['result'],play.get('roll'),r['backends'],flush=True)
+        assert isinstance(play['epa'],(int,float)),r
+        if call=='run':
+            assert play['result']=='HANDOFF',r
+        else:
+            assert play['release']==1.10 and play['i']>=0,r
+            assert bool(play.get('roll'))==(call=='rollout'),r
+        if renderer=='indexed':
+            assert r['backends']==['gpu-engine2-preview'] and not r['disabled'] and r['indexed'],r
+        else:
+            assert r['backends'] and all(x in {'gpu-field','gpu-sprites','canvas-all22'} for x in r['backends']),r
+            assert r['disabled']==(renderer=='fault') and r['errors']==int(renderer=='fault'),r
+        button('TEACH TAPE').tap()
+        p.wait_for_function("coachAudit().phase==='film'")
+        film=p.evaluate('coachAudit()')
+        assert film['backend'] in r['backends'] and film['play']==play,(film,r)
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        p.locator('#vtapeskip').tap()
+        rows.append(play)
+        if call!='rollout':
+            button('NEXT SNAP').tap()
+    assert not errors,errors
+    assert len({x['cover'] for x in rows})==3,rows
+    c.close()
+    return rows
+
+
+if __name__=='__main__':
+    widths=[int(w) for w in sys.argv[1:]] or [390,320]
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],
+            args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+        for width in widths:
+            a,b,c=[audit(browser,width,r) for r in ['standard','indexed','fault']]
+            assert a==b==c,[(i,{k:(x[k],y[k],z[k]) for k in x if not x[k]==y[k]==z[k]}) for i,(x,y,z) in enumerate(zip(a,b,c)) if not x==y==z]
+            print(json.dumps({'width':width,'snaps_per_renderer':len(a),'covers':[r['cover'] for r in a],
+                'results':[r['result'] for r in a],'yards':[r['gain'] for r in a],
+                'identical_physics_EPA_rating_grades':True,'failed_mesh_recovered':True}))
+        browser.close()
