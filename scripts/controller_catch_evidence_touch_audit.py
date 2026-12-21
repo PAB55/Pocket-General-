@@ -18,6 +18,8 @@ window.controllerEvidenceAudit=()=>{
  return e?{...state,release:e.release,i:e.i,type:e.type,result:e.result,reason:e.deadReason,releaseGap:e.releaseSeparation,
    attempt:e.catchAttempt??null,tip:e.passContact??null,tipRecovery:e.tipRecovery??null,roll:e.rollVisual??null,epa:e.epa,
    actualSeparation:e.actualSeparation,projectedGap:e.sep,offTarget:!!e.offTarget,explanation:actualPassExplanation(e),
+   routineInputs:{pressure:e.pressure,depth:(e.intendedTarget??e.target)?.z,difficulty,tracking:!!scenarioInfo?.tracking,passStyle,
+    rolloutActive:!!extended,rolloutModeled:scenarioInfo?.playerRollout===true,side,startedAt:ex},
    rating:gameRating(sessionStats)}:state;
 };
 ''' + raw[i:]
@@ -30,7 +32,7 @@ def route(q):
     except OSError: q.abort()
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],args=['--disable-gpu'])
-    for width,day in [(390,17),(320,20),(390,23),(320,27)]:
+    for width,day in [(390,18),(320,19),(390,21),(320,26)]:
         c=b.new_context(viewport={'width':width,'height':844 if width==390 else 658},is_mobile=True,has_touch=True,device_scale_factor=2,service_workers='block')
         c.route('**/*',route)
         p=c.new_page();p.set_default_timeout(15000);p.clock.set_fixed_time(datetime(2026,12,day,18,tzinfo=timezone.utc))
