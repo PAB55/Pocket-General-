@@ -2791,8 +2791,7 @@ function franchisePlayerHistoryRows(m,id){
  return '<p>'+(p.current?'On current roster.':'Not on current roster; status outside this save is unknown.')+'</p>'+m.rows.map(r=>'<article class="franchise-player" style="overflow-wrap:anywhere"><h4>Year '+r.year+
   (r.active?' <small>Current</small>':' <small>Archived</small>')+'</h4>'+line(r.regular,'Regular season')+line(r.playoffs,'Playoffs')+'</article>').join('');
 }
-function franchisePlayerHistoryHTML(c){
- const m=franchisePlayerSeasonHistory(c);
+function franchisePlayerHistoryHTML(c,m=franchisePlayerSeasonHistory(c)){
  if(m.rows.length<2||!m.players.length)return '';
  const counts=new Map();for(const p of m.players)counts.set(p.name,(counts.get(p.name)||0)+1);
  return '<section aria-label="Individual player season history"><details class="leaguegroup"><summary>Compare one player across years</summary>'+
@@ -2805,21 +2804,36 @@ function bindFranchisePlayerHistory(host,c){
  const pick=host.querySelector('[data-player-season-pick]'),out=host.querySelector('[data-player-season-results]');
  if(!pick||!out||!c)return;
  const m=franchisePlayerSeasonHistory(c);
- pick.addEventListener('change',()=>{out.innerHTML=franchisePlayerHistoryRows(m,pick.value);});
+ const show=()=>{out.innerHTML=franchisePlayerHistoryRows(m,pick.value);};
+ pick.addEventListener('change',show);
+ host.querySelectorAll('[data-draft-history-player]').forEach(btn=>btn.addEventListener('click',()=>{
+  const id=btn.dataset.draftHistoryPlayer;
+  if(!Array.from(pick.options).some(o=>o.value===id))return;
+  pick.value=id;show();
+  pick.closest('details').open=true;pick.focus({preventScroll:true});
+  pick.scrollIntoView({block:'nearest'});
+ }));
 }
-function franchiseArchivedDraftHTML(y){
+function franchiseArchivedDraftHTML(y,performanceIds=new Set()){
  const draft=y.draftClass;
  if(!draft||!Array.isArray(draft.picks))return '';
  const rows=draft.picks.filter(p=>p&&typeof p.id==='string'&&p.id);
  return '<details class="leaguegroup" aria-label="Archived draft class"><summary>Draft class · '+rows.length+' recorded '+(rows.length===1?'pick':'picks')+'</summary>'+
-  '<p>'+safeHistory(draft.team||'Franchise')+' · Selections made after this season. Fictional prospects; a missing round or slot was not recorded.</p>'+
+  '<p>'+safeHistory(draft.team||'Franchise')+' · Selections made after this season. Fictional prospects; a missing round or slot was not recorded. Stats links require complete saved game logs.</p>'+
   (rows.length?rows.map(p=>{
    const slot=Number.isSafeInteger(p.round)&&Number.isSafeInteger(p.slot)?'Round '+p.round+' · Pick '+p.slot:'Round and slot unavailable';
    return '<div class="scoreline" style="overflow-wrap:anywhere"><span>'+safeHistory(p.name||'Name unavailable')+
-    (p.pos?' · '+safeHistory(p.pos):'')+'<br><small>'+safeHistory(slot)+'</small></span></div>';
+    (p.pos?' · '+safeHistory(p.pos):'')+'<br><small>'+safeHistory(slot)+'</small></span>'+
+    (performanceIds.has(p.id)?'<button type="button" data-draft-history-player="'+safeHistory(p.id)+'">View saved stats</button>':'')+'</div>';
   }).join(''):'<p>No selections were recorded in this completed draft.</p>')+'</details>';
 }
 function franchiseHistoryHTML(c){
+ const savedPlayers=franchisePlayerSeasonHistory(c), performanceIds=new Set();
+ if(savedPlayers.rows.length>=2){
+  for(const year of savedPlayers.rows)for(const split of [year.regular,year.playoffs]){
+   for(const row of split.rows)if(franchiseGamePlayerSummary(row))performanceIds.add(row.id);
+  }
+ }
  const archive=Array.isArray(c.prior)?c.prior.filter(y=>y&&Number.isInteger(y.year)&&y.year>0&&y.year<c.year):[];
  const years=[{...c,active:true},...archive].sort((a,b)=>b.year-a.year);
  const finals=games=>(Array.isArray(games)?games:[]).filter(g=>g&&Number.isInteger(g.week)&&g.week>0&&Number.isFinite(g.points)&&Number.isFinite(g.opp));
@@ -2848,10 +2862,10 @@ function franchiseHistoryHTML(c){
    franchiseTileHTML([['Pass yards',Number.isFinite(career.passYds)?career.passYds:'—'],['Rush yards',Number.isFinite(career.rushYds)?career.rushYds:'—'],['Passer rating',gameRating(career)],['Recorded EPA',career.epaCount>0&&Number.isFinite(career.epaSum)?epaFmt(career.epaSum):'—']]):
    phaseHTML(regular,'REGULAR SEASON')+phaseHTML(post,'POSTSEASON');
   return '<details class="leaguegroup" '+(y.active?'open':'')+'><summary>'+safeHistory(summary)+'</summary>'+
-   (champion?'<p>League champion: <strong>'+safeHistory(champion)+'</strong></p>':'')+content+franchiseQBDecisionHistoryHTML(y)+(!y.active?franchiseArchivedDraftHTML(y)+franchiseWireTimelineHTML(y):'')+'</details>';
+   (champion?'<p>League champion: <strong>'+safeHistory(champion)+'</strong></p>':'')+content+franchiseQBDecisionHistoryHTML(y)+(!y.active?franchiseArchivedDraftHTML(y,performanceIds)+franchiseWireTimelineHTML(y):'')+'</details>';
  };
  return '<p>Season records, newest first. Scores and stats come from completed games in this save; no league standings are reconstructed for past years.</p>'+
-  (!archive.length?'<p>Finished seasons will appear here after you advance to the next year.</p>':'')+franchiseScoringComparisonHTML(years)+franchiseQBSeasonComparisonHTML(years)+franchisePlayerHistoryHTML(c)+years.map(card).join('');
+  (!archive.length?'<p>Finished seasons will appear here after you advance to the next year.</p>':'')+franchiseScoringComparisonHTML(years)+franchiseQBSeasonComparisonHTML(years)+franchisePlayerHistoryHTML(c,savedPlayers)+years.map(card).join('');
 }
 const franchiseTabs=[['overview','Overview','Franchise overview'],['recaps','Recaps','Weekly recaps'],['standings','Standings','League standings'],['playoffs','Playoffs','Playoff picture'],['leaders','Leaders','League passing leaders'],['team','Team stats','Team statistics'],['players','Players','Player statistics'],['roster','Roster','Roster and development'],['frontoffice','Front office','Front office'],['history','History','Year-to-year history']];
 const franchiseTabSelection={};
