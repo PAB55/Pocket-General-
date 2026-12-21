@@ -44,6 +44,23 @@ window.seedSecondRollover=(pid)=>{
  persist(CAMPKEY,campaigns);persist('pg-mode-v1',{mode:'dynasty'});
  return {regular:d.results,post:d.postResults};
 };
+let releaseAuditSent=false;
+const releaseAuditDraw=draw;
+draw=function(){
+ const r=releaseAuditDraw();
+ if(!releaseAuditSent&&phase==='live'&&t>=.95&&(mode==='daily'||mode==='coach')){
+  releaseAuditSent=true;
+  queueMicrotask(()=>{if(phase!=='live')return;t=.95;playbackStamp=performance.now()+1000;
+   const receiver=[0,1,2,3,4].find(i=>availableReceiver(i,.95));if(receiver===undefined)return;
+   choose(receiver);
+   document.querySelector('#vactions [data-pass-style=touch],#vadjust [data-trajectory=touch]')?.click();
+  });
+ }
+ return r;
+};
+window.armReleaseAudit=()=>{releaseAuditSent=false;};
+window.releaseAuditState=()=>({mode,phase,physical:record?.result??null,attempts:sessionStats.attempts,rolloverYear:campaigns.dynasty?.year,coachRole:activeCoachRole()});
+
 """ +s[end:]
 engine=sys.argv[1]
 with sync_playwright() as pw:
@@ -134,5 +151,33 @@ with sync_playwright() as pw:
       assert not result.get_by_text('108 pass yd',exact=False).count()
       assert panel.evaluate('(el)=>el.scrollWidth<=el.clientWidth+2') and save()==twice and not errors,errors
       print(json.dumps(dict(width=w,twoActualRollovers=True, archivedSamePlayerSplits={'2':[71,156],'3':[90,108]}, careerYards=536,saveUnchanged=True,playerIdCompare=True)),flush=True)
+      dialog.locator('#dashclose').tap()
+      p.locator('#navdaily').tap()
+      p.wait_for_function("releaseAuditState().mode==='daily'&&releaseAuditState().phase==='pre'")
+      p.evaluate('armReleaseAudit()')
+      p.get_by_role('button',name='SNAP BALL',exact=True).tap()
+      p.get_by_role('button',name='TEACH TAPE',exact=True).wait_for(timeout=25000)
+      daily=p.evaluate('releaseAuditState()')
+      assert daily['attempts']==1 and daily['physical'] in ['COMPLETE','INCOMPLETE','INTERCEPTION'],daily
+      p.get_by_role('button',name='NEXT SNAP',exact=True).tap()
+      p.locator('#vgamesettings > summary').tap()
+      p.locator('#vmode').select_option('coach')
+      p.wait_for_function("releaseAuditState().mode==='coach'&&releaseAuditState().phase==='pre'")
+      p.locator('#vcoachrole').select_option('both')
+      assert p.evaluate('releaseAuditState().coachRole')=='both'
+      p.get_by_role('button',name='CALL PASS',exact=True).tap()
+      p.get_by_role('button',name='STICK',exact=True).tap()
+      p.evaluate('armReleaseAudit()')
+      p.get_by_role('button',name='SNAP BALL',exact=True).tap()
+      p.get_by_role('button',name='TEACH TAPE',exact=True).wait_for(timeout=25000)
+      coach=p.evaluate('releaseAuditState()')
+      assert coach['attempts']==1 and coach['physical'] in ['COMPLETE','INCOMPLETE','INTERCEPTION'],coach
+      p.locator('#navseason').tap()
+      if dialog.get_by_role('button',name='OPEN DYNASTY HUB').is_visible():
+        dialog.get_by_role('button',name='OPEN DYNASTY HUB').tap()
+      dialog.get_by_role('tab',name='History',exact=True).tap()
+      assert panel.get_by_text('Year 4 · Current',exact=False).is_visible()
+      assert save()==twice and not errors,errors
+      print(json.dumps(dict(width=w,dailyNormal=daily['physical'],coachNormal=coach['physical'],returnToDynasty=True,dynastyAndCareerSavesUnchanged=True)),flush=True)
       ctx.close()
     b.close()
