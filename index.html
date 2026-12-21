@@ -5880,7 +5880,7 @@ function coverFourPracticeScenario(repetition){
 }
 function mixedPracticeScenario(repetition,seed){
  const cycle=Math.floor(repetition/4),offset=seed>>>0,stride=offset&4?3:1,idx=(offset+stride*(cycle+repetition%4))%4,rep=cycle%2;
- const plan=[['cover1practice',2+2*rep],['cover2practice',2+rep],['cover3practice',rep],['cover4practice',rep]][idx];
+ const plan=[['cover1practice',rep?2:0],['cover2practice',rep?4:2],['cover3practice',rep?2:0],['cover4practice',rep]][idx];
  const item=coveragePracticeScenario(...plan);
  // Retain the authored alignment and routes, not any drill-specific coverage aids.
  Object.assign(item.info,{id:'practice-mixed-'+idx+'-'+rep,source:'MODELED MIXED COVERAGE PRACTICE',

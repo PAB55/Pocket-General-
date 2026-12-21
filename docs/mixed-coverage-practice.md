@@ -9,8 +9,9 @@ Film Room shows the modeled call and a cue, not an NFL replay.
 A four-snap block includes each of Cover 1, Cover 2, Cover 3 and
 Cover 4 exactly once. The start varies by session, then the next
 block changes the entry point without a repeated adjacent shell.
-Mesh, Smash, Flood and Spacing reuse existing teaching alignments
-and routes. All four use standard coverage rules in the mixed mode:
+Flood uses the same offensive drawing in the first block against Cover 1
+and Cover 3. Later, Spacing appears against both Cover 2 and Cover 4.
+Mesh, Smash, Stick, Flood and Spacing reuse existing teaching layouts. All four use standard coverage rules in the mixed mode:
 dedicated practice aids and the Cover 3 deep-flight preview stay off.
 
 The drill does not write lifetime statistics, private throw history,

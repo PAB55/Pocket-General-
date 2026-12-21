@@ -123,6 +123,8 @@ def run(b, width, stock_html=None, drills=False):
         for i in (0,4):
             assert sorted(s[0] for s in played[i:i+4]) == shells,played
         assert all(played[i][0] != played[i-1][0] for i in range(1,8)),played
+        assert sorted(s[0] for s in played[:4] if s[1]=='FLOOD') == ['Cover 1','Cover 3'],played
+        assert sorted(s[0] for s in played[4:] if s[1]=='SPACING') == ['Cover 2','Cover 4'],played
         p.locator('#navdaily').tap()
         p.wait_for_function("auditStatus().mode==='daily'&&auditStatus().ready")
         print(json.dumps({'width': width, 'drillSnaps': played, 'twoBlocksRotate': True, 'unchangedPersistentStats': True}), flush=True)
