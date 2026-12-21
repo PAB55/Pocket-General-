@@ -29,7 +29,8 @@ with sync_playwright() as p:
  page.clock.set_fixed_time(datetime(2026,12,4,19,tzinfo=timezone.utc))
  page.goto(base,wait_until='domcontentloaded');page.evaluate('qaReady()')
  rows=[]
- for day in (4,6,8,10,12,14,16,23):
+ days=tuple(map(int,os.environ.get('PG_DAILY_DATES','4,6,8,10,12,14,16,23').split(',')))
+ for day in days:
   page.clock.set_fixed_time(datetime(2026,12,day,19,tzinfo=timezone.utc))
   for elite in (False,True):
    for i in range(5):
