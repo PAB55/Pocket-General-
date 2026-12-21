@@ -10,4 +10,11 @@ const hooks=[
   "    if(contactModel==='individual-v1'&&difficulty>1.05&&!scenarioInfo?.tracking){const trait=d.rusher?scenarioInfo?.defensiveTraits?.ru?.[d.i-players.cv.length]:scenarioInfo?.defensiveTraits?.cv?.[d.i];if(trait?.id)odds=individualContactOdds(odds,trait.ballContactSkill);}\n"
 ];
 function baselineKernel(worker){for(const hook of hooks){if(worker.split(hook).length!==2)throw Error('Missing or duplicated reviewed shadow hook');worker=worker.replace(hook,'');}return worker;}
-module.exports={baselineKernel};
+// The browser evaluates its opt-in state locally; the worker gets that same
+// Boolean via simulationInput. Normalize only this known interface boundary.
+function normalizeLiveResolver(browserResolver){
+ const browserGate='cover3FlightPreviewActive()?new Set():null';
+ if(browserResolver.split(browserGate).length!==2)throw Error('Cover 3 preview interface changed');
+ return browserResolver.replace(browserGate,'cover3FlightPreview?new Set():null');
+}
+module.exports={baselineKernel,normalizeLiveResolver};

@@ -2,8 +2,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),worker=fs.readFileSync(path.join(__dirname,'..','engine/simulation-worker.js'),'utf8');
 function get(name){const lines=source.split('\n'),i=lines.findIndex(x=>x.startsWith('function '+name+'('));if(i<0)throw Error(name);const j=lines[i].endsWith('}')?i:lines.findIndex((x,k)=>k>i&&x.startsWith('}'));return lines.slice(i,j+1).join('\n');}
-const baseline=require('./shadow_kernel_parity.cjs').baselineKernel(worker);
-for(const n of ['passReactions','resolvePassFlight'])assert.ok(baseline.includes(get(n)));
+const {baselineKernel,normalizeLiveResolver}=require('./shadow_kernel_parity.cjs');
+const baseline=baselineKernel(worker);
+assert.ok(baseline.includes(get('passReactions')),'Defender reaction kernel diverged');
+assert.ok(baseline.includes(normalizeLiveResolver(get('resolvePassFlight'))),'Pass resolver diverged');
+assert.throws(()=>normalizeLiveResolver(get('resolvePassFlight').replace('cover3FlightPreviewActive()?new Set():null','false?new Set():null')),/Cover 3 preview interface changed/);
 const reaction=new Function('scenarioInfo','difficulty',`
  const coverageModel=null,s=[null,null,null,null,null,'Cover 3'],cl=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),noise=()=>.5,deepRole=()=>false,man=()=>false,isBlocker=()=>false,defenseIQ=()=>({breakDelay:.16}),frameAt=()=>({cv:[{x:0,z:8}],rx:[]}),qb=()=>({x:0,z:-5});
  ${get('passReactions')}

@@ -3,7 +3,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 function verifyWorker(source,worker,perf){
  const declarations=(code,allowed)=>{const count=new Map();for(const m of code.matchAll(/^function (\w+)\(/gm))count.set(m[1],(count.get(m[1])||0)+1);for(const [name,n] of count)if(n>(allowed[name]||1))throw Error('Duplicate function declaration: '+name+' x'+n);};
  declarations(source,{refreshPocket:2});declarations(worker,{flightSample:2});
- const baseline=require('./shadow_kernel_parity.cjs').baselineKernel(worker);
+ const {baselineKernel,normalizeLiveResolver}=require('./shadow_kernel_parity.cjs');
+ const baseline=baselineKernel(worker);
  const lines=source.split('\n'),get=n=>{const i=lines.findIndex(s=>s.startsWith('function '+n+'('));if(i<0)throw Error(n);if(n==='buildSim'){const j=lines.findIndex((x,k)=>k>i&&x.startsWith('function frameAt('));return lines.slice(i,j).join('\n').trim()}if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((x,k)=>k>i&&x==='}');if(j<0)throw Error(n);return lines.slice(i,j+1).join('\n')};
  const check=(ok,m)=>{if(!ok)throw Error(m)};
  const names=['manScheme','deepCount','deepRole','modeledRole','initialCoverageDepth','noise','plan','bdbPoint','bdbDuration','bdbFrame','bdbUnchanged','bdbLiveAt','pressReleaseFactor','routeCornerSpeed','defenderTurnFactor','routeStep','snapAcceleration','move','baseQB','rolloutDistance','qpos','scrambleRoles','rolloutRolesAt','scrambleBreakDelay','scrambleAnchor','positionalActionBias','scrambleTarget','isBlocker','protectionAssignments','defenseVariant','shellAlignment','adjustedZoneTarget','defenseIQ','zoneAssignments','zoneTarget','competitiveZoneAssignments','patternZoneAssignments','competitiveManTarget','competitiveReadPoint','disguiseTarget','competitiveZoneTarget','zoneResponsibility','specialtyTarget','pressureAlignment','rushProfiles','rushBattleTarget','rushPursuitTarget','buildSim','pocketContactStep','refreshPocket','frameAt','samplePosition','lane'];
@@ -21,7 +22,7 @@ function verifyWorker(source,worker,perf){
   .replace(",renderTrace?(kind,i)=>renderTrace.events.push({kind,frame:k,defender:i,x:p.x,z:p.z}):null",'')
   .replace('  if(renderTrace)renderTrace.blocks[k]=[...assignments].filter(([i,j])=>engaged.has(j)&&dist(support[i],ds[j])<1.7);\n','')
   .replace("if(renderTrace&&runTarget&&Math.abs(runTarget.x-target.x)>=2)renderTrace.events.push({kind:'cut',frame:k,x:p.x,z:p.z,targetX:target.x,targetZ:target.z});",'');
- for(const name of liveNames)check(liveBaseline.includes(name==='resolvePassFlight'?get(name).replace('cover3FlightPreviewActive()?new Set():null','cover3FlightPreview?new Set():null'):get(name)),'Worker live kernel diverged: '+name);
+ for(const name of liveNames)check(liveBaseline.includes(name==='resolvePassFlight'?normalizeLiveResolver(get(name)):get(name)),'Worker live kernel diverged: '+name);
  const liveReference=new Function(worker.slice(begin,headerEnd)+'function cover3FlightPreviewActive(){return cover3FlightPreview;}\n'+names.concat(liveNames).map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime,contactRusher,resolvePassFlight,runAfterCatch,runInterception,route,qb,passReactions};}\nreturn calculateSimulation;')();
  let passCases=0,runCases=0,continuations=0,outcomes={COMPLETE:0,INCOMPLETE:0,INTERCEPTION:0};
  const unpack=new Function('const P=(x,z)=>({x,z}),MAX_LIVE=8;'+get('unpackTrajectory')+';return unpackTrajectory;')();
