@@ -63,7 +63,11 @@ def run(browser,root,width,candidate):
     assert report.get_by_text('NEAREST SEASON PROFILES',exact=True).is_visible()
     assert report.get_by_text('NEAREST PROFILES · OUTSIDE REFERENCE RANGE',exact=True).is_visible()
     assert report.get_by_text('Release time:',exact=False).filter(has_text='below the stored QB season range').is_visible()
-    assert 'outside stored season range' in p.locator('#vqbmatch').inner_text()
+    badge=p.locator('#vqbmatch').inner_text()
+    assert 'outside stored season range' in badge
+    assert 'style references are close' not in badge
+    assert 'Top matches are close' not in report.inner_text()
+    assert 'nearest names are not necessarily a close match' in report.inner_text()
     detail=report.get_by_text('Compare all three style profiles',exact=True);detail.tap()
     table=report.get_by_role('table',name='Three closest season profiles · style only')
     assert table.is_visible()

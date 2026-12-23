@@ -23,4 +23,11 @@ assert(dailyStyleDetailHTML(m,targets.slice(0,2),r,{}).includes('At least three 
 const stable=Array(5).fill({time:1.5,depth:4,tight:false});
 assert.deepEqual(dailyStyleSensitivity(stable,r,{},'Quick <QB>'),{total:5,retained:5,leaders:[['Quick <QB>',5]]});
 assert.equal(JSON.stringify([targets,r,m]),snapshot);
+// A near tie in ranked distances is not evidence of an absolute resemblance.
+const badge=fn('showLiveQBMatch'),report=fn('comparison');
+assert(badge.includes('reference distances are similar')&&!badge.includes('style references are close'));
+assert(badge.includes('outside stored season range'));
+assert(report.includes('NEAR-TIED REFERENCE SCORES')&&report.includes('NEAREST PLAYING STYLE'));
+assert(report.includes('Top reference distances are similar; the leading name is not definitive.'));
+assert(report.includes('nearest names are not necessarily a close match')&&!report.includes('Top matches are close'));
 console.log('QB comparison: three raw profiles, remove-one sensitivity, small-sample guard, escaping, missing references and no mutation passed.');

@@ -120,6 +120,6 @@ assert 'CLOSEST PERFORMANCE REFERENCE' not in end['summary']
 if 'NEAREST SEASON PROFILES' in end['summary']:
  assert 'OUTSIDE REFERENCE RANGE' in end['summary']
 else:
- assert 'CLOSE STYLE REFERENCES' in end['summary'] if len(labels)>1 else 'CLOSEST PLAYING STYLE' in end['summary']
+ assert 'NEAR-TIED REFERENCE SCORES' in end['summary'] if len(labels)>1 else 'NEAREST PLAYING STYLE' in end['summary']
 assert 'passer rating' in end['match'] and end['style']['rating'] in end['match']
 print(json.dumps({'size':[width,height],'matched':len(before),'visible_style_references':labels,'physical_stats_unchanged':True}))

@@ -31,3 +31,9 @@ sample average. A deterministic five-pass fixture at both widths averaged
 and three-profile detail were visible, and all actual play receipts matched.
 This does not imply a population-level difference or warrant changing the
 pass clock. The source profiles are season aggregates, not individual throws.
+
+December 23 live smoke: at 320 and 390 CSS px the actual five-snap
+comparison warned that traits were outside the stored range, while the
+summary called the references close. A near tie of ranking distances is
+not an absolute match. V6.99.57 corrects the presentation on the badge
+and report; no ranking, grade, physics, EPA or save change.
