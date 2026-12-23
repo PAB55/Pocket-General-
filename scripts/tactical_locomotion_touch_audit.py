@@ -13,7 +13,7 @@ window.locomotionReplayShot=()=>{teachStage=-1;teachPlaying=false;t=Math.min(1.0
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  rows=[]
- for flag in ('','&motion2=1'):
+ for flag in ('&motion2=0',''):
   c,p,errors=shared.create(b,root,'?drive3d=1&engine2surface=regular&drivepacing=fixed'+flag)
   btn=lambda label:p.get_by_role('button',name=label,exact=True)
   output=[]
@@ -28,14 +28,14 @@ with sync_playwright() as pw:
    state=p.evaluate('pacingAudit()')
    diag=p.evaluate('locomotionAudit()')
    assert state['active']==['gpu-field'],state
-   assert diag['track']==bool(flag),diag
+   assert diag['track']==(not flag),diag
    assert not errors,errors
    output.append(state['play'])
    btn('TEACH TAPE').tap();p.wait_for_function("pacingAudit().phase==='film'")
    assert p.evaluate('pacingAudit().play')==state['play']
    if call=='rollout':
     p.evaluate('locomotionReplayShot()')
-    p.locator('.broadcast').screenshot(path='/tmp/locom'+('preview' if flag else 'standard')+'.png')
+    p.locator('.broadcast').screenshot(path='/tmp/locom'+('legacy' if flag else 'standard')+'.png')
    p.locator('#vtapeskip').tap()
    print(json.dumps({'flag':flag,'call':call,'outcome':state['play']['result'],'diag':diag}),flush=True)
    if step<2:btn('NEXT SNAP').tap()

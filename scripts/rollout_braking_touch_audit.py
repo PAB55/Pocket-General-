@@ -18,7 +18,7 @@ window.brakingAudit=()=>({smooth:scenarioInfo?.smoothRollout===true,usedSmooth,w
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  rows=[]
- for flag in ('','&smoothroll=1'):
+ for flag in ('&smoothroll=0',''):
   c,p,errors=shared.create(b,root,'?drive3d=1&engine2surface=regular&drivepacing=fixed&motion2=1'+flag)
   btn=lambda label:p.get_by_role('button',name=label,exact=True)
   data=[]
@@ -29,7 +29,7 @@ with sync_playwright() as pw:
    btn('TEACH TAPE').wait_for(timeout=30000)
    d=p.evaluate('pacingAudit()');a=p.evaluate('brakingAudit()')
    assert d['active']==['gpu-field'] and d['play']['release']==1.1,d
-   enabled=bool(flag) and call=='rollout'
+   enabled=(not flag) and call=='rollout'
    assert a['smooth']==enabled and a['evidence']==enabled,a
    if enabled:assert a['usedSmooth'] and a['workerAccepted']>0,a
    assert not errors,errors

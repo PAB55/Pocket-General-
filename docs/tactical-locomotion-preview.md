@@ -1,3 +1,5 @@
+> V6.99.63 update: this feature is on by default for its supported live gameplay path. See [movement default release](movement-default-release.md) for fallback and qualification. The earlier preview details below describe the original isolated experiment.
+
 # Directional All-22 locomotion preview (V6.99.61)
 
 Opt-in URL: `?motion2=1`. The ordinary All-22 renderer remains the default.
