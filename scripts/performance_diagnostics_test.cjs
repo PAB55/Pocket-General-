@@ -65,3 +65,18 @@ console.log('Stall diagnostic: same-phase attribution, matching draw sums, bound
  s.reset();assert.deepEqual(s.snapshot().surfaces,[]);
 }
 console.log('Render sizes: separate distributions, no resize or pause intervals, six-size cap and reset.');
+
+// Stage timers are separate bounded active-play JS wall-time samples.
+{
+ const p=createPerformanceMonitor(3);
+ p.recordPreviewStage('bridge',2,'pre');p.recordPreviewStage('bridge',3,'film');
+ p.recordPreviewStage('wrong',5,'live');p.recordPreviewStage('geometry',7,'live');
+ p.recordPreviewStage('geometry',8,'flight');p.recordPreviewStage('geometry',9,'yac');p.recordPreviewStage('geometry',10,'scramble');
+ p.recordPreviewStage('packing',2,'live');p.recordPreviewStage('submit',4,'live');
+ let s=p.snapshot();assert.equal(s.previewStages.bridge,null);assert.equal(s.previewStages.geometry.n,3);
+ assert.equal(s.previewStages.geometry.p50,9);assert.equal(s.previewStages.submit.max,4);
+ p.record('grade',12);p.clearPreviewStages();s=p.snapshot();assert.equal(s.grade.max,12);
+ assert(Object.values(s.previewStages).every(x=>x===null));
+ p.recordPreviewStage('bridge',1,'live');p.reset();assert.equal(p.snapshot().previewStages.bridge,null);
+}
+console.log('3D stage diagnostics: active phases only, independent samples, clear and reset PASS');
