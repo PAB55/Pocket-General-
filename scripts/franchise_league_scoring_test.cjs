@@ -1,0 +1,30 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const source=fs.readFileSync(require.resolve('../index.html'),'utf8'),slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));
+const clubCode=source.match(/const clubs=\[[^;]*\];/)[0];
+const {clubs,model,rows,ranks,book,grid,context}=new Function(clubCode+slice('function safeHistory(','function historyScore(')+slice('function leagueScoringModel(','function franchiseMatchupHTML(')+'return {clubs,model:leagueScoringModel,rows:leagueScoringRows,ranks:leagueScoringRanks,book:leagueScoringBookHTML,grid:leagueScoringGridHTML,context:leagueScoringContextHTML}')();
+const g=(week,away,home,a,h)=>({week,away,home,a,h});
+const own=(week,opponent,points,opp)=>({week,opponent,points,opp});
+const c={team:'BUF',results:[own(1,'MIA',21,14),own(2,'NE',0,0)]},st={through:2,games:[g(1,'BUF','MIA',21,14),g(2,'NE','BUF',0,0),g(1,'KC','LAC',20,14),g(2,'MIA','KC',20,14)]},before=JSON.stringify([c,st]);
+const m=model(c,st),get=(m,team)=>m.rows.find(r=>r.team===team);
+assert.equal(m.rows.length,32);assert.equal(m.recordedGames,2);assert.equal(m.modeledGames,2);assert.equal(m.excluded,0);
+assert.deepEqual(get(m,'BUF'),{team:'BUF',games:2,w:1,l:0,t:1,pf:21,pa:14,recorded:2,modeled:0});
+assert.deepEqual(get(m,'MIA'),{team:'MIA',games:2,w:1,l:1,t:0,pf:34,pa:35,recorded:1,modeled:1});
+assert.equal(get(m,'NE').t,1);assert.equal(get(m,'NE').pf,0);assert.equal(get(m,'TEN').games,0);
+assert.equal(rows(m.rows,'pa',true)[0].team,'NE');assert.equal(rows(m.rows,'pf',false)[0].team,'KC'); // Equal exact rates resolve by team code.
+assert.equal(ranks(m.rows,'pf',1).ranks.get('MIA'),ranks(m.rows,'pf',1).ranks.get('KC'));assert.equal(ranks(m.rows,'pf').total,0);
+assert.equal(rows(m.rows,'pf',true)[0].team,'NE');assert.equal(rows(m.rows,'pf',false).at(-1).games,0);
+const empty=book(model({team:'BUF',results:[]},{through:0,games:[]}),'BUF');assert.match(empty,/0 of 32 clubs qualify/);assert.match(empty,/Your club<\/small><\/th><td>—<\/td><td>0<\/td><td>—<\/td><td>—<\/td><td>—/);assert.doesNotMatch(empty,/NaN|Infinity/);
+assert.match(book(m,'BUF'),/one also counts for its opponent/);assert.match(book(m,'BUF'),/2 recorded franchise finals and 2 modeled league games included/);
+assert.match(grid(m.rows,'BUF','pa',true),/aria-sort="ascending"/);assert.match(grid(m.rows,'BUF','pf',false),/aria-sort="descending"/);
+assert.equal(context(m,'BUF'),'');assert.equal(JSON.stringify([c,st]),before);
+const bad=model({...c,results:[own(1,'NYJ',21,14),own(2,'NE',0,0),own(2,'NE',0,0)]},st);assert.equal(bad.recordedGames,0);assert.equal(bad.excluded,2);assert.equal(get(bad,'BUF').games,0);assert.equal(get(bad,'MIA').games,1);assert.equal(get(bad,'NE').games,0);
+const duplication=model(c,{through:2,games:[...st.games,g(1,'BUF','PIT',0,7),g(1,'KC','DEN',18,3),g(2,'LAC','DEN',null,7),g(3,'NYJ','TEN',9,0)]});
+assert.equal(duplication.recordedGames,1);assert.equal(duplication.modeledGames,1);assert.equal(duplication.excluded,6);assert.equal(get(duplication,'BUF').games,1);assert.equal(get(duplication,'PIT').games,0);assert.equal(get(duplication,'KC').games,1);
+const exact=[{team:'A',games:4,pf:100,pa:40},{team:'B',games:5,pf:125,pa:49},{team:'C',games:4,pf:99,pa:40},{team:'D',games:0,pf:0,pa:0}];
+assert.deepEqual([...ranks(exact,'pf').ranks],[['A',1],['B',1],['C',3]]);assert.deepEqual([...ranks(exact,'pa').ranks],[['B',1],['A',2],['C',2]]);
+const storyC={team:'BUF',results:[]},storySt={through:4,games:[]};for(let week=1;week<=4;week++)for(let i=0;i<clubs.length;i+=2){const away=clubs[i],home=clubs[i+1],a=i===0?49:17,h=i===0?52:14;storySt.games.push(g(week,away,home,a,h));if(i===0)storyC.results.push(own(week,home,a,h));}
+const story=model(storyC,storySt);assert.equal(ranks(story.rows,'pf').total,32);const storyHtml=context(story,'BUF');assert.match(storyHtml,/Scoring and points allowed diverge/);assert.match(storyHtml,/49.0 points scored\/game \(#2 of 32 qualified clubs\)/);assert.match(storyHtml,/52.0 points allowed\/game \(#32 of 32, lower is better\)/);assert.match(storyHtml,/do not establish a play-calling or defensive explanation/);
+assert.equal(context(model(storyC,{through:3,games:storySt.games.filter(g=>g.week<4)}),'BUF'),'');
+const tiedC={...storyC,results:storyC.results.map(x=>({...x,points:14,opp:14}))},tiedSt={...storySt,games:storySt.games.map(x=>({...x,a:14,h:14}))};assert.doesNotMatch(context(model(tiedC,tiedSt),'BUF'),/Top-quarter|diverge/);
+console.log('League scoring: source attribution, ties, byes, zero-score game, unknown rates, duplicates, mismatched saved finals, exact ranks, thresholds, sorting and no mutation passed.');
