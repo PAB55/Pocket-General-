@@ -1058,7 +1058,8 @@ function runInterception(e,projectionFrame=null){
   let nearest=off.slice().sort((a,b)=>dist(a,p)-dist(b,p))[0];if(k*DT>=.18&&dist(nearest,p)<.95){reason='TACKLED';break}
   let lanes=[-1,-.5,0,.5,1].map(dx=>{let x=p.x+dx*6,z=p.z-6,clear=Math.min(...off.map(a=>Math.hypot(x-a.x,z-a.z)));return {x,z,score:Math.min(8,clear)-Math.abs(dx)*.6-(Math.abs(x)>26.5?3:0)}}).sort((a,b)=>b.score-a.score);
   move(p,lanes[0],8.8,13,3,27,-s[3],goal()+8);
-  off.forEach((a,i)=>{move(a,P(p.x+p.vx*.28,p.z+p.vz*.28),i>=5&&i<10?5.6:9.3,15,2,27,-s[3],goal()+8)})
+  // Pursuers may be in their own end zone; only the ballcarrier stops at the goal line.
+  off.forEach((a,i)=>{move(a,P(p.x+p.vx*.28,p.z+p.vz*.28),i>=5&&i<10?5.6:9.3,15,2,27,-s[3]-10,goal()+8)})
  }
  e.catchAt=at;if(frames)e.runFrames=frames;e.returnEnd=frames?frames.at(-1).runner:P(lastX,lastZ);e.returnYards=Math.max(0,Math.round(origin.z-e.returnEnd.z));e.deadReason=reason;e.end=at+last*DT;return e
 }
