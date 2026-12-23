@@ -9,8 +9,8 @@ function extract(src,name){
  const lines=src.split('\n'),i=lines.findIndex(x=>x.startsWith('function '+name+'('));
  assert(i>=0,name);const end=lines[i].endsWith('}')?i:lines.findIndex((x,j)=>j>i&&x==='}');assert(end>=i,name);return lines.slice(i,end+1).join('\n');
 }
-for(const name of ['rolloutDistance','pocketEscapeDirection'])assert.equal(extract(source,name),extract(browser,name),'direction parity: '+name);
-const choose=new Function('cl','P','dist',"const scenarioInfo={playerRollout:true},PROFILES={QB:[0,0,0,0,0,0,7.2]},selectedQB='QB';"+extract(source,'rolloutDistance')+'\n'+extract(source,'pocketEscapeDirection')+'\nreturn pocketEscapeDirection;')(cl,P,dist);
+for(const name of ['rolloutDistance','rolloutBrakingDistance','rolloutArc','pocketEscapeDirection'])assert.equal(extract(source,name),extract(browser,name),'direction parity: '+name);
+const choose=new Function('cl','P','dist',"const scenarioInfo={playerRollout:true},PROFILES={QB:[0,0,0,0,0,0,7.2]},selectedQB='QB';"+['rolloutDistance','rolloutBrakingDistance','rolloutArc','pocketEscapeDirection'].map(n=>extract(source,n)).join('\n')+'\nreturn pocketEscapeDirection;')(cl,P,dist);
 function fixture(i,start){
  const b={s:['ROLL','2nd',8,40,3.4,i%4===0?'Cover 1':i%4===1?'Cover 0 blitz':'Cover 3',[[[-23,0],[-23,20]],[[-10,-1.5],[-10,8],[1,8]],[[8,-1.5],[8,10]],[[23,0],[23,12]],[[4,-5],[4,0],[10,2]]],[[-18,5],[-8,5],[0,5],[8,5],[-18,15],[0,15],[18,15]]],scenarioInfo:{variant:i%6,rush:4},seedPlay:start+i,hot:{},eyes:[],extended:false,ex:0,side:0,mir:1,preState:null,motionLog:[],difficulty:1.13,selectedQB:'QB',PROFILES:{QB:[2.8,15,8,0,90,1,7.2]},RECEIVERS:Array.from({length:5},()=>['WR',3,65,8,0,9.2]),protection:{slide:0,extra:0},passStyle:'standard',calledRun:null,aud:0,protectionChanged:false,blockRatings:Array(5).fill(i%2?-.45:.15),opponentPressure:1,campaign:false};
  if(i%4===1){b.scenarioInfo.rush=6;b.s[7]=b.s[7].slice(0,5);}

@@ -298,7 +298,7 @@
    $('load').disabled=false;$('play').disabled=true;$('seek').disabled=true;qbPhase=isQB?'failed':'idle';updateQB();$('status').textContent='Simulation failed: '+message;
   }
   try{
-   worker=new Worker('./engine/simulation-worker.js?v=718');
+   worker=new Worker('./engine/simulation-worker.js?v=719');
    worker.onerror=e=>fail(e.message||'worker error');worker.onmessageerror=()=>fail('invalid worker message');
    worker.onmessage=e=>{
     if(id!==request||e.data?.id!==id)return;if(!e.data.ok)return fail(e.data.error);

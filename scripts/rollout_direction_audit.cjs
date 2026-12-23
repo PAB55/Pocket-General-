@@ -7,8 +7,8 @@ function extract(source,name){
  const lines=source.split('\n'),i=lines.findIndex(x=>x.startsWith('function '+name+'('));
  assert(i>=0,name);const end=lines[i].endsWith('}')?i:lines.findIndex((x,j)=>j>i&&x==='}');assert(end>=i,name);return lines.slice(i,end+1).join('\n');
 }
-for(const name of ['rolloutDistance','pocketEscapeDirection'])assert.equal(extract(source,name),extract(browser,name),'browser/worker parity: '+name);
-const legacy=new Function('cl','P','dist',"const scenarioInfo={playerRollout:true},PROFILES={QB:[0,0,0,0,0,0,7.2]},selectedQB='QB';"+extract(source,'rolloutDistance')+'\n'+extract(source,'pocketEscapeDirection')+'\nreturn pocketEscapeDirection;')(cl,P,dist);
+for(const name of ['rolloutDistance','rolloutBrakingDistance','rolloutArc','pocketEscapeDirection'])assert.equal(extract(source,name),extract(browser,name),'browser/worker parity: '+name);
+const legacy=new Function('cl','P','dist',"const scenarioInfo={playerRollout:true},PROFILES={QB:[0,0,0,0,0,0,7.2]},selectedQB='QB';"+['rolloutDistance','rolloutBrakingDistance','rolloutArc','pocketEscapeDirection'].map(n=>extract(source,n)).join('\n')+'\nreturn pocketEscapeDirection;')(cl,P,dist);
 // Rejected hypothesis: weighting late clearance and longer extrapolation improves automatic roll direction.
 function candidate(q,frame,previous){
  return [-1,1].map(dir=>{

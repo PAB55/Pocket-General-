@@ -217,14 +217,32 @@ function baseQB(time){
  let origin=track?bdbPoint(track,0,0):P(0,-5);if(typeof calledRun!=='undefined'&&calledRun?.sneak)return P(0,-.9);let fake=['fake','rpo'].includes(passStyle);
  return P(origin.x+(fake?Math.sin(Math.PI*cl(time/.52,0,1))*.65:0),origin.z-(passStyle==='rpo'?1.1:2.1)*(1-Math.exp(-Math.max(0,time-(fake?.32:0))*3)));
 }
-function rolloutDistance(u,top,player=false){let acc=player?24:19,max=top*.94,run=max/acc;return Math.min(15,u<run?.5*acc*u*u:max*(u-run)+.5*acc*run*run);}
+function rolloutDistance(u,top,player=false){
+ let acc=player?24:19,max=top*.94,run=max/acc;
+ if(player&&scenarioInfo?.smoothRollout===true)return rolloutBrakingDistance(u,15,max,acc);
+ return Math.min(15,u<run?.5*acc*u*u:max*(u-run)+.5*acc*run*run);
+}
+// Symmetric acceleration/braking envelope: no velocity jump at the destination.
+function rolloutBrakingDistance(u,distance,max,acc){
+ if(u<=0)return 0;
+ const peak=Math.min(max,Math.sqrt(distance*acc)),ramp=peak/acc,rampDistance=.5*acc*ramp*ramp,coast=Math.max(0,(distance-2*rampDistance)/peak);
+ if(u<ramp)return .5*acc*u*u;
+ if(u<ramp+coast)return rampDistance+peak*(u-ramp);
+ const remaining=Math.max(0,2*ramp+coast-u);
+ return distance-.5*acc*remaining*remaining;
+}
+function rolloutArc(u,top,player=false){
+ const t=cl(u/.95,0,1),climbTime=Math.max(0,u-(player?.55:.65));
+ if(player&&scenarioInfo?.smoothRollout===true)return {x:rolloutDistance(u,top,player),z:-.78*Math.sin(Math.PI*t)**2+rolloutBrakingDistance(climbTime,4,Infinity,7)};
+ return {x:rolloutDistance(u,top,player),retreat:(player?.78:.95)*Math.sin(Math.PI*t),climb:Math.min(4,.5*7*climbTime**2)};
+}
 function qpos(time){
  if(!extended||time<=ex)return baseQB(time);
  let base=baseQB(ex),u=time-ex,top=PROFILES[selectedQB][6];
  if(side===0)return P(base.x,Math.min(-.75,base.z+Math.min(3.2,.5*9*u*u,top*.62*u)));
  // Arc behind the tackle, gain width first, then climb toward the line with eyes downfield.
- let player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,lateral=rolloutDistance(u,top,player),retreat=(player?.78:.95)*Math.sin(Math.PI*cl(u/.95,0,1)),climb=Math.min(4.0,.5*7*Math.max(0,u-(player?.55:.65))**2);
- return P(cl(base.x+side*lateral,-24,24),Math.min(-.85,base.z-retreat+climb));
+ let player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,arc=rolloutArc(u,top,player);
+ return P(cl(base.x+side*arc.x,-24,24),Math.min(-.85,arc.z!==undefined?base.z+arc.z:base.z-arc.retreat+arc.climb));
 }
 function scrambleRoles(initial,eligible,rollSide,player=false){
  // One short outlet, one deep receiver, a comeback, and staggered crossing lanes.
@@ -604,7 +622,7 @@ function pocketEscapeDirection(q,frame,rollOnly=false,previous=null){
  let candidates=(rollOnly?[-1,1]:[0,-1,1]).map(dir=>{
  let score=Infinity;
  for(let u of [.25,.50,.85,1.2]){
-  let player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,lateral=dir*rolloutDistance(u,PROFILES[selectedQB][6],player),z=dir?q.z-(player?.78:.95)*Math.sin(Math.PI*cl(u/.95,0,1))+Math.min(4,.5*7*Math.max(0,u-(player?.55:.65))**2):Math.min(-.85,q.z+Math.min(3.2,.5*9*u*u));
+  let player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,arc=rolloutArc(u,PROFILES[selectedQB][6],player),lateral=dir*arc.x,z=dir?(arc.z!==undefined?q.z+arc.z:q.z-arc.retreat+arc.climb):Math.min(-.85,q.z+Math.min(3.2,.5*9*u*u));
   let at=P(cl(q.x+lateral,-24,24),Math.min(-.85,z));
   for(let [i,d] of frame.ru.entries()){
    let old=previous?.ru[i],vx=old?cl((d.x-old.x)/.12,-8,8):0,vz=old?cl((d.z-old.z)/.12,-8,8):0;
