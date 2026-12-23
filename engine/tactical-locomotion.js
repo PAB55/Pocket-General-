@@ -1,0 +1,52 @@
+'use strict';
+(function(scope){
+ // Presentation only. Sample authoritative world positions at a fixed rate,
+ // independent of display FPS, and retain each player's travel and facing.
+ const HZ=30,TAU=2*Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+ function createTrack(roles,read){
+  const frames=[];
+  function extend(k){
+   while(frames.length<=k){
+    const i=frames.length,points=read(i/HZ),prior=frames.at(-1);
+    frames.push(points.map((p,j)=>{
+     const role=roles[j],home=role==='cv'||role==='ru'?Math.PI:0;
+     if(!prior)return {x:p.x,z:p.z,yaw:home,travel:0,plant:0,pace:0,vx:0,vz:0};
+     const old=prior[j],dx=p.x-old.x,dz=p.z-old.z,d=Math.hypot(dx,dz),pace=d*HZ;
+     let yaw=old.yaw,delta=0;
+     if(pace>.20){
+      let target=Math.atan2(dx,dz);
+      // A QB retreating inside the pocket and pass protectors moving backward
+      // keep their shoulders downfield; a lateral rollout turns the hips.
+      const retreat=(role==='qb'||role==='ol')&&dz<0&&Math.abs(dx)<Math.abs(dz)*.65;
+      // Slow coverage drops use a backpedal before opening the hips.
+      const backpedal=role==='cv'&&dz>0&&pace<4.0&&Math.abs(dx)<dz*.75&&Math.abs(angleDiff(old.yaw,home))<1;
+      if(retreat||backpedal)target=home;
+      delta=angleDiff(target,yaw);
+      if(Math.abs(Math.abs(delta)-Math.PI)<.001)delta=Math.PI;
+      yaw+=clamp(delta,-11/HZ,11/HZ);
+     }
+     const plant=clamp(Math.max((old.pace-pace)*HZ/18,Math.abs(delta)*.55)*clamp(Math.max(old.pace,pace)/2.5,0,1),0,1);
+     return {x:p.x,z:p.z,yaw,travel:old.travel+d,plant,pace,vx:dx*HZ,vz:dz*HZ};
+    }));
+   }
+  }
+  return function sample(time){
+   const tick=Math.max(0,time)*HZ,k=Math.floor(tick),u=tick-k;
+   // Never look beyond the exact requested sample for heading; interpolate
+   // between already captured causal poses instead of anticipating a cut.
+   extend(k);
+   const a=frames[k],b=frames[Math.max(0,k-1)];
+   return a.map((p,j)=>{
+    const q=b[j],yaw=q.yaw+angleDiff(p.yaw,q.yaw)*u;
+    return {yaw,x:Math.sin(yaw),z:Math.cos(yaw),travel:q.travel+(p.travel-q.travel)*u,plant:q.plant+(p.plant-q.plant)*u,pace:p.pace};
+   });
+  };
+ }
+ function bodyAxes(yaw){
+  return {fx:Math.sin(yaw),fy:-Math.cos(yaw)*.55,rx:Math.cos(yaw),ry:Math.sin(yaw)*.55,
+   // Eight cached torso views; continuous hip width/limb direction.
+   view:((Math.round(yaw/TAU*8)%8)+8)%8,width:.57+.43*Math.abs(Math.cos(yaw))};
+ }
+ const api={createTrack,bodyAxes};if(typeof module!=='undefined')module.exports=api;else scope.PGTacticalLocomotion=api;
+})(typeof window!=='undefined'?window:globalThis);
