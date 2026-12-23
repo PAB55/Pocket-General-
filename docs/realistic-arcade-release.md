@@ -159,3 +159,25 @@ not NFL tracking calibration. Two repairs were reproduced through the
 Coach controls and Film Room at 375 and 390 CSS pixels and replayed from
 the saved throw on worker 718. The initiating MESH throw remained
 incomplete despite a better catch frame.
+
+### Combined candidate QA checkpoint (December 22–23, V6.99.56)
+
+V6.99.55 (weekly offensive usage and coaching storylines) was committed to
+main on December 23. V6.99.56 adds year-to-year offense, better opt-in 3D
+receiver/defender animation and scalar mesh computation, and Daily Five QB
+reference range/sensitivity explanations. No gameplay or worker change.
+The previous QA compared the combined build to V6.99.54; V6.99.56 is the
+same candidate with its version and release checkpoint updated.
+
+Local: 57 production/Franchise/Engine 2.0 regression commands and eight
+additional control/grade-specific checks pass. Two full matched Coach
+drives (12 paired snaps) preserve every gameplay and stat receipt, with
+same worker 718. The normal Daily Five and Elite actual touch audit
+(`scripts/combined_challenge_touch_audit.py`) completes five snaps in each
+mode at 320 and 390 CSS px, comparing the same fixed releases and exact
+receipts to production: 20 paired snaps. Standard motion and audible
+used on first snap; Elite direct selection, one timeout and final
+fourth-and-seven are verified. All 15 Film Room throw choices remain
+available after each pass. No paid CI. The physical iPhone renderer
+qualification, rights-cleared tracking/arrival calibration and
+authorized deployment remain release gates.

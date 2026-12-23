@@ -78,3 +78,16 @@ never writes to a save.
 scores, duplicate weeks, zero-point games, partial archives and playoff
 exclusion. The archive touch audit checks the actual table and save
 isolation at 320×658 and 390×844.
+
+**History → Compare seasons · offense** compares saved regular-season team
+offense by year. Passing and rushing yards per game use usable finals only
+and are suppressed if a final lacks that yardage field. Third-down conversion
+rate is weighted by recorded attempts; a zero-attempt sample does not have
+a rate. EPA/play is weighted by recorded scored plays using the current EPA
+schema only. Separate log-coverage columns show the number of contributing
+games over usable finals. Duplicate weeks, playoff results, invalid scores,
+and legacy season totals without finals are excluded. These are simulated
+game stats, not NFL observations. The view does not change saves or gameplay.
+
+`node scripts/franchise_season_efficiency_test.cjs` checks the aggregation;
+`scripts/franchise_archive_touch_audit.py` checks the actual mobile view.

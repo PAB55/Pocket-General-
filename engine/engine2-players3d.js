@@ -52,7 +52,10 @@
   const palm=action?.owner===index,mesh=action?.exchange||0;
   const qb=index===0,qbThrow=qb?(action?.throwing||0):0,qbLoad=qb?(action?.qb||0):0;
   const receiving=mesh>0&&action.exchangeWith===index;
-  const catching=palm&&!qb?(action?.catching||0):0;
+  const awaitingCatch=!palm&&!qb&&!receiving&&(entity.team==='defense'||entity.role==='SKILL')&&action?.catchReceiver===index?clamp(action.catchReach||0,0,1):0;
+  const catching=palm&&!qb?(action?.catching||0):awaitingCatch;
+  const miss=!palm&&!qb&&entity.team==='offense'&&entity.role==='SKILL'&&action?.missReceiver===index?clamp(action.missBlend||0,0,1):0;
+  const tip=!palm&&entity.team==='defense'&&action?.tipDefender===index?clamp(action.tipBlend||0,0,1):0;
   const meshMate=mesh&&(qb||receiving)?(qb?action.exchangeWith:0):-1;
   const face=meshMate>=0?meshMate:partner;
   if(face>=0&&face!==index){
@@ -88,14 +91,23 @@
     l.elbow=blend(l.elbow,[side*.24,shoulderY-.12,lean+.21],tackling);
     l.hand=blend(l.hand,[side*.20,shoulderY-.23,lean+.46],tackling);
    }
-   if(palm||receiving){
+   if(palm||receiving||awaitingCatch){
     const qbSet=qb?1:0;
     const guard=[side*(qbSet?.085:.167),Math.max(.16,shoulderY-.18),lean+(qbSet?.22:.18)];
-    const tuck=i===1||qb||receiving?1:catching;
+    const tuck=palm||receiving?(i===1||qb||receiving?1:catching):awaitingCatch;
     l.elbow=blend(l.elbow,[side*.244,Math.max(.15,shoulderY-.28),lean+.09],tuck);
     l.hand=blend(l.hand,guard,tuck);
     const reach=Math.max((qb||receiving)?mesh:0,catching);
     l.hand=blend(l.hand,[side*.115,Math.max(.19,shoulderY-.16+catching*.13),lean+.24+.20*reach],reach);
+   }
+   if(miss){
+    // An unsuccessful attempt: reach with open hands, do not tuck/carry.
+    l.elbow=blend(l.elbow,[side*.27,shoulderY-.045,lean+.18],miss);
+    l.hand=blend(l.hand,[side*.15,shoulderY+.10,lean+.42],miss);
+   }
+   if(tip&&i===1){
+    l.elbow=blend(l.elbow,[.26,shoulderY+.17,lean+.14],tip);
+    l.hand=blend(l.hand,[.19,headY+.28,lean+.24],tip);
    }
    if(i===1&&qb&&(qbLoad||qbThrow)){
     l.elbow=blend(l.elbow,[.285,shoulderY+.085,lean-.08],qbLoad);
@@ -157,11 +169,23 @@
    };
    // Tapered rectangular equipment/limbs. Four fast faces plus end caps.
    function segment(from,to,w0,d0,w1,d1,mat,cap=mat){
-    let d=to.map((v,k)=>v-from[k]),len=Math.hypot(...d);if(len<1e-5)return;d=d.map(v=>v/len);
-    const ref=Math.abs(d[0])>.86?[0,0,1]:[1,0,0],dot=d.reduce((s,v,k)=>s+v*ref[k],0);
-    let h=ref.map((v,k)=>v-d[k]*dot);const hl=Math.hypot(...h);h=h.map(v=>v/hl);
-    const n=[h[1]*d[2]-h[2]*d[1],h[2]*d[0]-h[0]*d[2],h[0]*d[1]-h[1]*d[0]];
-    const ring=(p,w,d)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,t])=>p.map((v,j)=>v+s*h[j]*w+t*n[j]*d));
+    let dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2];
+    const len=Math.hypot(dx,dy,dz);if(len<1e-5)return;
+    dx/=len;dy/=len;dz/=len;
+    const alongZ=Math.abs(dx)>.86,rx=alongZ?0:1,rz=alongZ?1:0;
+    const dot=0+dx*rx+dy*0+dz*rz;
+    let hx=rx-dx*dot,hy=0-dy*dot,hz=rz-dz*dot;
+    const hl=Math.hypot(hx,hy,hz);hx/=hl;hy/=hl;hz/=hl;
+    const nx=hy*dz-hz*dy,ny=hz*dx-hx*dz,nz=hx*dy-hy*dx;
+    // Same arithmetic and vertex order as the array implementation. Avoid
+    // allocating directions, reference vectors and per-coordinate callbacks
+    // for each limb, pad, cleat and face mask each frame.
+    const ring=(p,w,d)=>[
+     [p[0]-hx*w-nx*d,p[1]-hy*w-ny*d,p[2]-hz*w-nz*d],
+     [p[0]+hx*w-nx*d,p[1]+hy*w-ny*d,p[2]+hz*w-nz*d],
+     [p[0]+hx*w+nx*d,p[1]+hy*w+ny*d,p[2]+hz*w+nz*d],
+     [p[0]-hx*w+nx*d,p[1]-hy*w+ny*d,p[2]-hz*w+nz*d]
+    ];
     const l=ring(from,w0,d0),r=ring(to,w1,d1);
     face(l,mat);face(r.slice().reverse(),cap);
     for(let j=0;j<4;j++){const k=(j+1)%4;face([l[k],l[j],r[j],r[k]],mat);}

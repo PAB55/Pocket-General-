@@ -1,12 +1,14 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-function extract(name){const lines=source.split('\n'),i=lines.findIndex(x=>x.startsWith('function '+name+'(')),j=lines.findIndex((x,k)=>k>i&&x.startsWith('}'));if(i<0||j<0)throw Error('Missing '+name);return lines.slice(i,j+1).join('\n');}
+function extract(name){const lines=source.split('\n'),i=lines.findIndex(x=>x.startsWith('function '+name+'(')),j=lines[i]?.endsWith('}')?i:lines.findIndex((x,k)=>k>i&&x.startsWith('}'));if(i<0||j<0)throw Error('Missing '+name);return lines.slice(i,j+1).join('\n');}
 const archive=Object.freeze({id:'historical-1',season:2026,down:3,need:10,spot:50,defense:'BUF',coverage:'Cover 1',coverageRaw:'COVER 1',rush:5,route:'GO',targetName:'Original',targetRole:'WR'});
 const state={down:3,need:10,spot:50};
 const exercise=new Function('archive','state','campaign','hasTeamChart','sourceAvailable','learnedCall',`
+ const mode=campaign?'season':'practice';
  let scenarioCache=new Map(),pendingHistoricalKey=null,lastScenario=null,camp={roster:[],defenseLearning:{rows:[]}},adaptiveCalls=0,chartCalls=0;
  const hash32=()=>1,rng=()=>()=>.5,$=()=>({value:2026}),activeScripts=()=>sourceAvailable?[archive]:[],usedScripts=new Set(),isCampaign=()=>campaign,choice=(r,a)=>a[0],opponent=()=> 'BUF',availableChartRows=()=>[],teamTendencies=()=>hasTeamChart?{weights:[['Cover 2',1]],tendency:{team:'BUF'}}:null,hybridCampaignWeights=w=>w,trainedCoverageWeights=w=>w,learnedCoverageWeights=w=>w,trainedCoverageEnabled=()=>false,selectTeamDefense=()=>{chartCalls++;return {coverage:learnedCall,rush:4,tendency:{team:'BUF',n:40}}},adaptiveCoverageWeights=()=>{adaptiveCalls++;return [[learnedCall,1]]},weighted=(r,a)=>a[0][0],generateScenario=(seed,input)=>({input,info:{id:input.id,season:input.season,chartedCoverage:!!input.coverage&&!input.modeledCoverage}});
+ ${extract('pinnedDaily2026')}
  ${extract('pickScenario')}
  const item=pickScenario('test',state),cached=pickScenario('test',state);
  return {item,cached,adaptiveCalls,chartCalls};

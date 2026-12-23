@@ -11,7 +11,7 @@ idx = source.rindex("})();")
 source = source[:idx] + """
 window.seedArchiveAudit=()=>{
  const game=(week,opponent,points,opp,stats)=>({week,opponent,points,opp,stats});
- const line={...blankStats(),snaps:6,passYds:71,rushYds:22,attempts:4,completions:3,td:1,picks:0,epaCount:6,epaSum:1.25};
+ const line={...blankStats(),snaps:6,passYds:71,rushYds:22,attempts:4,completions:3,td:1,picks:0,epaCount:6,epaSum:1.25,advancedSnaps:6,thirdAttempts:2,thirdConversions:1};
  const qbGame=(g,name,attempts,stats={})=>({...g,playerLog:{startSnap:0,trackedSnaps:20,lines:[{id:'year-qb',pos:'QB',name,stats:{attempts,...stats}}]}});
  const d=makeCamp('dynasty',4,[],'BUF');
  d.results=[game(1,'MIA',30,23,line)];
@@ -62,6 +62,16 @@ with sync_playwright() as pw:
         assert rows.nth(2).locator("td").all_text_contents()==["2","25.0","28.0","-3.0"]
         assert rows.nth(3).locator("td").all_text_contents()==["—","—","—","—"]
         assert scoring.evaluate("el=>el.parentElement.clientWidth<=el.closest('#fp-history').clientWidth")
+        panel.get_by_text("Compare seasons · offense",exact=True).tap()
+        offense=panel.get_by_role("table",name="Recorded regular-season offense by year")
+        assert offense.is_visible()
+        orows=offense.locator("tbody tr")
+        assert orows.nth(0).locator("td").all_text_contents()==["1","71.0","22.0","50.0%","1/1","+0.21","6","1/1"]
+        assert orows.nth(1).locator("td").all_text_contents()==["1","71.0","22.0","50.0%","1/1","+0.21","6","1/1"]
+        assert orows.nth(2).locator("td").all_text_contents()==["2","—","—","50.0%","1/2","+0.21","6","1/2"]
+        assert orows.nth(3).locator("td").all_text_contents()==["—"]*8
+        assert offense.evaluate("el=>el.parentElement.clientWidth<=el.closest('#fp-history').clientWidth && (el.scrollWidth<=el.parentElement.clientWidth || getComputedStyle(el.parentElement).overflowX==='auto')")
+        assert save()==before
         panel.get_by_text("Compare seasons · QB performance",exact=True).tap()
         passing=panel.get_by_role("table",name="Recorded regular-season QB performance by year")
         assert passing.is_visible()
@@ -99,6 +109,6 @@ with sync_playwright() as pw:
         assert panel.get_by_role("row").filter(has_text="Year 1").locator("td").all_text_contents()==["1","10.0","20.0","-10.0"]
         assert save()==before
         assert not errors,errors
-        print(json.dumps({"width":w,"height":h,"legacy":True,"epaMissing":True,"recordedFinals":True,"separateSaves":True,"saveUnchanged":True,"noOverflow":True,"qualifiedRecordedQBComparison":True}),flush=True)
+        print(json.dumps({"width":w,"height":h,"legacy":True,"epaMissing":True,"recordedFinals":True,"separateSaves":True,"saveUnchanged":True,"noOverflow":True,"qualifiedRecordedQBComparison":True,"recordedOffenseComparison":True}),flush=True)
         context.close()
     browser.close()

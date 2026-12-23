@@ -25,7 +25,7 @@
  }
  // Maps the already-rendered production snapshot to a mesh. The bridge does
  // not read or update the worker, ball, play clock, hit targets or scoring.
- function frame(q,qPose,players,uniforms,time=null,handoffAt=null,refinedMotion=false){
+ function frame(q,qPose,players,uniforms,time=null,handoffAt=null,refinedMotion=false,reduced=false){
   if(!q||!Array.isArray(players)||players.length!==21)return null;
   const records=[{p:q,pose:qPose,qb:true},...players],entities=[],xy=new Float32Array(44),motion=new Float32Array(176),weights=new Float32Array(22),kind=new Uint8Array(22),partner=new Int8Array(22).fill(-1);
   const offense=palette(uniforms.offense),defense=palette(uniforms.defense);
@@ -35,9 +35,20 @@
   const carrying=records.filter(x=>x.pose?.carry===true);
   const owner=carrying.length===1?records.indexOf(carrying[0]):rb>0&&time<handoffAt?0:-1;
   const exchange=rb>0?clamp(1-Math.abs(time-handoffAt)/(time<handoffAt?.20:.25)):0;
+  // Consume only the production event-pose evidence. No ball ownership is
+  // synthesized on a failed reception or a defender's deflection.
+  // One actor at a time: retain the same pose contract in both live play and
+  // replay. Scan in the existing player loop rather than allocate filter lists.
+  let missReceiver=-1,tipDefender=-1,catchReceiver=-1,misses=0,tips=0,catches=0;
+  const reachAllowed=!reduced&&owner<0&&exchange===0;
   for(let i=0;i<records.length;i++){
    const a=records[i],j=i*2,k=i*8,m=a.pose||{};
    if(!Number.isFinite(a.p?.x)||!Number.isFinite(a.p?.z))return null;
+   if(reachAllowed&&!m.carry&&!a.qb){
+    if(!a.d&&!a.l&&clamp(m.missBlend)>0){missReceiver=i;misses++;}
+    if(a.d&&clamp(m.tipBlend)>0){tipDefender=i;tips++;}
+    if((a.d||!a.l)&&clamp(m.catchBlend)>0){catchReceiver=i;catches++;}
+   }
    const role=a.qb?'QB':a.l?(a.d?'RUSH':'OL'):'SKILL';
    entities.push({id:a.qb?'QB':role+i,team:a.d?'defense':'offense',role,palette:a.d?defense:offense});
    xy[j]=a.p.x;xy[j+1]=a.p.z;
@@ -55,7 +66,10 @@
    else if(m.tackle>.7){kind[i]=6;weights[i]=clamp(m.tackle);}
    else if(a.l&&m.engaged){kind[i]=1;weights[i]=.68;partner[i]=contactIndex;}
   }
-  return {timeline:{entities},xy,motion,contact:{kind,partner,weight:weights},action:{owner,showBall:false,exchangeWith:rb,exchange,catching:owner>0?clamp(records[owner].pose?.catchBlend):0,throwing:clamp(qPose?.throwBlend)}};
+  if(misses!==1||tips)missReceiver=-1;
+  if(tips!==1||misses)tipDefender=-1;
+  if(catches!==1||misses||tips)catchReceiver=-1;
+  return {timeline:{entities},xy,motion,contact:{kind,partner,weight:weights},action:{owner,showBall:false,exchangeWith:rb,exchange,catching:owner>0?clamp(records[owner].pose?.catchBlend):0,throwing:clamp(qPose?.throwBlend),missReceiver,missBlend:missReceiver>=0?clamp(records[missReceiver].pose?.missBlend):0,tipDefender,tipBlend:tipDefender>=0?clamp(records[tipDefender].pose?.tipBlend):0,catchReceiver,catchReach:catchReceiver>=0?clamp(records[catchReceiver].pose?.catchBlend):0}};
  }
  // Blend only observed camera targets with tapered weights. The camera
  // eases into and out of a follow without reacting to a single hard edge.
