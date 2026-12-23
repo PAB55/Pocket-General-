@@ -27,3 +27,21 @@ intervals per backend at the same fixed 1.50× mobile resolution. Use
 `?drive3d=1&engine2surface=regular&drivepacing=fixed` then
 `?drive3d=1&engine2mesh=indexed&drivepacing=fixed`. Read Drive pacing check
 in each mode. Do not enable default 3D before actual iPhone qualification.
+
+## Optional edge-smoothing comparison
+
+The indexed drive preview now exposes a separate compare link with
+`engine2aa=off` for a new sample. It requests no multisample edge smoothing;
+the regular game and normal indexed preview keep their existing context
+configuration. The report shows the actual WebGL antialias property when
+available. Turning this off can produce visibly jaggier outlines; this is
+a device comparison, not an automatic quality change.
+
+The initial V6.99.58 software-only shadow test ran two six-snap matched
+blocks, with smoothing on/off and then off/on. All gameplay and replay
+receipts matched. Frame p95 was 210 ms on vs 180 ms off in the first
+block, and 299 ms on vs 240 ms off in the reverse block. Submission JS
+wall-time median was 46→21 ms and 64→33 ms respectively. Software load
+varied; these are directional comparisons only, not native device FPS.
+Keep edge smoothing on by default and compare actual device reports if
+performance remains inadequate.

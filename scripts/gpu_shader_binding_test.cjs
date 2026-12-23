@@ -30,3 +30,13 @@ assert.equal(flushes,5);
 assert.equal(PGPerf.snapshot().previewStages.submit.n,2);
 delete globalThis.PGPerf;
 console.log('Optional mesh submission timing is active-only and does not alter draws.');
+
+// Optional smoothing test must not disable the mesh or change standard defaults.
+for(const [mesh,edge,expect] of [[false,true,false],[true,true,true],[true,false,false]]){
+ let actual=null;const surface={...canvas,getContext(_,attrs){actual=attrs;return gl;}};
+ const test=createSpriteBatch(surface,doc,mesh,edge);
+ assert.equal(actual.antialias,expect);
+ assert(test.begin(630,567,420,378));assert(test.flush());
+ if(mesh)assert(test.mesh(()=>({available:true,flush(){return true;}})));
+}
+console.log('Edge smoothing is isolated from mesh enablement; defaults preserved.');

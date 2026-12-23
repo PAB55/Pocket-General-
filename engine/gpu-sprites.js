@@ -71,8 +71,9 @@
   }else{float rear=max(yard-110.0,-10.0-yard),row=rear*1.15;float tier=floor(row);col=mix(vec3(.105,.145,.22),vec3(.19,.24,.32),mod(tier,2.0));vec2 seat=vec2((x+40.0)*1.65,row);vec2 sf=fract(seat);float h=hash(floor(seat));if(sf.x>.18&&sf.x<.72&&sf.y>.18&&sf.y<.70)col=mix(col,h>.77?vec3(.89,.73,.39):vec3(.68,.74,.80),.65);if(fract(row)<.13)col*=.65;if(rear<4.0&&ax<28.666667)col=rear<2.0?vec3(.785,.812,.757):vec3(.165,.255,.224);}
   gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
  }`;
- function createSpriteBatch(canvas,doc,enableMesh=false){
-  const gl=canvas.getContext('webgl',{alpha:true,antialias:enableMesh,premultipliedAlpha:true,preserveDrawingBuffer:false});if(!gl)return null;
+ function createSpriteBatch(canvas,doc,enableMesh=false,edgeSmoothing=true){
+  const gl=canvas.getContext('webgl',{alpha:true,antialias:enableMesh&&edgeSmoothing!==false,premultipliedAlpha:true,preserveDrawingBuffer:false});if(!gl)return null;
+  const actualEdgeSmoothing=gl.getContextAttributes?.()?.antialias??null;
   const compile=(type,src)=>{let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;};
   const program=gl.createProgram(),vs=compile(gl.VERTEX_SHADER,'attribute vec2 aPos;attribute vec2 aUV;attribute vec4 aColor;uniform vec2 uSize;varying vec2 vUV;varying vec4 vColor;void main(){gl_Position=vec4(aPos.x/uSize.x*2.0-1.0,1.0-aPos.y/uSize.y*2.0,0.0,1.0);vUV=aUV;vColor=aColor;}'),fs=compile(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D uAtlas;varying vec2 vUV;varying vec4 vColor;void main(){vec4 c=texture2D(uAtlas,vUV)*vColor;gl_FragColor=vec4(c.rgb*c.a,c.a);}');
   gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.deleteShader(vs);gl.deleteShader(fs);
@@ -149,7 +150,7 @@
     drawSprites(0,belowMesh);
     if(meshQueued){const start=meshPhase?performance.now():0,ok=meshRenderer.flush();if(meshPhase)scope.PGPerf?.recordPreviewStage?.('submit',performance.now()-start,meshPhase);if(!ok)return false;}
     drawSprites(belowMesh,used/8-belowMesh);return !gl.isContextLost();
-   },get stats(){return {quads,drawCalls:Number(belowMesh>0)+Number(used/8>belowMesh),fieldDraws,atlasEntries:next};}};
+   },get stats(){return {antialias:actualEdgeSmoothing,quads,drawCalls:Number(belowMesh>0)+Number(used/8>belowMesh),fieldDraws,atlasEntries:next};}};
  }
  if(typeof module!=='undefined')module.exports={createSpriteBatch,rgba,transformPoint,multiply,fieldWorldAt};else scope.PGSpriteBatch={createSpriteBatch};
 })(typeof window!=='undefined'?window:globalThis);
