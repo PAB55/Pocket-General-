@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
+const html=fs.readFileSync('index.html','utf8'), source=JSON.parse(fs.readFileSync('data/calibration/2026.json','utf8'));
+const boot={window:{}};vm.runInNewContext(fs.readFileSync('data/preloaded-2026.js','utf8'),boot);
+assert.deepEqual(JSON.parse(JSON.stringify(boot.window.PG_PRELOADED_2026.calibration)),source);
+const section=html.slice(html.indexOf('function validCalibration('),html.indexOf('function calibrationTeam('));
+assert(section.includes('startingSnapCalibration'));
+const testContext=(pack)=>{const cx={window:{PG_PRELOADED_2026:{calibration:pack}},pinned:true,year:2026,calibrationPacks:new Map(),pinnedDaily2026:()=>cx.pinned,calibrationYear:()=>cx.year};vm.createContext(cx);vm.runInContext(section,cx);return cx;};
+const cx=testContext(source),choice=()=>vm.runInContext('startingSnapCalibration()',cx);
+assert.equal(choice(),source);
+const imported={...source,localImport:true,league:{...source.league,completion:.48}};
+cx.calibrationPacks.set(2026,imported);assert.equal(choice(),source);
+cx.pinned=false;assert.equal(choice(),imported);
+cx.calibrationPacks.clear();assert.equal(choice(),null);
+const missing=testContext(null);missing.calibrationPacks.set(2026,source);
+assert.equal(vm.runInContext('startingSnapCalibration()',missing),null);
+assert(html.includes('preloaded-2026.js?v=2'));
+console.log('Pinned Daily: exact source pack; cold, loaded, imported, missing, and non-Daily behavior verified.');

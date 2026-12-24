@@ -12,10 +12,11 @@ def build(root=ROOT, context_root=None):
     profile = read("data/profiles/2026.json")
     roster = read("data/rosters/2026.json")
     scenarios = read("data/scenarios/2026.json")
-    if any(p["season"] != 2026 for p in (profile, roster, scenarios)):
+    calibration = read("data/calibration/2026.json")
+    if any(p["season"] != 2026 for p in (profile, roster, scenarios, calibration)):
         raise ValueError("Season mismatch")
     context = Path(context_root or root) / "data/team-context/2026.json"
-    data = {"profile": profile["profile"], "roster": roster}
+    data = {"profile": profile["profile"], "roster": roster, "calibration": calibration}
     if context.exists():
         data["teamContext"] = json.loads(context.read_text(encoding="utf-8"))
     data["scenario"] = {k: scenarios[k] for k in ("sourceType", "coverage", "plays") if k in scenarios}

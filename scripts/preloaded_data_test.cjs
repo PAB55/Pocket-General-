@@ -2,7 +2,7 @@
 // Exercise the committed production data and actual loader/matcher/hydration functions.
 const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),parse=p=>JSON.parse(read(p));
 const source=read('index.html'),lines=source.split('\n'),get=n=>{let i=lines.findIndex(x=>x.startsWith('function '+n+'('));if(i<0)throw Error('Missing '+n);if(lines[i].endsWith('}'))return lines[i];let j=lines.findIndex((x,k)=>k>i&&x.startsWith('}'));if(j<0)throw Error('Unterminated '+n);return lines.slice(i,j+1).join('\n');};
-const names=['hash32','rng','newFranchisePlayer','overall','modeledSalary','ensureFranchiseEconomy','applyRealRoster','cpuSetDepth','cpuClubStrength','ensureCPUFranchises','validRosterPack','validProfilePack','historyText','historyScore','originalRecord','chartCoverage','validateScripts','liveQBMatch','opponentIdentity'];
+const names=['validCalibration','intelligenceKey','ensureIntelligenceRating','hash32','rng','newFranchisePlayer','overall','modeledSalary','ensureFranchiseEconomy','applyRealRoster','cpuSetDepth','cpuClubStrength','ensureCPUFranchises','validRosterPack','validProfilePack','historyText','historyScore','originalRecord','chartCoverage','validateScripts','qbStyleSample','qbPortraitURL','rankQBStyles','liveQBMatch','opponentIdentity'];
 const pre="const window={},clubs='BUF MIA NE NYJ BAL CIN CLE PIT HOU IND JAX TEN DEN KC LV LAC DAL NYG PHI WAS CHI DET GB MIN ATL CAR NO TB ARI LAR SF SEA'.split(' '),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),$=()=>({value:'2026'}),archetype=()=>['Test'],defenseNames=[],nflCoverageMap={},calibrationTeam=()=>null,snapCalibration=null;";
 const declarations=lines.filter(x=>x.startsWith('const rosterSlots=')||x.startsWith('const rosterAttrs=')).join('\n');
 const verify=function(expected){
@@ -11,6 +11,7 @@ const verify=function(expected){
  check(JSON.stringify(pack.roster)===JSON.stringify(expected.roster),'Roster bundle mismatch');
  check(JSON.stringify(pack.scenario.plays)===JSON.stringify(expected.scenario.plays),'Scenario bundle mismatch');
  check(JSON.stringify(pack.teamContext)===JSON.stringify(expected.context),'Context bundle mismatch');
+ check(JSON.stringify(pack.calibration)===JSON.stringify(expected.calibration)&&validCalibration(pack.calibration,2026),'Calibration bundle mismatch or invalid');
  check(validRosterPack(pack.roster,'2026')&&validProfilePack(pack.profile),'Invalid game pack');
  const pool=Object.values(pack.roster.teams).flat();
  check(pool.length===1462&&new Set(pool.map(p=>p.id)).size===pool.length,'Roster count or duplicate identity');
@@ -29,6 +30,6 @@ const verify=function(expected){
  check(Math.abs(opponentIdentity(c,'KC').runRate-pack.teamContext.teams.KC.run_rate)<1e-9,'Observed opponent tendency');
  return {rosterIdentities:real.length,teams:all.length,qbs:Object.keys(pack.profile.qbs).length,receivers:Object.values(pack.profile.receivers).flat().length,scenarioRows:rows.length,teamGames:pack.teamContext.team_games,liveMatch:m.name};
 };
-const boot=read('data/preloaded-2026.js'),schedule=read('data/schedules/2026.js'),expected={profile:parse('data/profiles/2026.json'),roster:parse('data/rosters/2026.json'),scenario:parse('data/scenarios/2026.json'),context:parse('data/team-context/2026.json')};
-if(!source.includes('<script src="./data/preloaded-2026.js"></script>'))throw Error('Missing boot script');
+const boot=read('data/preloaded-2026.js'),schedule=read('data/schedules/2026.js'),expected={profile:parse('data/profiles/2026.json'),roster:parse('data/rosters/2026.json'),scenario:parse('data/scenarios/2026.json'),context:parse('data/team-context/2026.json'),calibration:parse('data/calibration/2026.json')};
+if(!source.includes('<script src="./data/preloaded-2026.js?v=2"></script>'))throw Error('Missing boot script');
 console.log(new Function('expected',pre+'\n'+schedule+'\n'+boot+'\nconst liveProfiles={2026:window.PG_PRELOADED_2026.profile},realRosterPacks={2026:window.PG_PRELOADED_2026.roster};\n'+declarations+'\n'+names.map(get).join('\n')+'\nreturn ('+verify.toString()+')(expected);')(expected));
