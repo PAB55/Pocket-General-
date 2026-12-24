@@ -17,21 +17,21 @@ check(helmetMotion({x:0,z:0},{x:0,z:0},1).eye===0,"stationary");check(source.inc
 for(const level of ["pressure","closing","clear",null]){
  check(helmetAssistState(true,"live",level).pocket===(level||""),"Helmet mirrors the observed live cue");
 }
-const runReturn=new Function("helmet","phase","mobileGame","cv","window",get("returnToHelmetField")+";returnToHelmetField();");
-for(const [view,stage,mobile,y,visibleTop,expected] of [
- [true,"pre",true,-114,0,[[0,-122]]],
- [true,"pre",true,3,0,[]],
- [true,"pre",true,3,20,[[0,-25]]],
- [false,"pre",true,-114,0,[]],
- [true,"pre",false,-114,0,[]],
- [true,"live",true,-114,0,[]],
- [true,"choose",true,-114,0,[]],
+const runReturn=new Function("phase","mobileGame","cv","root","$","window","innerHeight",get("nextSnapViewportDelta")+"\n"+get("returnToNextField")+";returnToNextField();");
+for(const [stage,mobile,top,bottom,header,action,offset,height,expected] of [
+ ["pre",true,-114,240,-220,425,0,844,[[0,-228]]],
+ ["pre",true,130,480,0,650,0,844,[]],
+ ["pre",true,3,354,-121,558,20,844,[[0,-149]]],
+ ["pre",false,-114,240,-220,425,0,844,[]],
+ ["live",true,-114,240,-220,425,0,844,[]],
+ ["choose",true,-114,240,-220,425,0,844,[]],
+ ["done",true,-114,240,-220,425,0,844,[]],
 ]){
  const calls=[];
- runReturn(view,stage,()=>mobile,{getBoundingClientRect:()=>({top:y})},{visualViewport:{offsetTop:visibleTop},scrollBy:(...args)=>calls.push(args)});
- check(JSON.stringify(calls)===JSON.stringify(expected),"Only restore a clipped mobile pre-snap helmet view");
+ runReturn(stage,()=>mobile,{getBoundingClientRect:()=>({top,bottom})},{querySelector:()=>({getBoundingClientRect:()=>({top:header})})},()=>({getBoundingClientRect:()=>({bottom:action})}),{visualViewport:{offsetTop:offset,height},scrollBy:(...args)=>calls.push(args)},height);
+ check(JSON.stringify(calls)===JSON.stringify(expected),"Only explicit pre-snap navigation restores a clipped mobile field");
 }
-check(source.includes("fn===next?()=>{fn();if(!isCampaign())returnToHelmetField();}:fn"),"Explicit Next Snap restores field after prep");
+check(source.includes("fn===next?()=>{fn();returnToNextField();}:fn"),"Explicit Next Snap restores field after prep");
 const scanButtons=Array.from(source.matchAll(/data-pan="(-?\d+)"/g),m=>Number(m[1]));
 check(scanButtons.join(",")==="-17,0,17","Fixed left / center / right camera angles");
 check(source.includes("if(helmet&&!hits.some(h=>h.i===i))"),"Keep blind receiver selection blocked");

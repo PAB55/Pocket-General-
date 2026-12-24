@@ -1,0 +1,182 @@
+'use strict';
+(function(scope){
+ // Original one-role asset, no external art/likeness. Canonical football rig
+ // converted to static indexed vertices with two weighted joints per vertex.
+ // The football simulation and causal motion remain authoritative.
+ const V=(x=0,y=0,z=0)=>[x,y,z],add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=>a.map(v=>v*n),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),unit=a=>mul(a,1/(len(a)||1)),mix=(a,b,t)=>add(a,mul(sub(b,a),t));
+ const boneCount=15,stride=11;
+ function basis(a,b){
+  const tang=sub(b,a),length=len(tang)||1e-5,y=mul(tang,1/length),ref=Math.abs(y[0])>.86?[0,0,1]:[1,0,0],x=unit(sub(ref,mul(y,dot(ref,y)))),z=cross(x,y);
+  return {x,y,z,length};
+ }
+ function bones(r){
+  const out=[[r.pelvis,add(r.pelvis,V(0,.16,0))],[r.pelvis,r.torso],[add(r.head,V(0,-.142,0)),add(r.head,V(0,.198,0))]];
+  for(const l of r.limbs){
+   const wrist=mix(l.elbow,l.hand,.74);
+   out.push([l.hip,l.knee],[l.knee,l.foot],[add(l.foot,V(0,-.024,-.060)),add(l.foot,V(0,-.024,.110))],[l.shoulder,l.elbow],[l.elbow,wrist],[wrist,l.hand]);
+  }
+  return out;
+ }
+ function createAsset(model,variant='qb',lod='detail'){
+  const role=variant==='line'?'OL':variant==='skill'?'SKILL':'QB';
+  const entity={id:role==='OL'?'OL0':role==='SKILL'?'RX0':'QB',team:'offense',role},xy=new Float32Array([0,0]),motion=new Float32Array([0,1,0,0,0,0,0,0]),bind=model.rig(entity,xy,motion,null,0,null,true,true),bindBones=bones(bind);
+  const vertices=[],indices=[],map=new Map(),marks=[];
+  const body=variant==='line'?bind.width*1.05:variant==='skill'?.94:1,limb=variant==='line'?1.20:variant==='skill'?.94:1,torsoN=lod==='low'?8:16,armN=lod==='low'?6:12,shoeN=lod==='low'?6:10;
+  const S=(b0,b1=b0,w1=0)=>[b0,b1,1-w1,w1];
+  const vertex=(p,n,s,mat)=>{
+   const v=[...p,...unit(n),mat,...s],key=v.map(x=>Math.round(x*1e6)).join(',');
+   let i=map.get(key);if(i===undefined){i=vertices.length/stride;vertices.push(...v);map.set(key,i);}return i;
+  };
+  const point=(p,n,s)=>({p,n,s});
+  const face=(a,b,c,mat)=>indices.push(vertex(a.p,a.n,a.s,mat),vertex(b.p,b.n,b.s,mat),vertex(c.p,c.n,c.s,mat));
+  const strip=(a,b,mat,flip=false)=>{
+   if(a.length!==b.length)throw Error('Unequal skin surface rings');
+   for(let j=0;j<a.length;j++){
+    const k=(j+1)%a.length;
+    const slot=typeof mat==='function'?mat(j):mat;
+    if(flip){face(a[j],b[k],a[k],slot);face(a[j],b[j],b[k],slot);}
+    else{face(a[j],a[k],b[k],slot);face(a[j],b[k],b[j],slot);}
+   }
+  };
+  const cap=(ring,mat,flip=false)=>{for(let j=1;j<ring.length-1;j++)if(flip)face(ring[0],ring[j+1],ring[j],mat);else face(ring[0],ring[j],ring[j+1],mat);};
+  const ringAround=(center,b,radii,count,skin,angles=null)=>Array.from({length:count},(_,i)=>{
+   const t=angles?angles[i]:i*2*Math.PI/count,u=Math.sin(t),w=Math.cos(t),n=add(mul(b.x,u),mul(b.z,w));
+   return point(add(center,add(mul(b.x,u*radii[0]),mul(b.z,w*radii[1]))),n,skin);
+  });
+  const horizontal={x:V(1,0,0),z:V(0,0,1)};
+  const waist=bind.pelvis,shoulder=bind.torso,head=bind.head,waistRing=ringAround(waist,horizontal,[.16*body,.115*body],torsoN,S(0,1,.25));
+  // Single closed jersey with connected pelvis/leg branch. The waist ring
+  // is reused by jersey and pants, with identical skin weights across material seams.
+  const torsoProfiles=[
+   [waist[1]+.07,.17,.122,0,S(0,1,.65)],
+   [shoulder[1]-.18,.206,.145,shoulder[2]-.028,S(1)],
+   [shoulder[1]-.07,.265,.152,shoulder[2]-.006,S(1)],
+   [shoulder[1]+.018,.228,.122,shoulder[2],S(1)],
+   [shoulder[1]+.063,.103,.087,shoulder[2]+.012,S(1,2,.12)]
+  ];
+  let prior=waistRing;
+  for(let j=0;j<torsoProfiles.length;j++){
+   const [y,w,d,z,skin]=torsoProfiles[j],r=ringAround(V(0,y,z),horizontal,[w*body,d*body],torsoN,skin);
+   strip(prior,r,j===3?(i=>[Math.round(torsoN/4)-1,Math.round(torsoN/4),Math.round(torsoN*3/4)-1,Math.round(torsoN*3/4)].includes(i)?7:0):0);prior=r;
+  }
+  cap(prior,0);
+  // Jersey shoulder flashes in the same uniform trim palette, not fictitious
+  // roster numbers. Each shoulder pad/arm shares skin at the shoulder joint.
+  const lower=Array.from({length:torsoN},(_,j)=>{
+   const t=j*2*Math.PI/torsoN,u=Math.sin(t),v=Math.cos(t),x=.178*body*u,z=.130*body*v,y=waist[1]-.095-.075*(1-Math.abs(u)),side=u<0?0:1,thigh=3+side*6;
+   return point(V(x,y,z),V(u,-.18,v),Math.abs(u)<.01?S(0):S(0,thigh,.50*Math.abs(u)));
+  });
+  strip(waistRing,lower,3,true);
+  // A shared crotch point closes both half-loops, no detached thigh cylinders.
+  // Front/back center vertices retain pelvis weight; the crotch center blends
+  // both hip joints with a pelvis-dominant seam via the adjoining rings.
+  const crotch=point(V(0,waist[1]-.22,0),V(0,-1,0),S(0));
+  const half=torsoN/2,loops=[
+   [lower[half],...lower.slice(half+1,torsoN),lower[0],crotch],
+   [lower[0],...lower.slice(1,half+1),crotch]
+  ];
+  marks.push({kind:'joinedPants',center:[lower[0].p,lower[half].p,crotch.p]});
+  for(let i=0;i<2;i++){
+   const l=bind.limbs[i],b=3+i*6,th=l.hip,kn=l.knee,ft=l.foot,tb=basis(th,kn),sb=basis(kn,ft),loop=loops[i],angles=loop.map(v=>{
+    const d=sub(v.p,th);
+    return Math.atan2(dot(d,tb.x),dot(d,tb.z));
+   });
+   // Blended rings carry genuine two-bone weights at the hip and knee. Same
+   // static tuples reused across adjoining rings, no independent limb meshes.
+   const thighMid=ringAround(mix(th,kn,.45),tb,[.083*limb,.079*limb],loop.length,S(b),angles);
+   const knee=ringAround(kn,basis(mix(th,kn,.8),mix(kn,ft,.2)),[.067*limb,.070*limb],loop.length,S(b,b+1,.50),angles);
+   const calf=ringAround(mix(kn,ft,.48),sb,[.061*limb,.058*limb],loop.length,S(b+1),angles);
+   const ankle=ringAround(ft,sb,[.044*limb,.042*limb],loop.length,S(b+1,b+2,.25),angles);
+   strip(loop,thighMid,3);strip(thighMid,knee,3);strip(knee,calf,2);strip(calf,ankle,2);cap(ankle,2);
+   marks.push({kind:'weightedKnee',point:knee[0].p,skin:knee[0].s});
+   const shoeB=basis(...bindBones[b+2]),shoe0=ringAround(bindBones[b+2][0],shoeB,[.051*limb,.034*limb],shoeN,S(b+2)),shoe1=ringAround(bindBones[b+2][1],shoeB,[.046*limb,.025*limb],shoeN,S(b+2));
+   cap(shoe0,6);strip(shoe0,shoe1,6);cap(shoe1,6);
+   // Arms are a continuous surface from the broad short jersey sleeve to
+   // forearm and glove, with blended shoulder/elbow/wrist transition rings.
+   const armB=basis(l.shoulder,l.elbow),wrist=mix(l.elbow,l.hand,.74),foreB=basis(l.elbow,wrist),handB=basis(wrist,l.hand);
+   const sh=ringAround(l.shoulder,armB,[.102*limb,.094*limb],armN,S(1,b+3,.50));
+   const sleeve=ringAround(mix(l.shoulder,l.elbow,.28),armB,[.091*limb,.083*limb],armN,S(b+3));
+   const cuff=ringAround(mix(l.shoulder,l.elbow,.45),armB,[.070*limb,.067*limb],armN,S(b+3));
+   const el=ringAround(l.elbow,basis(mix(l.shoulder,l.elbow,.8),mix(l.elbow,wrist,.2)),[.054*limb,.050*limb],armN,S(b+3,b+4,.50));
+   const wr=ringAround(wrist,foreB,[.039*limb,.035*limb],armN,S(b+4,b+5,.45));
+   const ha=ringAround(l.hand,handB,[.045*limb,.036*limb],armN,S(b+5));
+   cap(sh,0);strip(sh,sleeve,0);strip(sleeve,cuff,7);strip(cuff,el,4);strip(el,wr,4);strip(wr,ha,6);cap(ha,6);
+   marks.push({kind:'weightedElbow',point:el[0].p,skin:el[0].s});
+  }
+  // Original curved football helmet. Shell profile opens to the front at
+  // lower rows; dark visor and two thin face bars, with cheek guards.
+  const hp=[[-.142,.67,.67],[-.09,.96,.94],[.014,1,1],[.107,.85,.84],[.183,.40,.41],[.198,.02,.02]],n=lod==='low'?8:16;
+  const helmet=hp.map(([y,w,d])=>Array.from({length:n},(_,j)=>{
+   const t=j*2*Math.PI/n,u=Math.sin(t),v=Math.cos(t);
+   return point(add(head,V(u*.177*w,y,v*.191*d)),V(u*w,y/.198,v*d),S(2));
+  }));
+  for(let r=0;r<helmet.length-1;r++)for(let j=0;j<n;j++){
+   const k=(j+1)%n,front=j===0||j===n-1,mat=front&&r<2?(r===0?4:6):(j===n/2-1||j===n/2?2:1);
+   face(helmet[r][j],helmet[r][k],helmet[r+1][k],mat);face(helmet[r][j],helmet[r+1][k],helmet[r+1][j],mat);
+  }
+  cap(helmet[0],1);cap(helmet.at(-1),1);
+  const panel=(a,b,c,d,mat,norm)=>{const p=[a,b,c,d].map(v=>point(add(head,v),norm,S(2)));face(p[0],p[1],p[2],mat);face(p[0],p[2],p[3],mat);};
+  panel(V(-.12,-.056,.18),V(.12,-.056,.18),V(.11,.022,.19),V(-.11,.022,.19),6,V(0,0,1));
+  for(const y of [-.128,-.081])panel(V(-.127,y,.204),V(.127,y,.204),V(.127,y+.022,.204),V(-.127,y+.022,.204),5,V(0,0,1));
+  for(const s of [-1,1])panel(V(s*.14,-.128,.10),V(s*.14,-.128,.206),V(s*.14,-.03,.206),V(s*.14,-.03,.10),5,V(s,0,0));
+  const asset={vertices:new Float32Array(vertices),indices:new Uint16Array(indices),bindBones,marks,bind,variant,lod};
+  if(asset.vertices.length/stride>65535)throw Error('Skin mesh index budget');
+  return asset;
+ }
+ const cached=new Map();
+ function asset(model,variant='qb',lod='detail'){const key=variant+':'+lod;let result=cached.get(key);if(!result){result=createAsset(model,variant,lod);cached.set(key,result);}return result;}
+ function makePose(){return {matrices:new Float32Array(boneCount*16),anchor:new Float32Array(4),actor:-1};}
+ function fillPose(out,asset,r,worldX,worldZ){
+  const live=bones(r),m=out.matrices;
+  for(let j=0;j<boneCount;j++){
+   const a=asset.bindBones[j],b=live[j],A=basis(...a),B=basis(...b),ratio=B.length/A.length,k=j*16;
+   for(let c=0;c<3;c++){
+    const col=add(add(mul(B.x,A.x[c]),mul(B.y,A.y[c]*ratio)),mul(B.z,A.z[c]));
+    m[k+c*4]=col[0];m[k+c*4+1]=col[1];m[k+c*4+2]=col[2];m[k+c*4+3]=0;
+   }
+   for(let row=0;row<3;row++)m[k+12+row]=b[0][row]-(m[k+row]*a[0][0]+m[k+4+row]*a[0][1]+m[k+8+row]*a[0][2]);
+   m[k+15]=1;
+  }
+  out.anchor[0]=worldX;out.anchor[1]=worldZ;out.anchor[2]=Math.sin(r.angle);out.anchor[3]=Math.cos(r.angle);
+  return out;
+ }
+ function transform(m,b,p){const k=b*16;return [0,1,2].map(i=>m[k+i]*p[0]+m[k+4+i]*p[1]+m[k+8+i]*p[2]+m[k+12+i]);}
+ function cpuSkin(m,v){return add(mul(transform(m,v[7],v.slice(0,3)),v[9]),mul(transform(m,v[8],v.slice(0,3)),v[10]));}
+ const VS=`
+ attribute vec3 aPosition;attribute vec3 aNormal;attribute float aMaterial;attribute vec4 aSkin;
+ uniform mat4 uBones[15];uniform vec4 uAnchor;uniform vec2 uSize;uniform vec2 uDepth;uniform vec2 uCamera;uniform vec3 uColors[5];varying vec3 vColor;
+ vec3 color(float s){if(s>6.5)return mix(uColors[1],uColors[2],.20);if(s>5.5)return vec3(.075,.10,.13);if(s>4.5)return vec3(.26,.29,.32);return uColors[int(s+.25)];}
+ void main(){
+ mat4 A=uBones[int(aSkin.x+.25)],B=uBones[int(aSkin.y+.25)];
+ vec3 p=(A*vec4(aPosition,1.0)).xyz*aSkin.z+(B*vec4(aPosition,1.0)).xyz*aSkin.w;
+ vec3 n=normalize((A*vec4(aNormal,0.0)).xyz*aSkin.z+(B*vec4(aNormal,0.0)).xyz*aSkin.w);
+ float sn=uAnchor.z,cs=uAnchor.w,h=1.65*1.42;
+ vec3 world=vec3(uAnchor.x+(cs*p.x+sn*p.z)*h,p.y,uAnchor.y+(-sn*p.x+cs*p.z)*h);
+ n=normalize(vec3(cs*n.x+sn*n.z,n.y,-sn*n.x+cs*n.z));
+ float u=(uCamera.x-world.z)/uCamera.y,den=1.0-.32*clamp(u,-.5,1.15),k=.70/den,v=.68*u/den;
+ vec2 screen=vec2(uSize.x*.5+world.x*((uSize.x-4.0)/(160.0/3.0))*(.83+.17*v),uSize.y*v-world.y*(uSize.x/(160.0/3.0))*(.52+k*.95)*(1.12*1.18));
+ float d=max(1.0,world.z-(uCamera.x-uCamera.y)+24.0-.5*world.y);
+ vec2 ndc=vec2(screen.x/uSize.x*2.0-1.0,1.0-screen.y/uSize.y*2.0);gl_Position=vec4(ndc*d,uDepth.x*d+uDepth.y,d);
+ float l=clamp(dot(n,vec3(-.35,.82,-.44)),0.0,1.0),l2=l*l,l4=l2*l2,shine=(aMaterial>.5&&aMaterial<1.5?.16:0.0)*l4*l2*l;
+ vColor=clamp(color(aMaterial)*(.64+.36*l)+shine,0.0,1.0);
+ }`;
+ const FS='precision mediump float;varying vec3 vColor;void main(){gl_FragColor=vec4(vColor,1.0);}';
+ function createDrawer(gl,model){
+  if(!gl||gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS)<76)return null;
+  const a=asset(model),compile=(kind,src)=>{const sh=gl.createShader(kind);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){gl.deleteShader(sh);throw Error('Skin shader compile failed');}return sh;};
+  const vs=compile(gl.VERTEX_SHADER,VS),fs=compile(gl.FRAGMENT_SHADER,FS),prog=gl.createProgram();gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))return null;
+  const loc=['aPosition','aNormal','aMaterial','aSkin'].map(n=>gl.getAttribLocation(prog,n));if(loc.some(x=>x<0))return null;
+  const u=['uBones[0]','uAnchor','uSize','uDepth','uCamera','uColors[0]'].map(n=>gl.getUniformLocation(prog,n));if(u.some(x=>!x))return null;
+  const vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,a.vertices,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,a.indices,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);
+  const attr=(i,size,offset)=>{gl.enableVertexAttribArray(loc[i]);gl.vertexAttribPointer(loc[i],size,gl.FLOAT,false,stride*4,offset);};
+  return {asset:a,draw(p,cam,colors){
+   gl.useProgram(prog);gl.uniformMatrix4fv(u[0],false,p.matrices);gl.uniform4fv(u[1],p.anchor);gl.uniform2f(u[2],cam.width,cam.height);gl.uniform2f(u[3],(160+cam.near)/(160-cam.near),-320*cam.near/(160-cam.near));gl.uniform2f(u[4],cam.top,cam.depth);gl.uniform3fv(u[5],new Float32Array(colors.slice(0,5).flat()));
+   // A one-role prototype with connected bent surfaces; no culling until
+   // the full asset winding contract passes dynamic contact/animation tests.
+   gl.disable(gl.CULL_FACE);gl.bindBuffer(gl.ARRAY_BUFFER,vb);attr(0,3,0);attr(1,3,12);attr(2,1,24);attr(3,4,28);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.drawElements(gl.TRIANGLES,a.indices.length,gl.UNSIGNED_SHORT,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);
+   return {triangles:a.indices.length/3,staticBytes:a.vertices.byteLength+a.indices.byteLength,uniformBytes:p.matrices.byteLength+p.anchor.byteLength+5*3*4};
+  }};
+ }
+ const api={asset,createAsset,bones,basis,makePose,fillPose,transform,cpuSkin,createDrawer,stride,boneCount,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedQB=api;
+})(typeof window!=='undefined'?window:globalThis);

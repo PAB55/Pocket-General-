@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('fs'),assert=require('assert/strict'),path=require('path');
+const s=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const code=s.match(/^function nextSnapViewportDelta\([^]*?^\}/m)[0],delta=new Function(code+';return nextSnapViewportDelta;')();
+const a=delta({top:-151.97,bottom:136.03},{top:-287},{bottom:336.92},0,658);
+assert.equal(a,-295);
+const b=delta({top:3.66,bottom:354.66},{top:-121},{bottom:558.55},0,844);assert.equal(b,-129);
+assert.equal(delta({top:130,bottom:418},{top:0},{bottom:620},0,658),0);
+const c=delta({top:-100,bottom:188},{top:-235},{bottom:340},0,568);
+assert(340-c<=568-8&&-100-c>=8);
+assert.equal(delta({top:-5,bottom:120},{top:-75},{bottom:200},0,0),0);
+assert(s.includes('fn===next?()=>{fn();returnToNextField();}:fn'));
+assert(!s.match(/^function snap\([^]*?^\}/m)[0].includes('returnToNextField'));
+console.log('Explicit next navigation restores field and fits action where possible; no live or Snap scroll.');

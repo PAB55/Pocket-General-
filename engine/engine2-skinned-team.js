@@ -1,0 +1,124 @@
+'use strict';
+(function(scope){
+ // Full-team field-view weighted-skinning milestone. Three original role
+ // groups share one GPU affine bone-palette texture. No world-state mutations.
+ const actorCount=22,boneCount=15,textureWidth=3,textureHeight=actorCount*boneCount,instanceStride=6;
+ const variants=[['qb','detail'],['skill','low'],['line','low']];
+ const variantFor=(e,i)=>i===0&&e.role==='QB'?0:e.role==='OL'||e.role==='RUSH'?2:1;
+ const roleAssets=skin=>model=>variants.map(([v,l])=>skin.asset(model,v,l));
+ function createFrame(skin,model){
+  const assets=roleAssets(skin)(model),bindFrames=assets.map(a=>a.bindBones.map(b=>({origin:b[0],...skin.basis(b[0],b[1])})));
+  return {matrixTexture:new Float32Array(textureWidth*textureHeight*4),streams:variants.map(()=>new Float32Array(actorCount*instanceStride)),counts:new Uint8Array(variants.length),assets,bindFrames,actors:new Int8Array(actorCount).fill(-1)};
+ }
+ function beginFrame(frame){frame.matrixTexture.fill(0);frame.counts.fill(0);frame.actors.fill(-1);return frame;}
+ // Write targetBasis * lengthRatio * inverseBindBasis directly into the
+ // affine texture. Cache the bind axes and avoid constructing 22 matrices,
+ // temporary vec3 arrays and transposition per display frame.
+ function writeBone(tex,k,A,fx,fy,fz,tx,ty,tz){
+  const dx=tx-fx,dy=ty-fy,dz=tz-fz,length=Math.hypot(dx,dy,dz)||1e-5,inv=1/length;
+  const yx=dx*inv,yy=dy*inv,yz=dz*inv,rx=Math.abs(yx)>.86?0:1,rz=1-rx,dot=rx*yx+rz*yz;
+  let xx=rx-yx*dot,xy=-yy*dot,xz=rz-yz*dot;
+  const xi=1/(Math.hypot(xx,xy,xz)||1);xx*=xi;xy*=xi;xz*=xi;
+  const zx=xy*yz-xz*yy,zy=xz*yx-xx*yz,zz=xx*yy-xy*yx,ratio=length/A.length;
+  const ax=A.x,ay=A.y,az=A.z,o=A.origin;
+  for(let row=0;row<3;row++){
+   const u=row===0?xx:row===1?xy:xz,v=row===0?yx:row===1?yy:yz,w=row===0?zx:row===1?zy:zz,dst=k+row*4;
+   tex[dst]=u*ax[0]+v*(ay[0]*ratio)+w*az[0];
+   tex[dst+1]=u*ax[1]+v*(ay[1]*ratio)+w*az[1];
+   tex[dst+2]=u*ax[2]+v*(ay[2]*ratio)+w*az[2];
+   tex[dst+3]=(row===0?fx:row===1?fy:fz)-(tex[dst]*o[0]+tex[dst+1]*o[1]+tex[dst+2]*o[2]);
+  }
+ }
+ function append(frame,skin,e,i,r,x,z){
+  if(!Number.isInteger(i)||i<0||i>=actorCount||frame.actors[i]!==-1)throw Error('Team skin actor budget');
+  const group=variantFor(e,i),count=frame.counts[group],base=i*boneCount,A=frame.bindFrames[group],tex=frame.matrixTexture,k=base*12;
+  if(count>=actorCount)throw Error('Team skin group budget');
+  const p=r.pelvis,s=r.torso,h=r.head;
+  writeBone(tex,k,A[0],p[0],p[1],p[2],p[0],p[1]+.16,p[2]);
+  writeBone(tex,k+12,A[1],p[0],p[1],p[2],s[0],s[1],s[2]);
+  writeBone(tex,k+24,A[2],h[0],h[1]-.142,h[2],h[0],h[1]+.198,h[2]);
+  for(let j=0;j<2;j++){
+   const l=r.limbs[j],b=3+j*6,dst=k+b*12,hip=l.hip,kn=l.knee,ft=l.foot,sh=l.shoulder,el=l.elbow,ha=l.hand;
+   const wx=el[0]+(ha[0]-el[0])*.74,wy=el[1]+(ha[1]-el[1])*.74,wz=el[2]+(ha[2]-el[2])*.74;
+   writeBone(tex,dst,A[b],hip[0],hip[1],hip[2],kn[0],kn[1],kn[2]);
+   writeBone(tex,dst+12,A[b+1],kn[0],kn[1],kn[2],ft[0],ft[1],ft[2]);
+   writeBone(tex,dst+24,A[b+2],ft[0],ft[1]-.024,ft[2]-.060,ft[0],ft[1]-.024,ft[2]+.110);
+   writeBone(tex,dst+36,A[b+3],sh[0],sh[1],sh[2],el[0],el[1],el[2]);
+   writeBone(tex,dst+48,A[b+4],el[0],el[1],el[2],wx,wy,wz);
+   writeBone(tex,dst+60,A[b+5],wx,wy,wz,ha[0],ha[1],ha[2]);
+  }
+  const stream=frame.streams[group],j=count*instanceStride;
+  stream[j]=x;stream[j+1]=z;stream[j+2]=Math.sin(r.angle);stream[j+3]=Math.cos(r.angle);stream[j+4]=base;stream[j+5]=e.team==='defense'?1:0;
+  frame.counts[group]++;frame.actors[i]=group;
+  return group;
+ }
+ function readAffine(texture,actor,bone,p,w=1){
+  const start=(actor*boneCount+bone)*textureWidth*4;
+  return [0,1,2].map(row=>{const k=start+row*4;return texture[k]*p[0]+texture[k+1]*p[1]+texture[k+2]*p[2]+texture[k+3]*w;});
+ }
+ const VS=`
+ attribute vec3 aPosition;attribute vec3 aNormal;attribute float aMaterial;attribute vec4 aSkin;
+ attribute vec4 iAnchor;attribute vec2 iMeta;
+ uniform highp sampler2D uBoneTexture;uniform vec2 uSize;uniform vec2 uDepth;uniform vec2 uCamera;uniform vec3 uColors[10];varying vec3 vColor;
+ vec3 color(float slot,float team){if(slot>6.5)return mix(uColors[int(team+.25)*5+1],uColors[int(team+.25)*5+2],.20);if(slot>5.5)return vec3(.075,.10,.13);if(slot>4.5)return vec3(.26,.29,.32);return uColors[int(slot+.25)+int(team+.25)*5];}
+ void joint(float bone,out vec3 p,out vec3 n){
+ float t=(iMeta.x+bone+.5)/330.0;
+ vec4 r0=texture2D(uBoneTexture,vec2(1.0/6.0,t)),r1=texture2D(uBoneTexture,vec2(.5,t)),r2=texture2D(uBoneTexture,vec2(5.0/6.0,t));
+ vec4 v=vec4(aPosition,1.0),norm=vec4(aNormal,0.0);
+ p=vec3(dot(r0,v),dot(r1,v),dot(r2,v));n=vec3(dot(r0,norm),dot(r1,norm),dot(r2,norm));
+ }
+ void main(){
+ vec3 p,n,p2,n2;joint(aSkin.x,p,n);
+ if(aSkin.w>.001&&abs(aSkin.x-aSkin.y)>.1){joint(aSkin.y,p2,n2);p=p*aSkin.z+p2*aSkin.w;n=n*aSkin.z+n2*aSkin.w;}
+ float sn=iAnchor.z,cs=iAnchor.w,h=1.65*1.42;
+ vec3 world=vec3(iAnchor.x+(cs*p.x+sn*p.z)*h,p.y,iAnchor.y+(-sn*p.x+cs*p.z)*h);
+ n=normalize(vec3(cs*n.x+sn*n.z,n.y,-sn*n.x+cs*n.z));
+ float u=(uCamera.x-world.z)/uCamera.y,den=1.0-.32*clamp(u,-.5,1.15),k=.70/den,v=.68*u/den;
+ vec2 screen=vec2(uSize.x*.5+world.x*((uSize.x-4.0)/(160.0/3.0))*(.83+.17*v),uSize.y*v-world.y*(uSize.x/(160.0/3.0))*(.52+k*.95)*(1.12*1.18));
+ float d=max(1.0,world.z-(uCamera.x-uCamera.y)+24.0-.5*world.y);
+ vec2 ndc=vec2(screen.x/uSize.x*2.0-1.0,1.0-screen.y/uSize.y*2.0);gl_Position=vec4(ndc*d,uDepth.x*d+uDepth.y,d);
+ float l=clamp(dot(n,vec3(-.35,.82,-.44)),0.0,1.0),l2=l*l,l4=l2*l2,shine=(aMaterial>.5&&aMaterial<1.5?.16:0.0)*l4*l2*l;
+ vColor=clamp(color(aMaterial,iMeta.y)*(.64+.36*l)+shine,0.0,1.0);
+ }`;
+ const FS='precision mediump float;varying vec3 vColor;void main(){gl_FragColor=vec4(vColor,1.0);}';
+ function createDrawer(gl,skin,model){
+  const ext=gl.getExtension('ANGLE_instanced_arrays');
+  if(!ext||!gl.getExtension('OES_texture_float')||gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)<1||gl.getParameter(gl.MAX_TEXTURE_SIZE)<textureHeight||gl.getParameter(gl.MAX_VERTEX_ATTRIBS)<6)return null;
+  const compile=(type,src)=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){gl.deleteShader(sh);throw Error('Team skin shader compile failed');}return sh;};
+  const vs=compile(gl.VERTEX_SHADER,VS),fs=compile(gl.FRAGMENT_SHADER,FS),program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);return null;}
+  const loc=['aPosition','aNormal','aMaterial','aSkin','iAnchor','iMeta'].map(n=>gl.getAttribLocation(program,n));if(loc.some(n=>n<0)){gl.deleteProgram(program);return null;}
+  const u=['uBoneTexture','uSize','uDepth','uCamera','uColors[0]'].map(n=>gl.getUniformLocation(program,n));if(u.some(n=>!n)){gl.deleteProgram(program);return null;}
+  const assets=roleAssets(skin)(model),buffers=assets.map(a=>{
+   const vb=gl.createBuffer(),ib=gl.createBuffer(),instance=gl.createBuffer();
+   gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,a.vertices,gl.STATIC_DRAW);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,a.indices,gl.STATIC_DRAW);return {vb,ib,instance};
+  });
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);
+  const tex=gl.createTexture();
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,textureWidth,textureHeight,0,gl.RGBA,gl.FLOAT,null);gl.activeTexture(gl.TEXTURE0);
+  if(gl.getError()!==gl.NO_ERROR){for(const b of buffers){gl.deleteBuffer(b.vb);gl.deleteBuffer(b.ib);gl.deleteBuffer(b.instance);}gl.deleteTexture(tex);gl.deleteProgram(program);return null;}
+  const staticBytes=assets.reduce((s,a)=>s+a.vertices.byteLength+a.indices.byteLength,0);
+  const attr=(i,size,stride,offset,divisor)=>{gl.enableVertexAttribArray(loc[i]);gl.vertexAttribPointer(loc[i],size,gl.FLOAT,false,stride,offset);ext.vertexAttribDivisorANGLE(loc[i],divisor);};
+  return {assets,draw(frame,cam,colors){
+   let draws=0,triangles=0,instanceBytes=0;
+   gl.useProgram(program);gl.uniform1i(u[0],1);gl.uniform2f(u[1],cam.width,cam.height);gl.uniform2f(u[2],(160+cam.near)/(160-cam.near),-320*cam.near/(160-cam.near));gl.uniform2f(u[3],cam.top,cam.depth);gl.uniform3fv(u[4],new Float32Array(colors.flat()));
+   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,textureWidth,textureHeight,gl.RGBA,gl.FLOAT,frame.matrixTexture);
+   // Current connected low-LOD assets use two-sided geometry; do not hide a
+   // bent/joined limb until the full winding contract is validated.
+   gl.disable(gl.CULL_FACE);
+   try{
+    for(let k=0;k<assets.length;k++){
+     const count=frame.counts[k];if(!count)continue;
+     const a=assets[k],b=buffers[k],stream=frame.streams[k].subarray(0,count*instanceStride);
+     gl.bindBuffer(gl.ARRAY_BUFFER,b.vb);attr(0,3,skin.stride*4,0,0);attr(1,3,skin.stride*4,12,0);attr(2,1,skin.stride*4,24,0);attr(3,4,skin.stride*4,28,0);
+     gl.bindBuffer(gl.ARRAY_BUFFER,b.instance);gl.bufferData(gl.ARRAY_BUFFER,stream,gl.STREAM_DRAW);attr(4,4,instanceStride*4,0,1);attr(5,2,instanceStride*4,16,1);
+     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.ib);ext.drawElementsInstancedANGLE(gl.TRIANGLES,a.indices.length,gl.UNSIGNED_SHORT,0,count);
+     draws++;triangles+=count*a.indices.length/3;instanceBytes+=stream.byteLength;
+    }
+   }finally{for(let i=4;i<6;i++)ext.vertexAttribDivisorANGLE(loc[i],0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);gl.activeTexture(gl.TEXTURE0);}
+   return {draws,triangles,instanceBytes,textureBytes:frame.matrixTexture.byteLength,staticBytes,roleCounts:Array.from(frame.counts),actors:frame.counts.reduce((s,c)=>s+c,0)};
+  }};
+ }
+ const api={variants,variantFor,createFrame,beginFrame,append,readAffine,createDrawer,textureWidth,textureHeight,boneCount,instanceStride,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedTeam=api;
+})(typeof window!=='undefined'?window:globalThis);

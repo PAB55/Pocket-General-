@@ -55,8 +55,9 @@
  function createFrame(){
   return {streams:meshes.map(()=>new Float32Array(limit*stride)),counts:new Uint16Array(meshes.length),silhouettes:[],team:[]};
  }
- function buildInto(frame,data,model,width,height,camera,project){
-  frame.counts.fill(0);frame.silhouettes.length=0;frame.team.length=0;
+ function buildInto(frame,data,model,width,height,camera,project,skin=null,teamSkin=null){
+  frame.counts.fill(0);frame.silhouettes.length=0;frame.team.length=0;frame.skin=null;frame.teamSkin=null;
+  if(teamSkin&&skin){frame.teamPose??=teamSkin.createFrame(skin,model);frame.teamSkin=teamSkin.beginFrame(frame.teamPose);}
   const {timeline,xy,motion,contact,action}=data;
   // Team colors are per draw uniforms, not repeated for every vertex or actor.
   for(let j=0;j<2;j++){
@@ -70,6 +71,12 @@
    const p=project(x,z,width,height,camera);
    if(p.x< -24||p.x>width+24||p.y< -24||p.y>height+24)continue;
    const r=model.rig(e,xy,motion,contact,i,action,true,true),sn=Math.sin(r.angle),cs=Math.cos(r.angle),h=1.65*1.42,team=e.team==='defense'?1:0;
+   // Only the opt-in QB replaces a rigid actor. All other characters, player
+   // hit targets, ball/field and authoritative ground anchors remain shared.
+   if(skin&&!teamSkin&&i===0&&e.role==='QB'){
+    frame.skinPose??=skin.makePose();frame.skin=skin.fillPose(frame.skinPose,skin.asset(model),r,x,z);
+    frame.skin.actor=i;frame.silhouettes.push(p);continue;
+   }
    // A settled lineman occupies a compact two-point stance rather than
    // standing upright like a field marker. Ease out as the causal stride rises;
    // feet stay at the same rig positions, explicit tackles remain untouched.
@@ -79,6 +86,9 @@
     for(const l of r.limbs){l.hip[1]-=bent;l.knee[1]-=bent*.4;l.knee[2]+=reach*.65;l.shoulder[1]-=bent*.9;l.shoulder[2]+=reach*.7;l.elbow[1]-=bent*.65;l.elbow[2]+=reach;l.hand[1]-=bent*.30;l.hand[2]+=reach*1.25;}
    }
 
+   if(frame.teamSkin){
+    teamSkin.append(frame.teamSkin,skin,e,i,r,x,z);frame.silhouettes.push(p);continue;
+   }
    const stream=(group,from,to,w0,d0,w1,d1,slot)=>{
     const count=frame.counts[group];if(count>=limit)throw Error('Resident mesh instance budget exceeded');
     let dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2],len=Math.hypot(dx,dy,dz);if(len<1e-5)return;
@@ -135,7 +145,7 @@
  vTrim=color(2.0,team)*(.67+.33*light);vBand=aSurface<0.0&&(base<.5||(base>2.5&&base<3.5))?aPosition.y:-1.0;
  }`;
  const FS='precision mediump float;varying vec3 vColor;varying vec3 vTrim;varying float vBand;void main(){float stripe=step(.18,vBand)*step(vBand,.30);gl_FragColor=vec4(mix(vColor,vTrim,stripe),1.0);}';
- function createResidentBatch(canvas,gl,cull=false){
+ function createResidentBatch(canvas,gl,cull=false,skin=null,model=null,teamSkin=null){
   const ext=gl.getExtension('ANGLE_instanced_arrays');
   if(!ext||gl.getParameter(gl.MAX_VERTEX_ATTRIBS)<8||!gl.getContextAttributes()?.depth)return null;
   const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){gl.deleteShader(s);throw Error('Resident mesh shader compile failed');}return s;};
@@ -146,12 +156,18 @@
   const buffers=indexedMeshes.map(data=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data.vertices,gl.STATIC_DRAW);const i=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,data.indices,gl.STATIC_DRAW);return {vertex:b,index:i};});
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);
   const instanceBuffers=meshes.map(()=>gl.createBuffer());
+  let skinDrawer=null,teamDrawer=null;
+  if(teamSkin&&skin&&model){try{teamDrawer=teamSkin.createDrawer(gl,skin,model);}catch{}}
+  // A compile/resource/vertex-uniform capability failure falls back to
+  // the already available rigid resident batch, without dropping the QB.
+  if(!teamDrawer&&skin&&model){try{skinDrawer=skin.createDrawer(gl,model);}catch{}}
+  let skinStats=null,teamStats=null;
   let lost=false,frame=null,cam=null,draws=0,bytes=0,triangles=0;
   canvas.addEventListener('webglcontextlost',()=>{lost=true;});
   const attr=(i,size,step,offset,divisor)=>{gl.enableVertexAttribArray(loc[i]);gl.vertexAttribPointer(loc[i],size,gl.FLOAT,false,step,offset);ext.vertexAttribDivisorANGLE(loc[i],divisor);};
-  return {resident:true,get available(){return !lost&&!gl.isContextLost();},begin(w,h,camera){
+  return {resident:true,skinnedQB:!!skinDrawer,skinnedTeam:!!teamDrawer,get available(){return !lost&&!gl.isContextLost();},begin(w,h,camera){
    if(!this.available||!camera||![camera.width,camera.height,camera.top,camera.depth,camera.near].every(Number.isFinite)||camera.depth<=0)return false;
-   cam=camera;frame=null;draws=bytes=triangles=0;return true;
+   cam=camera;frame=null;draws=bytes=triangles=0;skinStats=null;teamStats=null;return true;
   },submit(next){if(!this.available||!next||next.team.length!==10)return false;frame=next;return true;},flush(){
    if(!this.available||!frame)return false;
    gl.viewport(0,0,canvas.width,canvas.height);gl.clearDepth(1);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);if(cull){gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.frontFace(gl.CW);}else gl.disable(gl.CULL_FACE);gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -165,9 +181,19 @@
      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers[k].index);ext.drawElementsInstancedANGLE(gl.TRIANGLES,indexedMeshes[k].indices.length,gl.UNSIGNED_SHORT,0,count);
      bytes+=stream.byteLength;triangles+=count*meshes[k].length/21;draws++;
     }
+    if(teamDrawer&&frame.teamSkin){
+     for(let i=3;i<8;i++)ext.vertexAttribDivisorANGLE(loc[i],0);
+     teamStats=teamDrawer.draw(frame.teamSkin,cam,frame.team);
+     triangles+=teamStats.triangles;bytes+=teamStats.instanceBytes;draws+=teamStats.draws;
+    }
+    if(skinDrawer&&frame.skin){
+     for(let i=3;i<8;i++)ext.vertexAttribDivisorANGLE(loc[i],0);
+     skinStats=skinDrawer.draw(frame.skin,cam,frame.team);
+     triangles+=skinStats.triangles;draws++;
+    }
    }finally{for(let i=3;i<8;i++)ext.vertexAttribDivisorANGLE(loc[i],0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);gl.frontFace(gl.CCW);gl.disable(gl.CULL_FACE);gl.disable(gl.DEPTH_TEST);}
    return this.available&&gl.getError()===gl.NO_ERROR;
-  },get stats(){return {resident:true,staticBytes,vertexBytes:bytes,indexBytes:0,triangles,vertices:triangles*3,drawCalls:draws};}};
+  },get stats(){return {resident:true,staticBytes:staticBytes+(skinStats?.staticBytes||0)+(teamStats?.staticBytes||0),vertexBytes:bytes,indexBytes:0,triangles,vertices:triangles*3,drawCalls:draws,...(skinDrawer?{skinnedQB:!!skinStats,skinTriangles:skinStats?.triangles||0,skinUniformBytes:skinStats?.uniformBytes||0}:{} ),...(teamDrawer?{skinnedTeam:!!teamStats,skinActors:teamStats?.actors||0,skinRoleCounts:teamStats?.roleCounts||[],matrixTextureBytes:teamStats?.textureBytes||0}:{} )};}};
  }
  const api={createFrame,buildInto,createResidentBatch,meshes,indexedMeshes,staticBytes,stride,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2ResidentMesh=api;
 })(typeof window!=='undefined'?window:globalThis);
