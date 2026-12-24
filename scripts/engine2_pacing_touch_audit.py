@@ -73,7 +73,7 @@ def audit(browser, root, renderer, candidate):
         p.get_by_text('Drive pacing check',exact=True).tap()
         button('Read drive sample').tap()
         assert 'No active renderer samples yet' in p.locator('#vengine2qualification').inner_text()
-        assert 'drivepacing=fixed' in p.get_by_role('link',name='Compare 3D renderer' if renderer=='standard' else 'Compare standard renderer').get_attribute('href')
+        assert 'drivepacing=fixed' in p.get_by_role('link',name='Compare full-team 3D renderer' if renderer=='standard' else 'Compare standard renderer').get_attribute('href')
     else:
         assert not p.get_by_text('Drive pacing check',exact=True).count()
     rows=[]
