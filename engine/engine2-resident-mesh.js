@@ -87,7 +87,7 @@
    }
 
    if(frame.teamSkin){
-    teamSkin.append(frame.teamSkin,skin,e,i,skin.retargetArms(r,e),x,z);frame.silhouettes.push(p);continue;
+    teamSkin.append(frame.teamSkin,skin,e,i,skin.retargetArms(r,e,i,data),x,z);frame.silhouettes.push(p);continue;
    }
    const stream=(group,from,to,w0,d0,w1,d1,slot)=>{
     const count=frame.counts[group];if(count>=limit)throw Error('Resident mesh instance budget exceeded');

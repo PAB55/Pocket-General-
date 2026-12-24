@@ -49,7 +49,55 @@
   }
   return [ex,ey,ez];
  }
- function retargetArms(r,e){
+ // Synchronize only uncontested, free skill-player arm swing to the
+ // already-computed planted foot displacement (distance phase in local
+ // facing space). Ball/contact/catch/tip/mesh actors retain exact previous
+ // elbow and hand inputs; an event lead/tail guard plus continuous opponent
+ // clearance envelope keeps transitions conservative. Legacy bridge lacks
+ // armGuard metadata, so it intentionally retains the previous motion.
+ function freeArmWeight(r,e,index,data){
+  const a=data?.action,m=data?.motion,k=index*8,c=data?.contact;
+  if(e.role!=='SKILL'||!a?.groundGait||!a.causalFacing||!Number.isFinite(e.armGuard)||!m||!data?.xy||
+     a.owner===index||a.exchange>0&&a.exchangeWith===index||a.catchReceiver===index&&a.catchReach>0||
+     a.missReceiver===index&&a.missBlend>0||a.tipDefender===index&&a.tipBlend>0||
+     c?.kind[index]||c?.weight[index]>0||r.braced||r.down||r.stagger)return 0;
+  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  const pace=Math.hypot(m[k+2],m[k+3]);if(!Number.isFinite(pace)||pace<=1)return 0;
+  let gap2=Infinity;const x=data.xy[2*index],z=data.xy[2*index+1],entities=data.timeline.entities;
+  for(let j=0;j<entities.length;j++)if(entities[j].team!==e.team){
+   const dx=x-data.xy[2*j],dz=z-data.xy[2*j+1];gap2=Math.min(gap2,dx*dx+dz*dz);
+   if(gap2<=9)return 0;
+  }
+  // Accumulated travel gates the first moving sample, which can arrive
+  // at full causal speed. Nearby QB/mesh/checkdown arms remain reserved
+  // even before a short release identifies its actual target.
+  const qbGap=Math.hypot(x-data.xy[0],z-data.xy[1]);
+  return (1-Math.max(0,Math.min(1,e.armGuard)))*ease((Math.sqrt(gap2)-3)/2)*ease((pace-1)/3)*
+    ease(m[k+5]/.65)*ease((qbGap-4)/3)*(1-.70*r.plant);
+ }
+ function syncFreeArms(r,e,index,data){
+  const weight=freeArmWeight(r,e,index,data);if(weight<=0)return r;
+  const k=index*8,m=data.motion,pace=Math.hypot(m[k+2],m[k+3]),forward=m[k+2]/pace;
+  // Same-side arm opposes the grounded foot along the body-forward axis;
+  // lateral shuffle uses a smaller counterbalance, not a forward pump.
+  for(let j=0;j<2;j++){
+   const l=r.limbs[j],side=j===0?-1:1,stance=side*(.107+r.plant*.047)*r.width;
+   const slide=l.foot[0]-stance,phase=m[k+4]+(j?.5:0);
+   // The grounded foot changes forward sign at phase .25/.75. A cosine
+   // shares that sign reversal but avoids the cubic foot's swing speed peak.
+   const pump=-.145*Math.cos(2*Math.PI*phase)*forward*Math.min(1,pace/6)*(1-.6*r.plant),counter=Math.max(-.03,Math.min(.03,-slide*.32));
+   const desired=[side*.235*r.width+counter,l.shoulder[1]-.285+.055*Math.max(0,pump/.145),l.shoulder[2]+pump];
+   // Bounded correction limits any unavoidable short event already
+   // imminent at first release/receipt evidence. No independent clock.
+   const d=sub(desired,l.hand),scale=Math.min(1,.12/(len(d)||1))*weight;
+   l.hand=add(l.hand,mul(d,scale));
+   const hint=[l.elbow[0]+counter*.35,l.elbow[1],l.shoulder[2]+pump*.46];
+   l.elbow=mix(l.elbow,hint,weight);
+  }
+  return r;
+ }
+ function retargetArms(r,e,index=null,data=null){
+  if(Number.isInteger(index)&&data)syncFreeArms(r,e,index,data);
   const nominal=armLength(r,e);
   for(let i=0;i<r.limbs.length;i++)r.limbs[i].elbow=retargetElbow(r.limbs[i],i===0?-1:1,nominal,r);
   return r;
@@ -327,5 +375,5 @@
    return {triangles:a.indices.length/3,staticBytes:a.vertices.byteLength+a.indices.byteLength,uniformBytes:p.matrices.byteLength+p.anchor.byteLength+5*3*4};
   }};
  }
- const api={asset,createAsset,bones,basis,armPlane,armCalibration,stableArmX,stableArmBasis,retargetArms,retargetElbow,armLength,makePose,fillPose,transform,cpuSkin,createDrawer,stride,boneCount,materialsGLSL,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedQB=api;
+ const api={asset,createAsset,bones,basis,armPlane,armCalibration,stableArmX,stableArmBasis,retargetArms,retargetElbow,armLength,freeArmWeight,syncFreeArms,makePose,fillPose,transform,cpuSkin,createDrawer,stride,boneCount,materialsGLSL,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedQB=api;
 })(typeof window!=='undefined'?window:globalThis);

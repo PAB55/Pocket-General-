@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const src=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const code=src.slice(src.indexOf('const endZonePaintTiles='),src.indexOf('function drawFieldBrand('));
-const {endZonePaintLayout, endZonePaintTile}=new Function('document',code+';return {endZonePaintLayout,endZonePaintTile}')({
+const {endZonePaintLayout, endZonePaintTile,endZonePaintStrip,endZoneStripCache}=new Function('document',code+';return {endZonePaintLayout,endZonePaintTile,endZonePaintStrip,endZoneStripCache}')({
  createElement:()=>({getContext:()=>new Proxy({measureText:()=>({width:200})},{get:(a,k)=>a[k]||(()=>{})})})
 });
 for(const los of [1,25,50,92,99]){
@@ -57,3 +57,9 @@ for(const row of unique.values()){
 }
 assert(qualified>100&&homes.size>=30);
 console.log({shieldUniqueRows:unique.size,qualified,neutral,homeClubs:homes.size,sourceVenueOnly:true});
+
+const strips=endZonePaintStrip('COMMANDERS','#8d2c13');
+assert.equal(strips.length,3);assert(strips.every(t=>t.width===120&&t.height===112));assert.equal(endZonePaintStrip('COMMANDERS','#8d2c13'),strips);
+for(let i=0;i<20;i++)endZonePaintStrip('TEST'+i);
+assert.equal(endZoneStripCache.size,12);assert(!endZoneStripCache.has('COMMANDERS:#8d2c13'));
+console.log('High-resolution 360×112 stencil; 3 atlas-safe tiles and bounded cache passed.');

@@ -52,7 +52,9 @@
     if((a.d||!a.l)&&clamp(m.catchBlend)>0){catchReceiver=i;catches++;}
    }
    const role=a.qb?'QB':a.l?(a.d?'RUSH':'OL'):'SKILL';
-   entities.push({id:a.qb?'QB':role+i,team:a.d?'defense':'offense',role,palette:a.d?defense:offense});
+   const handoffGuard=rb===i&&groundGait?ease((time-handoffAt+.36)/.16)*(1-ease((time-handoffAt-.25)/.16)):0;
+   entities.push({id:a.qb?'QB':role+i,team:a.d?'defense':'offense',role,palette:a.d?defense:offense,
+    ...(groundGait&&Number.isFinite(m.armGuard)?{armGuard:Math.max(clamp(m.armGuard),handoffGuard,m.carry||m.tackleActor||m.tackle?1:0)}:{})});
    xy[j]=a.p.x;xy[j+1]=a.p.z;
    const c=causal?causalTrack[i]:null,revised=refinedMotion&&!c?presentationMotion(m,!!a.d):null,h=c||revised||(m.pace>.2&&m.heading?m.heading:{x:0,z:a.d?-1:1});
    motion[k]=h.x;motion[k+1]=h.z;
