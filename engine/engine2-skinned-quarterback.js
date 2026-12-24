@@ -93,6 +93,63 @@
   const tang=sub(b,a),length=len(tang)||1e-5,y=mul(tang,1/length),ref=Math.abs(y[0])>.86?[0,0,1]:[1,0,0],x=unit(sub(ref,mul(y,dot(ref,y)))),z=cross(x,y);
   return {x,y,z,length};
  }
+ // For an arm only, use the elbow bend plane as the longitudinal twist
+ // frame. Unlike the generic basis, this never changes reference axis at
+ // abs(y.x)=.86. The bind twist calibration retains the original mesh
+ // orientation and normalized skin weights. No history/replay state.
+ function armPlane(l,side){
+  const a=sub(l.elbow,l.shoulder),b=sub(l.hand,l.elbow),n=cross(a,b),m=len(n);
+  if(m>1e-8)return mul(n,1/m);
+  // Degenerate external pose: project a deterministic anatomical reference
+  // off the upper arm. Ordinary retargeted bends have nonzero area.
+  const y=unit(a),ref=V(0,0,-side),q=sub(ref,mul(y,dot(ref,y)));
+  return len(q)>1e-8?unit(q):unit(sub(V(1,0,0),mul(y,y[0])));
+ }
+ function armCalibration(bind,bones){
+  const out=Array(boneCount).fill(null);
+  for(let side=0;side<2;side++){
+   const n=armPlane(bind.limbs[side],side===0?-1:1);
+   for(let j=6+side*6;j<=8+side*6;j++){
+    const A=basis(...bones[j]),t=cross(n,A.y);
+    out[j]=[dot(A.x,n),dot(A.x,t)];
+   }
+  }
+  return out;
+ }
+ function stableArmX(plane,cal,yx,yy,yz,bind=null){
+  // The bend-plane normal is perpendicular to each limb axis; project
+  // again against the actual normalized segment to remove roundoff.
+  const d=plane[0]*yx+plane[1]*yy+plane[2]*yz;
+  let nx=plane[0]-d*yx,ny=plane[1]-d*yy,nz=plane[2]-d*yz;
+  const ni=1/(Math.hypot(nx,ny,nz)||1);nx*=ni;ny*=ni;nz*=ni;
+  const tx=ny*yz-nz*yy,ty=nz*yx-nx*yz,tz=nx*yy-ny*yx;
+  let x=nx*cal[0]+tx*cal[1],y=ny*cal[0]+ty*cal[1],z=nz*cal[0]+tz*cal[1];
+  if(bind){
+   // Parallel-transport the canonical frame via its shortest swing. The
+   // bend-plane frame contributes a continuous anatomical roll cue; it
+   // takes over as that swing approaches the antipodal singularity.
+   const c=bind.y[0]*yx+bind.y[1]*yy+bind.y[2]*yz;
+   if(c>-.9999){
+    const kx=bind.y[1]*yz-bind.y[2]*yy,ky=bind.y[2]*yx-bind.y[0]*yz,kz=bind.y[0]*yy-bind.y[1]*yx;
+    const ax=bind.x[0],ay=bind.x[1],az=bind.x[2],ux=ky*az-kz*ay,uy=kz*ax-kx*az,uz=kx*ay-ky*ax,ic=1/(1+c);
+    const sx=ax+ux+(ky*uz-kz*uy)*ic,sy=ay+uy+(kz*ux-kx*uz)*ic,sz=az+uz+(kx*uy-ky*ux)*ic;
+    let w=Math.max(0,Math.min(1,(-c-.84)/.15));w=.30+.70*w*w*(3-2*w);
+    // Both candidate axes lie in the same perpendicular plane. Normalized
+    // linear blending avoids the +/-pi branch of a signed-angle slerp.
+    const px=x,py=y,pz=z;
+    x=sx*(1-w)+x*w;y=sy*(1-w)+y*w;z=sz*(1-w)+z*w;
+    // Only an exact opposing-axis singularity could cancel the blend.
+    // Retain the anatomical direction rather than emit a zero frame.
+    if(Math.hypot(x,y,z)<1e-6){x=px;y=py;z=pz;}
+   }
+  }
+  const inv=1/(Math.hypot(x,y,z)||1);
+  return [x*inv,y*inv,z*inv];
+ }
+ function stableArmBasis(a,b,plane,cal,bind=null){
+  const tang=sub(b,a),length=len(tang)||1e-5,y=mul(tang,1/length),x=stableArmX(plane,cal,...y,bind),z=cross(x,y);
+  return {x,y,z,length};
+ }
  function bones(r){
   const out=[[r.pelvis,add(r.pelvis,V(0,.16,0))],[r.pelvis,r.torso],[add(r.head,V(0,-.142,0)),add(r.head,V(0,.198,0))]];
   for(const l of r.limbs){
@@ -211,7 +268,7 @@
   panel(V(-.12,-.056,.18),V(.12,-.056,.18),V(.11,.022,.19),V(-.11,.022,.19),9,V(0,0,1));
   for(const y of [-.128,-.081])panel(V(-.127,y,.204),V(.127,y,.204),V(.127,y+.022,.204),V(-.127,y+.022,.204),5,V(0,0,1));
   for(const s of [-1,1])panel(V(s*.14,-.128,.10),V(s*.14,-.128,.206),V(s*.14,-.03,.206),V(s*.14,-.03,.10),5,V(s,0,0));
-  const asset={vertices:new Float32Array(vertices),indices:new Uint16Array(indices),bindBones,marks,bind,variant,lod};
+  const asset={vertices:new Float32Array(vertices),indices:new Uint16Array(indices),bindBones,marks,bind,variant,lod,armCalibration:armCalibration(bind,bindBones)};
   if(asset.vertices.length/stride>65535)throw Error('Skin mesh index budget');
   return asset;
  }
@@ -219,9 +276,9 @@
  function asset(model,variant='qb',lod='detail'){const key=variant+':'+lod;let result=cached.get(key);if(!result){result=createAsset(model,variant,lod);cached.set(key,result);}return result;}
  function makePose(){return {matrices:new Float32Array(boneCount*16),anchor:new Float32Array(4),actor:-1};}
  function fillPose(out,asset,r,worldX,worldZ){
-  const live=bones(r),m=out.matrices;
+  const live=bones(r),m=out.matrices,planes=r.limbs.map((l,i)=>armPlane(l,i===0?-1:1));
   for(let j=0;j<boneCount;j++){
-   const a=asset.bindBones[j],b=live[j],A=basis(...a),B=basis(...b),ratio=B.length/A.length,k=j*16;
+   const a=asset.bindBones[j],b=live[j],A=basis(...a),cal=asset.armCalibration[j],B=cal?stableArmBasis(...b,planes[j<9?0:1],cal,A):basis(...b),ratio=B.length/A.length,k=j*16;
    for(let c=0;c<3;c++){
     const col=add(add(mul(B.x,A.x[c]),mul(B.y,A.y[c]*ratio)),mul(B.z,A.z[c]));
     m[k+c*4]=col[0];m[k+c*4+1]=col[1];m[k+c*4+2]=col[2];m[k+c*4+3]=0;
@@ -270,5 +327,5 @@
    return {triangles:a.indices.length/3,staticBytes:a.vertices.byteLength+a.indices.byteLength,uniformBytes:p.matrices.byteLength+p.anchor.byteLength+5*3*4};
   }};
  }
- const api={asset,createAsset,bones,basis,retargetArms,retargetElbow,armLength,makePose,fillPose,transform,cpuSkin,createDrawer,stride,boneCount,materialsGLSL,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedQB=api;
+ const api={asset,createAsset,bones,basis,armPlane,armCalibration,stableArmX,stableArmBasis,retargetArms,retargetElbow,armLength,makePose,fillPose,transform,cpuSkin,createDrawer,stride,boneCount,materialsGLSL,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedQB=api;
 })(typeof window!=='undefined'?window:globalThis);

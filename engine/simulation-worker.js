@@ -1125,13 +1125,14 @@ function runAfterCatch(e,renderTrace=null){
 function runInterception(e,projectionFrame=null){
  let at=e.end,base=copyFrame(projectionFrame||flightSample(e,at)),all=base.cv.concat(base.ru),idx=e.pickDef??all.map((p,i)=>({i,d:dist(p,e.pickPoint||e.target)})).sort((a,b)=>a.d-b.d)[0].i,
  p={...all[idx],vx:0,vz:0},origin=P(p.x,p.z),off=base.rx.concat(base.ol,[qb(at)]).map(a=>({...a,vx:0,vz:0})),frames=projectionFrame?null:[],reason='FORWARD PROGRESS',last=0,lastX=p.x,lastZ=p.z;
+ if(frames)delete e.returnTackler;
  // Interception in the defending end zone is a touchback in this arcade rule set.
  for(let k=0;k<=Math.ceil(12/DT);k++){
   last=k;lastX=p.x;lastZ=p.z;if(frames){let f=copyFrame(base);f.runner=P(p.x,p.z);if(idx<base.cv.length)f.cv[idx]=P(p.x,p.z);else f.ru[idx-base.cv.length]=P(p.x,p.z);f.rx=off.slice(0,5).map(a=>P(a.x,a.z));f.ol=off.slice(5,10).map(a=>P(a.x,a.z));f.qb=P(off[10].x,off[10].z);frames.push(f);}
   if(k===0&&p.z>=goal()){reason='TOUCHBACK';break}
   if(p.z<=-s[3]){reason='PICK SIX';e.returnTD=true;break}
   if(Math.abs(p.x)>=26.55){reason='OUT OF BOUNDS';break}
-  let nearest=off.slice().sort((a,b)=>dist(a,p)-dist(b,p))[0];if(k*DT>=.18&&dist(nearest,p)<.95){reason='TACKLED';break}
+  let nearest=off.slice().sort((a,b)=>dist(a,p)-dist(b,p))[0];if(k*DT>=.18&&dist(nearest,p)<.95){reason='TACKLED';if(frames)e.returnTackler=off.indexOf(nearest);break}
   let lanes=[-1,-.5,0,.5,1].map(dx=>{let x=p.x+dx*6,z=p.z-6,clear=Math.min(...off.map(a=>Math.hypot(x-a.x,z-a.z)));return {x,z,score:Math.min(8,clear)-Math.abs(dx)*.6-(Math.abs(x)>26.5?3:0)}}).sort((a,b)=>b.score-a.score);
   move(p,lanes[0],8.8,13,3,27,-s[3],goal()+8);
   // Pursuers may be in their own end zone; only the ballcarrier stops at the goal line.

@@ -26,7 +26,7 @@ assert.equal(endZonePaintLayout(90,19,20).length,0);
 assert(src.includes('drawEndZonePaint(ctx,los,low,high);'));
 console.log('Both end zones, paint orientation, dimensions, partial crops and 4K / WebGL textures passed.');
 const teamBlock=src.slice(src.indexOf('const TEAM_ART='),src.indexOf('function uniformVisual('));
-const themed=new Function('document',teamBlock+'\n'+code+';return {teamVisual,stadiumHomeKey,stadiumPaint,STADIUM_NAMES,endZonePaintLayout};')({});
+const themed=new Function('document',teamBlock+'\n'+src.split('\n').find(x=>x.startsWith('function isCoveragePractice('))+'\n'+code+';return {teamVisual,stadiumHomeKey,stadiumPaint,STADIUM_NAMES,endZonePaintLayout};')({});
 assert.equal(Object.keys(themed.STADIUM_NAMES).length,32);
 for(const [key,names] of Object.entries(themed.STADIUM_NAMES)){
  const t=themed.stadiumPaint(key);
@@ -40,3 +40,20 @@ assert.equal(themed.stadiumHomeKey({}, {off:'BUF',def:'PHI'},['BUF','PHI'],'dyna
 assert.equal(themed.stadiumHomeKey({}, {off:'BUF',def:'PHI'},null,'dynasty',true),'');
 assert.equal(themed.stadiumHomeKey({}, {off:'BUF',def:'PHI'},null,'cover2practice'),'');
 console.log('32 team palettes, home/away resolution, and neutral fallback passed.');
+
+assert.equal(themed.stadiumHomeKey({season:2026,week:14,id:'SHIELD:2026_14_HOU_WAS:100'},{off:'HOU',def:'WAS'},null,'daily'),'WAS');
+assert.equal(themed.stadiumHomeKey({season:2026,week:14,id:'SHIELD:2026_14_HOU_WAS:100'},{off:'WAS',def:'HOU'},null,'daily'),'WAS');
+assert.equal(themed.stadiumHomeKey({season:2026,week:13,id:'SHIELD:2026_14_HOU_WAS:100'},{off:'HOU',def:'WAS'},null,'daily'),'');
+assert.equal(themed.stadiumHomeKey({season:2025,week:14,id:'SHIELD:2026_14_HOU_WAS:100'},{off:'HOU',def:'WAS'},null,'daily'),'');
+assert.equal(themed.stadiumHomeKey({season:2026,id:'ESPN:123:45'},{off:'HOU',def:'WAS'},null,'daily'),'');
+const base=require('node:path').resolve(__dirname,'../data/scenarios'),unique=new Map();
+for(const name of fs.readdirSync(base).filter(x=>/^2026-week.*\.json$/.test(x)))for(const row of JSON.parse(fs.readFileSync(require('node:path').join(base,name),'utf8')).plays||[])if(row.apiSource==='SHIELD')unique.set(row.id,row);
+let qualified=0,neutral=0;const homes=new Set();
+for(const row of unique.values()){
+ const parsed=row.id.match(/^SHIELD:(\d{4})_(\d{2})_([A-Z]{2,3})_([A-Z]{2,3}):/);assert(parsed,row.id);
+ const away=themed.teamVisual(parsed[3]).key,home=themed.teamVisual(parsed[4]).key,teams=[themed.teamVisual(row.offense).key,themed.teamVisual(row.defense).key];
+ const key=themed.stadiumHomeKey(row,{off:row.offense,def:row.defense},null,'daily');
+ if(home&&away&&home!==away&&teams.includes(home)&&teams.includes(away)&&Number(parsed[1])===row.season&&Number(parsed[2])===row.week){assert.equal(key,home,row.id);qualified++;homes.add(home);}else{assert.equal(key,'',row.id);neutral++;}
+}
+assert(qualified>100&&homes.size>=30);
+console.log({shieldUniqueRows:unique.size,qualified,neutral,homeClubs:homes.size,sourceVenueOnly:true});

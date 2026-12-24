@@ -14,11 +14,11 @@
  // Write targetBasis * lengthRatio * inverseBindBasis directly into the
  // affine texture. Cache the bind axes and avoid constructing 22 matrices,
  // temporary vec3 arrays and transposition per display frame.
- function writeBone(tex,k,A,fx,fy,fz,tx,ty,tz){
+ function writeBone(tex,k,A,fx,fy,fz,tx,ty,tz,plane=null,cal=null,stableArmX=null){
   const dx=tx-fx,dy=ty-fy,dz=tz-fz,length=Math.hypot(dx,dy,dz)||1e-5,inv=1/length;
   const yx=dx*inv,yy=dy*inv,yz=dz*inv,rx=Math.abs(yx)>.86?0:1,rz=1-rx,dot=rx*yx+rz*yz;
   let xx=rx-yx*dot,xy=-yy*dot,xz=rz-yz*dot;
-  const xi=1/(Math.hypot(xx,xy,xz)||1);xx*=xi;xy*=xi;xz*=xi;
+  if(plane){[xx,xy,xz]=stableArmX(plane,cal,yx,yy,yz,A);}else{const xi=1/(Math.hypot(xx,xy,xz)||1);xx*=xi;xy*=xi;xz*=xi;}
   const zx=xy*yz-xz*yy,zy=xz*yx-xx*yz,zz=xx*yy-xy*yx,ratio=length/A.length;
   const ax=A.x,ay=A.y,az=A.z,o=A.origin;
   for(let row=0;row<3;row++){
@@ -40,12 +40,13 @@
   for(let j=0;j<2;j++){
    const l=r.limbs[j],b=3+j*6,dst=k+b*12,hip=l.hip,kn=l.knee,ft=l.foot,sh=l.shoulder,el=l.elbow,ha=l.hand;
    const wx=el[0]+(ha[0]-el[0])*.74,wy=el[1]+(ha[1]-el[1])*.74,wz=el[2]+(ha[2]-el[2])*.74;
+   const plane=skin.armPlane(l,j===0?-1:1),cal=frame.assets[group].armCalibration;
    writeBone(tex,dst,A[b],hip[0],hip[1],hip[2],kn[0],kn[1],kn[2]);
    writeBone(tex,dst+12,A[b+1],kn[0],kn[1],kn[2],ft[0],ft[1],ft[2]);
    writeBone(tex,dst+24,A[b+2],ft[0],ft[1]-.024,ft[2]-.060,ft[0],ft[1]-.024,ft[2]+.110);
-   writeBone(tex,dst+36,A[b+3],sh[0],sh[1],sh[2],el[0],el[1],el[2]);
-   writeBone(tex,dst+48,A[b+4],el[0],el[1],el[2],wx,wy,wz);
-   writeBone(tex,dst+60,A[b+5],wx,wy,wz,ha[0],ha[1],ha[2]);
+   writeBone(tex,dst+36,A[b+3],sh[0],sh[1],sh[2],el[0],el[1],el[2],plane,cal[b+3],skin.stableArmX);
+   writeBone(tex,dst+48,A[b+4],el[0],el[1],el[2],wx,wy,wz,plane,cal[b+4],skin.stableArmX);
+   writeBone(tex,dst+60,A[b+5],wx,wy,wz,ha[0],ha[1],ha[2],plane,cal[b+5],skin.stableArmX);
   }
   const stream=frame.streams[group],j=count*instanceStride;
   stream[j]=x;stream[j+1]=z;stream[j+2]=Math.sin(r.angle);stream[j+3]=Math.cos(r.angle);stream[j+4]=base;stream[j+5]=e.team==='defense'?1:0;
