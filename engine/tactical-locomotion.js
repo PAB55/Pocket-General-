@@ -66,5 +66,17 @@
    // Eight cached torso views; continuous hip width/limb direction.
    view:((Math.round(yaw/TAU*8)%8)+8)%8,width:.57+.43*Math.abs(Math.cos(yaw))};
  }
- const api={createTrack,bodyAxes};if(typeof module!=='undefined')module.exports=api;else scope.PGTacticalLocomotion=api;
+ // Distance-phase ground contact for the standard field player sprites.
+ function spriteGroundStep(m,side,plant,brace,line){
+  if(!m||![m.gait,m.vx,m.vz,m.yaw].every(Number.isFinite))return null;
+  const pace=Math.hypot(m.vx,m.vz),phase=((m.gait+(side>0?.5:0))%1+1)%1,u=phase<.5?phase*2:(phase-.5)*2;
+  const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+  const weight=1-.88*clamp(brace,0,1),amp=(1.20+Math.min(pace,10)*.115)*.25*smooth(pace/.95)*(1-.70*plant)*weight;
+  const z=phase<.5?amp*(1-2*u):amp*(-1-2*u+12*u*u-8*u*u*u);
+  const lift=phase<.5?0:Math.sin(Math.PI*u)**2*(line?.11:.19)*smooth(pace/2)*weight*(1-.62*plant);
+  const hx=Math.sin(m.yaw),hz=Math.cos(m.yaw),long=m.vx*hx+m.vz*hz,lateral=m.vx*hz-m.vz*hx;
+  const forward=pace>.01?long/pace:1,sideways=pace>.01?lateral/pace:0,range=.085*(line?1.28:1),offset=range*Math.tanh(z*sideways/range);
+  return {x:hx*z*forward+hz*offset,z:hz*z*forward-hx*offset,lift,phase};
+ }
+ const api={createTrack,bodyAxes,spriteGroundStep};if(typeof module!=='undefined')module.exports=api;else scope.PGTacticalLocomotion=api;
 })(typeof window!=='undefined'?window:globalThis);
