@@ -872,6 +872,22 @@ function resolvePassFlight(e,forecast=false){
         routineWait=elapsed<routineWaitStart+3*DT-1e-9;
       }
     }
+    // A short, protected pocket bullet approaching an immediately
+    // reachable two-hand window. No change to the existing clean-catch gate,
+    // no extra catch draw; recheck coverage and defender contact each tick.
+    if(!routineWait&&!stillClosing&&scenarioInfo?.shortPocketHandsShadow!==false&&!extended&&passStyle==='standard'&&!calledRun&&difficulty>1.05&&!cleanWindow&&
+       !scenarioInfo?.tracking&&!e.offTarget&&e.type==='bullet'&&e.pressure>=2.5&&e.target.z>=0&&e.target.z<=12&&
+       nearest>=3.2&&reach>.85&&elapsed<e.travel-DT&&z>=1.10&&z<=2.35&&
+       frames[0].cv.concat(frames[0].ru).every(d=>dist(d,frames[0].rx[e.i])>=2.4)){
+      const dx=ball.x-receiver.x,dz=ball.z-receiver.z,vx=(e.target.x-e.from.x)/e.travel-receiver.vx,vz=(e.target.z-e.from.z)/e.travel-receiver.vz;
+      const remaining=routineWaitStart===null?2*DT:Math.max(0,routineWaitStart+2*DT-elapsed);
+      const bestT=cl(-(dx*vx+dz*vz)/(vx*vx+vz*vz||1),0,Math.min(remaining,e.travel-elapsed));
+      const nextReach=Math.hypot(dx+DT*vx,dz+DT*vz),bestReach=Math.hypot(dx+bestT*vx,dz+bestT*vz),height=e.height(elapsed+bestT);
+      if(bestT>=DT-1e-9&&bestReach<=.45&&nextReach<=reach-.25&&height>=1.1&&height<=2.35){
+        if(routineWaitStart===null)routineWaitStart=elapsed;
+        routineWait=elapsed<routineWaitStart+2*DT-1e-9;
+      }
+    }
     if(!stillClosing&&!routineWait){
     if(cleanWindow)chance=routineCatchChance(chance,nearest,reach,z,RECEIVERS[e.i][2]);
     if(e.captureCatchAttempt)e.catchAttempt={elapsed,reach,separation:nearest,height:z,chance};if(forecast)forecastCatch=survival*chance*execution;
