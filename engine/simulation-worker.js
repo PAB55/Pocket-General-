@@ -152,7 +152,8 @@ function modeledRole(name,i,count){
  return null;
 }
 function initialCoverageDepth(z,room,deep){return deep?Math.min(z,room+3,12):Math.min(z,Math.max(1.2,room*.55),5)}
-function noise(k){let x=Math.sin((seedPlay+13)*93.783+k*78.233)*43758.5453;return x-Math.floor(x);}
+// Noise is a pure function of the play seed and key. Bound reuse to one seed.
+function noise(k){if(!noise.cache||noise.seed!==seedPlay){noise.seed=seedPlay;noise.cache=new Map();}let cached=noise.cache.get(k);if(cached!==undefined)return cached;let x=Math.sin((seedPlay+13)*93.783+k*78.233)*43758.5453,v=x-Math.floor(x);if(noise.cache.size<8192)noise.cache.set(k,v);return v;}
 function plan(i){return s[6][i];}
 function bdbPoint(track,index,time){let n=cl(time*track.hz,0,track.frames.length-1),j=Math.floor(n),u=n-j,a=track.frames[j],b=track.frames[Math.min(j+1,track.frames.length-1)];return P(mix(a[index*2],b[index*2],u),mix(a[index*2+1],b[index*2+1],u))}
 function bdbDuration(track){return (track.frames.length-1)/track.hz}

@@ -53,7 +53,7 @@ with sync_playwright() as pw:
   names=[x['concept'] for x in plays if x.get('concept')];assert names,names
   element=p.get_by_text('Opponent drive · '+str(len(plays))+' physical snaps',exact=True)
   element.tap(); row=element.locator('..').locator('li').filter(has_text=names[0]); assert row.count()>=1; assert row.first.is_visible()
-  assert post['career']==pre['career'] and not errors and all(x.endswith('?v=728') for x in requests),(errors,requests)
+  assert post['career']==pre['career'] and not errors and all(x.endswith('?v='+str(post['version'])) for x in requests),(errors,requests)
   save=p.evaluate("localStorage.getItem('pg-campaign-v1')");assert save
   p.reload(wait_until='domcontentloaded');assert p.evaluate("localStorage.getItem('pg-campaign-v1')")==save
   print(json.dumps(dict(width=w,concepts=names,physicalSnaps=len(plays),epa=post['record']['epa'],saveReload=True,careerUnchanged=True,noPageErrors=True)),flush=True)
