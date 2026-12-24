@@ -239,7 +239,18 @@ function rolloutArc(u,top,player=false){
 function qpos(time){
  if(!extended||time<=ex)return baseQB(time);
  let base=baseQB(ex),u=time-ex,top=PROFILES[selectedQB][6];
- if(side===0)return P(base.x,Math.min(-.75,base.z+Math.min(3.2,.5*9*u*u,top*.62*u)));
+ if(side===0){
+  const room=Math.max(0,Math.min(3.2,-.75-base.z));
+  if(scenarioInfo?.smoothStepUp===true&&!scenarioInfo?.tracking&&room>0){
+   // Preserve the dropback momentum at the input. Brake before climbing,
+   // then ease to a legal, stationary endpoint instead of stopping in one tick.
+   const span=Math.min(DT,ex),v=span>0?Math.min(0,(base.z-baseQB(ex-span).z)/span):0,brake=-v/9;
+   if(u<brake)return P(base.x,base.z+v*u+4.5*u*u);
+   const retreat=v*brake/2;
+   return P(base.x,base.z+retreat+rolloutBrakingDistance(u-brake,room-retreat,top*.62,9));
+  }
+  return P(base.x,Math.min(-.75,base.z+Math.min(3.2,.5*9*u*u,top*.62*u)));
+ }
  // Arc behind the tackle, gain width first, then climb toward the line with eyes downfield.
  let player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,arc=rolloutArc(u,top,player);
  return P(cl(base.x+side*arc.x,-24,24),Math.min(-.85,arc.z!==undefined?base.z+arc.z:base.z-arc.retreat+arc.climb));

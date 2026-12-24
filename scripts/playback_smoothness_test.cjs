@@ -17,7 +17,7 @@ function checkPlayback(source){
   if(kind==='option')check(result.release===.55&&result.log.some(x=>x[0]==='actions'&&x[1].includes('QB KEEP')),'Read option freezes at mesh');
  }
  check(source.includes("pendingRunMesh&&t>=pendingRunMesh.at&&pendingRunMesh.at<=limit"),'Mesh cannot trigger before its simulated frame');
- check(source.includes("cancelAnimationFrame(raf);window.PGPerf?.pause();phase='choose';pick=i;release=t"),'Receiver selection freezes release and animation');
+ check(source.includes("cancelAnimationFrame(raf);pauseFrameTelemetry();phase='choose';pick=i;release=t"),'Receiver selection freezes release and animation');
  check(source.includes("phase='flight';t=release;resetPlaybackClock()"),'Throw resumes locked frame');
  return {passed:true,checks:17};
 }
