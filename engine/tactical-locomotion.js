@@ -4,17 +4,33 @@
  // independent of display FPS, and retain each player's travel and facing.
  const HZ=30,TAU=2*Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
- function createTrack(roles,read){
+ function createTrack(roles,read,contactRead=null){
   const frames=[];
   function extend(k){
    while(frames.length<=k){
-    const i=frames.length,points=read(i/HZ),prior=frames.at(-1);
+    const i=frames.length,time=i/HZ,points=read(time),prior=frames.at(-1);
+    const contacts=contactRead?contactRead(time,points):null;
     frames.push(points.map((p,j)=>{
      const role=roles[j],home=role==='cv'||role==='ru'?Math.PI:0;
-     if(!prior)return {x:p.x,z:p.z,yaw:home,travel:0,plant:0,pace:0,vx:0,vz:0};
+     if(!prior)return {x:p.x,z:p.z,yaw:home,travel:0,plant:0,pace:0,vx:0,vz:0,brace:0,contactYaw:home,contactIndex:null};
      const old=prior[j],dx=p.x-old.x,dz=p.z-old.z,d=Math.hypot(dx,dz),pace=d*HZ;
-     let yaw=old.yaw,delta=0;
-     if(pace>.20){
+     let yaw=old.yaw,delta=0,brace=old.brace,contactYaw=old.contactYaw,contactIndex=null;
+     // Only actual nearby opponents can initiate this visual bracing envelope.
+     // If two are nearly equally close, retain the previous contact while it is in range.
+     let closest=-1,closestGap=1.95,heldGap=Infinity;
+     const list=contacts?.[j];
+     if(list)for(const k of list){
+      if(!Number.isInteger(k)||!points[k]||k===j)continue;
+      const d=Math.hypot(points[k].x-p.x,points[k].z-p.z);
+      if(d<=.05||d>=1.95)continue;
+      if(d<closestGap||(d===closestGap&&k<closest)){closest=k;closestGap=d;}
+      if(k===old.contactIndex)heldGap=d;
+     }
+     contactIndex=heldGap<=closestGap+.24?old.contactIndex:closest>=0?closest:null;
+     if(contactIndex!==null){const q=points[contactIndex];contactYaw=Math.atan2(q.x-p.x,q.z-p.z);}
+     const goalBrace=contactIndex===null?0:1;
+     brace+=clamp(goalBrace-brace,-1/(HZ*.16),1/(HZ*.12));
+     if(pace>.20||brace>0){
       let target=Math.atan2(dx,dz);
       // A QB retreating inside the pocket and pass protectors moving backward
       // keep their shoulders downfield; a lateral rollout turns the hips.
@@ -22,12 +38,14 @@
       // Slow coverage drops use a backpedal before opening the hips.
       const backpedal=role==='cv'&&dz>0&&pace<4.0&&Math.abs(dx)<dz*.75&&Math.abs(angleDiff(old.yaw,home))<1;
       if(retreat||backpedal)target=home;
+      if(pace<=.20)target=yaw;
+      if(brace>0)target+=angleDiff(contactYaw,target)*brace;
       delta=angleDiff(target,yaw);
       if(Math.abs(Math.abs(delta)-Math.PI)<.001)delta=Math.PI;
       yaw+=clamp(delta,-11/HZ,11/HZ);
      }
      const plant=clamp(Math.max((old.pace-pace)*HZ/18,Math.abs(delta)*.55)*clamp(Math.max(old.pace,pace)/2.5,0,1),0,1);
-     return {x:p.x,z:p.z,yaw,travel:old.travel+d,plant,pace,vx:dx*HZ,vz:dz*HZ};
+     return {x:p.x,z:p.z,yaw,travel:old.travel+d,plant,pace,vx:dx*HZ,vz:dz*HZ,brace,contactYaw,contactIndex};
     }));
    }
   }
@@ -39,7 +57,7 @@
    const a=frames[k],b=frames[Math.max(0,k-1)];
    return a.map((p,j)=>{
     const q=b[j],yaw=q.yaw+angleDiff(p.yaw,q.yaw)*u;
-    return {yaw,x:Math.sin(yaw),z:Math.cos(yaw),travel:q.travel+(p.travel-q.travel)*u,plant:q.plant+(p.plant-q.plant)*u,pace:p.pace};
+    return {yaw,x:Math.sin(yaw),z:Math.cos(yaw),travel:q.travel+(p.travel-q.travel)*u,plant:q.plant+(p.plant-q.plant)*u,pace:p.pace,brace:q.brace+(p.brace-q.brace)*u};
    });
   };
  }

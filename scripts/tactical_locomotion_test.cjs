@@ -42,3 +42,24 @@ for(const [input,job] of [
 }
 assert(headingChanges>100);
 console.log({clips,poses,headingChanges,authoritativePositionsUnchanged:true});
+// Stationary linemen can turn to an actual contact instead of snapping
+// instantly when nearest-opponent identity changes. Contact can end without
+// switching stance on a single display frame. No future samples or mutation.
+const observed=[];
+const trench=t=>[{x:0,z:0},{x:t<.35?0:1.5,z:t<.35?-1.1:.2},{x:t<.35?-1.5:0,z:t<.35?.2:1.0}];
+const near=(t)=>t>=.10&&t<.75?[[1,2],null,null]:null;
+const contactTrack=createTrack(['ol','ru','ru'],t=>{observed.push(t);return trench(t);},near);
+let old=contactTrack(0),engagedFrames=0;
+for(let k=1;k<=72;k++){
+ const t=k/60,now=contactTrack(t);
+ assert(observed.at(-1)<=t+1e-9,'contact read anticipated future frame');
+ const a=now[0],b=old[0],change=Math.abs(Math.atan2(Math.sin(a.yaw-b.yaw),Math.cos(a.yaw-b.yaw)));
+ assert(change<=11/60+1e-7,'contact spin exceeds facing limit');
+ assert(Math.abs(a.brace-b.brace)<=1/(60*.12)+1e-7,'abrupt contact stance');
+ assert(a.brace>=0&&a.brace<=1);engagedFrames+=a.brace>.9;
+ old=now;
+}
+assert(engagedFrames>15);assert.equal(contactTrack(1.2)[0].brace,0);
+assert.equal(contactTrack(1.2)[0].travel,0);
+assert.deepEqual(contactTrack(.47),createTrack(['ol','ru','ru'],trench,near)(.47));
+console.log({engagedFrames,causalContactPose:true,bracingReleased:true});
