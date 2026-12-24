@@ -119,8 +119,10 @@
   }
   return {angle,plant,stride,braced,down,stagger,width,pelvis,torso,head,limbs,ballPoint};
  }
- function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null,frontOnly=false,packedColor=false,appearance=null){
-  const faces=[],silhouettes=[],refinedMotion=appearance==='pads-motion',equipment=appearance==='pads'||refinedMotion,horizontal=equipment?1.65:1.44,vertical=equipment?1.12:1.25;
+ function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null,frontOnly=false,packedColor=false,appearance=null,displayScale=null){
+  // Live All-22 presentation may enlarge the rig around its unchanged ground anchor.
+  // The standalone replay lab and all football coordinates retain original dimensions.
+  const faces=[],silhouettes=[],refinedMotion=appearance==='pads-motion',equipment=appearance==='pads'||refinedMotion,horizontal=(equipment?1.65:1.44)*clamp(displayScale?.horizontal??1,1,1.45),vertical=(equipment?1.12:1.25)*clamp(displayScale?.vertical??1,1,1.35);
   const pixel=(x,y,z)=>{
    const p=project(x,z,width,height,camera);
    return {x:p.x,y:p.y-y*(width/(160/3))*(.52+p.scale*.95)*vertical,depth:Math.max(1,camera.top-z+24-.5*y)};

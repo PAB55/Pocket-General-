@@ -52,6 +52,8 @@ def create(browser, root, search):
                       content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
         except OSError:
             q.abort()
+    # This particular regression deliberately exercises continuous timing; it is no longer forced by the drive URL.
+    context.add_init_script("localStorage.setItem('pg-throw-timing-v1',JSON.stringify({mode:'continuous'}))")
     context.route('**/*',route)
     p=context.new_page()
     p.clock.set_fixed_time(datetime(2026,12,20,18,tzinfo=timezone.utc))

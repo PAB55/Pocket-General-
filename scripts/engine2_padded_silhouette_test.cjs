@@ -25,3 +25,12 @@ const l={id:'OL1',team:'offense',role:'OL'},before=mesh.rig(l,positions,motion,c
 assert(after.torso[1]<before.torso[1]&&after.width>before.width);
 assert.deepEqual(after.limbs.map(f=>f.foot[1]),before.limbs.map(f=>f.foot[1]));
 console.log(JSON.stringify({classic:x,padded:y,faces:padded.faces.length,groundAnchor:true,footHeightParity:true,unchangedTopology:true}));
+
+const enlarged=mesh.buildFaces(...args,'pads-motion',{horizontal:1.42,vertical:1.18});
+const original=mesh.buildFaces(...args,'pads-motion');
+const oldBounds=boundary(original.faces),newBounds=boundary(enlarged.faces);
+assert(newBounds.width>=oldBounds.width*1.35 && newBounds.height>=oldBounds.height*1.10);
+assert.deepEqual(enlarged.silhouettes,original.silhouettes);
+assert.equal(enlarged.faces.length,original.faces.length);
+assert.deepEqual(Array.from(positions),[0,0]);
+console.log(JSON.stringify({oldBounds,newBounds,groundAnchor:true,unchangedTopology:true}));

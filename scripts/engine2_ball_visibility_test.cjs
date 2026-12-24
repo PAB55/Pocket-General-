@@ -26,7 +26,10 @@ function run(extra={}){
 }
 const vivid=run(),classic=run({params:'engine2ball=classic'});
 assert(vivid.f.followFlightBall());
-for(const flags of [{helmet:true},{engine2DriveRequested:false},{engine2SharedSurface:false},{engine2FrameActive:false}]){
+const fullGame=run({engine2DriveRequested:false});
+assert(fullGame.f.followFlightBall(),'Full-game shared 3D uses the same contrasting ball art');
+assert.deepEqual(fullGame.trace,vivid.trace);
+for(const flags of [{helmet:true},{engine2DriveRequested:false,engine2SharedSurface:false},{engine2SharedSurface:false},{engine2FrameActive:false}]){
  const arm=run(flags);assert(!arm.f.followFlightBall());
  if(!flags.helmet)assert.deepEqual(arm.trace,classic.trace,'Non-preview path must paint exactly as before');
 }
