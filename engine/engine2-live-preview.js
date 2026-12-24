@@ -25,10 +25,11 @@
  }
  // Maps the already-rendered production snapshot to a mesh. The bridge does
  // not read or update the worker, ball, play clock, hit targets or scoring.
- function frame(q,qPose,players,uniforms,time=null,handoffAt=null,refinedMotion=false,reduced=false){
+ function frame(q,qPose,players,uniforms,time=null,handoffAt=null,refinedMotion=false,reduced=false,causalTrack=null){
   if(!q||!Array.isArray(players)||players.length!==21)return null;
   const records=[{p:q,pose:qPose,qb:true},...players],entities=[],xy=new Float32Array(44),motion=new Float32Array(176),weights=new Float32Array(22),kind=new Uint8Array(22),partner=new Int8Array(22).fill(-1);
   const offense=palette(uniforms.offense),defense=palette(uniforms.defense);
+  const causal=refinedMotion&&!reduced&&Array.isArray(causalTrack)&&causalTrack.length===records.length&&causalTrack.every(p=>['x','z','travel','plant','pace','brace'].every(k=>Number.isFinite(p?.[k])));
   // The authoritative game still draws the ball. Here possession changes the body pose only.
   const hasHandoff=Number.isFinite(time)&&Number.isFinite(handoffAt);
   const rb=hasHandoff?records.findIndex(x=>x.i===4):-1;
@@ -52,15 +53,16 @@
    const role=a.qb?'QB':a.l?(a.d?'RUSH':'OL'):'SKILL';
    entities.push({id:a.qb?'QB':role+i,team:a.d?'defense':'offense',role,palette:a.d?defense:offense});
    xy[j]=a.p.x;xy[j+1]=a.p.z;
-   const revised=refinedMotion?presentationMotion(m,!!a.d):null,h=revised||(m.pace>.2&&m.heading?m.heading:{x:0,z:a.d?-1:1});
+   const c=causal?causalTrack[i]:null,revised=refinedMotion&&!c?presentationMotion(m,!!a.d):null,h=c||revised||(m.pace>.2&&m.heading?m.heading:{x:0,z:a.d?-1:1});
    motion[k]=h.x;motion[k+1]=h.z;
-   motion[k+5]=Number.isFinite(m.cycle)?m.cycle*(2.2/(2*Math.PI)):0;
-   motion[k+6]=revised?.plant??clamp(m.plant);motion[k+7]=clamp(m.run);
+   motion[k+5]=c?c.travel:Number.isFinite(m.cycle)?m.cycle*(2.2/(2*Math.PI)):0;
+   motion[k+6]=c?Math.max(clamp(c.plant),clamp(m.rollPlant)):revised?.plant??clamp(m.plant);motion[k+7]=c?clamp(c.pace/8.5):clamp(m.run);
    const contactIndex=m.contact?records.findIndex(x=>x.p===m.contact):-1;
    if(refinedMotion){
     if(m.tackle>0&&(m.carry||!m.tackleActor)){kind[i]=6;weights[i]=ease(m.tackle);}
     else if(m.tackleActor>0){kind[i]=4;weights[i]=ease(m.tackleActor);partner[i]=contactIndex;}
-    else if(a.l&&m.engaged&&contactIndex>=0){const d=Math.hypot(a.p.x-m.contact.x,a.p.z-m.contact.z);kind[i]=1;weights[i]=.68*ease((1.95-d)/.82);partner[i]=contactIndex;}
+    else if(c&&a.l&&c.brace>.001){kind[i]=1;weights[i]=.68*clamp(c.brace);}
+    else if(!c&&a.l&&m.engaged&&contactIndex>=0){const d=Math.hypot(a.p.x-m.contact.x,a.p.z-m.contact.z);kind[i]=1;weights[i]=.68*ease((1.95-d)/.82);partner[i]=contactIndex;}
    }else if(m.carry&&m.tackle>0){kind[i]=6;weights[i]=clamp(m.tackle);}
    else if(m.tackleActor>0){kind[i]=4;weights[i]=clamp(m.tackleActor);partner[i]=contactIndex;}
    else if(m.tackle>.7){kind[i]=6;weights[i]=clamp(m.tackle);}
@@ -69,7 +71,7 @@
   if(misses!==1||tips)missReceiver=-1;
   if(tips!==1||misses)tipDefender=-1;
   if(catches!==1||misses||tips)catchReceiver=-1;
-  return {timeline:{entities},xy,motion,contact:{kind,partner,weight:weights},action:{owner,showBall:false,exchangeWith:rb,exchange,catching:owner>0?clamp(records[owner].pose?.catchBlend):0,throwing:clamp(qPose?.throwBlend),missReceiver,missBlend:missReceiver>=0?clamp(records[missReceiver].pose?.missBlend):0,tipDefender,tipBlend:tipDefender>=0?clamp(records[tipDefender].pose?.tipBlend):0,catchReceiver,catchReach:catchReceiver>=0?clamp(records[catchReceiver].pose?.catchBlend):0}};
+  return {timeline:{entities},xy,motion,contact:{kind,partner,weight:weights},action:{owner,showBall:false,...(causal?{causalFacing:true}:{}),exchangeWith:rb,exchange,catching:owner>0?clamp(records[owner].pose?.catchBlend):0,throwing:clamp(qPose?.throwBlend),missReceiver,missBlend:missReceiver>=0?clamp(records[missReceiver].pose?.missBlend):0,tipDefender,tipBlend:tipDefender>=0?clamp(records[tipDefender].pose?.tipBlend):0,catchReceiver,catchReach:catchReceiver>=0?clamp(records[catchReceiver].pose?.catchBlend):0}};
  }
  // Blend only observed camera targets with tapered weights. The camera
  // eases into and out of a follow without reacting to a single hard edge.

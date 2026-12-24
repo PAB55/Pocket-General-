@@ -58,7 +58,10 @@
   const tip=!palm&&entity.team==='defense'&&action?.tipDefender===index?clamp(action.tipBlend||0,0,1):0;
   const meshMate=mesh&&(qb||receiving)?(qb?action.exchangeWith:0):-1;
   const face=meshMate>=0?meshMate:partner;
-  if(face>=0&&face!==index){
+  // Causal heading already includes the retained blocker/rusher facing.
+  // Do not turn the whole rig instantly toward a raw contact or mesh partner.
+  // The handoff reach remains animated; explicit tackle/fall poses may turn.
+  if(face>=0&&face!==index&&(!action?.causalFacing||kind===4||kind===6||kind===3)){
    const dx=positions[2*face]-positions[j],dz=positions[2*face+1]-positions[j+1];
    if(Math.hypot(dx,dz)>1e-5){
     const want=Math.atan2(dx,dz)+(down||stagger?Math.PI:0);
