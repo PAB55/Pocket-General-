@@ -858,6 +858,20 @@ function resolvePassFlight(e,forecast=false){
         routineWaitStart=elapsed;routineWait=true;
       }
     }
+    // A modeled deep rollout can reach an uncontested hands window
+    // a few ticks after the initial stretch. Observe only current velocity,
+    // recheck each defender and never resample the catch roll or raise its floor.
+    if(!routineWait&&!stillClosing&&scenarioInfo?.deepRolloutHandsShadow!==false&&catchContext&&extended&&side!==0&&difficulty>1.05&&
+       !cleanWindow&&!scenarioInfo?.tracking&&!e.offTarget&&e.pressure>=2.5&&e.target.z>18&&nearest>=4.65&&reach>.85&&elapsed<e.travel-DT&&z>=1.10&&z<=2.50){
+      const dx=ball.x-receiver.x,dz=ball.z-receiver.z,vx=(e.target.x-e.from.x)/e.travel-receiver.vx,vz=(e.target.z-e.from.z)/e.travel-receiver.vz;
+      const remaining=routineWaitStart===null?3*DT:Math.max(0,routineWaitStart+3*DT-elapsed);
+      const bestT=cl(-(dx*vx+dz*vz)/(vx*vx+vz*vz||1),0,Math.min(remaining,e.travel-elapsed));
+      const nextReach=Math.hypot(dx+DT*vx,dz+DT*vz),bestReach=Math.hypot(dx+bestT*vx,dz+bestT*vz),height=e.height(elapsed+bestT);
+      if(bestT>=DT-1e-9&&bestReach<=.70&&nextReach<=reach-.15&&height>=1.1&&height<=2.35){
+        if(routineWaitStart===null)routineWaitStart=elapsed;
+        routineWait=elapsed<routineWaitStart+3*DT-1e-9;
+      }
+    }
     if(!stillClosing&&!routineWait){
     if(cleanWindow)chance=routineCatchChance(chance,nearest,reach,z,RECEIVERS[e.i][2]);
     if(e.captureCatchAttempt)e.catchAttempt={elapsed,reach,separation:nearest,height:z,chance};if(forecast)forecastCatch=survival*chance*execution;
