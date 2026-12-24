@@ -74,7 +74,7 @@
    // Only the opt-in QB replaces a rigid actor. All other characters, player
    // hit targets, ball/field and authoritative ground anchors remain shared.
    if(skin&&!teamSkin&&i===0&&e.role==='QB'){
-    frame.skinPose??=skin.makePose();frame.skin=skin.fillPose(frame.skinPose,skin.asset(model),r,x,z);
+    frame.skinPose??=skin.makePose();frame.skin=skin.fillPose(frame.skinPose,skin.asset(model),skin.retargetArms(r,e),x,z);
     frame.skin.actor=i;frame.silhouettes.push(p);continue;
    }
    // A settled lineman occupies a compact two-point stance rather than
@@ -87,7 +87,7 @@
    }
 
    if(frame.teamSkin){
-    teamSkin.append(frame.teamSkin,skin,e,i,r,x,z);frame.silhouettes.push(p);continue;
+    teamSkin.append(frame.teamSkin,skin,e,i,skin.retargetArms(r,e),x,z);frame.silhouettes.push(p);continue;
    }
    const stream=(group,from,to,w0,d0,w1,d1,slot)=>{
     const count=frame.counts[group];if(count>=limit)throw Error('Resident mesh instance budget exceeded');

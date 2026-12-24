@@ -43,6 +43,15 @@
   }
   return out;
  }
+ // A stance foot travels opposite the body along its observed motion axis.
+ // Swing returns with matching endpoint velocity and no ground penetration.
+ function groundStep(cycles,side,pace,plant,weight,lineman){
+  const phase=((cycles+(side>0?.5:0))%1+1)%1,u=phase<.5?phase*2:(phase-.5)*2;
+  const cycle=1.20+Math.min(pace,10)*.115,amp=cycle*.25*smooth(pace/.95)*(1-.70*plant)*weight;
+  const z=phase<.5?amp*(1-2*u):amp*(-1-2*u+12*u*u-8*u*u*u);
+  const lift=phase<.5?0:Math.sin(Math.PI*u)**2*(lineman?.11:.19)*smooth(pace/2)*weight*(1-.62*plant);
+  return {z,lift,phase};
+ }
  // All lengths are presentation units in yards. No coordinate is written back into the timeline.
  function rig(entity,positions,locomotion,contact,index,action=null,equipment=false,refinedMotion=false){
   const j=index*2,k=index*8,kind=contact?.kind[index]||0,partner=contact?.partner[index]??-1;
@@ -72,15 +81,20 @@
   const stride=clamp(locomotion?.[k+7]||0,0,1)*(1-.88*Math.max(braced,down,stagger));
   const gait=(locomotion?.[k+5]||0)*2*Math.PI/2.2,swing=Math.sin(gait)*stride*(refinedMotion?1-.60*plant:1);
   const lineman=entity.id?.startsWith('OL')||entity.id?.startsWith('RUSH')||entity.role==='OL'||entity.role==='RUSH';
+  const useGround=!!(refinedMotion&&action?.groundGait&&action?.causalFacing);
   const width=lineman?(equipment?1.28:1.22):1,base=.89-(equipment?(lineman?.095:.045):0)-.14*plant-.24*braced-.64*down-.10*stagger+Math.abs(Math.cos(gait))*stride*.045;
   const lean=(equipment&&lineman?.055:0)+braced*.27+down*.62-stagger*.22+stride*.11;
   const shoulderY=base+(equipment?.47:.44)*(1-down*.73),headY=shoulderY+.24*(1-down*.68);
   const pelvis=[0,base,0],torso=[0,shoulderY,lean],head=[stagger*.08,headY,lean+.035];
+  const long=useGround?locomotion[k+2]:0,lateral=useGround?locomotion[k+3]:0,pace=Math.hypot(long,lateral);
+  const localForward=pace>.01?long/pace:1,localRight=pace>.01?lateral/pace:0;
   const limbs=[-1,1].map(side=>{
+   const step=useGround?groundStep(locomotion[k+4],side,pace,plant,1-.88*Math.max(braced,down,stagger),lineman):null;
+   const slide=step?(.085*width)*Math.tanh(step.z*localRight/(.085*width)):0;
    const phase=side*swing,stance=side*(.107+plant*.047+(equipment&&lineman?.018:0))*width;
    return {
-    hip:[side*.10*width,base,0],knee:[stance,.11+(base-.11)*.47,phase*.24+.075+braced*.14+down*.18],
-    foot:[stance,.065+Math.max(0,phase)*.115,phase*.44-.04+down*.21],
+    hip:[side*.10*width,base,0],knee:[stance+slide*.52,.11+(base-.11)*.47+(step?step.lift*.25:0),(step?step.z*localForward*.52:phase*.24)+.075+braced*.14+down*.18],
+    foot:step?[stance+slide,.065+step.lift,step.z*localForward-.04+down*.21]:[stance,.065+Math.max(0,phase)*.115,phase*.44-.04+down*.21],
     shoulder:[side*(equipment?.255:.225)*width,shoulderY-.025,lean],
     elbow:[side*(.258*width+down*.10),shoulderY-.17+braced*.12,lean-phase*.13+braced*.17],
     hand:[side*(.220*width+down*.18),Math.max(.12,shoulderY-.31+braced*.30),lean-phase*.23+braced*.31]
@@ -242,6 +256,6 @@
    ctx.closePath();ctx.fill();
   }
  }
- const api={ballPose,rig,buildFaces,paintFaces};
+ const api={ballPose,rig,groundStep,buildFaces,paintFaces};
  if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2Players3D=api;
 })(typeof window!=='undefined'?window:globalThis);

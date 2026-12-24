@@ -4,7 +4,7 @@
  // independent of display FPS, and retain each player's travel and facing.
  const HZ=30,TAU=2*Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
- function createTrack(roles,read,contactRead=null){
+ function createTrack(roles,read,contactRead=null,withGait=false){
   const frames=[];
   function extend(k){
    while(frames.length<=k){
@@ -12,7 +12,7 @@
     const contacts=contactRead?contactRead(time,points):null;
     frames.push(points.map((p,j)=>{
      const role=roles[j],home=role==='cv'||role==='ru'?Math.PI:0;
-     if(!prior)return {x:p.x,z:p.z,yaw:home,travel:0,plant:0,pace:0,vx:0,vz:0,brace:0,contactYaw:home,contactIndex:null};
+     if(!prior){const initial={x:p.x,z:p.z,yaw:home,travel:0,plant:0,pace:0,vx:0,vz:0,brace:0,contactYaw:home,contactIndex:null};if(withGait)initial.gait=0;return initial;}
      const old=prior[j],dx=p.x-old.x,dz=p.z-old.z,d=Math.hypot(dx,dz),pace=d*HZ;
      let yaw=old.yaw,delta=0,brace=old.brace,contactYaw=old.contactYaw,contactIndex=null;
      // Only actual nearby opponents can initiate this visual bracing envelope.
@@ -45,7 +45,7 @@
       yaw+=clamp(delta,-11/HZ,11/HZ);
      }
      const plant=clamp(Math.max((old.pace-pace)*HZ/18,Math.abs(delta)*.55)*clamp(Math.max(old.pace,pace)/2.5,0,1),0,1);
-     return {x:p.x,z:p.z,yaw,travel:old.travel+d,plant,pace,vx:dx*HZ,vz:dz*HZ,brace,contactYaw,contactIndex};
+     const frame={x:p.x,z:p.z,yaw,travel:old.travel+d,plant,pace,vx:dx*HZ,vz:dz*HZ,brace,contactYaw,contactIndex};if(withGait)frame.gait=old.gait+d/(1.20+Math.min(pace,10)*.115);return frame;
     }));
    }
   }
@@ -57,7 +57,7 @@
    const a=frames[k],b=frames[Math.max(0,k-1)];
    return a.map((p,j)=>{
     const q=b[j],yaw=q.yaw+angleDiff(p.yaw,q.yaw)*u;
-    return {yaw,x:Math.sin(yaw),z:Math.cos(yaw),travel:q.travel+(p.travel-q.travel)*u,plant:q.plant+(p.plant-q.plant)*u,pace:p.pace,brace:q.brace+(p.brace-q.brace)*u};
+    const sample={yaw,x:Math.sin(yaw),z:Math.cos(yaw),travel:q.travel+(p.travel-q.travel)*u,plant:q.plant+(p.plant-q.plant)*u,pace:p.pace,brace:q.brace+(p.brace-q.brace)*u};if(withGait){sample.gait=q.gait+(p.gait-q.gait)*u;sample.vx=p.vx;sample.vz=p.vz;}return sample;
    });
   };
  }

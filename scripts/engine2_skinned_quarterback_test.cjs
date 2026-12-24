@@ -47,7 +47,7 @@ for(const [input,job] of jobs){
     // The prototype replaces exactly the QB's 13 segments, torso and helmet.
     assert.equal(old.counts[0]-newer.counts[0],13);assert.equal(old.counts[1]-newer.counts[1],1);assert.equal(old.counts[2]-newer.counts[2],1);
     assert.equal(newer.skin.anchor[0],xy[0]);assert.equal(newer.skin.anchor[1],xy[1]);
-    const r=model.rig(entities[0],xy,loc,contact,0,action,true,true),live=skin.bones(r),m=newer.skin.matrices;
+    const r=skin.retargetArms(model.rig(entities[0],xy,loc,contact,0,action,true,true),entities[0]),live=skin.bones(r),m=newer.skin.matrices;
     for(let b=0;b<15;b++)for(let k=0;k<2;k++){assert(near(skin.transform(m,b,a.bindBones[b][k]),live[b][k]),'Exact bone endpoint');mapped++;}
     for(const v of verts){const q=skin.cpuSkin(m,v);assert(q.every(Number.isFinite));if(v[9]>.0&&v[10]>.0&&v[7]!==v[8]&&!near(q,skin.transform(m,v[7],v.slice(0,3))))nonrigid++;}
     for(const group of seam.values())if(group.length>1){const p=skin.cpuSkin(m,group[0]);for(const v of group)assert(near(p,skin.cpuSkin(m,v)),'Material seam stays joined while posing');}

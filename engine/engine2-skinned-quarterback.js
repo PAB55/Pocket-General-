@@ -5,6 +5,55 @@
  // The football simulation and causal motion remain authoritative.
  const V=(x=0,y=0,z=0)=>[x,y,z],add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=>a.map(v=>v*n),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),unit=a=>mul(a,1/(len(a)||1)),mix=(a,b,t)=>add(a,mul(sub(b,a),t));
  const boneCount=15,stride=11;
+ // Presentation only. Existing shoulder, hand (and ball/contact point) are
+ // constraints for every pose, including ordinary running. Solve the elbow
+ // circle analytically instead of changing reach or the gameplay skeleton.
+ // A side/back bias keeps elbows outside the pads; preserve the existing
+ // bend hint continuously rather than switching on owner/contact state.
+ function armLength(r,e){return r.width>1.1?.43:e?.role==='QB'?.48:.52;}
+ function retargetElbow(l,side,nominal=.52,r=null){
+  const sx=l.shoulder[0],sy=l.shoulder[1],sz=l.shoulder[2],hx=l.hand[0],hy=l.hand[1],hz=l.hand[2];
+  const dx=hx-sx,dy=hy-sy,dz=hz-sz,d=Math.hypot(dx,dy,dz);
+  if(d<1e-5)return l.elbow;
+  const ux=dx/d,uy=dy/d,uz=dz/d;
+  // Cap flex to roughly 144 degrees for short tuck poses; adapt smoothly
+  // for rare reaches longer than the role-specific nominal visual arm.
+  const total=Math.max(d+.0001,Math.min(nominal,d/.3090169944)),a=total*(26/54),b=total-a;
+  const along=(a*a-b*b+d*d)/(2*d),radial=Math.sqrt(Math.max(0,a*a-along*along));
+  const project=(x,y,z)=>{const v=x*ux+y*uy+z*uz;return [x-v*ux,y-v*uy,z-v*uz];};
+  let [px,py,pz]=project(side*.33,-.24,-.91);
+  const [ox,oy,oz]=project(l.elbow[0]-sx,l.elbow[1]-sy,l.elbow[2]-sz);
+  // Use the original bend as an unnormalized, continuous observation.
+  // Near straight arms it naturally vanishes rather than flipping a sign.
+  px+=ox*4;py+=oy*4;pz+=oz*4;
+  // Encourage an outward direction if the first hint would point into the
+  // torso. Remains on the exact IK circle even for palm/catch/tip poses.
+  const [lx,ly,lz]=project(side,0,0),back=Math.max(0,-side*px);
+  px+=lx*(.22+back*1.5);py+=ly*(.22+back*1.5);pz+=lz*(.22+back*1.5);
+  let n=Math.hypot(px,py,pz);
+  if(n<1e-5){[px,py,pz]=project(0,0,1);n=Math.hypot(px,py,pz);}
+  if(n<1e-5){[px,py,pz]=project(side,0,0);n=Math.hypot(px,py,pz);}
+  if(n<1e-5)return l.elbow;
+  let q=radial/n,ex=sx+ux*along+px*q,ey=sy+uy*along+py*q,ez=sz+uz*along+pz*q;
+  if(r){
+   // Continuous clearance correction against an interior torso proxy. It
+   // only changes bend-plane azimuth, never bone lengths or constraints.
+   const v=(ey-r.pelvis[1])/(r.torso[1]-r.pelvis[1]||.001),c=Math.max(0,Math.min(1,v));
+   const d2=(ex/((.16+.09*c)*r.width))**2+((ez-c*r.torso[2])/(.105+.03*c))**2+16*(v-c)*(v-c);
+   let w=Math.max(0,Math.min(1,(1.50-d2)/.50));w=w*w*(3-2*w);
+   const ln=Math.hypot(lx,ly,lz);
+   if(w>0&&ln>1e-5){
+    px=px/n*(1-w)+lx/ln*w;py=py/n*(1-w)+ly/ln*w;pz=pz/n*(1-w)+lz/ln*w;
+    n=Math.hypot(px,py,pz)||1;q=radial/n;ex=sx+ux*along+px*q;ey=sy+uy*along+py*q;ez=sz+uz*along+pz*q;
+   }
+  }
+  return [ex,ey,ez];
+ }
+ function retargetArms(r,e){
+  const nominal=armLength(r,e);
+  for(let i=0;i<r.limbs.length;i++)r.limbs[i].elbow=retargetElbow(r.limbs[i],i===0?-1:1,nominal,r);
+  return r;
+ }
  // Original uniform detailing reuses each existing triangle, vertex stride
  // and team palette. These are uniform material slots, not player identities.
  // 0 jersey; 1 shell; 2 trim; 3 pants; 4 skin; 5 cage; 6 rubber;
@@ -221,5 +270,5 @@
    return {triangles:a.indices.length/3,staticBytes:a.vertices.byteLength+a.indices.byteLength,uniformBytes:p.matrices.byteLength+p.anchor.byteLength+5*3*4};
   }};
  }
- const api={asset,createAsset,bones,basis,makePose,fillPose,transform,cpuSkin,createDrawer,stride,boneCount,materialsGLSL,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedQB=api;
+ const api={asset,createAsset,bones,basis,retargetArms,retargetElbow,armLength,makePose,fillPose,transform,cpuSkin,createDrawer,stride,boneCount,materialsGLSL,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedQB=api;
 })(typeof window!=='undefined'?window:globalThis);
