@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('fs'),assert=require('assert/strict'),path=require('path');
+const src=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const playback=src.match(/^function playbackStep\([^]*?\}\n/m)[0];
+const step=new Function(playback+';return playbackStep;')();
+assert.equal(step(1.5,null,500).at,1.5);
+assert.equal(step(1.5,500,516).at,1.516);
+assert.equal(step(1.5,500,1000).at,1.55);
+assert.equal(step(1.5,500,490).at,1.5);
+assert(src.includes("phase='yac';t=caught;"));
+assert(src.includes('playbackStamp=performance.now();}else{return finish(flight);}'));
+assert(src.includes("phase='choose';pick=i;release=t"));
+console.log('Catch/return visible anchor advances next RAF, clamps stalls and preserves explicit selection freeze.');
