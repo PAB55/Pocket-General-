@@ -56,11 +56,12 @@
   const start=(actor*boneCount+bone)*textureWidth*4;
   return [0,1,2].map(row=>{const k=start+row*4;return texture[k]*p[0]+texture[k+1]*p[1]+texture[k+2]*p[2]+texture[k+3]*w;});
  }
- const VS=`
+ const buildVS=skin=>`
  attribute vec3 aPosition;attribute vec3 aNormal;attribute float aMaterial;attribute vec4 aSkin;
  attribute vec4 iAnchor;attribute vec2 iMeta;
  uniform highp sampler2D uBoneTexture;uniform vec2 uSize;uniform vec2 uDepth;uniform vec2 uCamera;uniform vec3 uColors[10];varying vec3 vColor;
- vec3 color(float slot,float team){if(slot>6.5)return mix(uColors[int(team+.25)*5+1],uColors[int(team+.25)*5+2],.20);if(slot>5.5)return vec3(.075,.10,.13);if(slot>4.5)return vec3(.26,.29,.32);return uColors[int(slot+.25)+int(team+.25)*5];}
+ ${skin.materialsGLSL}
+ vec3 color(float slot,float team){int i=int(team+.25)*5;return uniformMaterial(slot,uColors[i],uColors[i+1],uColors[i+2],uColors[i+3],uColors[i+4]);}
  void joint(float bone,out vec3 p,out vec3 n){
  float t=(iMeta.x+bone+.5)/330.0;
  vec4 r0=texture2D(uBoneTexture,vec2(1.0/6.0,t)),r1=texture2D(uBoneTexture,vec2(.5,t)),r2=texture2D(uBoneTexture,vec2(5.0/6.0,t));
@@ -77,15 +78,14 @@
  vec2 screen=vec2(uSize.x*.5+world.x*((uSize.x-4.0)/(160.0/3.0))*(.83+.17*v),uSize.y*v-world.y*(uSize.x/(160.0/3.0))*(.52+k*.95)*(1.12*1.18));
  float d=max(1.0,world.z-(uCamera.x-uCamera.y)+24.0-.5*world.y);
  vec2 ndc=vec2(screen.x/uSize.x*2.0-1.0,1.0-screen.y/uSize.y*2.0);gl_Position=vec4(ndc*d,uDepth.x*d+uDepth.y,d);
- float l=clamp(dot(n,vec3(-.35,.82,-.44)),0.0,1.0),l2=l*l,l4=l2*l2,shine=(aMaterial>.5&&aMaterial<1.5?.16:0.0)*l4*l2*l;
- vColor=clamp(color(aMaterial,iMeta.y)*(.64+.36*l)+shine,0.0,1.0);
+ vColor=finishMaterial(aMaterial,color(aMaterial,iMeta.y),n);
  }`;
  const FS='precision mediump float;varying vec3 vColor;void main(){gl_FragColor=vec4(vColor,1.0);}';
  function createDrawer(gl,skin,model){
   const ext=gl.getExtension('ANGLE_instanced_arrays');
   if(!ext||!gl.getExtension('OES_texture_float')||gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)<1||gl.getParameter(gl.MAX_TEXTURE_SIZE)<textureHeight||gl.getParameter(gl.MAX_VERTEX_ATTRIBS)<6)return null;
   const compile=(type,src)=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){gl.deleteShader(sh);throw Error('Team skin shader compile failed');}return sh;};
-  const vs=compile(gl.VERTEX_SHADER,VS),fs=compile(gl.FRAGMENT_SHADER,FS),program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);return null;}
+  const vs=compile(gl.VERTEX_SHADER,buildVS(skin)),fs=compile(gl.FRAGMENT_SHADER,FS),program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);return null;}
   const loc=['aPosition','aNormal','aMaterial','aSkin','iAnchor','iMeta'].map(n=>gl.getAttribLocation(program,n));if(loc.some(n=>n<0)){gl.deleteProgram(program);return null;}
   const u=['uBoneTexture','uSize','uDepth','uCamera','uColors[0]'].map(n=>gl.getUniformLocation(program,n));if(u.some(n=>!n)){gl.deleteProgram(program);return null;}
   const assets=roleAssets(skin)(model),buffers=assets.map(a=>{
@@ -120,5 +120,5 @@
    return {draws,triangles,instanceBytes,textureBytes:frame.matrixTexture.byteLength,staticBytes,roleCounts:Array.from(frame.counts),actors:frame.counts.reduce((s,c)=>s+c,0)};
   }};
  }
- const api={variants,variantFor,createFrame,beginFrame,append,readAffine,createDrawer,textureWidth,textureHeight,boneCount,instanceStride,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedTeam=api;
+ const api={variants,variantFor,createFrame,beginFrame,append,readAffine,createDrawer,textureWidth,textureHeight,boneCount,instanceStride,buildVS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedTeam=api;
 })(typeof window!=='undefined'?window:globalThis);

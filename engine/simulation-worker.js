@@ -176,11 +176,19 @@ function defenderTurnFactor(p,target){
  let alignment=cl((vx*dx+vz*dz)/(speed*gap),-1,1),turn=(1-alignment)*.5;
  return 1-.32*turn*cl((speed-2)/5,0,1);
 }
+// Receiver endpoint braking: do not discard remaining momentum in
+// one frame when a low-speed route runner reaches his spot.
+function settleReceiverStop(p,acc){
+ const speed=Math.hypot(p.vx,p.vz),remaining=Math.max(0,speed-acc*DT),ratio=remaining/(speed||1);
+ p.vx*=ratio;p.vz*=ratio;
+ p.x=cl(p.x+p.vx*DT,-25.8,25.8);
+ p.z=cl(p.z+p.vz*DT,Math.max(-15,-s[3]-10),goal()+8);
+}
 function routeStep(p,i,time,q,rollMemo){
  let a=plan(i),j=Math.min(p.wp,a.length-1),w=a[j],target=P(w[0]*mir,w[1]),max=RECEIVERS[i][5]*(.95+.10*noise(1091+i*29)),acc=(14+RECEIVERS[i][1])*(.92+.16*noise(1093+i*31));
  let modeledCompetitive=difficulty>1.05&&!scenarioInfo?.tracking,skill=RECEIVERS[i][1];if(!scenarioInfo?.tracking)acc*=snapAcceleration(time,i===4?.55:.42,i===4?.30:.38);
  if(modeledCompetitive&&time<.55&&i!==4&&man()&&defenseVariant(scenarioInfo).name==='PRESS / INSIDE'){let initial=sim[0],factor=pressReleaseFactor(time,initial.rx[i],initial.cv[i],skill);max*=factor;acc*=factor;}
- if(extended&&side!==0&&(scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking?time>=ex+.16&&(time>=ex+.33||time>=ex+scrambleBreakDelay(i,rollMemo)):time>=ex+.24+(i%3)*.045)){target=scrambleTarget(p,i,time,rollMemo);if(dist(p,target)<.25&&Math.hypot(p.vx,p.vz)<.65){p.vx=0;p.vz=0;return;}move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;}
+ if(extended&&side!==0&&(scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking?time>=ex+.16&&(time>=ex+.33||time>=ex+scrambleBreakDelay(i,rollMemo)):time>=ex+.24+(i%3)*.045)){target=scrambleTarget(p,i,time,rollMemo);if(dist(p,target)<.25&&Math.hypot(p.vx,p.vz)<.65){if(scenarioInfo?.settleBrake!==false&&!scenarioInfo?.tracking)settleReceiverStop(p,acc);else{p.vx=0;p.vz=0;}return;}move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;}
  // Route stems are followed until the break point; advance on crossing its plane as well as proximity.
  if(hot[i]==='OPTION'&&j>=a.length-1&&!scenarioInfo?.tracking){
   if(!p.optionTarget){
@@ -205,7 +213,7 @@ function routeStep(p,i,time,q,rollMemo){
  else{max=Math.min(max,Math.sqrt(corner*corner+2*acc*d));through=corner;}
  }
  // Settle on curls/hitches and at boundaries instead of oscillating around the last waypoint.
- if(p.wp>=a.length-1){let d=dist(p,target);if(d<.13&&Math.hypot(p.vx,p.vz)<.65){p.vx=0;p.vz=0;return}}
+ if(p.wp>=a.length-1){let d=dist(p,target);if(d<.13&&Math.hypot(p.vx,p.vz)<.65){if(scenarioInfo?.settleBrake!==false&&!scenarioInfo?.tracking)settleReceiverStop(p,acc);else{p.vx=0;p.vz=0;}return}}
  move(p,target,max,acc,through,25.8,Math.max(-15,-s[3]-10),goal()+8);
 }
 // Smooth acceleration onset; no change to top speed or tracking replay coordinates.
@@ -1092,7 +1100,14 @@ function runAfterCatch(e,renderTrace=null){
   support.forEach((d,i)=>{if(i===carrier){Object.assign(d,p);return}if(isQB&&!designed&&i<5&&k*DT<.55&&p.z<0){let route=frameAt(Math.min(12,catchAt+k*DT)).rx[i];move(d,route,RECEIVERS[i][5],15,2,26.65,-s[3]-10,goal()+8);return;}let j=assignments.get(i),target=j==null?P(cl(p.x+(i%2?5:-5),-25,25),Math.min(goal(),p.z+4)):P(ds[j].x,ds[j].z-(hand&&i>=5?1.0:.45));if(runHelpers.has(i)){let help=runHelpers.get(i),defender=ds[help.j],side=i<help.primary?-1:1;target=P(defender.x+side*.95,defender.z-.65);}else if((hand||isQB)&&runLocks.has(i)){let d=ds[j],dx=p.x-d.x,dz=p.z-d.z,len=Math.hypot(dx,dz)||1;target=P(d.x+dx/len*.85,d.z+dz/len*.85)}else if(concept&&i>=5&&j==null&&p.z<2){let pull=(concept.name==='POWER'||concept.name==='COUNTER'||concept.scheme==='pull')&&i===(concept.dir>0?6:8);target=pull?P(concept.dir*concept.gap,p.z+2.5):P(cl(d.x+concept.dir*(concept.stretch?2.0:concept.scheme==='zone'?1.3:.8),-25,25),Math.max(d.z,p.z+2.0));}move(d,target,i<5?RECEIVERS[i][5]*.86:5.5,13,1.5,26.65,-s[3]-10,goal()+8)});
  }
  const last=isQB||hand?frames.at(-1).runner:frames.at(-1).rx[carrier];if(last.z<-s[3]&&reason==='FORWARD PROGRESS')reason='SAFETY';e.catchAt=catchAt;e.catchGain=Math.round(catchZ);e.gain=cl(Math.round(last.z),-s[3],goal());
- if(reason==='TOUCHDOWN')e.gain=goal();else e.gain=Math.min(goal()-1,e.gain);
+ if(reason==='TOUCHDOWN'){
+  e.gain=goal();
+  // A reception secured in the end zone is already a scoring play. Keep its
+  // actual catch position for film, but credit receiving yards only to the
+  // goal line and zero yards AFTER the catch. Negative YAC on real retreats
+  // in the field of play remains possible.
+  if(!isQB&&!hand&&catchZ>=goal())e.catchGain=e.gain;
+ }else e.gain=Math.min(goal()-1,e.gain);
  if(!isQB&&!hand)e.yac=e.gain-e.catchGain;else e.score=runPlayGrade(e.gain,hand,reason);
  e.deadReason=reason;if(hand||designed)e.runConcept=concept?concept.name+' '+(concept.dir<0?'LEFT':'RIGHT')+(e.optionDecision?' · '+e.optionDecision:''):'RPO HANDOFF';if(e.optionDecision&&concept?.readAdvice)e.optionAdvice=concept.readAdvice;e.brokenTackles=runContext?.broken||0;if(concept)e.doubleTeams=runDoubleHelp.size;
  if(hand||designed)e.runBlockSamples=[...runBlockSamples.values()].filter(r=>r.contact>=.25);

@@ -5,6 +5,41 @@
  // The football simulation and causal motion remain authoritative.
  const V=(x=0,y=0,z=0)=>[x,y,z],add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=>a.map(v=>v*n),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),unit=a=>mul(a,1/(len(a)||1)),mix=(a,b,t)=>add(a,mul(sub(b,a),t));
  const boneCount=15,stride=11;
+ // Original uniform detailing reuses each existing triangle, vertex stride
+ // and team palette. These are uniform material slots, not player identities.
+ // 0 jersey; 1 shell; 2 trim; 3 pants; 4 skin; 5 cage; 6 rubber;
+ // 7 pad cap; 8 panel seam; 9 visor; 10 glove; 11 cleat upper;
+ // 12 helmet stripe; 13 pants stripe; 14 sock; 15 shoulder stripe.
+ const materialsGLSL=`
+ vec3 uniformMaterial(float slot,vec3 jersey,vec3 helmet,vec3 trim,vec3 pants,vec3 skin){
+  if(slot<.5)return jersey;
+  if(slot<1.5)return helmet;
+  if(slot<2.5)return trim;
+  if(slot<3.5)return pants;
+  if(slot<4.5)return skin;
+  if(slot<5.5)return vec3(.39,.43,.46);
+  if(slot<6.5)return vec3(.055,.075,.085);
+  if(slot<7.5)return mix(jersey,trim,.18);
+  if(slot<8.5)return mix(jersey,vec3(.045,.060,.072),.24);
+  if(slot<9.5)return vec3(.075,.12,.15);
+  if(slot<10.5)return mix(trim,vec3(.12,.15,.18),.45);
+  if(slot<11.5)return mix(trim,vec3(.12,.15,.18),.33);
+  if(slot<12.5)return trim;
+  if(slot<13.5)return mix(trim,jersey,.20);
+  if(slot<14.5)return mix(pants,trim,.75);
+  return trim;
+ }
+ vec3 finishMaterial(float slot,vec3 base,vec3 n){
+  // Soft sky/grass bounce, darker underside; directional side light helps
+  // distinguish shoulder/helmet volume even at small field screen sizes.
+  float key=max(0.0,dot(n,vec3(-.42,.80,-.43)));
+  float fill=max(0.0,dot(n,vec3(.75,.35,.56)));
+  float ambient=.48+.16*clamp(n.y*.5+.5,0.0,1.0);
+  float diffuse=ambient+.31*key+.12*fill;
+  float l=max(0.0,dot(n,vec3(-.23,.88,-.41))),l2=l*l,l4=l2*l2;
+  float gloss=(slot>.5&&slot<1.5||slot>11.5&&slot<12.5)?.26:(slot>4.5&&slot<5.5||slot>8.5&&slot<9.5)?.18:.022;
+  return clamp(base*diffuse+gloss*l4*l2,0.0,1.0);
+ }`;
  function basis(a,b){
   const tang=sub(b,a),length=len(tang)||1e-5,y=mul(tang,1/length),ref=Math.abs(y[0])>.86?[0,0,1]:[1,0,0],x=unit(sub(ref,mul(y,dot(ref,y)))),z=cross(x,y);
   return {x,y,z,length};
@@ -57,9 +92,11 @@
   let prior=waistRing;
   for(let j=0;j<torsoProfiles.length;j++){
    const [y,w,d,z,skin]=torsoProfiles[j],r=ringAround(V(0,y,z),horizontal,[w*body,d*body],torsoN,skin);
-   strip(prior,r,j===3?(i=>[Math.round(torsoN/4)-1,Math.round(torsoN/4),Math.round(torsoN*3/4)-1,Math.round(torsoN*3/4)].includes(i)?7:0):0);prior=r;
+   const outer=i=>[torsoN/4-1,torsoN/4,torsoN*3/4-1,torsoN*3/4].includes(i);
+   // Define shoulder cap, under-pad seam and collar using existing bands.
+   strip(prior,r,j===4?8:j===3?(i=>outer(i)?15:7):j===2?(i=>outer(i)?8:0):0);prior=r;
   }
-  cap(prior,0);
+  cap(prior,8);
   // Jersey shoulder flashes in the same uniform trim palette, not fictitious
   // roster numbers. Each shoulder pad/arm shares skin at the shoulder joint.
   const lower=Array.from({length:torsoN},(_,j)=>{
@@ -87,10 +124,15 @@
    const knee=ringAround(kn,basis(mix(th,kn,.8),mix(kn,ft,.2)),[.067*limb,.070*limb],loop.length,S(b,b+1,.50),angles);
    const calf=ringAround(mix(kn,ft,.48),sb,[.061*limb,.058*limb],loop.length,S(b+1),angles);
    const ankle=ringAround(ft,sb,[.044*limb,.042*limb],loop.length,S(b+1,b+2,.25),angles);
-   strip(loop,thighMid,3);strip(thighMid,knee,3);strip(knee,calf,2);strip(calf,ankle,2);cap(ankle,2);
+   // A continuous outward seam follows each leg without moving a single
+   // weighted vertex; choose one outer panel rather than blanket trim.
+   const outerSegment=angles.map((a,j)=>Math.sin(a)+Math.sin(angles[(j+1)%angles.length])).reduce((best,x,j,all)=>(i===0?x<all[best]:x>all[best])?j:best,0);
+   const legPanel=j=>j===outerSegment?13:3;
+   strip(loop,thighMid,legPanel);strip(thighMid,knee,legPanel);
+   strip(knee,calf,14);strip(calf,ankle,14);cap(ankle,14);
    marks.push({kind:'weightedKnee',point:knee[0].p,skin:knee[0].s});
    const shoeB=basis(...bindBones[b+2]),shoe0=ringAround(bindBones[b+2][0],shoeB,[.051*limb,.034*limb],shoeN,S(b+2)),shoe1=ringAround(bindBones[b+2][1],shoeB,[.046*limb,.025*limb],shoeN,S(b+2));
-   cap(shoe0,6);strip(shoe0,shoe1,6);cap(shoe1,6);
+   cap(shoe0,11);strip(shoe0,shoe1,j=>shoe0[j].n[1]+shoe0[(j+1)%shoeN].n[1]<-.4?6:11);cap(shoe1,11);
    // Arms are a continuous surface from the broad short jersey sleeve to
    // forearm and glove, with blended shoulder/elbow/wrist transition rings.
    const armB=basis(l.shoulder,l.elbow),wrist=mix(l.elbow,l.hand,.74),foreB=basis(l.elbow,wrist),handB=basis(wrist,l.hand);
@@ -100,7 +142,7 @@
    const el=ringAround(l.elbow,basis(mix(l.shoulder,l.elbow,.8),mix(l.elbow,wrist,.2)),[.054*limb,.050*limb],armN,S(b+3,b+4,.50));
    const wr=ringAround(wrist,foreB,[.039*limb,.035*limb],armN,S(b+4,b+5,.45));
    const ha=ringAround(l.hand,handB,[.045*limb,.036*limb],armN,S(b+5));
-   cap(sh,0);strip(sh,sleeve,0);strip(sleeve,cuff,7);strip(cuff,el,4);strip(el,wr,4);strip(wr,ha,6);cap(ha,6);
+   cap(sh,7);strip(sh,sleeve,7);strip(sleeve,cuff,15);strip(cuff,el,4);strip(el,wr,4);strip(wr,ha,j=>j===0?6:10);cap(ha,10);
    marks.push({kind:'weightedElbow',point:el[0].p,skin:el[0].s});
   }
   // Original curved football helmet. Shell profile opens to the front at
@@ -111,12 +153,13 @@
    return point(add(head,V(u*.177*w,y,v*.191*d)),V(u*w,y/.198,v*d),S(2));
   }));
   for(let r=0;r<helmet.length-1;r++)for(let j=0;j<n;j++){
-   const k=(j+1)%n,front=j===0||j===n-1,mat=front&&r<2?(r===0?4:6):(j===n/2-1||j===n/2?2:1);
+   const k=(j+1)%n,front=j===0||j===n-1,back=j===n/2-1||j===n/2,
+    mat=front&&r<2?(r===0?4:9):((front||back)&&r>=2||back&&r<2?12:1);
    face(helmet[r][j],helmet[r][k],helmet[r+1][k],mat);face(helmet[r][j],helmet[r+1][k],helmet[r+1][j],mat);
   }
   cap(helmet[0],1);cap(helmet.at(-1),1);
   const panel=(a,b,c,d,mat,norm)=>{const p=[a,b,c,d].map(v=>point(add(head,v),norm,S(2)));face(p[0],p[1],p[2],mat);face(p[0],p[2],p[3],mat);};
-  panel(V(-.12,-.056,.18),V(.12,-.056,.18),V(.11,.022,.19),V(-.11,.022,.19),6,V(0,0,1));
+  panel(V(-.12,-.056,.18),V(.12,-.056,.18),V(.11,.022,.19),V(-.11,.022,.19),9,V(0,0,1));
   for(const y of [-.128,-.081])panel(V(-.127,y,.204),V(.127,y,.204),V(.127,y+.022,.204),V(-.127,y+.022,.204),5,V(0,0,1));
   for(const s of [-1,1])panel(V(s*.14,-.128,.10),V(s*.14,-.128,.206),V(s*.14,-.03,.206),V(s*.14,-.03,.10),5,V(s,0,0));
   const asset={vertices:new Float32Array(vertices),indices:new Uint16Array(indices),bindBones,marks,bind,variant,lod};
@@ -145,7 +188,8 @@
  const VS=`
  attribute vec3 aPosition;attribute vec3 aNormal;attribute float aMaterial;attribute vec4 aSkin;
  uniform mat4 uBones[15];uniform vec4 uAnchor;uniform vec2 uSize;uniform vec2 uDepth;uniform vec2 uCamera;uniform vec3 uColors[5];varying vec3 vColor;
- vec3 color(float s){if(s>6.5)return mix(uColors[1],uColors[2],.20);if(s>5.5)return vec3(.075,.10,.13);if(s>4.5)return vec3(.26,.29,.32);return uColors[int(s+.25)];}
+ ${materialsGLSL}
+ vec3 color(float s){return uniformMaterial(s,uColors[0],uColors[1],uColors[2],uColors[3],uColors[4]);}
  void main(){
  mat4 A=uBones[int(aSkin.x+.25)],B=uBones[int(aSkin.y+.25)];
  vec3 p=(A*vec4(aPosition,1.0)).xyz*aSkin.z+(B*vec4(aPosition,1.0)).xyz*aSkin.w;
@@ -157,8 +201,7 @@
  vec2 screen=vec2(uSize.x*.5+world.x*((uSize.x-4.0)/(160.0/3.0))*(.83+.17*v),uSize.y*v-world.y*(uSize.x/(160.0/3.0))*(.52+k*.95)*(1.12*1.18));
  float d=max(1.0,world.z-(uCamera.x-uCamera.y)+24.0-.5*world.y);
  vec2 ndc=vec2(screen.x/uSize.x*2.0-1.0,1.0-screen.y/uSize.y*2.0);gl_Position=vec4(ndc*d,uDepth.x*d+uDepth.y,d);
- float l=clamp(dot(n,vec3(-.35,.82,-.44)),0.0,1.0),l2=l*l,l4=l2*l2,shine=(aMaterial>.5&&aMaterial<1.5?.16:0.0)*l4*l2*l;
- vColor=clamp(color(aMaterial)*(.64+.36*l)+shine,0.0,1.0);
+ vColor=finishMaterial(aMaterial,color(aMaterial),n);
  }`;
  const FS='precision mediump float;varying vec3 vColor;void main(){gl_FragColor=vec4(vColor,1.0);}';
  function createDrawer(gl,model){
@@ -178,5 +221,5 @@
    return {triangles:a.indices.length/3,staticBytes:a.vertices.byteLength+a.indices.byteLength,uniformBytes:p.matrices.byteLength+p.anchor.byteLength+5*3*4};
   }};
  }
- const api={asset,createAsset,bones,basis,makePose,fillPose,transform,cpuSkin,createDrawer,stride,boneCount,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedQB=api;
+ const api={asset,createAsset,bones,basis,makePose,fillPose,transform,cpuSkin,createDrawer,stride,boneCount,materialsGLSL,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedQB=api;
 })(typeof window!=='undefined'?window:globalThis);

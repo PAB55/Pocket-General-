@@ -17,7 +17,16 @@ for(const a of assets){
  assert([...visited].some(k=>material.get(k).has(0))&&[...visited].some(k=>material.get(k).has(3)));assert(weighted>0);
  receipts.push({role:a.variant,lod:a.lod,vertices:N,triangles:a.indices.length/3,staticBytes:a.vertices.byteLength+a.indices.byteLength,weighted,connectedBodyNodes:visited.size,bindWidth:a.bind.width,verts});
 }
-assert.equal(crypto.createHash('sha256').update(Buffer.from(assets[0].vertices.buffer)).update(Buffer.from(assets[0].indices.buffer)).digest('hex'),'7006050d5b8ff98082124c99ffe1f5cae9b8ee866434e7d7cc13d14b988fe47d','Qualified QB asset unchanged');
+// Full indexed triangle stream positions, normals and skin weights must
+// remain exactly V77; material seams may duplicate indexed vertices.
+const geometryHashes=['88704c84e55118e759ee1536248c27513ad7b46f0329005eac18de7a55a94f1c','8f26365e82455d99c3a270665f6dff8f493518c440c57b62bd271cd3ec313aae','00eb8378c10dc3cf939ee77ad3d14b0c9fa8749d62fac15355f6a78a74f72b41'];
+for(const [j,a] of assets.entries()){
+ const h=crypto.createHash('sha256'),slots=new Set();
+ for(const i of a.indices){const v=a.vertices.slice(i*skin.stride,(i+1)*skin.stride);h.update(Buffer.from(v.slice(0,6).buffer));h.update(Buffer.from(v.slice(7).buffer));slots.add(v[6]);}
+ assert.equal(h.digest('hex'),geometryHashes[j],'V77 indexed geometry and skin weights unchanged');
+ assert.deepEqual([...slots].sort((a,b)=>a-b),[0,1,3,4,5,6,7,8,9,10,11,12,13,14,15]);
+}
+assert.deepEqual(assets.map(a=>a.indices.length/3),[932,484,484]);
 assert(assets[2].bind.width>assets[1].bind.width);
 for(const missing of ['float','vertexTextures','textureSize'])assert.equal(team.createDrawer({getExtension:n=>missing==='float'&&n==='OES_texture_float'?null:{},getParameter:n=>n===1?missing==='vertexTextures'?0:8:n===2?missing==='textureSize'?32:1024:8,MAX_VERTEX_TEXTURE_IMAGE_UNITS:1,MAX_TEXTURE_SIZE:2,MAX_VERTEX_ATTRIBS:3},skin,model),null);
 const colors=[[[221,232,239],[229,239,252],[76,119,144],[62,96,120],[224,173,138]],[[194,51,65],[112,28,51],[248,178,183],[76,32,49],[185,126,102]]];
@@ -68,7 +77,7 @@ for(const [input,job] of jobs){
   }
  }
 }
-console.log({roles:receipts.map(({verts,...r})=>r),frames:samples.length,actorFrames,endpointMaps,weightedSamples,unchanged,rigidBytes,teamBytes,uploadReductionPercent:100*(1-teamBytes/rigidBytes),rigidTris,teamTris,dynamicPaletteBytes:full.teamSkin.matrixTexture.byteLength,exactQBHash:true});
+console.log({roles:receipts.map(({verts,...r})=>r),frames:samples.length,actorFrames,endpointMaps,weightedSamples,unchanged,rigidBytes,teamBytes,uploadReductionPercent:100*(1-teamBytes/rigidBytes),rigidTris,teamTris,dynamicPaletteBytes:full.teamSkin.matrixTexture.byteLength,exactV77TriangleGeometry:true});
 const results={rigid:[],team:[]};
 for(let j=0;j<6;j++)for(const k of j%2?['team','rigid']:['rigid','team'])for(const args of samples){const t=performance.now();if(k==='rigid')resident.buildInto(rigid,...args);else resident.buildInto(full,...args,skin,team);results[k].push(performance.now()-t);}
 for(const [k,v] of Object.entries(results)){v.sort((a,b)=>a-b);console.log(k,{n:v.length,p50:v[Math.floor(v.length*.5)],p95:v[Math.floor(v.length*.95)]});}
