@@ -1038,6 +1038,15 @@ function runAfterCatch(e,renderTrace=null){
   const arrived=e.end,previous=Math.max(e.release,arrived-DT),span=arrived-previous;
   if(span>DT*.99){const seen=flightSample(e,previous).rx[carrier],vx=(p.x-seen.x)/span,vz=(p.z-seen.z)/span,mag=Math.hypot(vx,vz),scale=Math.min(1,speed/(mag||1));
    if(Number.isFinite(mag)){p.vx=vx*scale;p.vz=vz*scale;}
+   // The remaining players also carry their actual incoming momentum across
+   // a completed pass. The pursuit/blocking acceleration bounds handle
+   // the transition from the observed flight frame, without teleports.
+   if(scenarioInfo?.yacTeamMomentum!==false){
+    const previousFrame=flightSample(e,previous),priorDefense=previousFrame.cv.concat(previousFrame.ru),priorSupport=previousFrame.rx.concat(previousFrame.ol);
+    const seed=(actor,prior)=>{const vx=(actor.x-prior.x)/span,vz=(actor.z-prior.z)/span;if(Number.isFinite(vx)&&Number.isFinite(vz)){actor.vx=vx;actor.vz=vz;}};
+    ds.forEach((d,i)=>seed(d,priorDefense[i]));
+    support.forEach((d,i)=>{if(i!==carrier)seed(d,priorSupport[i]);});
+   }
   }
  }
  if(hand||isQB){if(hand||designed){p.vz=Math.max(p.vz,concept?.sneak?3:concept?.delay?1.4:2.4);p.vx*=.65;if(concept?.name==='COUNTER')p.vx-=concept.dir*1.3;}else{p.vz=Math.max(p.vz,2.5);if(escapeDir)p.vx+=escapeDir*2.5;}const assignments=protectionAssignments(base.ru,base.ol,[],protection.slide);for(let j=0;j<assignments.length;j++){let b=assignments[j],d=base.ru[j];if(b>=0&&!(concept?.option&&j===concept.readEdge)&&!(concept&&(concept.name==='POWER'||concept.name==='COUNTER'||concept.scheme==='pull')&&b===(concept.dir>0?1:3))&&dist(base.ol[b],d)<(hand||designed?3.0:1.85)&&(!isQB||designed||base.ol[b].z<=d.z+.60))runLocks.set(b+5,{j:base.cv.length+j,until:(hand||designed)?cl(.85+noise(2081+j*23)*1.05+(isCampaign()&&camp?.roster?rosterBlock(camp,b)*.35:0),.40,2.4):.45+noise(2081+j*23)*.9});}}
