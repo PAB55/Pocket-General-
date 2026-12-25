@@ -1,0 +1,20 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const s=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const get=n=>{const i=s.indexOf('function '+n+'(');assert(i>=0);return s.slice(i,s.indexOf('\n}',i)+2)};
+const {franchiseContractOutlook:calc,franchiseContractOutlookHTML:html}=new Function("const safeHistory=s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;');"+get('franchiseContractOutlook')+'\n'+get('franchiseContractOutlookHTML')+'\nreturn {franchiseContractOutlook,franchiseContractOutlookHTML}')();
+const p=(id,pos,annual,remaining,startYear)=>({id,name:id,pos,contract:{annual,remaining,startYear}});
+const c={year:3,finance:{cap:300},depth:['QB <one>','TE'],roster:[p('QB <one>','QB',12.5,1,1),p('TE','TE',1.25,3,3),p('RB','RB',2.5,1,3),p('WR','WR',3.75,4,4)]};
+const before=JSON.stringify(c),m=calc(c);
+assert.deepEqual(m.years.map(x=>[x.year,x.committed,x.players,x.expiring]),[[3,1625,3,2],[4,500,2,0],[5,500,2,1],[6,375,1,0],[7,375,1,1]]);
+assert.deepEqual(m.expiring.map(r=>[r.id,r.starter]),[['QB <one>',true],['RB',false]]);
+let cap=c.finance.cap;for(const row of m.years){assert.equal(row.cap,Math.round(cap*100));assert.equal(row.room,row.cap-row.committed);cap=Math.round(cap*1.02*100)/100;}
+assert.equal(JSON.stringify(c),before);const h=html(c);assert(h.includes('QB &lt;one&gt;')&&!h.includes('QB <one>'));assert(h.includes('Uncommitted room is not a spending allowance'));assert.equal(JSON.stringify(c),before);
+const duplicate=structuredClone(c);duplicate.roster.push(duplicate.roster[0]);assert.equal(calc(duplicate),null);
+const missing=structuredClone(c);delete missing.roster[0].contract;assert.equal(calc(missing),null);assert(html(missing).includes('unavailable'));
+const bad=structuredClone(c);bad.roster[0].contract.annual=NaN;assert.equal(calc(bad),null);
+const depth=structuredClone(c);depth.depth.push('missing');assert.equal(calc(depth),null);
+const over=structuredClone(c);over.finance.cap=10;assert(calc(over).years[0].room<0);
+assert.equal(calc({...c,year:Number.MAX_SAFE_INTEGER}),null);
+assert.equal(calc({year:1,finance:{cap:300},roster:[],depth:[]}).years[0].committed,0);
+console.log('Contract outlook: active/future deals, expiry, cap growth, overcap, invalid data, safe HTML, read-only PASS');
