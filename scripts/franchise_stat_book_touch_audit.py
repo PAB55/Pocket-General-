@@ -99,7 +99,10 @@ with sync_playwright() as pw:
       assert save()==before
       dialog.get_by_role('tab',name='Leaders',exact=True).tap()
       league=dialog.locator('[data-league-leader-book]')
-      assert league.get_by_text('TEAM TOTAL · Recorded',exact=True).count()==1
+      # The legacy fixture has only a partial/inconsistent team ledger and does
+      # not qualify for the reconciled league passing leaderboard.
+      assert league.get_by_text('TEAM TOTAL · Recorded',exact=True).count()==0
+      assert league.get_by_text('Only unique matching scoreboard finals count.',exact=False).is_visible()
       assert league.get_by_text('· Modeled',exact=False).count()>0
       league.get_by_role('button',name='Sort by Passing yards',exact=True).tap()
       assert league.locator('[aria-sort=ascending]').count()==1

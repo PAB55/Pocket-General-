@@ -77,6 +77,10 @@ with sync_playwright() as pw:
   assert own==[('1–0–0' if g['points']>g['opp'] else '0–1–0' if g['points']<g['opp'] else '0–0–1'),'1',f"{g['points']:.1f}",f"{g['opp']:.1f}",f"{g['points']-g['opp']:+.1f}" if g['points']>g['opp'] else f"{g['points']-g['opp']:.1f}",'1','0'],own
   opp=table.locator('tbody tr').filter(has=p.get_by_role('rowheader',name=g['opponent'],exact=True)).locator('td').all_text_contents()
   assert opp[-2:]==['1','0'],opp
+  passing=d.locator('[data-league-leader-book]')
+  ownpassing=passing.locator('tr.leagueown')
+  assert ownpassing.get_by_text('TEAM TOTAL · Recorded',exact=True).is_visible(),passing.inner_text()
+  assert ownpassing.locator('td').all_text_contents()[:6]==[str(1),str(g['stats']['attempts']),str(g['stats']['completions']),str(g['stats']['passYds']),str(g['stats']['td']),str(g['stats']['picks'])]
   assert before==save() and not errors,errors
   p.reload(wait_until='domcontentloaded')
   p.wait_for_function("recapState().pending===true")
