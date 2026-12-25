@@ -7,7 +7,7 @@ const make=new Function('window','const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),ga
  take('function calculateRecordedEPA(', 'function epaFmt(')+
  take('function consumeGameTime(', '// Opponent possessions advance')+
  take('function regulationRemaining(', 'function transitionGame(')+
- take('function transitionGameCore(', '// Preview the precise clock boundary')+
+ take('function transitionGameCore(', '// Preview the precise clock boundary')+take('function validOpponentTimeoutReceipt(', 'function validOpponentPhysics(')+
  'return (c,e,state,policy,driveEnd)=>{camp=c;clockPolicy=policy; const work={...e,clockPolicy};let opponentSpot=null;work.opponentResolver=(c,spot)=>{opponentSpot=spot;return {points:0,duration:0,nextSpot:23,snaps:0,kind:"fixture kickoff"};};const receipt=settledSnapEPA(work,state);const next=transitionGameCore(c,work,state,driveEnd,3);return {receipt,next,clock:work.clockDetail,opponentSpot};};');
 const test=make({PGRecordedEPA});
 function check({q=2,seconds=10,spot=40,down=2,need=8,policy='normal',end=3,result='COMPLETE',gain=2,extra={},stop=false}={}){

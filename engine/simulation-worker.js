@@ -1729,6 +1729,8 @@ function samplePuntPlacement(spot,u){
 function simulateOpponentDrive(input){
  const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),snapCalibration=input.calibration||null;
  const puntModel=input.opponentPuntModel??null;if(puntModel!==null&&puntModel!=='nflverse-clean-punt-w1-12')throw Error('Invalid opponent punt model');
+ if(input.opponentTimeouts!==undefined&&!validOpponentTimeoutBudget(input.opponentTimeouts))throw Error('Invalid opponent timeout budget');
+ const timeoutStart=!input.opponentOvertime&&validOpponentTimeoutBudget(input.opponentTimeouts)?input.opponentTimeouts:null,timeoutEvents=[];let timeoutRemaining=timeoutStart;
  function hash32(str){let x=2166136261;for(let c of String(str)){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0}
 function rng(seed){let x=seed>>>0||1;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}}
 function routeFor(name,x,z,dir,need,room,i=0){
@@ -1784,6 +1786,12 @@ function opponentQBDecision(p,context,random){
  return chooseAgentAction(p,context,['quick','intermediate','deep'],random,priors);
 }
 function receivingSpot(kickSpot,net){return kickSpot+net>=100?20:cl(100-kickSpot-net,1,99);}
+// Regulation strategy: spend a real remaining timeout rather than let a
+// trailing team's last usable game-clock interval expire between snaps.
+function validOpponentTimeoutBudget(n){return Number.isSafeInteger(n)&&n>=0&&n<=3;}
+function opponentMustStopClock(q,sec,lead,burn,remaining){
+ return q===4&&Number.isSafeInteger(sec)&&sec>0&&Number.isFinite(lead)&&lead<0&&Number.isFinite(burn)&&burn>=sec&&validOpponentTimeoutBudget(remaining)&&remaining>0;
+}
 function runningClockAfter(e,quarter,seconds){return ['COMPLETE','SCRAMBLE','QB RUN','HANDOFF','SACK'].includes(e.result)&&!(e.deadReason==='OUT OF BOUNDS'&&(quarter===2&&seconds<=120||quarter===4&&seconds<=300));}
 function betweenPlayBurn(e,q,sec,lead,timeouts,seed,observedPace=null){
  if(!runningClockAfter(e,q,sec))return {burn:0,timeout:false};
@@ -1847,9 +1855,12 @@ function betweenPlayBurn(e,q,sec,lead,timeouts,seed,observedPace=null){
   spend(Math.max(1,e.end));if(result==='INTERCEPTION'){if(e.returnTD){defensivePoints+=7;extraPossessions++;pos=25;down=1;need=10;spend(5);continue;}kind='turnover';nextSpot=deadReason==='TOUCHBACK'?20:cl(100-pos-Math.round(e.returnEndZ||0),1,99);break;}
   if(pos+gain>=100){points=7;kind='score / kickoff';nextSpot=25;break;}if(pos+gain<=0){kind='safety';nextSpot=35;break;}
   pos=cl(pos+gain,1,99);if(gain>=need){down=1;need=Math.min(10,100-pos);}else{down++;need=Math.min(100-pos,Math.max(1,need-gain));}if(down>4){kind='turnover on downs';nextSpot=100-pos;break;}
-  const after=period();if(after.q===q&&!([2,4].includes(q)&&sec>120&&after.sec<=120))spend(betweenPlayBurn({result,deadReason,clockPolicy:late&&lead<0?'hurry':'normal'},q,after.sec,lead,0,hash32(input.seed+':opp:'+snaps),input.neutralPace).burn);
+  const after=period();if(after.q===q&&!([2,4].includes(q)&&sec>120&&after.sec<=120)){
+   const burn=betweenPlayBurn({result,deadReason,clockPolicy:late&&lead<0?'hurry':'normal'},q,after.sec,lead,0,hash32(input.seed+':opp:'+snaps),input.neutralPace).burn;
+   if(opponentMustStopClock(q,after.sec,lead,burn,timeoutRemaining)){timeoutRemaining--;timeoutEvents.push({snap:snaps,quarter:q,seconds:after.sec,lead,savedSeconds:burn});}else spend(burn);
+  }
  }
- return {duration,points,defensivePoints,extraPossessions,nextSpot,kind,snaps,end:pos,playerRoleEvidence,qbAgentEvidence,playLog,...(input.offensiveLearning?{offensiveEvidence}:{}),source:'physics',...(punt?{punt}:{})};
+ return {duration,points,defensivePoints,extraPossessions,nextSpot,kind,snaps,end:pos,playerRoleEvidence,qbAgentEvidence,playLog,...(input.offensiveLearning?{offensiveEvidence}:{}),source:'physics',...(punt?{punt}:{}),...(timeoutStart!==null?{opponentTimeoutReceipt:{schema:1,start:timeoutStart,remaining:timeoutRemaining,events:timeoutEvents}}:{})};
 }
 function packSimulation(result){
  const keys=['rx','cv','ru','ol'],counts=keys.map(k=>result.sim[0][k].length),stride=counts.reduce((n,x)=>n+x*2,0),frames=new Float64Array(result.sim.length*stride);

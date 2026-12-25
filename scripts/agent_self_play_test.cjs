@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 function load(s){
  const a=s.split('\n'),get=n=>{const i=a.findIndex(l=>l.startsWith('function '+n+'('));if(i<0)throw Error(n);return a[i].endsWith('}')?a[i]:a.slice(i,a.findIndex((l,j)=>j>i&&l==='}')+1).join('\n')};
- const names=['chooseAgentAction','observeDecisionAgent','finalFourthMustContinue','opponentQBContext','opponentQBDecision','defenseTechniqueMatchup','opponentPossession','samplePuntPlacement','selfPlayRoster','selfPlayPossession','runAgentSelfPlay','hash32','rng','receivingSpot','playerArchetypeCatalog','intelligenceKey','playerDevelopmentProfile','legacyPlayerDevelopmentStyle','qbDevelopmentStyle','opponentIdentity','rosterDefense','overall'];
+ const names=['chooseAgentAction','observeDecisionAgent','validOpponentTimeoutBudget','opponentMustStopClock','finalFourthMustContinue','opponentQBContext','opponentQBDecision','defenseTechniqueMatchup','opponentPossession','samplePuntPlacement','selfPlayRoster','selfPlayPossession','runAgentSelfPlay','hash32','rng','receivingSpot','playerArchetypeCatalog','intelligenceKey','playerDevelopmentProfile','legacyPlayerDevelopmentStyle','qbDevelopmentStyle','opponentIdentity','rosterDefense','overall'];
  return new Function("const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),calibrationTeam=()=>null,snapCalibration=null,opponent=()=> 'KC',betweenPlayBurn=()=>({burn:25});"+a.find(l=>l.startsWith("const PUNT_PLACEMENT_2026="))+"\n"+names.map(get).join('\n')+';return {runAgentSelfPlay,selfPlayRoster,selfPlayPossession,defenseTechniqueMatchup}')();
 }
 function verify(s){

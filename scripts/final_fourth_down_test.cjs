@@ -16,7 +16,7 @@ const instrument=s=>{
  assert(s.includes("const qbAgentEvidence=[],playerRoleEvidence=[],offensiveEvidence=[],playLog=[];"));
  return s.replace("const qbAgentEvidence=[],playerRoleEvidence=[],offensiveEvidence=[],playLog=[];","const qbAgentEvidence=[],playerRoleEvidence=[],offensiveEvidence=[],playLog=[],fourthTrace=[];")
  .replace("if(!go){spend(5);","fourthTrace.push({q,sec,lead,spot:pos,need,go,action:go?'go':pos>=58?'field goal':'punt',available:input.available-duration});if(!go){spend(5);")
- .replace("source:'physics',...(punt?{punt}:{})};","source:'physics',...(punt?{punt}:{}),fourthTrace};");
+ .replace("source:'physics',...(punt?{punt}:{})","source:'physics',...(punt?{punt}:{}),fourthTrace");
 };
 const load=s=>{const m={exports:{}};new Function('module',s)(m);return m.exports;};
 const old=load(instrument(worker.replace(gate,'go=legacyGo;'))),current=load(instrument(worker)),production=require('../engine/simulation-worker.js');
@@ -25,6 +25,7 @@ const counts={cases:0,exactOutside:0,corrected:0,otExact:0,finalFourth:0,prefixE
 for(let j=0;j<6;j++)for(let k=0;k<60;k++){
  const base=bases[j],seconds=[17,20,25,30,35][k%5],spot=[20,45,60,80][Math.floor(k/5)%4],lead=[-7,-4,-2,0,3][(j+k)%5];
  const input={...base,seed:(base.seed+((j+1)*1000+k)*17)>>>0,quarter:4,seconds,available:seconds,lead,spot};
+ delete input.opponentTimeouts; // Isolate the fourth-down policy from subsequent timeout strategies.
  const frozen=JSON.stringify(input),a=old.simulateOpponentDrive(input),b=current.simulateOpponentDrive(input);counts.cases++;
  const {fourthTrace:at,...ar}=a,{fourthTrace:bt,...br}=b;
  assert.deepEqual(production.simulateOpponentDrive(input),br);assert.equal(JSON.stringify(input),frozen);
