@@ -134,6 +134,27 @@
    }
    if(i===1&&palm)ballPoint=[l.hand[0],l.hand[1],l.hand[2]+.055];
   }
+  // Ready stance comes from the actual snap clock, never anticipated
+  // gameplay. A hip-hinge rotates the upper-body rig as a unit. Foot,
+  // knee, hip, ground anchor and all football data stay untouched.
+  // Preserve the existing ball/contact poses; do not fabricate a snap.
+  const ready=equipment&&refinedMotion&&!palm&&!receiving&&!awaitingCatch&&!miss&&!tip&&!qbLoad&&!qbThrow&&!tackling&&!down&&!stagger?
+   clamp(action?.readyStance||0,0,1)*smooth(1-stride)*(1-braced):0;
+  if(ready>0){
+   const hinge=(lineman?.40:qb?.13:entity.team==='defense'?.26:.19)*ready,co=Math.cos(hinge),si=Math.sin(hinge);
+   const rotate=v=>{const y=v[1]-pelvis[1],z=v[2];v[1]=pelvis[1]+co*y-si*z;v[2]=si*y+co*z;};
+   rotate(torso);rotate(head);
+   for(let i=0;i<limbs.length;i++){
+    const l=limbs[i],side=i===0?-1:1;
+    rotate(l.shoulder);rotate(l.elbow);rotate(l.hand);
+    // Compact, ready hands facing the play, rather than flared elbows.
+    // The existing arm solver will satisfy the shoulder/hand targets.
+    const reach=lineman?.15:qb?.19:entity.team==='defense'?.12:.045;
+    const lower=lineman?.32:qb?.25:.33,spread=(lineman?.23:qb?.13:.205)*width;
+    l.hand=blend(l.hand,[side*spread,l.shoulder[1]-lower,l.shoulder[2]+reach],ready*.75);
+    l.elbow=blend(l.elbow,[side*(lineman?.25:.225)*width,l.shoulder[1]-.17,l.shoulder[2]+reach*.40],ready*.75);
+   }
+  }
   return {angle,plant,stride,braced,down,stagger,width,pelvis,torso,head,limbs,ballPoint};
  }
  function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null,frontOnly=false,packedColor=false,appearance=null,displayScale=null){
