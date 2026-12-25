@@ -1253,6 +1253,16 @@ function runInterception(e,projectionFrame=null){
  let at=e.end,base=copyFrame(projectionFrame||flightSample(e,at)),all=base.cv.concat(base.ru),idx=e.pickDef??all.map((p,i)=>({i,d:dist(p,e.pickPoint||e.target)})).sort((a,b)=>a.d-b.d)[0].i,
  p={...all[idx],vx:0,vz:0},origin=P(p.x,p.z),off=base.rx.concat(base.ol,[qb(at)]).map(a=>({...a,vx:0,vz:0})),frames=projectionFrame?null:[],reason='FORWARD PROGRESS',last=0,lastX=p.x,lastZ=p.z;
  if(frames)delete e.returnTackler;
+ // A turnover changes the players' direction of pursuit. Only the
+ // recorded noncarrier defenders move here; the return model and
+ // offensive pursuit do not consume these visual support positions.
+ const renderedReturn=typeof job==='undefined'||job?.kind!=='agent-snap'||job?.learningTrace===true;
+ const returnSupport=renderedReturn&&frames&&scenarioInfo?.intSupportShadow!==false&&!scenarioInfo?.tracking&&e.result==='INTERCEPTION'?(()=>{
+  const prevAt=Math.max(e.release??0,at-DT),span=at-prevAt,prev=flightSample(e,prevAt),old=prev.cv.concat(prev.ru);
+  const order=all.map((d,i)=>({x:d.x,i})).sort((a,b)=>a.x-b.x||a.i-b.i),rank=order.findIndex(d=>d.i===idx);
+  return all.map((d,i)=>{if(i===idx)return null;const top=i<base.cv.length?10.5:8.0,prior=old[i],vx=span>DT*.5?(d.x-prior.x)/span:0,vz=span>DT*.5?(d.z-prior.z)/span:0,scale=Math.min(1,top/(Math.hypot(vx,vz)||1));return {...d,vx:vx*scale,vz:vz*scale,top,lane:(order.findIndex(a=>a.i===i)-rank)*2.65,depth:d.z<origin.z?-2.65:2.65};});
+ })():null;
+ const friends=returnSupport?.filter(Boolean)??null;
  // Rule 11-2-1(d): a legally secured loose ball across the scoring
  // plane is already a touchdown. Our actual direct-pick receipt
  // supplies that modeled ball point; a center short of the line is
@@ -1266,16 +1276,49 @@ function runInterception(e,projectionFrame=null){
  if(pickSixAtCatch)e.pickSixAtCatch=true;else delete e.pickSixAtCatch;
  // Interception in the defending end zone is a touchback in this arcade rule set.
  for(let k=0;k<=Math.ceil(12/DT);k++){
-  last=k;lastX=p.x;lastZ=p.z;if(frames){let f=copyFrame(base);f.runner=P(p.x,p.z);if(idx<base.cv.length)f.cv[idx]=P(p.x,p.z);else f.ru[idx-base.cv.length]=P(p.x,p.z);f.rx=off.slice(0,5).map(a=>P(a.x,a.z));f.ol=off.slice(5,10).map(a=>P(a.x,a.z));f.qb=P(off[10].x,off[10].z);frames.push(f);}
+  last=k;lastX=p.x;lastZ=p.z;if(frames){let f=copyFrame(base);if(returnSupport){f.cv=base.cv.map((d,i)=>returnSupport[i]?P(returnSupport[i].x,returnSupport[i].z):d);f.ru=base.ru.map((d,i)=>returnSupport[base.cv.length+i]?P(returnSupport[base.cv.length+i].x,returnSupport[base.cv.length+i].z):d);}f.runner=P(p.x,p.z);if(idx<base.cv.length)f.cv[idx]=P(p.x,p.z);else f.ru[idx-base.cv.length]=P(p.x,p.z);f.rx=off.slice(0,5).map(a=>P(a.x,a.z));f.ol=off.slice(5,10).map(a=>P(a.x,a.z));f.qb=P(off[10].x,off[10].z);frames.push(f);}
   if(k===0&&p.z>=goal()){reason='TOUCHBACK';break}
   if(p.z<=-s[3]||k===0&&pickSixAtCatch){reason='PICK SIX';e.returnTD=true;break}
   if(Math.abs(p.x)>=26.55){reason='OUT OF BOUNDS';break}
   let nearest=off.slice().sort((a,b)=>dist(a,p)-dist(b,p))[0];if(k*DT>=.18&&dist(nearest,p)<.95){reason='TACKLED';if(frames)e.returnTackler=off.indexOf(nearest);break}
   let lanes=[-1,-.5,0,.5,1].map(dx=>{let x=p.x+dx*6,z=p.z-6,clear=Math.min(...off.map(a=>Math.hypot(x-a.x,z-a.z)));return {x,z,score:Math.min(8,clear)-Math.abs(dx)*.6-(Math.abs(x)>26.5?3:0)}}).sort((a,b)=>b.score-a.score);
+  const priorCarrier=friends?P(p.x,p.z):null,priorOff=friends?off.map(d=>P(d.x,d.z)):null;
   move(p,lanes[0],8.8,13,3,27,-s[3],goal()+8);
   // Pursuers may be in their own end zone; only the ballcarrier stops at the goal line.
   off.forEach((a,i)=>{move(a,P(p.x+p.vx*.28,p.z+p.vz*.28),i>=5&&i<10?5.6:9.3,15,2,27,-s[3]-10,goal()+8)})
   if(scenarioInfo?.lineSpacingShadow!==false&&lineSpacingShadow())separateTeammates(off);
+  if(friends){
+   const offSpeeds=off.map(o=>Math.hypot(o.vx,o.vz));
+   for(const d of friends){
+    // If an actual opponent body was already in contact at the start of
+    // this step, remove only incoming normal velocity before locomotion.
+    // The bounded position correction still runs once, after movement.
+    for(let j=0;j<off.length;j++){
+     const old=priorOff[j],o=off[j],dx=d.x-old.x,dz=d.z-old.z;
+     if(dx*dx+dz*dz>=.72*.72)continue;
+     const span=Math.hypot(dx,dz),ux=span>.0001?dx/span:1,uz=span>.0001?dz/span:0,vx=(o.x-old.x)/DT,vz=(o.z-old.z)/DT,closing=(d.vx-vx)*ux+(d.vz-vz)*uz;
+     if(closing<0){d.vx-=ux*closing;d.vz-=uz*closing;}
+    }
+    const aim=P(cl(p.x+d.lane,-25.8,25.8),cl(Math.min(d.z,p.z+d.depth),-s[3]-10,goal()+8));
+    // Assess the player's own reachable next velocity against observed
+    // opponent positions/motion, rather than sending him through a pursuer.
+    const ahead=.18,near=[];
+    for(let i=0;i<off.length;i++){const o=off[i],dx=d.x-o.x,dz=d.z-o.z,r=.72+ahead*(d.top+offSpeeds[i]);if(dx*dx+dz*dz<=r*r)near.push(o);}
+    if(!near.length){move(d,aim,d.top,20,2,26.65,-s[3]-10,goal()+8);continue;}
+    const clearance=v=>{let min=Infinity;for(const o of near){
+     const dx=v.x-o.x,dz=v.z-o.z,vx=v.vx-o.vx,vz=v.vz-o.vz,h=cl(-(dx*vx+dz*vz)/(vx*vx+vz*vz||1),0,ahead);
+     min=Math.min(min,Math.hypot(dx+vx*h,dz+vz*h));
+    }return min;};
+    const step=target=>{const v={...d};move(v,target,d.top,20,2,26.65,-s[3]-10,goal()+8);return v;};
+    let best=step(aim),safe=clearance(best);
+    if(safe<.72)for(const target of [P(aim.x-2.65,aim.z),P(aim.x+2.65,aim.z),P(d.x-2.65,d.z),P(d.x+2.65,d.z),P(d.x,d.z+2.65),P(d.x,d.z)]){
+     const next=step(target),gap=clearance(next);if(gap>safe){best=next;safe=gap;}
+    }
+    Object.assign(d,best);
+   }
+   separateTeammates(friends);separateFromQB(friends,priorCarrier,p);
+   for(let j=0;j<off.length;j++)separateFromQB(friends,priorOff[j],off[j]);
+  }
  }
  e.catchAt=at;if(frames)e.runFrames=frames;e.returnEnd=frames?frames.at(-1).runner:P(lastX,lastZ);e.returnYards=Math.max(0,Math.round(origin.z-e.returnEnd.z));e.deadReason=reason;e.end=at+last*DT;return e
 }
