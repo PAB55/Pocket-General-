@@ -1,0 +1,28 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const s=fs.readFileSync(require.resolve('../index.html'),'utf8'),slice=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
+const {captureFranchiseCall:capture,recordFranchiseCall:record,franchiseCallLedger:ledger,franchiseCallBookHTML:book,franchiseCallSummary:summary,blankStats}=new Function(s.match(/function blankStats\(\)\{[^\n]*/)[0]+'\n'+slice('let franchiseSnapCall=null;','function finishedFranchiseGameLog(')+slice('function safeHistory(','function historyScore(')+slice('function franchiseOffensiveMix(','// Team readCount')+'return {captureFranchiseCall,recordFranchiseCall,franchiseCallLedger,franchiseCallBookHTML,franchiseCallSummary,blankStats};')();
+assert.deepEqual(capture('RPO SLANT','rpo',{name:'INSIDE ZONE'}),{name:'INSIDE ZONE',style:'run'});
+assert.deepEqual(capture('RPO SLANT','rpo',null),{name:'RPO SLANT',style:'rpo'});
+assert.deepEqual(capture('STICK','standard',null,'PUNT'),{name:'PUNT',style:'kick'});
+assert.equal(capture('','standard',null),null);
+const a=blankStats(),g={week:1,points:7,opp:3,stats:a,playerLog:{startSnap:0,trackedSnaps:6}};
+const samples=[
+ [capture('STICK','standard',null),'COMPLETE',10,.7],
+ [capture('YANKEE','standard',null),'SACK',-5,-.5],
+ [capture('RPO SLANT','rpo',null),'HANDOFF',4,.2],
+ [capture('RPO SLANT','rpo',{name:'QB SNEAK'}),'QB RUN',2,.4],
+ [capture('STICK','standard',null),'INTERCEPTION',0,-1],
+ [capture('STICK','standard',null,'PUNT'),'PUNT',0,null]
+];
+samples.forEach(([call,result,gain,epa],i)=>record(g.playerLog,call,{result,gain,epa:epa===null?null:{value:epa}},i));
+Object.assign(a,{snaps:6,advancedSnaps:6,classifiedSnaps:6,scrimmageSnaps:5,kicks:1,attempts:2,completions:1,passYds:10,picks:1,sacks:1,sackYards:5,rushAtt:2,rushYds:6,handoffAtt:1,handoffYds:4,designedQBAtt:1,designedQBYds:2,epaCount:5,epaSum:-.2});
+assert.equal(ledger(g).length,6);
+const rows=summary(ledger(g));assert.equal(rows.length,4);assert.equal(rows[0].name,'STICK');assert.equal(rows[0].n,2);assert.equal(rows[0].picks,1);assert.equal(rows[0].yards,10);
+assert.equal(rows.find(r=>r.name==='YANKEE').yards,-5);assert.equal(rows.find(r=>r.name==='QB SNEAK').style,'run');
+const legacy={week:2,points:7,opp:0,stats:a},c={results:[g,legacy],postResults:[{...g,week:19}]},before=JSON.stringify(c);
+assert.match(book(c),/Regular season · 1 of 2 finals with complete calls/);assert.match(book(c),/Playoffs · 1 of 1 finals with complete calls/);assert.equal(JSON.stringify(c),before);
+assert.equal(ledger(legacy),null);
+for(const mutate of [x=>x.playerLog.calls.entries.pop(),x=>x.playerLog.calls.entries[1].snap=0,x=>x.playerLog.calls.entries[0].epa=NaN,x=>x.playerLog.calls.entries[1].gain=-6,x=>x.playerLog.calls.entries[5].style='standard',x=>x.playerLog.calls.schema=2,x=>x.playerLog.calls.invalid=true,x=>x.playerLog.startSnap=1,x=>x.stats.epaCount=6,x=>x.stats.epaSum=0,x=>x.stats.passYds=11]){const copy=structuredClone(g);mutate(copy);assert.equal(ledger(copy),null);}
+assert.match(book({results:[g,structuredClone(g)]}),/0 of 1 finals/);
+console.log('Actual-call fixture: named call versus outcome, RPO/run separation, kicks, EPA, season/playoffs, strict reconciliation, exclusions, read-only passed.');
