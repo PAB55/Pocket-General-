@@ -21,7 +21,7 @@ function fixture(kind,spot,mobile,calledRun=null){
   return fromMain;
  };
  const openField=()=>{for(const f of ref.sim){f.cv=f.cv.map((p,i)=>({x:i%2?23:-23,z:-9-i*.3}));f.ru=f.ru.map((p,i)=>({x:i%2?19:-19,z:-8-i*.4}));}};
- return {run,openField,meshTime};
+ return {run,openField,meshTime,firstRBStep:()=>ref.route(4,7/60).x-ref.route(4,0).x};
 }
 function verifyStats(){
  const stats=new Function('const cl=(x,a,b)=>Math.max(a,Math.min(b,x));let s=["TEST","1st",10,20],extended=false,eyes=[],hot={},motionLog=[],aud=0,protectionChanged=false;const goal=()=>100-s[3];'+['blankStats','recordStats','gameRating'].map(get).join('\n')+';return {blankStats,recordStats,gameRating};')();
