@@ -1127,11 +1127,18 @@ function runAfterCatch(e,renderTrace=null){
    if(prior){const vx=(p.x-prior.x)/span,vz=(p.z-prior.z)/span,mag=Math.hypot(vx,vz),scale=Math.min(1,speed/(mag||1));p.vx=vx*scale;p.vz=vz*scale;}
    else{p.vz=Math.max(p.vz,concept?.sneak?3:concept?.delay?1.4:2.4);p.vx*=.65;if(concept?.name==='COUNTER')p.vx-=concept.dir*1.3;}
   }else{p.vz=Math.max(p.vz,2.5);if(escapeDir)p.vx+=escapeDir*2.5;}const assignments=protectionAssignments(base.ru,base.ol,[],protection.slide);for(let j=0;j<assignments.length;j++){let b=assignments[j],d=base.ru[j];if(b>=0&&!(concept?.option&&j===concept.readEdge)&&!(concept&&(concept.name==='POWER'||concept.name==='COUNTER'||concept.scheme==='pull')&&b===(concept.dir>0?1:3))&&dist(base.ol[b],d)<(hand||designed?3.0:1.85)&&(!isQB||designed||base.ol[b].z<=d.z+.60))runLocks.set(b+5,{j:base.cv.length+j,until:(hand||designed)?cl(.85+noise(2081+j*23)*1.05+(isCampaign()&&camp?.roster?rosterBlock(camp,b)*.35:0),.40,2.4):.45+noise(2081+j*23)*.9});}}
+ // Once the pass is secured, the noncarrier quarterback decelerates
+ // from the actual incoming rollout motion instead of continuing a stale
+ // scramble route. This recorded path never changes catch/run decisions.
+ const rolloutFollow=!hand&&!isQB&&e.result==='COMPLETE'&&extended&&side!==0&&scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking?(()=>{
+  const q=qb(catchAt),priorAt=Math.max(0,catchAt-DT),span=catchAt-priorAt,prior=qb(priorAt),vx=span>0?(q.x-prior.x)/span:0,vz=span>0?(q.z-prior.z)/span:0;return {state:{...q,vx,vz},target:P(q.x+vx*Math.abs(vx)/18,q.z),top:Math.max(PROFILES[selectedQB][6],Math.hypot(vx,vz))};
+ })():null;
  for(let k=0;k<=Math.ceil(18/DT);k++){
   let frame=copyFrame(base);
   frame.rx=support.slice(0,5).map(d=>P(d.x,d.z));frame.ol=support.slice(5).map(d=>P(d.x,d.z));
   if(isQB||hand)frame.runner=P(p.x,p.z);if(!isQB)frame.rx[carrier]=P(p.x,p.z);
   if(hand&&designedHandoffAnchor())frame.qb=qb(catchAt+k*DT);
+  if(rolloutFollow){const {state,target,top}=rolloutFollow;frame.qb=P(state.x,state.z);if(dist(state,target)<.13&&Math.hypot(state.vx,state.vz)<.65)rolloutFollow.settling=true;if(rolloutFollow.settling)settleReceiverStop(state,9);else move(state,target,top,9,0,27,-s[3]-10,goal()+8);}
   frame.cv=ds.slice(0,base.cv.length).map(d=>P(d.x,d.z));frame.ru=ds.slice(base.cv.length).map(d=>P(d.x,d.z));frames.push(frame);
   // For a confirmed pass at the goal line, start the ball at its contact
   // coordinate and blend to the carrier over the existing 120 ms tuck.
