@@ -711,20 +711,42 @@ function protectedReleaseGap(at,rawGap){
 function clearDiscardArc(from,room,frame,tracking){
  if(tracking||!Number.isFinite(from?.x)||!Number.isFinite(from.z)||!Number.isFinite(room)||room<=0||from.z>=0||Math.abs(from.x)<=6.5||Math.abs(from.x)>=80/3||!frame?.ru?.length)return null;
  const defenders=frame.ru.concat(frame.cv||[]);
- if(defenders.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.z)||dist(p,from)<2.5))return null;
+ if(defenders.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.z)))return null;
  const edge=80/3,ax=Math.abs(from.x),target=P(Math.sign(from.x)*(edge+10),Math.max(Math.min(room+4,7),from.z+(5-from.z)*(edge+10-ax)/(edge-ax)));
- const travel=Math.max(1.75,dist(from,target)/20),samplePadding=(dist(from,target)/travel+13)/120,gravity=10.72,vz=(.1-2.15+.5*gravity*travel*travel)/travel,height=u=>Math.max(0,2.15+vz*u-.5*gravity*u*u);
- // Conservative reachable envelope for early contact, using current positions,
- // the modeled catch reaches, and a speed bound above the normal defender caps.
- // Beyond this interval the ball must already be above the contact envelope.
+ const len=dist(from,target),travel=Math.max(1.75,len/20),samplePadding=(len/travel+13)/120,gravity=10.72,vz=(.1-2.15+.5*gravity*travel*travel)/travel,height=u=>Math.max(0,2.15+vz*u-.5*gravity*u*u);
  if(travel>2.5)return null;
- for(let u=1/120;u<=.14+1e-9;u+=1/120){
-  const h=height(u),point=P(from.x+(target.x-from.x)*u/travel,from.z+(target.z-from.z)*u/travel);
-  if(h>=.35&&h<=3.05&&defenders.some(p=>dist(p,point)<=1.05+13*u+samplePadding))return null;
+ const dx=target.x-from.x,dz=target.z-from.z,edgeTime=travel*(edge-ax)/(Math.abs(target.x)-ax);
+ // Keep the already validated deterministic clear-window path, including
+ // its nominal early reach check. No uncertainty is added to its outcome.
+ let nominal=defenders.every(p=>dist(p,from)>=2.5);
+ if(nominal)for(let u=1/120;u<=.14+1e-9;u+=1/120){
+  const h=height(u),point=P(from.x+dx*u/travel,from.z+dz*u/travel);
+  if(h>=.35&&h<=3.05&&defenders.some(p=>dist(p,point)<=1.05+13*u+samplePadding)){nominal=false;break;}
  }
- const edgeTime=travel*(edge-ax)/(Math.abs(target.x)-ax);
- if(edgeTime>.14&&(height(.14)<=3.05||height(edgeTime)<=3.05))return null;
- return {from,target,travel,height};
+ if(nominal&&!(edgeTime>.14&&(height(.14)<=3.05||height(edgeTime)<=3.05)))return {from,target,travel,height};
+ // For a closer defender, qualify a discard only if the whole bounded aim
+ // corridor is clear of the observed reachable envelope. 4.15 yd is the
+ // existing pass-placement maximum perpendicular miss (.85+3.30).
+ // No future player positions, new random roll, or pretend contact outcome.
+ const nx=dz/len,nz=-dx/len,uncertainty=4.15,pad=(Math.hypot(len,uncertainty)/travel+13)/120;
+ for(let u=1/120;u<=.14+1e-9;u+=1/120){
+  const h=height(u),point=P(from.x+dx*u/travel,from.z+dz*u/travel),span=uncertainty*u/travel;
+  if(h>=.35&&h<=3.05&&defenders.some(p=>{
+   const t=Math.max(-span,Math.min(span,(p.x-point.x)*nx+(p.z-point.z)*nz));
+   return Math.hypot(p.x-point.x-nx*t,p.z-point.z-nz*t)<=1.05+13*u+pad;
+  }))return null;
+ }
+ // Both extreme miss rays must land out of bounds and cross the LOS first;
+ // intermediate crossings are monotone. Check the latest sideline crossing
+ // is still above the modeled contact envelope, not just the nominal one.
+ const crossings=[-uncertainty,uncertainty].map(shift=>{
+  const tx=target.x+nx*shift,tz=target.z+nz*shift,frac=(edge-ax)/(Math.abs(tx)-ax);
+  return Math.abs(tx)>edge&&tz>0&&from.z+(tz-from.z)*frac>=0?travel*frac:NaN;
+ });
+ if(!crossings.every(Number.isFinite))return null;
+ const last=Math.max(...crossings);
+ if(last>.14&&(height(.14)<=3.05||height(last)<=3.05))return null;
+ return {from,target,travel,height,discardEnvelope:true};
 }
 function releaseAccuracy(depth,pressure,accuracy,offPlatform,type,level){let deep=Math.max(0,depth-12),stress=Math.max(0,2.2-pressure),longBullet=type==='bullet'?Math.max(0,depth-28)*.002:0;return cl((level>1.05?.945:.985)+cl(accuracy,-10,10)*.0025-deep*(level>1.05?.0050:.0030)-stress*(level>1.05?.085:.045)-(.060*offPlatform)-longBullet,.45,.995);}
 function receiverCatchChance(separation,reach,pressure,hands,accuracy,offPlatform,depth=0){

@@ -26,7 +26,8 @@ draw=function(){
    // waits for that tick. This is not a user policy or a path-selection mechanism.
    for(let k=Math.ceil((ex+.40)/DT);k*DT<limit-.075;k++){
     const at=k*DT,q=qb(at),f=frameAt(at),p=auditClearDiscardArc(q,goal(),f,scenarioInfo?.tracking);
-    if(canThrowAway(q.x)&&(arm==='clean'?!!p:!p)){chosenTime=at;break;}
+    const prior=typeof auditPriorDiscardArc==='function'?auditPriorDiscardArc(q,goal(),f,scenarioInfo?.tracking):p;
+    if(canThrowAway(q.x)&&(arm==='expanded'?!!p&&!prior:arm==='unchanged'?!!p&&!!prior:arm==='clean'?!!p:!p)){chosenTime=at;break;}
    }
   }
   if(chosenTime!==null&&t>=chosenTime){awayReady=true;t=chosenTime;playbackStamp=performance.now()+30000;selectedInput=structuredClone(simulationInput());originalDraw();}
@@ -38,14 +39,19 @@ window.auditPin=async serial=>{await loadHostedSeason(false);await loadCalibrati
 window.discardAudit=()=>{
  const f=frameAt(t),q=qb(t),e=record;
  return {phase,mode,t,limit,rollReady,awayReady,chosenTime,side,settled:!preShift,backend:performanceBackend(),weighted:engine2PreviewGPU?.batch?.skinnedTeam===true,mesh:lastLive3DMesh,backends:[...backends],q,gap:Math.min(...f.ru.map(d=>dist(d,q))),input:selectedInput,
-  record:e?{result:e.result,gain:e.gain,score:e.score,release:e.release??null,end:e.end,from:e.from??null,target:e.target??null,discardFlight:e.discardFlight??null,discardGap:e.discardGap??null,epa:e.epa,groups:filmThrowGroups(e).map(g=>({i:g.i,release:g.throws.map(a=>a.release),types:g.throws.map(a=>a.type)})),comparisonFrame:filmComparisonFrame(e),roll:e.rollVisual??null}:null,
+  record:e?{result:e.result,gain:e.gain,score:e.score,release:e.release??null,end:e.end,from:e.from??null,target:e.target??null,discardFlight:e.discardFlight??null,discardEnvelope:e.discardEnvelope??null,discardGap:e.discardGap??null,epa:e.epa,groups:filmThrowGroups(e).map(g=>({i:g.i,release:g.throws.map(a=>a.release),types:g.throws.map(a=>a.type)})),comparisonFrame:filmComparisonFrame(e),roll:e.rollVisual??null}:null,
   stats:structuredClone(sessionStats),rating:gameRating(sessionStats),draws,gameBoard:gameBoard&&structuredClone(gameBoard)};
 };
 window.clearDiscardDraws=()=>{draws=[]};
 window.pinHalfClock=()=>{if(!driveBoard||!Number.isFinite(chosenTime))return false;driveBoard.quarter=2;driveBoard.seconds=Math.ceil(chosenTime)+1;gameBoard={...driveBoard};renderGameBoard();return true;};
 """
-def run(b,src,w,weighted,kind,dir,candidate,serial,half=False,focus=False,daily=False):
- raw=(src/'index.html').read_text();i=raw.rindex('})();');html=raw[:i]+hook+raw[i:]
+def run(b,src,w,weighted,kind,dir,candidate,serial,half=False,focus=False,daily=False,expected_flight=None,comparison_base=None):
+ if expected_flight is None:expected_flight=candidate and kind=='clean'
+ prior=''
+ if comparison_base:
+  old=(comparison_base/'index.html').read_text()
+  prior=old[old.index('function clearDiscardArc('):old.index('\nfunction canThrowAway(')].replace('function clearDiscardArc(','function auditPriorDiscardArc(',1)
+ raw=(src/'index.html').read_text();i=raw.rindex('})();');html=raw[:i]+prior+hook+raw[i:]
  q='?drive3d=1&drivepacing=fixed&engine2camera=classic&'+('engine2surface=shared&engine2mesh=resident&engine2asset=skinnedteam' if weighted else 'engine2surface=regular')
  if daily:q='?engine2=1&engine2surface=shared&engine2mesh=resident&engine2asset=skinnedteam&engine2camera=classic' if weighted else ''
  c=b.new_context(viewport={'width':w,'height':844 if w==390 else 658},device_scale_factor=2,is_mobile=True,has_touch=True,service_workers='block')
@@ -84,9 +90,9 @@ def run(b,src,w,weighted,kind,dir,candidate,serial,half=False,focus=False,daily=
  assert len(r['record']['groups'])==5 and all(len(g['types'])==3 for g in r['record']['groups'])
  at=before['chosenTime'];assert r['record']['comparisonFrame']==at and all(all(x==at for x in g['release']) for g in r['record']['groups'])
  if half:
-  assert r['record']['epa']['expired']==candidate
-  assert (r['record']['epa']['next'] is None)==candidate
- if candidate and kind=='clean':
+  assert r['record']['epa']['expired']==expected_flight
+  assert (r['record']['epa']['next'] is None)==expected_flight
+ if expected_flight:
   assert r['record']['discardFlight'] is True and r['record']['release']==at and r['record']['end']>at+1.74
   assert len(r['draws'])>=3 and r['draws'][0]['time']>=at
   assert all(x['backend']==('gpu-engine2-preview' if weighted else 'gpu-field') for x in r['draws'] if x['phase']=='flight'),r['backends']
@@ -94,13 +100,13 @@ def run(b,src,w,weighted,kind,dir,candidate,serial,half=False,focus=False,daily=
   if weighted:assert r['weighted'] and r['mesh']=='GPU-resident skinned team',r['mesh']
  else:
   assert r['record']['end']==at and not r['draws'],r
-  if candidate:assert r['record']['discardFlight'] is False and 'not qualified' in p.locator('#vcoach').inner_text()
+  if candidate:assert r['record']['discardFlight'] is False and ('not qualified' in p.locator('#vquickreview' if daily else '#vcoach').inner_text())
  btn('TEACH TAPE').tap();p.locator('#vtapeadvanced').tap();assert p.get_by_role('region',name='Passing options at the throwaway').locator('button[data-pass-type]').count()==15
  btn('DECISION FRAME').tap();assert p.evaluate('discardAudit().t')==at
  alt=p.get_by_role('region',name='Passing options at the throwaway').locator('button[data-pass-type]').first
  alt.tap();assert p.evaluate('discardAudit().t')==at
  btn('DECISION FRAME').tap()
- if candidate and kind=='clean':
+ if expected_flight:
   p.evaluate('clearDiscardDraws()');frac=(at+.33*(r['record']['end']-at))/r['record']['end'];p.locator('#vscrub').evaluate("(el,n)=>{el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}));}",round(1000*frac))
   f=p.evaluate('discardAudit()');assert f['draws'] and f['draws'][-1]['phase']=='film',f
   assert 'No receiver targeted' in p.locator('#vcompare').inner_text() and 'Est. pick' not in p.locator('#vcompare').inner_text()
