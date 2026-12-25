@@ -1,4 +1,4 @@
-"""Play two mixed-shell blocks and exact stock Daily Five controls."""
+"""Play all eleven mixed-shell looks by real touch; exact Daily Five controls."""
 import json
 import math
 import mimetypes
@@ -31,7 +31,7 @@ window.auditStatus=()=>({phase,ready:!preShift,mode,n,limit,active:cover3FlightP
   epa:record.epa?.value??null}, bodyWidth:document.documentElement.scrollWidth,viewport:innerWidth});
 """
 mark = raw.rindex('})();')
-shells = ['Cover 1', 'Cover 2', 'Cover 3', 'Cover 4']
+shells = sorted(['Cover 0 blitz','Cover 1','Cover 2','Cover 3','Cover 4','Cover 2 Man','Cover 6','Cover 9','Tampa 2','Cover 1 Robber','Cover 3 Sim Pressure'])
 
 
 def btn(p, label):
@@ -76,22 +76,23 @@ def run(b, width, stock_html=None, drills=False):
         before = status()
         p.locator('#vgamesettings summary').first.tap()
         opts = p.locator('#vmode')
-        assert opts.locator('option[value=mixedpractice]').inner_text() == 'Mixed Coverage · Read & Reveal'
+        assert opts.locator('option[value=mixedpractice]').inner_text() == 'Mixed Coverage · 11 Looks'
         opts.select_option('mixedpractice')
         p.locator('#vgamesettings summary').first.tap()
         p.wait_for_function("auditStatus().mode==='mixedpractice'&&auditStatus().ready")
         played = []
-        for i in range(8):
+        for i in range(11):
             x = status()
-            assert x['coverage'] in shells and x['rep'] == i//4+1, x
+            assert x['coverage'] in shells and x['rep'] == i//11+1, x
             assert p.locator('#vscouting').is_hidden()
             assert not x['active'] and not x['request'] and not x['workerMode'], x
             assert x['saves'] == before['saves']
             assert p.locator('#vscenario').inner_text() == f'MIXED COVERAGE · SNAP {i+1} · READ THE SHELL'
             assert x['coverage'].lower() not in p.locator('#vmsg').inner_text().lower()
             assert x['source'] == 'MODELED MIXED COVERAGE PRACTICE'
-            p.evaluate('auditPlan(.95,1)')
             btn(p, 'SNAP BALL').tap()
+            p.wait_for_function("auditStatus().phase==='live'&&Number(document.querySelector('#vclock').textContent)>=.55",timeout=17000)
+            p.locator('#vtargets button[data-receiver="1"]').tap()
             touch=p.locator('#vactions [data-pass-style=touch]')
             touch.wait_for(timeout=17000)
             assert p.locator('#vscenario').inner_text() == f'MIXED COVERAGE · SNAP {i+1} · READ THE SHELL'
@@ -100,7 +101,7 @@ def run(b, width, stock_html=None, drills=False):
             post = status()
             audit = post['record']
             assert p.locator('#vscenario').inner_text() == f'MIXED COVERAGE · SNAP {i+1} · {x["coverage"].upper()}'
-            assert audit['i'] == 1 and audit['type'] == 'touch' and abs(audit['release']-.95)<1e-8 and math.isfinite(audit['epa']), post
+            assert audit['i'] == 1 and audit['type'] == 'touch' and audit['release']>=.5 and math.isfinite(audit['epa']), post
             assert post['stats'] == i+1, post
             assert post['saves'] == before['saves'], (before, post)
             btn(p, 'TEACH TAPE').tap()
@@ -120,14 +121,13 @@ def run(b, width, stock_html=None, drills=False):
             btn(p, 'NEXT SNAP').tap()
             p.wait_for_function("auditStatus().phase==='pre'&&auditStatus().ready")
             played.append([x['coverage'], x['concept'], x['rep'], audit['result']])
-        for i in (0,4):
-            assert sorted(s[0] for s in played[i:i+4]) == shells,played
-        assert all(played[i][0] != played[i-1][0] for i in range(1,8)),played
+        assert sorted(s[0] for s in played)==shells,played
+        assert all(played[i][0] != played[i-1][0] for i in range(1,11)),played
         assert sorted(s[0] for s in played[:4] if s[1]=='FLOOD') == ['Cover 1','Cover 3'],played
-        assert sorted(s[0] for s in played[4:] if s[1]=='SPACING') == ['Cover 2','Cover 4'],played
+        assert len(set(s[1] for s in played[4:]))>=3,played
         p.locator('#navdaily').tap()
         p.wait_for_function("auditStatus().mode==='daily'&&auditStatus().ready")
-        print(json.dumps({'width': width, 'drillSnaps': played, 'twoBlocksRotate': True, 'unchangedPersistentStats': True}), flush=True)
+        print(json.dumps({'width': width, 'drillSnaps': played, 'elevenShellsRotate': True, 'unchangedPersistentStats': True}), flush=True)
     daily = status()
     assert [daily[key] for key in ('seed','coverage','concept')] == expected_daily, (daily, expected_daily)
     assert daily['mode'] == 'daily' and not daily['active'] and not daily['request'] and not daily['workerMode']
