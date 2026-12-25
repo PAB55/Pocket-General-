@@ -8,7 +8,8 @@ root = Path(__file__).resolve().parents[1]
 base = "https://pab55.github.io/Pocket-General-/"
 source = (root / "index.html").read_text()
 i = source.rindex("})();")
-source = source[:i] + """
+fixture = (root / "scripts/franchise_reconciled_fixture.cjs").read_text().split("exports.validatorSource=")[0].replace("exports.completePlayerGame=", "const completePlayerGame=")
+source = source[:i] + fixture + """
 window.seedFormAudit=()=>{
  const game=(week,opponent,line,partial=false)=>({week,opponent,points:21,opp:14,playerLog:{
    startSnap:partial?2:0,trackedSnaps:28,lines:[{id:'other-qb',name:'Reserve <QB>',pos:'QB',stats:line}]
@@ -24,6 +25,7 @@ window.seedFormAudit=()=>{
  rushing(d.results[1],8,25,{rushAttempts:8,rushYards:25});
  rushing(d.results[2],8,0,{rushAttempts:8});
  rushing(d.results[3],10,40,{rushAttempts:10,rushYards:40});
+ d.results=d.results.map(g=>completePlayerGame(g));
  campaigns.dynasty=d;campaigns.career=makeCamp('career',5,[],'CHI');persist(CAMPKEY,campaigns);
 };
 """ + source[i:]

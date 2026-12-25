@@ -5,7 +5,8 @@ from playwright.sync_api import sync_playwright
 repo=Path(__file__).resolve().parents[1]
 base='https://pab55.github.io/Pocket-General-/'
 s=(repo/'index.html').read_text();i=s.rindex('})();')
-s=s[:i]+"""
+fixture=(repo/"scripts/franchise_reconciled_fixture.cjs").read_text().split("exports.validatorSource=")[0].replace("exports.completePlayerGame=", "const completePlayerGame=")
+s=s[:i]+fixture+"""
 window.seedQBDecision=(qualified)=>{
  const d=ensureRoster(makeCamp('dynasty',2,[],'BUF'));
  const a=rosterStarters(d,'QB')[0],b=d.roster.find(p=>p.pos==='QB'&&p.id!==a.id);
@@ -14,13 +15,13 @@ window.seedQBDecision=(qualified)=>{
  d.week=4;
  d.results=[1,2,3].map((week)=>({week,opponent:'MIA',points:21,opp:14,playerLog:{
    startSnap:week===3||!qualified&&week===2?2:0,trackedSnaps:25,lines:week===3?[grade(a,33,33,900),grade(b,33,33,900)]:[grade(a,10,6,80),grade(b,8,5,64)]
- }}));
+ }})).map(g=>completePlayerGame(g));
  campaigns.dynasty=d;campaigns.career=ensureRoster(makeCamp('career',5,[],'CHI'));persist(CAMPKEY,campaigns);
 };
 window.seedQBDepthFinal=()=>{
  const d=campaigns.dynasty,p=d.roster.find(p=>p.id===d.qbDepthDecision.id);
  const game={week:4,opponent:'MIA',points:20,opp:14,playerLog:{startSnap:0,trackedSnaps:25,lines:[{id:p.id,name:p.name,pos:'QB',stats:{attempts:18,catches:11,yards:151}}]}};
- d.results.push(game);d.week=5;persist(CAMPKEY,campaigns);
+ d.results.push(completePlayerGame(game));d.week=5;persist(CAMPKEY,campaigns);
 };
 """+s[i:]
 engine=sys.argv[1]

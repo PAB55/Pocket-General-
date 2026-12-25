@@ -1,13 +1,14 @@
 'use strict';
+const {completePlayerGame,validatorSource}=require('./franchise_reconciled_fixture.cjs');
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const s=fs.readFileSync(require.resolve('../index.html'),'utf8');
 const slice=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 const {franchiseStorylines:stories,franchiseStorylinesHTML:render,franchiseWireTimeline:timeline,franchiseMatchupStakes:stakes,franchiseMatchupStakesHTML:stakeHTML}=new Function(
- slice('function safeHistory(','function historyScore(')+slice('function franchiseQBDecisionHistory(','function franchiseQBDecisionHistoryHTML(')+slice('function franchiseRecapGames(','function franchiseGamePlayerSummary(')+slice('function franchiseStorylines(','function franchiseHubHTML(')+'return {franchiseStorylines,franchiseStorylinesHTML,franchiseWireTimeline,franchiseMatchupStakes,franchiseMatchupStakesHTML};'
+ validatorSource(s)+slice('function safeHistory(','function historyScore(')+slice('function franchiseQBDecisionHistory(','function franchiseQBDecisionHistoryHTML(')+slice('function franchiseRecapGames(','function franchiseGamePlayerSummary(')+slice('function franchiseStorylines(','function franchiseHubHTML(')+'return {franchiseStorylines,franchiseStorylinesHTML,franchiseWireTimeline,franchiseMatchupStakes,franchiseMatchupStakesHTML};'
 )();
 const line=(id,name,attempts,catches,yards)=>({id,name,pos:'QB',stats:{attempts,catches,yards}});
 const boxes=[line('a','A <QB>',10,6,112),line('b','B QB',8,5,67)];
-const game=(week,points,opp,log)=>({week,points,opp,opponent:'MIA',playerLog:log});
+const game=(week,points,opp,log)=>completePlayerGame({week,points,opp,opponent:'MIA',playerLog:log?structuredClone(log):null});
 const full={startSnap:0,trackedSnaps:33,lines:boxes};
 const partial={...full,startSnap:3};
 const c={team:'BUF',roster:[{pos:'QB',id:'a'},{pos:'QB',id:'b'}],results:[game(4,21,14),game(1,14,17,full),game(3,24,17,full),game(2,19,19,partial)]};
@@ -27,6 +28,8 @@ assert.match(compare,/12\/20/);
 assert.match(compare,/62.5%/);
 assert.match(compare,/Review roster and depth chart/);
 assert.equal(JSON.stringify(c),before);
+const bad=structuredClone(c);bad.results.find(g=>g.week===3).stats.passYds++;assert(!stories(bad,division).some(x=>x.kicker==='QUARTERBACK WATCH'));
+const duplicate=structuredClone(c);duplicate.results.push(structuredClone(duplicate.results.find(g=>g.week===3)));assert(!stories(duplicate,division).some(x=>x.kicker==='QUARTERBACK WATCH'));
 assert.equal(stories({...c,roster:[{pos:'QB',id:'a'}]},division).length,2);
 assert.equal(stories({...c,results:[game(1,14,17,partial)]},division).length,1);
 assert.match(render({results:[]},division),/Finish a game/);

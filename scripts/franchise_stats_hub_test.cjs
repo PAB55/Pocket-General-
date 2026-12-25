@@ -1,4 +1,5 @@
 'use strict';
+const {completePlayerGame,validatorSource}=require('./franchise_reconciled_fixture.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const ui=fs.readFileSync(require.resolve('../index.html'),'utf8');
 function fn(n){
@@ -8,7 +9,7 @@ function fn(n){
  const at=ui.indexOf('\n}',s);assert(at>=nextLine,n);
  return ui.slice(s,at+2);
 }
-const source=['safeHistory','franchiseTileHTML','leagueLeaderRows','leagueLeaderGridHTML','leagueLeadersHTML','franchiseRecapGames','franchiseRecapGameLabel','franchiseResultLabel','franchiseGamePlayerSummary','franchisePlayerLogHTML','franchiseCompareColumns','franchiseRecentComparison','franchiseCompareTable','franchiseCompareHTML','franchisePlayerStatsHTML','gameRating'].map(fn).join('\n');
+const source=['safeHistory','franchiseTileHTML','leagueLeaderRows','leagueLeaderGridHTML','leagueLeadersHTML','franchiseRecapGames','franchiseRecapGameLabel','franchiseResultLabel','franchiseGamePlayerSummary','franchisePlayerLogHTML','franchiseCompareColumns','franchiseReconciledPlayerLines','franchiseUniqueFinal','franchiseRecentComparison','franchiseCompareTable','franchiseCompareHTML','franchisePlayerStatsHTML','gameRating'].map(fn).join('\n');
 const build=new Function('leagueQBLeaders','cl','const leagueLeaderColumns='+ui.split('const leagueLeaderColumns=')[1].split(';')[0]+';const franchiseLogStats='+ui.split('const franchiseLogStats=')[1].split(';')[0]+';'+source+';return {leagueLeaderRows,leagueLeadersHTML,franchisePlayerStatsHTML,franchiseCompareTable,franchiseRecentComparison};');
 const render=c=>build(()=>c,(v,l,h)=>Math.max(l,Math.min(h,v)));
 const invalid={team:'BUF',name:'Team rating',yards:800,attempts:18,completions:20,td:2,picks:1};
@@ -53,7 +54,9 @@ assert(render([]).franchisePlayerStatsHTML({...player,roster:[{...qb,id:'qb1'},b
 console.log('Player comparison: recorded rates, negative rushing yards, zero-denominator guard and minimum two players.');
 
 const old={week:1,playerLog:{startSnap:0,trackedSnaps:20,lines:[{id:'qb1',stats:{attempts:42}}]}};
-const complete={week:2,playerLog:{startSnap:0,trackedSnaps:20,lines:[{id:'qb1',stats:{attempts:5,catches:3,yards:71}},{id:'qb2',stats:{attempts:4,catches:3,yards:30}}]}};
+const complete=completePlayerGame({week:2,points:21,opp:14,playerLog:{startSnap:0,trackedSnaps:20,lines:[{id:'qb1',name:'QB1',pos:'QB',stats:{attempts:5,catches:3,yards:71}},{id:'qb2',name:'QB2',pos:'QB',stats:{attempts:4,catches:3,yards:30}}]}});
+const mismatch=structuredClone(complete);mismatch.stats.passYds++;assert.equal(render([]).franchiseRecentComparison({results:[mismatch]},[backup]).recorded,0);
+assert.equal(render([]).franchiseRecentComparison({results:[complete,complete]},[backup]).recorded,0);
 const partial={week:3,playerLog:{startSnap:5,trackedSnaps:20,lines:[{id:'qb1',stats:{attempts:31}}]}};
 const recentCamp={results:[old,complete,partial],postResults:[{week:19}]},prior=JSON.stringify(recentCamp);
 const recent=render([]).franchiseRecentComparison(recentCamp,[{...qb,id:'qb1'},backup]);

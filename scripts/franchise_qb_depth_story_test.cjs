@@ -1,7 +1,8 @@
 'use strict';
+const {completePlayerGame,validatorSource}=require('./franchise_reconciled_fixture.cjs');
 const fs=require('node:fs'),assert=require('node:assert/strict'),s=fs.readFileSync(require.resolve('../index.html'),'utf8');
 const extract=(a,b)=>s.slice(s.indexOf('function '+a+'('),s.indexOf('function '+b+'('));
-const api=new Function('promotePlayer',extract('franchiseRecapGames','franchiseRecapGameLabel')+extract('franchiseQBDecisionHistory','franchiseStorylines')+extract('franchiseQBFollowUps','franchiseWireTimeline')+
+const api=new Function('promotePlayer',validatorSource(s)+extract('franchiseRecapGames','franchiseRecapGameLabel')+extract('franchiseQBDecisionHistory','franchiseStorylines')+extract('franchiseQBFollowUps','franchiseWireTimeline')+
  'return {promoteFranchiseDepth,franchiseQBDepthStory,franchiseQBFollowUps};')((c,id)=>{
  const i=c.depth.findIndex(x=>c.roster.find(p=>p.id===x)?.pos===c.roster.find(p=>p.id===id)?.pos);
  if(i<0||c.depth.includes(id))return false;c.depth[i]=id;return true;
@@ -9,7 +10,7 @@ const api=new Function('promotePlayer',extract('franchiseRecapGames','franchiseR
 const player=(id,name,pos='QB')=>({id,name,pos});
 const make=()=>({kind:'dynasty',year:2,week:4,roster:[player('a','A'),player('b','B'),player('c','C','RB'),player('d','D','RB')],depth:['a','c'],results:[],postResults:[]});
 const {promoteFranchiseDepth:promote,franchiseQBDepthStory:story}=api;
-const game=(week,startSnap,attempts=16,catches=9)=>({week,points:21,opp:13,opponent:'MIA',playerLog:{startSnap,trackedSnaps:28,lines:[{id:'b',pos:'QB',stats:{attempts,catches,yards:147}}]}});
+const game=(week,startSnap,attempts=16,catches=9)=>completePlayerGame({week,points:21,opp:13,opponent:'MIA',playerLog:{startSnap,trackedSnaps:28,lines:[{id:'b',name:'B',pos:'QB',stats:{attempts,catches,yards:catches?147:0}}]}});
 const c=make();assert.equal(story(c),null);assert.equal(promote(c,'a'),false);assert.equal(promote(c,'d'),true);assert.equal(story(c),null);
 assert.equal(promote(c,'b'),true);assert.match(story(c).title,/B moves to QB1/);assert.match(story(c).evidence,/replaced A/);
 c.results=[game(1,0),game(4,3),game(5,0,0,0),game(6,0)];
@@ -19,7 +20,7 @@ const p=make();p.pending=true;assert(promote(p,'b'));p.results=[game(4,0),game(5
 const m=make();m.gameStats={snaps:7};assert(promote(m,'b'));m.results=[game(4,0)];assert.match(story(m).evidence,/No fully tracked/);
 const i=make();assert(promote(i,'b'));i.depth[0]='a';assert.equal(story(i),null);
 console.log('Explicit QB change, full first post-decision log, pending/midgame exclusion, injury, year and save isolation passed.');
-const archived=new Function('winRecord','safeHistory',extract('franchiseRecapGames','franchiseResultLabel')+extract('franchiseQBDecisionHistory','promoteFranchiseDepth')+extract('franchiseQBFollowUps','franchiseQBRecapHTML')+extract('franchiseDraftArchive','advanceCampaignCore')+'return {archiveFranchiseYear,franchiseQBDecisionHistoryHTML};')(()=> '1-0-0',x=>String(x).replaceAll('<','&lt;').replaceAll('>','&gt;'));
+const archived=new Function('winRecord','safeHistory',validatorSource(s)+extract('franchiseRecapGames','franchiseResultLabel')+extract('franchiseQBDecisionHistory','promoteFranchiseDepth')+extract('franchiseQBFollowUps','franchiseQBRecapHTML')+extract('franchiseDraftArchive','advanceCampaignCore')+'return {archiveFranchiseYear,franchiseQBDecisionHistoryHTML};')(()=> '1-0-0',x=>String(x).replaceAll('<','&lt;').replaceAll('>','&gt;'));
 const legacy=make();legacy.qbDepthDecision={year:2,week:1,notBefore:1,former:'Original <QB>',id:'a',name:'A'};
 assert(promote(legacy,'b'));legacy.week=5;assert(promote(legacy,'a'));
 assert.deepEqual(legacy.qbDepthHistory.map(d=>d.name),['A','B','A']);
@@ -35,6 +36,8 @@ assert(s.includes('archive=[...old.prior,archiveFranchiseYear(old)]'));
 console.log('Previous single-decision saves, multiple changes, year archive and safe read-only display passed.');
 
 const follow=api.franchiseQBFollowUps;
+const corrupt=make();assert(promote(corrupt,'b'));const mismatch=game(4,0);mismatch.stats.passYds++;corrupt.results=[mismatch,game(5,0)];assert.equal(follow(corrupt)[0].game.week,5);
+const repeated=make();assert(promote(repeated,'b'));repeated.results=[game(4,0),game(4,0),game(5,0)];assert.equal(follow(repeated)[0].game.week,5);
 assert.deepEqual(follow(c).map(x=>x.game.week),[6]);
 assert.deepEqual(follow(p).map(x=>x.game.week),[5]);
 assert.deepEqual(follow(m),[]);
@@ -58,7 +61,7 @@ assert.doesNotMatch(archived.franchiseQBDecisionHistoryHTML(oldWithoutTiming),/1
 console.log('Archived eligible QB follow-up survives; legacy timing is not inferred.');
 
 const zero=make();assert(promote(zero,'b'));
-const noCompletions=game(4,0);
+const noCompletions=game(4,0,10,0);
 noCompletions.playerLog.lines[0].stats={attempts:10}; // The real recorder omits zero deltas.
 zero.results=[noCompletions,game(5,0)];
 const saved=JSON.stringify(zero);

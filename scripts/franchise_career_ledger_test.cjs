@@ -2,7 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),s=fs.readFileSync(require.resolve('../index.html'),'utf8');
 const part=(p,q)=>s.slice(s.indexOf('function '+p+'('),s.indexOf('function '+q+'('));
 const vars=s.match(/const franchiseLogStats=.*?;\n/)[0];
-const source=vars+part('safeHistory','historyScore')+part('franchiseCareerLedger','franchisePlayerHistoryRows')+s.match(/function gameRating\(a\)\{[^\n]+\}/)[0];
+const source=vars+part('safeHistory','historyScore')+part('franchiseReconciledPlayerLines','franchisePlayerHistoryRows')+s.match(/function gameRating\(a\)\{[^\n]+\}/)[0];
 const {ledger,render}=new Function('cl',source+';return {ledger:franchiseCareerLedger,render:franchiseCareerLedgerHTML};')((v,a,b)=>Math.min(b,Math.max(a,v)));
 const line=(id,pos,stats)=>({id,name:id==='a'?'Shared <QB>':'Shared <QB>',pos,stats});
 const g=(week,lines,start=0,snaps=24,tracked=24)=>{

@@ -8,11 +8,12 @@ root = Path(__file__).resolve().parents[1]
 base = "https://pab55.github.io/Pocket-General-/"
 source = (root / "index.html").read_text()
 idx = source.rindex("})();")
-source = source[:idx] + """
+fixture = (root / "scripts/franchise_reconciled_fixture.cjs").read_text().split("exports.validatorSource=")[0].replace("exports.completePlayerGame=", "const completePlayerGame=")
+source = source[:idx] + fixture + """
 window.seedArchiveAudit=()=>{
  const game=(week,opponent,points,opp,stats)=>({week,opponent,points,opp,stats});
  const line={...blankStats(),snaps:6,passYds:71,rushYds:22,attempts:4,completions:3,td:1,picks:0,epaCount:6,epaSum:1.25,advancedSnaps:6,thirdAttempts:2,thirdConversions:1};
- const qbGame=(g,name,attempts,stats={})=>({...g,playerLog:{startSnap:0,trackedSnaps:20,lines:[{id:'year-qb',pos:'QB',name,stats:{attempts,...stats}}]}});
+ const qbGame=(g,name,attempts,stats={})=>completePlayerGame({...g,playerLog:{startSnap:0,trackedSnaps:20,lines:[{id:'year-qb',pos:'QB',name,stats:{attempts,...stats}}]}});
  const d=makeCamp('dynasty',4,[],'BUF');
  d.results=[game(1,'MIA',30,23,line)];
  d.prior=[
@@ -68,7 +69,7 @@ with sync_playwright() as pw:
         orows=offense.locator("tbody tr")
         assert orows.nth(0).locator("td").all_text_contents()==["1","71.0","22.0","50.0%","1/1","+0.21","6","1/1"]
         assert orows.nth(1).locator("td").all_text_contents()==["1","71.0","22.0","50.0%","1/1","+0.21","6","1/1"]
-        assert orows.nth(2).locator("td").all_text_contents()==["2","—","—","50.0%","1/2","+0.21","6","1/2"]
+        assert orows.nth(2).locator("td").all_text_contents()==["2","37.5","0.0","50.0%","1/2","+0.21","6","1/2"]
         assert orows.nth(3).locator("td").all_text_contents()==["—"]*8
         assert offense.evaluate("el=>el.parentElement.clientWidth<=el.closest('#fp-history').clientWidth && (el.scrollWidth<=el.parentElement.clientWidth || getComputedStyle(el.parentElement).overflowX==='auto')")
         assert save()==before
@@ -92,7 +93,7 @@ with sync_playwright() as pw:
         y2=year.nth(2);y2.locator(":scope > summary").tap()
         assert y2.get_by_text("EPA coverage: 1 of 2 finals.",exact=False).is_visible()
         assert y2.get_by_text("EPA coverage: 1 of 1 finals.",exact=False).is_visible()
-        assert y2.get_by_text("81",exact=True).is_visible()
+        assert y2.get_by_text("300",exact=True).count()>=1
         assert not y2.get_by_text("71",exact=True).is_visible()
         assert y2.get_by_text("W 14–10",exact=True).is_visible()
         y1=year.nth(3);y1.locator(":scope > summary").tap()
