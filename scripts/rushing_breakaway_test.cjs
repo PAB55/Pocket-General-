@@ -1,25 +1,10 @@
 'use strict';
 // Controlled post-escape geometry, not a frequency test or empirical calibration.
-const fs=require('node:fs'),path=require('node:path');
-function validateSource(source, adaptive=false, franchise=false) {
- const lines=source.split('\n');
- const cut=(a,b)=>{const i=lines.findIndex(x=>x.startsWith(a)),j=lines.findIndex((x,k)=>k>i&&x.startsWith(b));if(i<0||j<0)throw Error('Missing section '+a+' '+b);return lines.slice(i,j).join('\n')};
- const get=n=>{const i=lines.findIndex(x=>x.startsWith('function '+n+'('));if(i<0)throw Error('Missing '+n);if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((x,k)=>k>i&&x.startsWith('}'));if(j<0)throw Error('Unterminated '+n);return lines.slice(i,j+1).join('\n')};
- for(const m of source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new Function(m[1]);
- const parts=[get('manScheme'),get('deepCount'),get('deepRole'),get('modeledRole'),get('initialCoverageDepth'),get('coverageLayout'),get('routeFor'),get('noise'),get('plan'),get('copyFrame'),get('settleReceiverStop'),cut('function routeStep','function frameAt'),get('frameAt'),get('samplePosition'),get('leadThrow'),get('ballAt'),get('passReactions'),get('capturePlayers'),get('passContactOdds'),get('releaseAccuracy'),get('receiverCatchChance'),get('resolvePassFlight'),get('visibleBall'),get('tackleContact'),get('runPlayGrade'),get('runAfterCatch'),get('flightSample'),get('interpolateFrame'),get('decisionState'),get('lane'),get('motionDefenseTarget'),get('hash32'),get('rng'),get('blankStats'),get('makeCamp'),get('balanceLeagueHome'),get('leagueCalendar'),get('ensureLeague'),get('leagueFixture'),get('opponent'),get('opponentIdentity'),get('rosterDefense'),get('gameRegulation'),get('consumeGameTime'),get('receivingSpot'),get('runningClockAfter'),get('betweenPlayBurn'),get('opponentPossession'),get('finishRegulation'),get('regulationRemaining'),get('transitionGame'),get('transitionOT'),get('transitionGameCore'),get('lastCampaignGame'),get('recordStats'),get('gameRating'),get('runInterception'),get('rosterQB'),get('rosterReceiver'),get('rosterBlock'),get('rosterOL'),get('rosterStarters'),get('newFranchisePlayer')];
- const pre="const clubs=['BUF','MIA','NE','NYJ','BAL','CIN','CLE','PIT','HOU','IND','JAX','TEN','DEN','KC','LV','LAC','DAL','NYG','PHI','WAS','CHI','DET','GB','MIN','ATL','CAR','NO','TB','ARI','LAR','SF','SEA'];const leagueDivision=team=>Math.floor(clubs.indexOf(team)/4);let aud=0;const meshTime=at=>{for(let j=Math.ceil(Math.max(.35,at)/DT);j*DT<=Math.min(.85,limit);j++){let v=j*DT;if(dist(frameAt(v).rx[4],qb(v))<=1.25)return v}return null};const footballReadValue=e=>e.decisionValue||0;const P=(x,z)=>({x,z}),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,u)=>a+(b-a)*u,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),ids=['X','H','Y','Z','RB'],goal=()=>100-s[3],man=()=>manScheme(s[5]),isCampaign=()=>franchise,bdbLiveAt=()=>false,bdbUnchanged=()=>false,calibrationTeam=()=>null;let s,scenarioInfo,sim=[],DT=1/60,seedPlay=1,hot={},eyes=[],extended=false,ex=0,side=0,mir=1,preState=null,motionLog=[],difficulty=1.13,selectedQB='Generic',PROFILES={Generic:[2.8,15,8,0,90,1,7.2]},RECEIVERS=Array.from({length:5},(_,i)=>[ids[i],3,65,8,0,i===4?9.2:i===2?8.7:9.5]),limit=8,t=0,snapCalibration=null,camp=null;const rosterAttrs={QB:['accuracy','arm','mobility'],WR:['hands','speed','route'],TE:['hands','speed','route'],RB:['hands','speed','route'],LT:['block'],LG:['block'],C:['block'],RG:['block'],RT:['block'],EDGE:['rush'],DT:['rush'],LB:['defense'],CB:['defense'],S:['defense']},ensureRoster=c=>c,overall=p=>Object.values(p.attrs).reduce((a,b)=>a+b,0)/Object.keys(p.attrs).length;";
- const main=function(adaptive,franchise){
+const {fixture}=require('./controlled_run_fixture.cjs');
  let results=[];for(let kind of ['HANDOFF','SCRAMBLE'])for(let spot of [1,20,40])for(let mobile of [7.2,9.5]){
- s=['TEST','1st',10,spot,3.4,'Cover 3',['go','dig','cross','hitch','flat'].map((name,i)=>routeFor(name,[-23,-10,8,23,4][i],i===4?-5:0,1,10,100-spot,i)),coverageLayout('Cover 3',4)];scenarioInfo={variant:0,rush:4};seedPlay=123;preState=null;extended=false;side=0;PROFILES.Generic[6]=mobile;RECEIVERS[4][5]=10.2;passStyle=kind==='HANDOFF'?'rpo':'standard';protection={slide:0,extra:0};buildSim();
+ const setup=fixture(kind,spot,mobile);
  // Controlled post-escape state: all 11 defenders trailing and outside the lane.
- let at=kind==='HANDOFF'?(meshTime(0)??.65):1.5;
- for(let f of sim){f.cv=f.cv.map((p,i)=>P(i%2?23:-23,-9-i*.3));f.ru=f.ru.map((p,i)=>P(i%2?19:-19,-8-i*.4));}
- let e=runAfterCatch({i:-1,result:kind,gain:0,end:at});if((kind==='HANDOFF'||mobile===9.5)&&(e.gain!==100-spot||e.deadReason!=='TOUCHDOWN'))throw Error('Open field failed '+JSON.stringify({kind,spot,mobile,gain:e.gain,reason:e.deadReason}));results.push({kind,spot,mobile,gain:e.gain,reason:e.deadReason,seconds:e.end-at});
- }return results;
- };
- return new Function('adaptive','franchise',pre+parts.join('\n')+'\nreturn ('+main.toString()+')(adaptive,franchise)')(adaptive,franchise);
-}
-
-
-
-console.log(JSON.stringify(validateSource(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),false,false),null,2));
+ let at=kind==='HANDOFF'?(setup.meshTime()??.65):1.5;
+ setup.openField();
+ let e=setup.run({i:-1,result:kind,gain:0,end:at});if((kind==='HANDOFF'||mobile===9.5)&&(e.gain!==100-spot||e.deadReason!=='TOUCHDOWN'))throw Error('Open field failed '+JSON.stringify({kind,spot,mobile,gain:e.gain,reason:e.deadReason}));results.push({kind,spot,mobile,gain:e.gain,reason:e.deadReason,seconds:e.end-at});
+ }console.log(JSON.stringify(results,null,2));

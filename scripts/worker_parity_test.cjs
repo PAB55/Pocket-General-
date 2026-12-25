@@ -5,15 +5,14 @@ function verifyWorker(source,worker,perf){
  declarations(source,{refreshPocket:2});declarations(worker,{flightSample:2});
  const {baselineKernel,normalizeLiveResolver}=require('./shadow_kernel_parity.cjs');
  const baseline=baselineKernel(worker);
- const lines=source.split('\n'),get=n=>{const i=lines.findIndex(s=>s.startsWith('function '+n+'('));if(i<0)throw Error(n);if(n==='buildSim'){const j=lines.findIndex((x,k)=>k>i&&x.startsWith('function frameAt('));return lines.slice(i,j).join('\n').trim()}if(lines[i].endsWith('}'))return lines[i];const j=lines.findIndex((x,k)=>k>i&&x==='}');if(j<0)throw Error(n);return lines.slice(i,j+1).join('\n')};
+ const {get,liveReference,names,liveNames}=require('./live_run_reference.cjs')(source,worker);
+ const lines=source.split('\n');
  const check=(ok,m)=>{if(!ok)throw Error(m)};
- const names=['manScheme','deepCount','deepRole','modeledRole','initialCoverageDepth','noise','plan','bdbPoint','bdbDuration','bdbFrame','bdbUnchanged','bdbLiveAt','pressReleaseFactor','routeCornerSpeed','defenderTurnFactor','settleReceiverStop','routeStep','snapAcceleration','move','baseQB','rolloutDistance','rolloutBrakingDistance','rolloutArc','qpos','scrambleRoles','rolloutRolesAt','scrambleBreakDelay','scrambleAnchor','positionalActionBias','scrambleTarget','isBlocker','protectionAssignments','defenseVariant','shellAlignment','adjustedZoneTarget','defenseIQ','zoneAssignments','zoneTarget','competitiveZoneAssignments','patternZoneAssignments','competitiveManTarget','competitiveReadPoint','disguiseTarget','competitiveZoneTarget','zoneResponsibility','specialtyTarget','pressureAlignment','rushProfiles','rushBattleTarget','rushPursuitTarget','buildSim','pocketContactStep','refreshPocket','frameAt','samplePosition','lane'];
  for(const name of names)check(baseline.includes(get(name)),'Worker kernel diverged: '+name);
  const variantStart=lines.findIndex(s=>s.startsWith('const defensiveVariants=')),variantEnd=lines.findIndex((s,i)=>i>variantStart&&s==='];');check(baseline.includes(lines.slice(variantStart,variantEnd+1).join('\n')),'Defensive variants drifted');
  const run=new Function(worker+'\nreturn {calculateSimulation,packSimulation};')();
  const begin=worker.indexOf('function calculateSimulation(input,job=null)'),headerEnd=worker.indexOf('function manScheme(');
  const reference=new Function(worker.slice(begin,headerEnd)+names.map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime,contactRusher};}\nreturn calculateSimulation;')();
- const liveNames=['copyFrame','pocketEscapeDirection','decisionState','leadThrow','ballAt','passReactions','breakToward','passFrame','capturePlayers','passContactOdds','releaseMovement','protectedReleaseGap','releaseAccuracy','receiverCatchChance','routineCatchChance','tipDrill','resolvePassFlight','visibleBall','tackleContact','adaptiveRunGap','runPlayGrade','runAfterCatch','runInterception','flightSample','interpolateFrame'];
  // The render lab gets write-only observations. Ignore only these literal hooks,
  // and keep lexical parity of every other byte plus the behavioral cases below.
  const liveBaseline=baseline.replace(',tacklers=null,observe=null)',',tacklers=null)')
@@ -23,7 +22,6 @@ function verifyWorker(source,worker,perf){
   .replace('  if(renderTrace)renderTrace.blocks[k]=[...assignments].filter(([i,j])=>engaged.has(j)&&dist(support[i],ds[j])<1.7);\n','')
   .replace("if(renderTrace&&runTarget&&Math.abs(runTarget.x-target.x)>=2)renderTrace.events.push({kind:'cut',frame:k,x:p.x,z:p.z,targetX:target.x,targetZ:target.z});",'');
  for(const name of liveNames)check(liveBaseline.includes(name==='resolvePassFlight'?normalizeLiveResolver(get(name)):get(name)),'Worker live kernel diverged: '+name);
- const liveReference=new Function(worker.slice(begin,headerEnd)+'function cover3FlightPreviewActive(){return cover3FlightPreview;}\n'+names.concat(liveNames).map(get).join('\n')+'\nbuildSim();return {sim,limit,contactTime,contactRusher,resolvePassFlight,runAfterCatch,runInterception,route,qb,passReactions};}\nreturn calculateSimulation;')();
  let passCases=0,runCases=0,continuations=0,outcomes={COMPLETE:0,INCOMPLETE:0,INTERCEPTION:0};
  const unpack=new Function('const P=(x,z)=>({x,z}),MAX_LIVE=8;'+get('unpackTrajectory')+';return unpackTrajectory;')();
  const base={s:['TEST','1st',10,25,3.4,'Cover 3',[[[-23,0],[-23,20]],[[-10,-1.5],[-10,8],[1,8]],[[8,-1.5],[8,10]],[[23,0],[23,12]],[[4,-5],[4,0],[10,2]]],[[-18,5],[-8,5],[0,5],[8,5],[-18,15],[0,15],[18,15]]],scenarioInfo:{variant:3,rush:4},seedPlay:123,hot:{},eyes:[],extended:false,ex:0,side:1,mir:1,preState:null,motionLog:[],difficulty:1.13,selectedQB:'Generic',PROFILES:{Generic:[2.8,15,8,0,90,1,7.2]},RECEIVERS:Array.from({length:5},()=>['WR',3,65,8,0,9.2]),protection:{slide:0,extra:0},passStyle:'standard',calledRun:null,aud:0,protectionChanged:false,blockRatings:[0,0,0,0,0],opponentPressure:1,campaign:false};
