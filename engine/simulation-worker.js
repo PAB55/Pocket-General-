@@ -1715,6 +1715,14 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
  buildSim();
  return {sim,limit,contactTime,contactRusher};
 }
+const KICKOFF_PLACEMENT_2026={"schema":1,"model":"nflverse-clean-kickoff-w1-12","season":2026,"trainWeeks":[1,12],"evaluationWeeks":[13,15],"source":"NFLverse play-by-play CC BY 4.0; https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz","sourceSHA256":"299b4366c50f2f30e588ee34bbbea66e95376fe4eae440b52ae0eaf25191048c","scope":"Ordinary own35 clean kickoff with reconciled receiving scrimmage spot; excludes penalties, fumbles, scores, onside/safety kicks and shifted kick locations. Placement only, not kick flight or return simulation.","sampleCount":1445,"samples":[[4,0,1],[6,0,1],[9,0,1],[11,0,1],[12,0,1],[15,0,1],[16,0,2],[17,0,2],[18,0,5],[19,0,6],[20,0,21],[20,1,48],[21,0,16],[22,0,26],[23,0,41],[24,0,43],[25,0,68],[26,0,84],[27,0,94],[28,0,76],[29,0,90],[30,0,110],[31,0,89],[32,0,76],[33,0,62],[34,0,51],[35,0,30],[35,1,229],[36,0,29],[37,0,20],[38,0,14],[39,0,12],[40,0,10],[41,0,6],[42,0,13],[43,0,8],[44,0,10],[45,0,5],[46,0,3],[47,0,7],[48,0,2],[49,0,4],[50,0,4],[51,0,1],[52,0,1],[53,0,1],[54,0,1],[55,0,2],[56,0,1],[57,0,1],[58,0,2],[60,0,1],[62,0,1],[64,0,2],[65,0,1],[69,0,1],[70,0,1],[72,0,1],[74,0,1],[77,0,1],[82,0,1],[90,0,1],[95,0,1]]};
+function sampleKickoffPlacement(u){
+ if(!Number.isFinite(u)||u<0||u>=1)return null;
+ let pick=u*KICKOFF_PLACEMENT_2026.sampleCount;
+ let chosen=KICKOFF_PLACEMENT_2026.samples.at(-1);
+ for(const sample of KICKOFF_PLACEMENT_2026.samples){pick-=sample[2];if(pick<0){chosen=sample;break;}}
+ return {schema:1,model:KICKOFF_PLACEMENT_2026.model,receivingSpot:chosen[0],touchback:chosen[1]===1,sampleCount:KICKOFF_PLACEMENT_2026.sampleCount};
+}
 const PUNT_PLACEMENT_2026={"schema":1,"model":"nflverse-clean-punt-w1-12","season":2026,"trainWeeks":[1,12],"evaluationWeeks":[13,15],"source":"NFLverse play-by-play CC BY 4.0; https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz","sourceSHA256":"299b4366c50f2f30e588ee34bbbea66e95376fe4eae440b52ae0eaf25191048c","scope":"Clean observed punts reconciled to receiving scrimmage field position; no blocked kicks, penalties, fumbles, return touchdowns or kick flight model. Sparse bands fallback.","bands":[{"min":1,"max":20,"n":193,"samples":[[0,1,1],[10,0,1],[13,0,1],[17,0,1],[23,0,1],[24,0,1],[27,0,1],[28,0,1],[29,0,3],[31,0,2],[32,0,4],[33,0,2],[34,0,8],[35,0,2],[36,0,8],[37,0,6],[38,0,3],[39,0,9],[40,0,8],[41,0,5],[42,0,13],[43,0,8],[44,0,7],[45,0,12],[46,0,9],[47,0,5],[48,0,8],[49,0,8],[50,0,8],[51,0,12],[52,0,7],[53,0,2],[54,0,3],[55,0,7],[56,0,5],[58,0,3],[59,0,1],[60,0,2],[63,0,2],[67,0,1],[69,0,1],[86,0,1]]},{"min":21,"max":35,"n":390,"samples":[[-12,0,1],[-1,0,1],[0,1,5],[2,0,1],[15,0,1],[19,0,1],[20,0,1],[21,0,1],[22,0,2],[23,0,2],[24,0,2],[25,0,3],[26,0,2],[27,0,2],[28,0,2],[29,0,3],[31,0,3],[32,0,4],[33,0,4],[34,0,7],[35,0,8],[36,0,15],[37,0,9],[38,0,17],[39,0,13],[40,0,14],[41,0,18],[42,0,21],[43,0,13],[44,0,13],[45,0,19],[46,0,24],[47,0,17],[48,0,16],[49,0,13],[50,0,14],[51,0,13],[52,0,9],[53,0,20],[54,0,23],[55,0,6],[56,0,7],[57,0,4],[58,0,2],[59,0,2],[60,0,3],[61,0,2],[62,0,1],[63,0,3],[64,0,1],[65,0,2]]},{"min":36,"max":50,"n":398,"samples":[[0,1,60],[8,0,1],[18,0,1],[19,0,1],[22,0,2],[23,0,2],[24,0,2],[26,0,2],[28,0,4],[29,0,3],[30,0,4],[31,0,6],[32,0,5],[33,0,2],[34,0,5],[35,0,12],[36,0,10],[37,0,12],[38,0,17],[39,0,18],[40,0,21],[41,0,16],[42,0,22],[43,0,16],[44,0,18],[45,0,21],[46,0,26],[47,0,17],[48,0,15],[49,0,6],[50,0,5],[51,0,9],[52,0,8],[53,0,7],[54,0,7],[55,0,2],[56,0,3],[57,0,4],[58,0,1],[59,0,3],[60,0,1],[62,0,1]]},{"min":51,"max":60,"n":130,"samples":[[0,1,25],[7,0,1],[20,0,1],[22,0,1],[24,0,1],[27,0,2],[28,0,1],[29,0,4],[30,0,5],[31,0,5],[32,0,2],[33,0,9],[34,0,12],[35,0,9],[36,0,4],[37,0,16],[38,0,5],[39,0,7],[40,0,7],[41,0,3],[43,0,3],[44,0,2],[45,0,2],[46,0,1],[47,0,2]]}]};
 function samplePuntPlacement(spot,u){
  if(!Number.isSafeInteger(spot)||!Number.isFinite(u)||u<0||u>=1)return null;
@@ -1728,6 +1736,7 @@ function samplePuntPlacement(spot,u){
 // Autonomous opposing offense; all scrimmage snaps use the production worker kernel.
 function simulateOpponentDrive(input){
  const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),snapCalibration=input.calibration||null;
+ const kickoffModel=input.opponentKickoffModel??null;if(kickoffModel!==null&&kickoffModel!=='nflverse-clean-kickoff-w1-12')throw Error('Invalid opponent kickoff model');
  const puntModel=input.opponentPuntModel??null;if(puntModel!==null&&puntModel!=='nflverse-clean-punt-w1-12')throw Error('Invalid opponent punt model');
  if(input.opponentTimeouts!==undefined&&!validOpponentTimeoutBudget(input.opponentTimeouts))throw Error('Invalid opponent timeout budget');
  const timeoutStart=!input.opponentOvertime&&validOpponentTimeoutBudget(input.opponentTimeouts)?input.opponentTimeouts:null,timeoutEvents=[];let timeoutRemaining=timeoutStart;
@@ -1860,7 +1869,9 @@ function betweenPlayBurn(e,q,sec,lead,timeouts,seed,observedPace=null){
    if(opponentMustStopClock(q,after.sec,lead,burn,timeoutRemaining)){timeoutRemaining--;timeoutEvents.push({snap:snaps,quarter:q,seconds:after.sec,lead,savedSeconds:burn});}else spend(burn);
   }
  }
- return {duration,points,defensivePoints,extraPossessions,nextSpot,kind,snaps,end:pos,playerRoleEvidence,qbAgentEvidence,playLog,...(input.offensiveLearning?{offensiveEvidence}:{}),source:'physics',...(punt?{punt}:{}),...(timeoutStart!==null?{opponentTimeoutReceipt:{schema:1,start:timeoutStart,remaining:timeoutRemaining,events:timeoutEvents}}:{})};
+ const kickoff=kickoffModel&&!input.opponentOvertime&&kind==='score / kickoff'&&duration<input.available?sampleKickoffPlacement(rng(hash32(input.seed+':cpu-score-kickoff'))()):null;
+ if(kickoff)nextSpot=kickoff.receivingSpot;
+ return {duration,points,defensivePoints,extraPossessions,nextSpot,kind,snaps,end:pos,playerRoleEvidence,qbAgentEvidence,playLog,...(kickoff?{kickoff}:{}),...(input.offensiveLearning?{offensiveEvidence}:{}),source:'physics',...(punt?{punt}:{}),...(timeoutStart!==null?{opponentTimeoutReceipt:{schema:1,start:timeoutStart,remaining:timeoutRemaining,events:timeoutEvents}}:{})};
 }
 function packSimulation(result){
  const keys=['rx','cv','ru','ol'],counts=keys.map(k=>result.sim[0][k].length),stride=counts.reduce((n,x)=>n+x*2,0),frames=new Float64Array(result.sim.length*stride);

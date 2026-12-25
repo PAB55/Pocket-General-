@@ -25,7 +25,7 @@ console.log(JSON.stringify({...totals,spots:[Math.min(...totals.spots),Math.max(
 // The opponent can punt at a period boundary. Do not describe the received
 // spot as a playable next possession when the half/game actually ended.
 const cl='const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),gameRegulation=c=>c,finishRegulation=c=>{c.pending=true;},rng=seed=>()=>.5,snapCalibration=null,hash32=()=>3,n=0;let camp,clockPolicy;const isCampaign=()=>true;';
-const transition=new Function(cl+extract(source,'function interceptionSpot(','function calculateEPA(')+extract(source,'function consumeGameTime(','// Opponent possessions advance')+extract(source,'function regulationRemaining(','function transitionGame(')+extract(source,'function transitionOT(','// Preview the precise clock boundary')+'return {reg:transitionGameCore,ot:transitionOT};')();
+const transition=new Function(cl+extract(source,'function interceptionSpot(','function calculateEPA(')+extract(source,'function consumeGameTime(','// Opponent possessions advance')+extract(source,'function regulationRemaining(','function transitionGame(')+extract(source,'function transitionOT(','// Preview the precise clock boundary')+extract(source,'function validOpponentTimeoutReceipt(','function validOpponentKickoff(')+'return {reg:transitionGameCore,ot:transitionOT};')();
 const receipt=fn.sample(25,.45);
 assert.notEqual(receipt.receivingSpot,25);
 for(const [q,sec,duration,expected,show] of [[1,200,60,receipt.receivingSpot,true],[2,100,96,25,false],[4,100,96,receipt.receivingSpot,false],[5,120,60,receipt.receivingSpot,true],[5,120,116,receipt.receivingSpot,false]]){
