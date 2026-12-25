@@ -705,6 +705,27 @@ function protectedReleaseGap(at,rawGap){
  }
  return Math.max(rawGap,gap);
 }
+// Deliberate discard, not a targeted catch. Only render a qualified clear
+// loft when the observed release geometry supports it. The pressure/contact
+// abstraction remains explicit; no future player positions or catch roll.
+function clearDiscardArc(from,room,frame,tracking){
+ if(tracking||!Number.isFinite(from?.x)||!Number.isFinite(from.z)||!Number.isFinite(room)||room<=0||from.z>=0||Math.abs(from.x)<=6.5||Math.abs(from.x)>=80/3||!frame?.ru?.length)return null;
+ const defenders=frame.ru.concat(frame.cv||[]);
+ if(defenders.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.z)||dist(p,from)<2.5))return null;
+ const edge=80/3,ax=Math.abs(from.x),target=P(Math.sign(from.x)*(edge+10),Math.max(Math.min(room+4,7),from.z+(5-from.z)*(edge+10-ax)/(edge-ax)));
+ const travel=Math.max(1.75,dist(from,target)/20),samplePadding=(dist(from,target)/travel+13)/120,gravity=10.72,vz=(.1-2.15+.5*gravity*travel*travel)/travel,height=u=>Math.max(0,2.15+vz*u-.5*gravity*u*u);
+ // Conservative reachable envelope for early contact, using current positions,
+ // the modeled catch reaches, and a speed bound above the normal defender caps.
+ // Beyond this interval the ball must already be above the contact envelope.
+ if(travel>2.5)return null;
+ for(let u=1/120;u<=.14+1e-9;u+=1/120){
+  const h=height(u),point=P(from.x+(target.x-from.x)*u/travel,from.z+(target.z-from.z)*u/travel);
+  if(h>=.35&&h<=3.05&&defenders.some(p=>dist(p,point)<=1.05+13*u+samplePadding))return null;
+ }
+ const edgeTime=travel*(edge-ax)/(Math.abs(target.x)-ax);
+ if(edgeTime>.14&&(height(.14)<=3.05||height(edgeTime)<=3.05))return null;
+ return {from,target,travel,height};
+}
 function releaseAccuracy(depth,pressure,accuracy,offPlatform,type,level){let deep=Math.max(0,depth-12),stress=Math.max(0,2.2-pressure),longBullet=type==='bullet'?Math.max(0,depth-28)*.002:0;return cl((level>1.05?.945:.985)+cl(accuracy,-10,10)*.0025-deep*(level>1.05?.0050:.0030)-stress*(level>1.05?.085:.045)-(.060*offPlatform)-longBullet,.45,.995);}
 function receiverCatchChance(separation,reach,pressure,hands,accuracy,offPlatform,depth=0){
  const competitive=difficulty>1.05,rookie=difficulty<.95,contest=cl((separation-.55)/(competitive?3.05:rookie?2.1:2.65),0,1);
@@ -1610,11 +1631,9 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
   if(away){
    const from=qb(at);
    if(!job.escape?.direction||at>=limit||Math.abs(from.x)<=6.5)throw Error('Throw away requires a live QB outside the tackle box');
-   // Deliberately clear the sideline beyond the line of scrimmage. No eligible target or catch roll.
-   const sign=Math.sign(from.x),target=P(sign*(80/3+.04),Math.min(goal()+4,7)),travel=dist(from,target)/27;
-   const gravity=10.72,vz=(.1-2.15+.5*gravity*travel*travel)/travel;
-   e={release:at,from,target,travel,height:u=>Math.max(0,2.15+vz*u-.5*gravity*u*u)};
-   release=at;arrival=terminal=at+travel;owner=-1;result='THROW AWAY';reason='OUTSIDE TACKLE BOX';gain=0;
+   const arc=clearDiscardArc(from,goal(),frameAt(at),scenarioInfo?.tracking);
+   if(arc)e={release:at,...arc};
+   release=at;arrival=terminal=at+(arc?.travel??0);owner=-1;result='THROW AWAY';reason=arc?'OUTSIDE TACKLE BOX · CLEAR LOFT':'OUTSIDE TACKLE BOX · FLIGHT UNMODELED';gain=0;
   }else if(at<limit&&availableReceiver(job.receiver,at)){
    const i=job.receiver,type=job.type,from=qb(at),aim=leadThrow(from,type,at,time=>route(i,time),PROFILES[selectedQB][5],goal()+8,scenarioInfo?.throwWeather);
    e=resolvePassFlight({i,type,release:at,from,...aim,pressure:pocketSpace(at),reactions:passReactions(at,aim.travel,aim.target),gain:0});
@@ -1633,7 +1652,7 @@ function observedOptionSample(frames,i,stem,mirror,stop,step){
    }
    const players=[q,...frame.rx,...frame.ol,...frame.ru,...frame.cv];let offset=j*44;for(const p of players){positions[offset++]=p.x;positions[offset++]=p.z;}
    let b,h;
-   if(release===null||time<release){b=q;h=2.15;}
+   if(!e||release===null||time<release){b=q;h=2.15;}
    else if(owner>=0&&time>=arrival-1e-9){b=players[owner];h=1.2;}
    else{const visual=visibleBall(e,Math.max(0,time-release));b=visual.p;h=visual.height;}
    ball.set([b.x,b.z,h],j*3);

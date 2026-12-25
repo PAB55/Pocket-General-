@@ -7,7 +7,7 @@ assert.equal(control.escape(3,3,1),null);
 assert.equal(control.escape(1,3,2),null);
 assert.equal(control.throwAway(1,3,6.5),null);
 assert.equal(control.throwAway(1,3,-6.5),null);
-let state=drive.start(),frames=0,moveCount=0,changedRoutes=0,escaped=0,passCount=0,throwaways=0,sacks=0,lateSacks=0,steps=0;
+let state=drive.start(),frames=0,moveCount=0,changedRoutes=0,escaped=0,passCount=0,throwaways=0,clearDiscards=0,abstractDiscards=0,sacks=0,lateSacks=0,steps=0;
 for(let rep=0;rep<6;rep++){
  const input=drive.input(state,api.demoInput),flat=render(input);
  const prefix=(a,b,n)=>assert.deepEqual(a.positions.slice(0,n*44),b.positions.slice(0,n*44));
@@ -45,10 +45,16 @@ for(let rep=0;rep<6;rep++){
    if(out!==undefined&&dir){
     const away=render(input,{...control.throwAway(out/60,branch.limit,branch.positions[out*44]),escape:job.escape}),replay=api.createPlayTimeline(away);
     assert.equal(away.play.result,'THROW AWAY');
-    assert.equal(replay.possessionAt((away.play.release+away.play.arrival)/2),'flight');
     assert.equal(replay.possessionAt(replay.limit),'dead');
     const b=replay.createBall();replay.sampleBallInto(replay.limit,b);
-    assert(Math.abs(b[0])>=80/3&&b[1]>0,'Ball must clear the sideline beyond the line of scrimmage');
+    if(away.play.reason.includes('CLEAR LOFT')){
+     assert.equal(replay.possessionAt((away.play.release+away.play.arrival)/2),'flight');
+     assert(away.play.arrival-away.play.release>=1.75-1e-8);
+     assert(Math.abs(b[0])>=80/3&&b[1]>0,'Ball must clear the sideline beyond the line of scrimmage');clearDiscards++;
+    }else{
+     assert.match(away.play.reason,/FLIGHT UNMODELED/);
+     assert.equal(away.play.arrival,away.play.release);assert(Math.abs(b[0])<80/3,'Unsupported contact does not draw a fictitious flight');abstractDiscards++;
+    }
     prefix(away,branch,out+1);
     const next=drive.after(state,away.play);
     assert.equal(next.spot,state.spot);assert.equal(next.plays,state.plays+1);
@@ -59,5 +65,5 @@ for(let rep=0;rep<6;rep++){
  }
  state={...state,spot:rep<4?35+rep*10:96,down:rep%4+1,need:rep<4?6:4,plays:state.plays+1};
 }
-assert(moveCount>30&&escaped>10&&passCount>20&&throwaways>10&&sacks>20&&lateSacks>0&&steps>5&&changedRoutes>10);
-console.log({moveCount,frames,steps,changedRoutes,escaped,passCount,throwaways,sacks,lateSacks});
+assert(moveCount>30&&escaped>10&&passCount>20&&throwaways>10&&clearDiscards>0&&abstractDiscards>0&&sacks>20&&lateSacks>0&&steps>5&&changedRoutes>10);
+console.log({moveCount,frames,steps,changedRoutes,escaped,passCount,throwaways,clearDiscards,abstractDiscards,sacks,lateSacks});

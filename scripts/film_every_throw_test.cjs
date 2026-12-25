@@ -38,6 +38,8 @@ function verifyEveryThrow(source){
  assert.deepEqual(filmThrowGroups(discard).map(g=>g.throws.length),[3,3]);
  assert.equal(JSON.stringify(discard),after);
  assert.equal(discard?.release,undefined);
+ const loft={...discard,discardFlight:true,release:2.2,end:3.95,throwawayChoices:[...rows,pass(3,'bullet',3.95)]};
+ assert.equal(filmComparisonFrame(loft),2.2);assert.deepEqual(filmThrowGroups(loft).map(g=>g.throws.length),[3,3]);
  for(const result of ['SACK','SCRAMBLE','HANDOFF'])assert.deepEqual(filmThrowGroups({...discard,result}),[]);
  assert.match(source,/filmAlt=a;t=at;/);
  return {renderedForecasts:6,includesAllPassTypes:true,staleReleaseExcluded:true,unavailableExcluded:true,noMutation:true};

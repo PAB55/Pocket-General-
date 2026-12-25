@@ -24,7 +24,7 @@ assert.equal(api.projectedPlayEPA(.5,.1,events,{...state,clock:null}),null);
 assert.equal(api.projectedPlayEPA(1,0,[catchPlay],{...state,clock:{quarter:4,seconds:3}}),-PGRecordedEPA.ep(3,8,46,3));
 assert.match(source,/filmEPA=projectEPA===true\?projectedPlayEPA/);
 assert.match(source,/readOptions\(e\.release,true\)/);
-assert.match(source,/readOptions\(e\.end,true\)/);
+assert.match(source,/readOptions\(e\.release\?\?e\.end,true\)/);
 assert.doesNotMatch(take('function rankReads(','function readOptions('),/filmEPA/);
 assert.doesNotMatch(take('function updateTracking(','const epTables'),/filmEPA/);
 console.log('Film EPA: common recorded model, outcome weighting, missing and overtime handling, and grade/stat separation passed');
