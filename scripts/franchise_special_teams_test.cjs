@@ -1,0 +1,26 @@
+'use strict';
+const fs=require('fs'),assert=require('assert/strict'),path=require('path'),root=path.resolve(__dirname,'..');
+const source=fs.readFileSync(root+'/index.html','utf8'),prior=fs.readFileSync(process.argv[2]+'/index.html','utf8');
+function get(s,n){const ls=s.split('\n'),i=ls.findIndex(x=>x.startsWith('function '+n+'('));assert(i>=0,n);return ls[i].endsWith('}')?ls[i]:ls.slice(i,ls.findIndex((x,j)=>j>i&&x==='}')+1).join('\n');}
+const take=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
+const globals="let s=['CPU','4th',8,35],extended=false,eyes=[],protectionChanged=false,motionLog=[],aud=0,hot={};const goal=()=>100-s[3],opponent=()=> 'HOU';";
+const names=['blankStats','validPuntPlacement','blankFranchiseSpecialTeams','validFranchiseSpecialTeams','recordFranchiseSpecialTeams','recordStats','franchiseUniqueFinal','franchiseScoreFinals','franchiseSpecialTeamsRecord','franchiseSpecialTeamsModel','franchiseSpecialTeamsValues','franchiseSpecialTeamsBookHTML','franchiseTileHTML','safeHistory'];
+const model=take(source,'const PUNT_PLACEMENT_2026=','function puntPlacementText(');
+const api=new Function(globals+model+names.map(n=>get(source,n)).join('\n')+"\nreturn {"+names.join(',')+",sample:samplePuntPlacement,setSpot:x=>s[3]=x};")();
+const old=new Function(globals+get(prior,'blankStats')+get(prior,'recordStats')+";return {blankStats,recordStats,setSpot:x=>s[3]=x};")();
+const st=api.blankStats(),baseline=old.blankStats(),kick=(spot,result,extra={})=>{api.setSpot(spot);old.setSpot(spot);const e={i:-1,result,gain:0,score:0,...extra};api.recordStats(st,e);old.recordStats(baseline,e);const {specialTeams,...rest}=st;assert.deepEqual(rest,baseline);};
+const p=api.sample(35,.25);kick(35,'PUNT',{punt:p});const snapshot=st.specialTeams;
+kick(65,'PUNT');assert.deepEqual(snapshot,{schema:1,fieldGoalAttempts:0,fieldGoalsMade:0,punts:1,placementSamples:1,netYards:p.net,touchbacks:+p.touchback,inside20:+(p.receivingSpot<20)});
+kick(75,'FIELD GOAL',{good:true});kick(55,'FIELD GOAL',{good:false});kick(35,'INCOMPLETE');assert.deepEqual(st.specialTeams,{schema:1,fieldGoalAttempts:2,fieldGoalsMade:1,punts:2,placementSamples:1,netYards:p.net,touchbacks:+p.touchback,inside20:+(p.receivingSpot<20)});
+assert.equal(api.franchiseSpecialTeamsRecord(st).complete,true);
+const legacy={...api.blankStats(),snaps:10,classifiedSnaps:10,kicks:3,scrimmageSnaps:7};api.setSpot(35);api.recordStats(legacy,{i:-1,result:'PUNT',gain:0,score:0,punt:{...p,net:p.net+1}});
+assert.equal(api.franchiseSpecialTeamsRecord(legacy).known,1);assert.equal(api.franchiseSpecialTeamsRecord(legacy).total,4);assert.equal(api.franchiseSpecialTeamsRecord(legacy).complete,false);assert.equal(legacy.specialTeams.placementSamples,0);
+const corrupt={...st,specialTeams:{...st.specialTeams,fieldGoalsMade:9}};assert.equal(api.franchiseSpecialTeamsRecord(corrupt).ledger,null);
+api.recordStats(corrupt,{i:-1,result:'FIELD GOAL',gain:0,score:0,good:true});assert(corrupt.specialTeams.invalid);
+const oldUnknown={snaps:8,classifiedSnaps:8,kicks:2},neverKicked={snaps:8,classifiedSnaps:8,kicks:0};assert.equal(api.franchiseSpecialTeamsRecord(oldUnknown).ledger,null);assert.equal(api.franchiseSpecialTeamsRecord(neverKicked).complete,true);
+const final=(week,stats,opponent='HOU')=>({week,stats,opponent,points:21,opp:17});
+const c={team:'BUF',week:19,pending:true,results:[final(1,st),final(2,legacy),final(3,oldUnknown),final(4,neverKicked),final(5,corrupt),final(6,st),final(6,st),final(7,st,'NYJ')],postResults:[final(19,st)],gameStats:st,schedule:Array.from({length:18},()=>[['BUF','HOU']])};
+const before=JSON.stringify(c),reg=api.franchiseSpecialTeamsModel(c,'regular'),post=api.franchiseSpecialTeamsModel(c,'post');
+assert.equal(reg.rows.length,5);assert.equal(reg.saved,8);assert.equal(reg.known,5);assert.equal(reg.total,15);assert.equal(reg.sum.fieldGoalAttempts,2);assert.equal(reg.sum.punts,3);assert.equal(reg.sum.placementSamples,1);assert.equal(post.known,4);assert.equal(api.franchiseSpecialTeamsModel(c,'current').rows.length,0);
+const html=api.franchiseSpecialTeamsBookHTML(c);assert.match(html,/3 unverified or ambiguous saved game records excluded/);assert.match(html,/Older kicks without outcomes or placement remain unknown/);assert.match(html,/Regular season special teams game log/);assert.equal(JSON.stringify(c),before);
+console.log(JSON.stringify({actualRecorder:true,baselineStatsExact:true,immutable:true,kickResultSplit:true,placementSamples:true,legacyPartial:true,corruptExcluded:true,finalsAndPostseasonSeparate:true,readOnly:true}));
