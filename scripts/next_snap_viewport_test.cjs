@@ -11,4 +11,4 @@ assert(340-c<=568-8&&-100-c>=8);
 assert.equal(delta({top:-5,bottom:120},{top:-75},{bottom:200},0,0),0);
 assert(s.includes('fn===next?()=>{fn();returnToNextField();}:fn'));
 assert(!s.match(/^function snap\([^]*?^\}/m)[0].includes('returnToNextField'));
-console.log('Explicit next navigation restores field and fits action where possible; no live or Snap scroll.');
+console.log('Explicit next navigation restores the portrait field and fits action where possible; no live or portrait Snap scroll.');

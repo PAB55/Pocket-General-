@@ -17,7 +17,7 @@ check(helmetMotion({x:0,z:0},{x:0,z:0},1).eye===0,"stationary");check(source.inc
 for(const level of ["pressure","closing","clear",null]){
  check(helmetAssistState(true,"live",level).pocket===(level||""),"Helmet mirrors the observed live cue");
 }
-const runReturn=new Function("phase","mobileGame","cv","root","$","window","innerHeight",get("nextSnapViewportDelta")+"\n"+get("returnToNextField")+";returnToNextField();");
+const runReturn=new Function("phase","mobileGame","compactLandscapeGame","cv","root","$","window","innerHeight",get("nextSnapViewportDelta")+"\n"+get("returnToNextField")+";returnToNextField();");
 for(const [stage,mobile,top,bottom,header,action,offset,height,expected] of [
  ["pre",true,-114,240,-220,425,0,844,[[0,-228]]],
  ["pre",true,130,480,0,650,0,844,[]],
@@ -28,8 +28,13 @@ for(const [stage,mobile,top,bottom,header,action,offset,height,expected] of [
  ["done",true,-114,240,-220,425,0,844,[]],
 ]){
  const calls=[];
- runReturn(stage,()=>mobile,{getBoundingClientRect:()=>({top,bottom})},{querySelector:()=>({getBoundingClientRect:()=>({top:header})})},()=>({getBoundingClientRect:()=>({bottom:action})}),{visualViewport:{offsetTop:offset,height},scrollBy:(...args)=>calls.push(args)},height);
+ runReturn(stage,()=>mobile,()=>false,{getBoundingClientRect:()=>({top,bottom})},{querySelector:()=>({getBoundingClientRect:()=>({top:header})})},()=>({getBoundingClientRect:()=>({bottom:action})}),{visualViewport:{offsetTop:offset,height},scrollBy:(...args)=>calls.push(args)},height);
  check(JSON.stringify(calls)===JSON.stringify(expected),"Only explicit pre-snap navigation restores a clipped mobile field");
+}
+for(const stage of ["pre","live","choose"]){
+ const calls=[];
+ runReturn(stage,()=>false,()=>true,null,null,null,{scrollTo:(...args)=>calls.push(args)},390);
+ check(JSON.stringify(calls)===JSON.stringify(stage==="pre"?[[0,0]]:[]),"Landscape explicit pre-snap navigation restores the viewport");
 }
 check(source.includes("fn===next?()=>{fn();returnToNextField();}:fn"),"Explicit Next Snap restores field after prep");
 const scanButtons=Array.from(source.matchAll(/data-pan="(-?\d+)"/g),m=>Number(m[1]));
