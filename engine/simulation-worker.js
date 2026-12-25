@@ -1031,6 +1031,9 @@ function runAfterCatch(e,renderTrace=null){
  let ds=base.cv.concat(base.ru).map((d,i)=>{let oldD=old.cv.concat(old.ru)[i],max=i<base.cv.length?10:8;return {...d,vx:cl((d.x-oldD.x)/dt,-max,max),vz:cl((d.z-oldD.z)/dt,-max,max)}});
  let support=base.rx.concat(base.ol).map((d,i)=>{let before=old.rx.concat(old.ol)[i];return {...d,vx:(d.x-before.x)/dt,vz:(d.z-before.z)/dt}});
  let frames=[],tacklers=[],reason='FORWARD PROGRESS',contact=ds.map(()=>0),runContext=hand||isQB?{attempts:{},cooldown:{},time:0,broken:0,designed:hand||designed,power:hand?75+cl((speed-9.2)*10,-12,12):cl(67+(PROFILES[selectedQB][6]-7.2)*15,55,92)}:null,runLocks=new Map(),runSheds=new Set(),runDoubleHelp=new Set(),runHelpers=new Map(),runBlockSamples=new Map(),escapeDir=isQB?pocketEscapeDirection(p,base):0,runTarget=null,nextCut=0,screened=new Set(),learnedCuts=[];p.vx=cl((p.x-prev.x)/dt,-speed,speed);p.vz=cl((p.z-prev.z)/dt,-speed,speed);
+ const goalLineBall=Number.isFinite(speed)&&speed<=11&&!hand&&!isQB&&e.result==='COMPLETE'&&!scenarioInfo?.tracking&&Number.isFinite(e.catchPoint?.z)&&Number.isFinite(e.catchPoint?.x)&&Math.abs(e.catchPoint.x)<=25&&Math.abs(origin.x)<=25&&dist(e.catchPoint,origin)<=1.45&&Math.max(e.catchPoint.z,origin.z)>=goal()-1.45&&Math.min(e.catchPoint.z,origin.z)<=goal()+1.45;
+ let settledBallZ=catchZ;
+ if(goalLineBall)e.goalLineBall=true;else delete e.goalLineBall;
  // Seed a caught pass with the observed final flight-frame velocity
  // instead of a 100 ms average. Preserve its direction while bounding speed
  // by the receiver's own trait. Do not retime the catch, boost catch odds or
@@ -1056,7 +1059,12 @@ function runAfterCatch(e,renderTrace=null){
   frame.rx=support.slice(0,5).map(d=>P(d.x,d.z));frame.ol=support.slice(5).map(d=>P(d.x,d.z));
   if(isQB||hand)frame.runner=P(p.x,p.z);if(!isQB)frame.rx[carrier]=P(p.x,p.z);
   frame.cv=ds.slice(0,base.cv.length).map(d=>P(d.x,d.z));frame.ru=ds.slice(base.cv.length).map(d=>P(d.x,d.z));frames.push(frame);
-  if(p.z>=goal()){reason='TOUCHDOWN';break}
+  // For a confirmed pass at the goal line, start the ball at its contact
+  // coordinate and blend to the carrier over the existing 120 ms tuck.
+  // The runner's center alone cannot determine an immediate touchdown.
+  const tuck=goalLineBall?cl(k*DT/.12,0,1):0,ballZ=goalLineBall?p.z+(e.catchPoint.z-catchZ)*(1-tuck*tuck*(3-2*tuck)):p.z;
+  if(goalLineBall)settledBallZ=ballZ;
+  if(ballZ>=goal()){reason='TOUCHDOWN';break}
   if(p.z<=-s[3]-9.95){reason='SAFETY';break}
   if(Math.abs(p.x)>=26.55){reason=p.z<-s[3]?'SAFETY':'OUT OF BOUNDS';break}
   let near=ds.slice().sort((a,b)=>dist(a,p)-dist(b,p))[0];
@@ -1109,14 +1117,15 @@ function runAfterCatch(e,renderTrace=null){
    }move(d,aim,engaged.has(i)?max*(hand||isQB?(difficulty>1.05&&(hand||designed)&&p.z>=2?.82:.60):.84):max,runContext?(i>=base.cv.length?17:deep||wide?20:18):20,2,26.65,-s[3]-10,goal()+8)}});
   support.forEach((d,i)=>{if(i===carrier){Object.assign(d,p);return}if(isQB&&!designed&&i<5&&k*DT<.55&&p.z<0){let route=frameAt(Math.min(12,catchAt+k*DT)).rx[i];move(d,route,RECEIVERS[i][5],15,2,26.65,-s[3]-10,goal()+8);return;}let j=assignments.get(i),target=j==null?P(cl(p.x+(i%2?5:-5),-25,25),Math.min(goal(),p.z+4)):P(ds[j].x,ds[j].z-(hand&&i>=5?1.0:.45));if(runHelpers.has(i)){let help=runHelpers.get(i),defender=ds[help.j],side=i<help.primary?-1:1;target=P(defender.x+side*.95,defender.z-.65);}else if((hand||isQB)&&runLocks.has(i)){let d=ds[j],dx=p.x-d.x,dz=p.z-d.z,len=Math.hypot(dx,dz)||1;target=P(d.x+dx/len*.85,d.z+dz/len*.85)}else if(concept&&i>=5&&j==null&&p.z<2){let pull=(concept.name==='POWER'||concept.name==='COUNTER'||concept.scheme==='pull')&&i===(concept.dir>0?6:8);target=pull?P(concept.dir*concept.gap,p.z+2.5):P(cl(d.x+concept.dir*(concept.stretch?2.0:concept.scheme==='zone'?1.3:.8),-25,25),Math.max(d.z,p.z+2.0));}move(d,target,i<5?RECEIVERS[i][5]*.86:5.5,13,1.5,26.65,-s[3]-10,goal()+8)});
  }
- const last=isQB||hand?frames.at(-1).runner:frames.at(-1).rx[carrier];if(last.z<-s[3]&&reason==='FORWARD PROGRESS')reason='SAFETY';e.catchAt=catchAt;e.catchGain=Math.round(catchZ);e.gain=cl(Math.round(last.z),-s[3],goal());
+ const last=isQB||hand?frames.at(-1).runner:frames.at(-1).rx[carrier];if(last.z<-s[3]&&reason==='FORWARD PROGRESS')reason='SAFETY';e.catchAt=catchAt;e.catchGain=Math.round(catchZ);e.gain=cl(Math.round(goalLineBall?settledBallZ:last.z),-s[3],goal());
+ if(goalLineBall)e.catchGain=e.catchPoint.z>=goal()?goal():Math.min(goal()-1,Math.round(e.catchPoint.z));
  if(reason==='TOUCHDOWN'){
   e.gain=goal();
   // A reception secured in the end zone is already a scoring play. Keep its
   // actual catch position for film, but credit receiving yards only to the
   // goal line and zero yards AFTER the catch. Negative YAC on real retreats
   // in the field of play remains possible.
-  if(!isQB&&!hand&&catchZ>=goal())e.catchGain=e.gain;
+  if(!isQB&&!hand&&(goalLineBall?e.catchPoint.z>=goal():catchZ>=goal()))e.catchGain=e.gain;
  }else e.gain=Math.min(goal()-1,e.gain);
  if(!isQB&&!hand)e.yac=e.gain-e.catchGain;else e.score=runPlayGrade(e.gain,hand,reason);
  e.deadReason=reason;if(hand||designed)e.runConcept=concept?concept.name+' '+(concept.dir<0?'LEFT':'RIGHT')+(e.optionDecision?' · '+e.optionDecision:''):'RPO HANDOFF';if(e.optionDecision&&concept?.readAdvice)e.optionAdvice=concept.readAdvice;e.brokenTackles=runContext?.broken||0;if(concept)e.doubleTeams=runDoubleHelp.size;

@@ -1,12 +1,12 @@
 'use strict';
 const fs=require('fs'),assert=require('assert/strict'),path=require('path'),root=path.resolve(__dirname,'..');
-const src=fs.readFileSync(root+'/engine/simulation-worker.js','utf8'),baseline=src.replace('if(!isQB&&!hand&&catchZ>=goal())e.catchGain=e.gain;',''),W=require(root+'/engine/simulation-worker'),L=require('./diverse_physics_lab.cjs').createDiverseLab(fs.readFileSync(root+'/index.html','utf8'),W,require('./physics_self_play.cjs').createLab);
+const src=fs.readFileSync(root+'/engine/simulation-worker.js','utf8'),baseline=src.replace('if(!isQB&&!hand&&(goalLineBall?e.catchPoint.z>=goal():catchZ>=goal()))e.catchGain=e.gain;',''),W=require(root+'/engine/simulation-worker'),L=require('./diverse_physics_lab.cjs').createDiverseLab(fs.readFileSync(root+'/index.html','utf8'),W,require('./physics_self_play.cjs').createLab);
 const covers=['Cover 1','Cover 2','Cover 3','Cover 4','Cover 0 blitz','Cover 2 Man'];
 function instrument(s){
  const t=s.replace('   candidates.push({receiver:i,type,pickRisk:',`   let receipt=null;
    if(actual.result==='COMPLETE'){
     const r=runAfterCatch({...actual}),catchPosition=r.runFrames[0].rx[i];
-    receipt={catchGain:r.catchGain,yac:r.yac,depth:catchPosition.z,distance:goal(),gain:r.gain,reason:r.deadReason,release:r.release,catchAt:r.catchAt,end:r.end,epa:calculateEPA(r,decisionState(),null)?.value,frames:r.runFrames};
+    receipt={catchGain:r.catchGain,yac:r.yac,depth:catchPosition.z,goalLineBall:r.goalLineBall??false,ball:actual.catchPoint.z,distance:goal(),gain:r.gain,reason:r.deadReason,release:r.release,catchAt:r.catchAt,end:r.end,epa:calculateEPA(r,decisionState(),null)?.value,frames:r.runFrames};
    }
    candidates.push({receipt,receiver:i,type,pickRisk:`);
  assert.notEqual(t,s);return new Function(t+'\nreturn calculateSimulation;')();
@@ -22,7 +22,7 @@ for(let j=0;j<48;j++){
    if(!x){assert.equal(y,null);unchanged++;continue;}catches++;
    const {catchGain:cx,yac:yx,...coreX}=x,{catchGain:cy,yac:yy,...coreY}=y;assert.deepEqual(coreX,coreY,'field trajectory or EPA changed');
    frameChecks+=x.frames.length;
-   if(x.reason==='TOUCHDOWN'&&x.depth>=x.distance){
+   if(x.reason==='TOUCHDOWN'&&(x.goalLineBall?x.ball>=x.distance:x.depth>=x.distance)){
     assert.equal(cy,x.gain);assert.equal(yy,0);
     if(cx!==cy||yx!==yy){corrected++;if(samples.length<10)samples.push({j,spot:q.spot,release,i:ar.receiver,type:ar.type,depth:x.depth,goal:x.distance,gain:x.gain,old:[cx,yx],new:[cy,yy],epa:x.epa});}else unchanged++;
    }else{assert.equal(cx,cy);assert.equal(yx,yy);unchanged++;if(yx<0)negativeYac++;}
