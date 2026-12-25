@@ -779,7 +779,12 @@ function resolvePassFlight(e,forecast=false){
  // downfield routine catch floor. No extra catch draw or contact suppression.
  const screenHandsWindow=scenarioInfo?.screenHandsShadow!==false&&passStyle==='screen'&&e.i===4&&!extended&&!calledRun&&difficulty>1.05&&catchContext&&!scenarioInfo?.tracking&&!e.offTarget&&e.pressure>=2.5&&e.target.z<0&&e.target.z>e.from.z&&
   players.cv.concat(players.ru).every(d=>dist(d,players.rx[e.i])>=3);
- const approachWindow=cleanWindow||screenHandsWindow;
+ // The same physical arrival issue also occurs on ordinary RB outlets
+ // (e.g. a swing read) still behind the LOS but forward of the release.
+ // Preserve the original catch roll, floor, and defender contact sampling.
+ const outletHandsWindow=scenarioInfo?.outletHandsShadow!==false&&passStyle==='standard'&&e.i===4&&!extended&&!calledRun&&difficulty>1.05&&catchContext&&!scenarioInfo?.tracking&&!e.offTarget&&e.pressure>=2.5&&e.target.z<0&&e.target.z>e.from.z&&
+  players.cv.concat(players.ru).every(d=>dist(d,players.rx[e.i])>=3);
+ const approachWindow=cleanWindow||screenHandsWindow||outletHandsWindow;
  let cleanWaitUntil=null,routineWaitStart=null;
  let result='INCOMPLETE',reason='INCOMPLETE · DEAD BALL',catchAt=null,pickDef=null,catchPoint=null,deflection=null;
  const contactSeed=4110+e.i*97+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*39,catchRoll=noise(7120+e.i*67+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*47),contacted=new Set(),assisted=cover3FlightPreview?new Set():null;
