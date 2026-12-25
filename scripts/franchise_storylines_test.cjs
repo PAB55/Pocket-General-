@@ -3,8 +3,8 @@ const {completePlayerGame,validatorSource}=require('./franchise_reconciled_fixtu
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const s=fs.readFileSync(require.resolve('../index.html'),'utf8');
 const slice=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
-const {franchiseStorylines:stories,franchiseStorylinesHTML:render,franchiseWireTimeline:timeline,franchiseMatchupStakes:stakes,franchiseMatchupStakesHTML:stakeHTML}=new Function(
- validatorSource(s)+slice('function safeHistory(','function historyScore(')+slice('function franchiseQBDecisionHistory(','function franchiseQBDecisionHistoryHTML(')+slice('function franchiseRecapGames(','function franchiseGamePlayerSummary(')+slice('function franchiseStorylines(','function franchiseHubHTML(')+'return {franchiseStorylines,franchiseStorylinesHTML,franchiseWireTimeline,franchiseMatchupStakes,franchiseMatchupStakesHTML};'
+const {franchiseStorylines:stories,franchiseStorylinesHTML:render,franchiseWireTimeline:timeline,franchiseMatchupStakes:stakes,franchiseMatchupStakesHTML:stakeHTML,franchiseGameStandouts:standouts}=new Function(
+ validatorSource(s)+slice('function safeHistory(','function historyScore(')+slice('function franchiseQBDecisionHistory(','function franchiseQBDecisionHistoryHTML(')+slice('function franchiseRecapGames(','function franchiseGamePlayerSummary(')+slice('function franchiseGameStandouts(','function franchiseHubHTML(')+'return {franchiseStorylines,franchiseStorylinesHTML,franchiseWireTimeline,franchiseMatchupStakes,franchiseMatchupStakesHTML,franchiseGameStandouts};'
 )();
 const line=(id,name,attempts,catches,yards)=>({id,name,pos:'QB',stats:{attempts,catches,yards}});
 const boxes=[line('a','A <QB>',10,6,112),line('b','B QB',8,5,67)];
@@ -61,3 +61,40 @@ assert.match(stakeHTML({...season,week:19,postseason:{match:{round:0,opponent:'K
 assert.match(stakeHTML({...season,week:22,postseason:{match:{round:3,opponent:'KC'}}},ahead,null),/Winner takes the championship/);
 assert.match(stakeHTML({...season,results:[],prior:[{year:1,results:[game(18,14,24)]}]},ahead,['MIA','BUF']),/Year 1 · Week 18 · L 14–24/);
 console.log('Next game: division math, win streak, current and archived head-to-head, bye/final suppression, playoff stakes.');
+
+// Reconciled individual milestones, with no claim of league-wide leaders.
+const players=[
+ {id:'q',name:'QB <One>',pos:'QB',stats:{attempts:32,catches:20,yards:302,td:3,picks:1,rushAttempts:8,rushYards:101,rushTD:1}},
+ {id:'wr1',name:'Receiver A',pos:'WR',stats:{targets:12,catches:8,yards:120,td:1}},
+ {id:'wr2',name:'Receiver B',pos:'WR',stats:{targets:10,catches:6,yards:111,td:2}},
+ {id:'rb',name:'Multi-role RB',pos:'RB',stats:{targets:6,catches:4,yards:65,td:0,rushAttempts:15,rushYards:72,rushTD:2}},
+ {id:'te',name:'Quiet TE',pos:'TE',stats:{targets:4,catches:2,yards:6,td:0}}
+];
+const milestone={week:5,opponent:'MIA',points:42,opp:17,stats:{snaps:67,attempts:32,completions:20,passYds:302,td:3,picks:1,sacks:0,away:0,readCount:32,rushAtt:23,rushYds:173,rushTD:3},playerLog:{startSnap:0,trackedSnaps:67,lines:players}};
+const newCamp={team:'BUF',results:[milestone],postResults:[],gameStats:milestone.stats,roster:[]};
+const copy=JSON.stringify(newCamp),ms=standouts(milestone);
+assert.deepEqual(ms.map(p=>p.id),['q','wr1','wr2','rb']);
+assert.deepEqual(ms[0].facts,['20/32 for 302 pass yd, 3 pass TD, 1 INT','8 carries for 101 rush yd, 1 rush TD']);
+assert.equal(ms[2].facts[0],'6/10 for 111 rec yd, 2 rec TD');
+assert.equal(ms[3].facts[0],'15 carries for 72 rush yd, 2 rush TD');
+assert(stories(newCamp).some(s=>s.kicker==='PLAYER SPOTLIGHT'&&s.evidence.includes('Week 5')));
+assert.match(render(newCamp),/QB &lt;One&gt;/);
+assert(timeline(newCamp)[0].notes.some(n=>n.includes('Player spotlight:')&&n.includes('Receiver A')&&n.includes('Receiver B')));
+assert(!render(newCamp).includes('Quiet TE'));
+assert.equal(JSON.stringify(newCamp),copy);
+const postGame={...milestone,week:19};
+const postCamp={...newCamp,postResults:[postGame]};
+assert(stories(postCamp).find(s=>s.kicker==='PLAYER SPOTLIGHT').evidence.startsWith('Playoffs · Round 1'));
+assert(timeline(postCamp).every(x=>x.notes.some(n=>n.startsWith('Player spotlight:'))));
+for(const invalid of [
+ {...milestone,playerLog:{...milestone.playerLog,startSnap:1}},
+ {...milestone,stats:{...milestone.stats,passYds:301}},
+ {...milestone,playerLog:{...milestone.playerLog,lines:[...players,players[0]]}},
+ {...milestone,playerLog:undefined}
+]){
+ assert.deepEqual(standouts(invalid),[]);
+ assert(!stories({...newCamp,results:[invalid]}).some(s=>s.kicker==='PLAYER SPOTLIGHT'));
+}
+assert(!stories({...newCamp,results:[milestone,structuredClone(milestone)]}).some(s=>s.kicker==='PLAYER SPOTLIGHT'));
+assert(!stories({...newCamp,results:[]}).some(s=>s.kicker==='PLAYER SPOTLIGHT'));
+console.log('Player spotlight: full box scores, multiple qualifying positions, multiple roles, postseason, duplicate/partial/legacy/current exclusions, escaping, readonly.');

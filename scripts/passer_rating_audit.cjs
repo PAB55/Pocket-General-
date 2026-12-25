@@ -1,9 +1,9 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 function audit(source){
- const lines=source.split('\n'),get=n=>{const v=lines.find(x=>x.startsWith('function '+n+'('));assert.ok(v,n);return v;};
+ const lines=source.split('\n'),get=n=>{const i=lines.findIndex(x=>x.startsWith('function '+n+'('));assert.ok(i>=0,n);return lines[i].endsWith('}')?lines[i]:lines.slice(i,lines.findIndex((x,j)=>j>i&&x==='}')+1).join('\n');};
  const pre="const cl=(x,a,b)=>Math.max(a,Math.min(b,x));let s=['TEST','1st',10,75],goal=()=>100-s[3],extended=false,eyes=[],motionLog=[],aud=0,hot={},protectionChanged=false,footballReadValue=e=>e.decisionValue||0;";
- const h=new Function(pre+['blankStats','recordStats','gameRating','currentPassStats'].map(get).join('\n')+';let sessionStats=blankStats();return {recordStats,gameRating,currentPassStats,sessionStats,blankStats};')();
+ const h=new Function(pre+['blankStats','validPuntPlacement','blankFranchiseSpecialTeams','validFranchiseSpecialTeams','recordFranchiseSpecialTeams','recordStats','gameRating','currentPassStats'].map(get).join('\n')+';let sessionStats=blankStats();return {recordStats,gameRating,currentPassStats,sessionStats,blankStats};')();
  const ratingCases=[
  [1,1,25,1,0,'158.3'],[1,0,0,0,1,'0.0'],[1,0,0,0,0,'39.6'],
  [20,15,200,2,1,'118.8'],[0,0,0,0,0,'—'],[1,2,20,0,0,'—'],
