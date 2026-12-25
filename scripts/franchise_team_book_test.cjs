@@ -1,11 +1,12 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const s=fs.readFileSync(require.resolve('../index.html'),'utf8');
-const model=s.slice(s.indexOf('const teamBookCols='),s.indexOf('function franchiseTeamGridHTML('));
+const model=s.slice(s.indexOf('function franchiseFinalRecords('),s.indexOf('function franchiseTeamGridHTML('));
 const rating=s.match(/^function gameRating\(a\).*$/m)[0];
-const load=new Function('cl',rating+'\n'+model+'\nreturn franchiseTeamBookModel;');
+const unique=s.slice(s.indexOf('function franchiseUniqueFinal('),s.indexOf('// Strict career ledger.'));
+const load=new Function('cl',unique+rating+'\n'+model+'\nreturn franchiseTeamBookModel;');
 const f=load((x,a,b)=>Math.min(b,Math.max(a,x)));
-const c={results:[{week:1,opponent:'MIA',points:17,opp:20,stats:{passYds:100,rushYds:30,attempts:8,completions:5,td:1,picks:1,epaCount:6,epaSum:0}},{week:2,opponent:'NE',points:27,opp:20,stats:{rushYds:40}},{week:0,points:0,opp:0,stats:{}},{week:3,points:0,opp:null,stats:{}}],postResults:[{week:19,points:23,opp:20,stats:{attempts:5,completions:3,passYds:59,td:1,picks:0,epaCount:6,epaSum:1.6}}]};
+const c={results:[{week:1,opponent:'MIA',points:17,opp:20,stats:{passYds:100,rushYds:30,attempts:8,completions:5,td:1,picks:1,snaps:10,epaSchema:'v4',epaCount:6,epaSum:0}},{week:2,opponent:'NE',points:27,opp:20,stats:{rushYds:40}},{week:0,points:0,opp:0,stats:{}},{week:3,points:0,opp:null,stats:{}}],postResults:[{week:19,points:23,opp:20,stats:{attempts:5,completions:3,passYds:59,td:1,picks:0,snaps:8,epaSchema:'v4',epaCount:6,epaSum:1.6}}]};
 const before=JSON.stringify(c);
 for(const asc of [true,false]){
  const a=f(c,'regular','passYds',asc);

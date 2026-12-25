@@ -89,7 +89,7 @@ with sync_playwright() as pw:
       tg=tb.locator('[data-team-grid]')
       assert tg.locator('tbody tr').count()==1
       assert tg.locator('tbody').get_by_text('MIA',exact=False).count()==1
-      assert tg.get_by_text('EPA recorded in 1 of 1 finals.',exact=False).is_visible()
+      assert tg.get_by_text('EPA recorded in 0 of 1 finals.',exact=False).is_visible()
       tg.get_by_role('button',name='Sort by Passing yards',exact=True).tap()
       assert tg.locator('[aria-sort=descending]').inner_text().startswith('PASS')
       tb.get_by_label('Team game split').select_option('post')

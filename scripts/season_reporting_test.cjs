@@ -13,8 +13,8 @@ function verifyReporting(source,profiles,archive){
  check(st.snaps===5&&st.attempts===2&&st.readCount===2&&st.thirdAttempts===2&&st.thirdConversions===1&&st.fourthAttempts===1&&st.fourthConversions===1,'Situational denominators');
  check(st.yacCount===2&&st.yacSum===17&&st.catchYards===16&&st.sackYards===6&&st.redZoneSnaps===3&&st.redZoneTD===1&&st.explosivePasses===1,'Advanced totals');
  dailyStyleHistory=[{time:2.6,depth:10,tight:false},{time:2.9,depth:6,tight:true}];
- let html=comparison(null,st,true);check(html.includes('DAILY FIVE · QB STYLE REPORT')&&html.includes('2 targeted passes')&&html.includes('38 QB references')&&html.includes('NEAREST QB PROFILES')&&html.includes('small sample'),'Final comparison');
- let m=liveQBMatch(st);check(m.ranks.length===38&&m.ranks[0].distance<=m.ranks[1].distance,'NGS rank order');
+ let html=comparison(null,st,true);check(html.includes('DAILY FIVE · QB STYLE REPORT')&&html.includes('2 targeted passes')&&html.includes(Object.keys(profiles.qbs).length+' QB references')&&html.includes('NEAREST QB PROFILES')&&html.includes('small sample'),'Final comparison');
+ let m=liveQBMatch(st);check(m.ranks.length===Object.keys(profiles.qbs).length&&m.ranks[0].distance<=m.ranks[1].distance,'NGS rank order');
  check(rankQBStyles([1,2,3],{broken:[1,NaN,3]}).length===0,'Malformed NGS accepted');
  dailyStyleHistory=[];check(comparison(null,blankStats(),true).includes('No targeted passes'),'No pass sample invented');
  let legacy={snaps:30,attempts:10,completions:5,passYds:80,td:1,picks:0,sacks:2};let total=aggregateGameStats([{stats:legacy},{stats:st}]);check(total.snaps===35&&total.advancedSnaps===5&&total.attempts===12,'Legacy migration');
