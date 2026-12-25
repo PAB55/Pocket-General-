@@ -14,17 +14,22 @@ for(const name of ['X','Slot','TE','Z','RB'])for(let rank=1;rank<=5;rank++){
 }
 const start=src.indexOf('function syncFieldTools('),end=src.indexOf('function setResolution(',start);
 const arena={appendChild(e){e.parentElement=this}},switchTo=arena.parentElement={insertBefore(e,ref){assert.equal(ref,arena.nextSibling);e.parentElement=this}};
-const toolbar={parentElement:arena};
-new Function('fieldArena','fieldTools','helmet',src.slice(start,end)+'syncFieldTools()')(arena,toolbar,false);
-assert.equal(toolbar.parentElement,switchTo);
-new Function('fieldArena','fieldTools','helmet',src.slice(start,end)+'syncFieldTools()')(arena,toolbar,true);
-assert.equal(toolbar.parentElement,arena);
+const deck={firstChild:{},insertBefore(e,ref){assert.equal(ref,deck.firstChild);e.parentElement=this}};
+const toolbar={parentElement:arena},root={querySelector(q){assert.equal(q,'.control-column');return deck}};
+const query={matches:false,addEventListener(event,fn){assert.equal(event,'change');this.change=fn}};
+const run=new Function('fieldArena','fieldTools','helmet','compactLandscapeQuery','root','matchMedia',src.slice(start,end)+'syncFieldTools()');
+const screen=()=>({addEventListener(){}});
+run(arena,toolbar,false,query,root,screen);assert.equal(toolbar.parentElement,switchTo);
+run(arena,toolbar,true,query,root,screen);assert.equal(toolbar.parentElement,arena);
+query.matches=true;query.change();assert.equal(toolbar.parentElement,deck);
+query.matches=false;query.change();assert.equal(toolbar.parentElement,arena);
+query.matches=true;run(arena,toolbar,false,query,root,screen);assert.equal(toolbar.parentElement,switchTo);
 assert.equal([...src.matchAll(/id="vfieldtools"/g)].length,1);
 const sync=src.slice(src.indexOf('function syncFieldReadLabel('),src.indexOf('function drawFrame('));
 for(const [phase,helmet,run,elite,expected] of [
  ['pre',false,false,false,'Football field. Playbook read order: 1 Y, 2 X'],
  ['pre',true,false,false,'Football field'],
- ['pre',false,true,false,'Football field'],
+ ['pre',false,{name:'INSIDE ZONE',dir:1},false,'Football field. INSIDE ZONE right. Schematic run aiming lane. Actual movement may differ.'],
  ['pre',false,false,true,'Football field'],
  ['live',false,false,false,'Football field'],
 ]){
