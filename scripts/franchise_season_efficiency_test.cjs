@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const page=fs.readFileSync(__dirname+'/../index.html','utf8');
 const source=page.slice(page.indexOf('function franchiseSeasonEfficiency('),page.indexOf('function franchiseRecordedQBSeason('));
-const {model,render}=new Function(page.slice(page.indexOf('function safeHistory('),page.indexOf('function historyScore('))+source+'return {model:franchiseSeasonEfficiency,render:franchiseEfficiencyComparisonHTML}')();
+const {model,render}=new Function(page.slice(page.indexOf('function franchiseUniqueFinal('),page.indexOf('function franchiseScoreFinals('))+'\n'+page.slice(page.indexOf('function safeHistory('),page.indexOf('function historyScore('))+source+'return {model:franchiseSeasonEfficiency,render:franchiseEfficiencyComparisonHTML}')();
 const line={passYds:100,rushYds:40,advancedSnaps:10,thirdAttempts:2,thirdConversions:1,snaps:10,epaCount:10,epaSum:2,epaSchema:'v4'};
 const g=(week,stats,points=20,opp=10)=>({week,stats,points,opp});
 const current={year:3,active:true,results:[g(1,line),g(2,{...line,passYds:200,rushYds:-2,thirdAttempts:8,thirdConversions:2,epaCount:5,epaSum:-2}),g(3,{},null),g(4,line),g(4,line),g(19,{...line,epaSum:50})],postResults:[g(19,line)]};

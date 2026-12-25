@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const page=fs.readFileSync(require.resolve('../index.html'),'utf8'),part=(a,b)=>page.slice(page.indexOf('function '+a+'('),page.indexOf('function '+b+'('));
+const {valid,score,records}=new Function(part('franchiseUniqueFinal','franchiseScoreCoverage')+part('franchiseFinalRecords','franchisePassingRecord')+'return {valid:franchiseUniqueFinal,score:franchiseScoreFinals,records:franchiseFinalRecords};')();
+const game=(week,opponent,points=24,opp=17)=>({week,opponent,points,opp});
+const good=game(1,'MIA'),wrong=game(2,'NOT SCHEDULED'),dup=game(3,'NE'),future=game(6,'TEN'),post=game(19,'KC');
+const c={team:'BUF',week:5,pending:false,schedule:[[['BUF','MIA']],[['BUF','NYJ']],[['BUF','NE']],[],[['BUF','BAL']],[['BUF','TEN']]],results:[good,wrong,dup,{...dup,points:25},future,game(4,'KC'),game(1.5,'BAD')],postResults:[post]};
+const original=JSON.stringify(c);
+assert.deepEqual(score(c,'regular'),[good]);assert.deepEqual(records(c,'regular'),[good]);assert.deepEqual(score(c,'post'),[]);
+assert(!valid(c,wrong,false)&&!valid(c,dup,false)&&!valid(c,future,false)&&!valid(c,post,true));
+const pending={...c,pending:true,results:[...c.results,game(5,'BAL')]};assert.deepEqual(score(pending,'regular').map(g=>g.week),[1,5]);
+assert.deepEqual(score({...c,week:19,pending:true},'post'),[post]);
+assert(!valid({...c,results:[game(1,'MIA',151)]},game(1,'MIA',151),false));
+assert.equal(JSON.stringify(c),original);
+const legacy={year:1,results:[game(1,'UNKNOWN LEGACY')],postResults:[post]};
+assert.equal(score(legacy,'regular').length,1);assert.equal(score(legacy,'post').length,1);
+assert.deepEqual(records(legacy,'regular'),score(legacy,'regular'));
+console.log('Canonical final validation: scheduled opponent, bye, future, duplicate, score bounds, pending final, playoffs, legacy and read-only passed.');

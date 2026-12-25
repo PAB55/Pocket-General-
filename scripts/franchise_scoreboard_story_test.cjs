@@ -6,7 +6,7 @@ const source=fs.readFileSync(root+'/index.html','utf8'),old=process.argv[2]?fs.r
 function extract(s,n){const lines=s.split('\n'),i=lines.findIndex(x=>x.startsWith('function '+n+'('));if(i<0)throw Error(n);if(lines[i].endsWith('}'))return lines[i];let j=lines.findIndex((x,k)=>k>i&&x==='}');if(j<0)throw Error(n+' unclosed');return lines.slice(i,j+1).join('\n');}
 function load(s,candidate){const constants=['clubs','leagueDivisions','leagueDivision'].map(k=>s.match(new RegExp('const '+k+'=.*?;'))[0]).join('\n'),names=['hash32','rng','balanceLeagueHome','leagueCalendar','ensureLeague','leagueFixture','leagueGame','leagueResults','leagueStandings','leagueScoringModel','winRecord',...(candidate?['franchiseUniqueFinal','franchiseScoreFinals','franchiseScoreCoverage']:[])];
 return new Function(constants+'\nconst cl=(x,a,b)=>Math.max(a,Math.min(b,x));\n'+names.map(n=>extract(s,n)).join('\n')+'\nreturn {clubs,leagueCalendar,leagueResults,leagueStandings,leagueScoringModel,winRecord'+(candidate?',franchiseScoreFinals,franchiseScoreCoverage':'')+'};')();}
-const b=load(source,true),a=old?load(old,false):b;
+const b=load(source,true),a=old?load(old,old.includes('function franchiseScoreFinals(')):b;
 const expectedRecord=c=>{const w=c.results.filter(g=>g.points>g.opp).length,l=c.results.filter(g=>g.points<g.opp).length;return w+'-'+l+'-'+(c.results.length-w-l);};
 const scheduleScope={};new Function('window',fs.readFileSync(root+'/data/schedules/2026.js','utf8'))(scheduleScope);
 let clean=0,scoreRows=0,byes=0,finals=0;

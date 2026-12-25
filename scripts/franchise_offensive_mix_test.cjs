@@ -2,7 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const s=fs.readFileSync(require.resolve('../index.html'),'utf8'),slice=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 const tile=s.match(/function franchiseTileHTML\(items\)\{[^\n]*\}/)[0],label=s.match(/function franchiseRecapGameLabel\(g,post\)\{[^\n]*\}/)[0];
-const {franchiseOffensiveMix:mix,franchiseOffensiveMixNotes:notes,franchiseOffensiveMixBookHTML:book,franchiseOffensiveMixRecapHTML:recap}=new Function(
+const {franchiseOffensiveMix:mix,franchiseOffensiveMixNotes:notes,franchiseOffensiveMixBookHTML:book,franchiseOffensiveMixRecapHTML:recap}=new Function(s.slice(s.indexOf('function franchiseUniqueFinal('),s.indexOf('function franchiseScoreFinals('))+'\n'+
  slice('function safeHistory(','function historyScore(')+tile+label+slice('function franchiseOffensiveMix(','function franchiseWeeklyRecapsHTML(')+'return {franchiseOffensiveMix,franchiseOffensiveMixNotes,franchiseOffensiveMixBookHTML,franchiseOffensiveMixRecapHTML};'
 )();
 const game=(week,attempts,sacks,handoffs,qbRuns,scrambles,kicks=0)=>{

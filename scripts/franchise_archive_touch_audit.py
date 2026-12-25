@@ -15,7 +15,7 @@ window.seedArchiveAudit=()=>{
  const line={...blankStats(),snaps:6,passYds:71,rushYds:22,attempts:4,completions:3,td:1,picks:0,epaCount:6,epaSum:1.25,advancedSnaps:6,thirdAttempts:2,thirdConversions:1};
  const qbGame=(g,name,attempts,stats={})=>completePlayerGame({...g,playerLog:{startSnap:0,trackedSnaps:20,lines:[{id:'year-qb',pos:'QB',name,stats:{attempts,...stats}}]}});
  const d=makeCamp('dynasty',4,[],'BUF');
- d.results=[game(1,'MIA',30,23,line)];
+ const first=d.schedule.findIndex(w=>w.some(f=>f.includes(d.team))),opp=d.schedule[first].find(f=>f.includes(d.team)).find(t=>t!==d.team);d.week=first+2;d.results=[game(first+1,opp,30,23,line)];
  d.prior=[
   {year:1,record:'9-8-0',stats:{...line,passYds:111}},
   {year:2,record:'11-6-0',results:[qbGame(game(1,'NE',22,32,line),'Archived <QB>',6,{catches:5,yards:75,td:1}),qbGame(game(2,'MIA',28,24,{}),'Archived <QB>',8)],postResults:[qbGame(game(19,'KC',14,10,{...line,passYds:81}),'Archived <QB>',18,{catches:18,yards:300,td:4})],champion:'KC'},

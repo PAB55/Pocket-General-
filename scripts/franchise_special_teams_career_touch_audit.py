@@ -37,6 +37,8 @@ with sync_playwright() as pw:
   before=p.evaluate('kickCareerState()');assert before['pending'] and len(before['results'])==1
   r1=before['results'][0]['stats']['specialTeams'];assert r1['punts']==1 and r1['placementSamples']==1 and r1['fieldGoalAttempts']==1
   archive=p.evaluate('kickCareerArchive()');assert archive['results'][0]['stats']['specialTeams']==r1
+  assert archive['team']=='BUF' and archive['pending'] is True and archive['week']==archive['results'][0]['week'] and len(archive['schedule'])==18
+  assert any(archive['team'] in f and archive['results'][0]['opponent'] in f for f in archive['schedule'][archive['week']-1])
   p.evaluate('kickCareerFixture(35,0,true)');p.get_by_role('button',name='PUNT',exact=True).tap()
   p.wait_for_function("kickCareerState()?.phase==='post'&&kickCareerState()?.pending",timeout=30000)
   x=p.evaluate('kickCareerState()');r2=x['results'][0]['stats']['specialTeams'];assert x['year']==2 and r2['punts']==1 and r2['placementSamples']==1 and x['prior'][0]['results'][0]['stats']['specialTeams']==r1

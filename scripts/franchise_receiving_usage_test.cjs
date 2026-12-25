@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),s=fs.readFileSync(require.resolve('../index.html'),'utf8');
 const part=(a,b)=>s.slice(s.indexOf('function '+a+'('),s.indexOf('function '+b+'('));
-const {usage,rows,summary,notes,recap,book}=new Function(part('safeHistory','historyScore')+part('franchiseReceivingUsage','franchiseWeeklyRecapsHTML')+'return {usage:franchiseReceivingUsage,rows:franchiseReceivingUsageRows,summary:franchiseReceivingUsageSummary,notes:franchiseReceivingUsageNotes,recap:franchiseReceivingUsageRecapHTML,book:franchiseReceivingUsageBookHTML};')();
+const {usage,rows,summary,notes,recap,book}=new Function(s.slice(s.indexOf('function franchiseUniqueFinal('),s.indexOf('function franchiseScoreFinals('))+'\n'+part('safeHistory','historyScore')+part('franchiseReceivingUsage','franchiseWeeklyRecapsHTML')+'return {usage:franchiseReceivingUsage,rows:franchiseReceivingUsageRows,summary:franchiseReceivingUsageSummary,notes:franchiseReceivingUsageNotes,recap:franchiseReceivingUsageRecapHTML,book:franchiseReceivingUsageBookHTML};')();
 const rec=(id,name,targets,catches,yards,td=0)=>({id,name,pos:'WR',stats:{targets,catches,yards,td}});
 const qb={id:'q',name:'Passer',pos:'QB',stats:{attempts:11,catches:7,yards:49,td:1}};
 const game=(week,players,other={})=>{

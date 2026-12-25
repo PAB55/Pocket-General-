@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),assert=require('assert/strict'),s=fs.readFileSync(require.resolve('../index.html'),'utf8');
 const part=(a,b)=>s.slice(s.indexOf('function '+a+'('),s.indexOf('function '+b+'('));
-const {model,render,player,leaders}=new Function(part('safeHistory','historyScore')+part('franchiseDefenseRecorded','franchiseWeeklyRecapsHTML')+part('blankFranchiseDefenseBox','campaignAfterSnap')+part('franchiseDefenseCareerModel','franchiseArchivedDraftHTML')+'return {model:franchiseDefenseCareerModel,render:franchiseDefenseCareerHTML,player:franchiseDefenseCareerPlayerHTML,leaders:franchiseDefenseCareerLeadersHTML};')();
+const {model,render,player,leaders}=new Function(s.slice(s.indexOf('function franchiseUniqueFinal('),s.indexOf('function franchiseScoreFinals('))+'\n'+part('safeHistory','historyScore')+part('franchiseDefenseRecorded','franchiseWeeklyRecapsHTML')+part('blankFranchiseDefenseBox','campaignAfterSnap')+part('franchiseDefenseCareerModel','franchiseArchivedDraftHTML')+'return {model:franchiseDefenseCareerModel,render:franchiseDefenseCareerHTML,player:franchiseDefenseCareerPlayerHTML,leaders:franchiseDefenseCareerLeadersHTML};')();
 const A={id:'a',name:'A <CB>',pos:'CB'},B={id:'b',name:'A <CB>',pos:'S'},X={id:'x',name:'Retired <EDGE>',pos:'EDGE'};
 const i=(p,direct,deflected)=>({...p,direct,deflected}),t=(p,run,receive)=>({...p,run,receive});
 const game=(week,intTotal,ints,tackles,opts={})=>{
