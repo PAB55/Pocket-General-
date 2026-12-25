@@ -50,6 +50,9 @@ with sync_playwright() as pw:
    button('CALL PASS').tap();button(label).tap();button('BACK TO PASS PLAYBOOK').tap()
    assert button('STICK').is_visible();button('BACK').tap()
   assert len(covered)==32 and save()==saved and not err
+  button('CALL PASS').tap();button('RB SCREEN').tap()
+  screen=p.evaluate('coachCatalogAudit()');assert screen['concept']=='RB SCREEN' and screen['passStyle']=='screen'
+  assert all(screen[k]==before[k] for k in ['coverage','spot','down','need','seed']) and save()==saved
   # Select genuinely new concept, real manual Freeze for both owners.
   button('CALL PASS').tap();button('QUICK CONCEPTS · 12').tap();button('QUICK GAME').tap()
   assert p.evaluate('coachCatalogAudit().concept')=='QUICK GAME'
@@ -62,7 +65,7 @@ with sync_playwright() as pw:
   print(json.dumps({'width':width,'mode':kind,'all32':True,'qbOwnerGuard':True,'saveReadOnlyCalls':True,'actualSnap':post['record'],'film15':True}),flush=True)
   c.close()
  # Separate real coach-only auto-QB play in each mode; no manual target access.
- for width,kind in [(320,'coach'),(390,'dynasty')]:
+ for width,kind,call in [(320,'coach','YANKEE'),(390,'dynasty','YANKEE'),(320,'coach','RB SCREEN'),(390,'dynasty','RB SCREEN')]:
   c=b.new_context(viewport={'width':width,'height':844 if width==390 else 658},is_mobile=True,has_touch=True,service_workers='block')
   c.route('**/*',route);p=c.new_page();err=[];p.on('pageerror',lambda e:err.append(str(e)));p.clock.set_fixed_time(datetime(2026,12,24,20,tzinfo=timezone.utc))
   p.goto(base,wait_until='domcontentloaded')
@@ -70,8 +73,10 @@ with sync_playwright() as pw:
   else:p.locator('#vgamesettings > summary').tap();p.locator('#vmode').select_option('coach')
   p.wait_for_function(f"coachCatalogAudit().phase==='pre'&&coachCatalogAudit().mode==='{kind}'&&coachCatalogAudit().settled")
   p.locator('#vcoachrole').select_option('coach');button=lambda n:p.get_by_role('button',name=n,exact=True)
-  button('CALL PASS').tap();button('DEEP CONCEPTS · 10').tap();button('YANKEE').tap()
-  assert p.evaluate('coachCatalogAudit().concept')=='YANKEE'
+  button('CALL PASS').tap()
+  if call=='YANKEE':button('DEEP CONCEPTS · 10').tap()
+  button(call).tap()
+  assert p.evaluate('coachCatalogAudit().concept')==call and p.evaluate('coachCatalogAudit().passStyle')==('screen' if call=='RB SCREEN' else 'standard')
   button('SNAP BALL').tap();p.wait_for_function("coachCatalogAudit().phase==='live'||coachCatalogAudit().phase==='post'",timeout=20000)
   if p.evaluate('coachCatalogAudit().phase')=='live':assert not p.locator('#vtargets').is_visible()
   button('TEACH TAPE').wait_for(timeout=45000)
