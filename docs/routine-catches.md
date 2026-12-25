@@ -19,3 +19,15 @@ The real-game [pocket reference](../data/benchmarks/ftn-pocket-throw-reference.j
 Run `node scripts/rollout_routine_catch_test.cjs` for the paired manual-rollout matrix. It isolates these catches from placement, checks timing and defender contact, and controls for regular pockets, step-ups and legacy rollouts. Pressure, tracking, and off-target throws remain outside this change.
 
 The [rollout receipt](../data/benchmarks/rollout-routine-catch-audit.json) covers 10,785 matched throws across three seeds (8,625 manual-rollout throws and 2,160 unchanged controls). All 484 retimed attempts met the ball closer; 57 additional passes completed and no previously completed pass was lost. All 380 interceptions, 1,286 off-target throws and every pocket deadline matched. These are synthetic results and do not directly predict a player's completion rate.
+
+## Current-engine regression (V6.99.139 onward)
+
+The original comparative scripts above used temporary source rewriting to isolate historical algorithms; their rewrites are tied to those historical source shapes. Do not run them against later production workers or read a rewrite-time syntax/reference error as a gameplay failure. To reproduce the historical study, check out the exact `a47bc09dee43b33217dec201add97131c239e5af9c42efab3b6f5c8675622238` commit in a separate worktree (the three clean/routine/manual-rollout scripts), or `78d6717b206e67997ce4d66404c3ec8709777dacaa55dd6143bf923f8c66a97f` for the historical short-rollout fixture comparison. Their recorded benchmark JSON remains the historical evidence.
+
+For the current implementation run:
+```sh
+node scripts/current_catch_evidence_test.cjs
+CATCH_EVIDENCE_SAMPLE=holdout node scripts/current_catch_evidence_test.cjs
+```
+
+The direct tests exercise the installed worker without editing or dynamically replacing its source. They test every receiver and throw style across varied game situations, pocket and both rollout directions, pressure, receiver hands, and release times, including independent seeds and a separate release-time sample. They additionally preserve the three known short-rollout cases, and verify that diagnostic capture does not change simulated outcomes. They check bounded probabilities, evidence and outcome consistency, arrival geometry, routine versus difficult catch distinction, and actual defensive contact for interceptions. The sample is synthetic and correlated across counterfactuals; neither its completion percentages nor its chance averages constitute NFL spatial calibration.

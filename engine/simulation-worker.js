@@ -515,6 +515,29 @@ function pocketContactStep(frame,q,reach,hold,clocks){
  }
  return -1;
 }
+function lineSpacingShadow(){return scenarioInfo?.lineSpacingShadow!==false&&!scenarioInfo?.tracking&&!calledRun&&['standard','fake','chip'].includes(passStyle);}
+function separateTeammates(players){
+ for(let i=0;i<players.length;i++)for(let k=i+1;k<players.length;k++){
+  const a=players[i],b=players[k],dx=b.x-a.x,dz=b.z-a.z;
+  if(dx*dx+dz*dz>=.72*.72)continue;
+  const d=Math.hypot(dx,dz);
+  const ux=d>.0001?dx/d:1,uz=d>.0001?dz/d:0,closing=(b.vx-a.vx)*ux+(b.vz-a.vz)*uz;
+  if(closing<0){const impulse=-closing/2;a.vx-=ux*impulse;a.vz-=uz*impulse;b.vx+=ux*impulse;b.vz+=uz*impulse;}
+  const push=Math.min(.065,(.72-d)*.35);
+  a.x-=ux*push;a.z-=uz*push;b.x+=ux*push;b.z+=uz*push;
+ }
+}
+function separateFromQB(players,prior,current){
+ const vx=(current.x-prior.x)/DT,vz=(current.z-prior.z)/DT;
+ for(const p of players){
+  const dx=p.x-current.x,dz=p.z-current.z;
+  if(dx*dx+dz*dz>=.72*.72)continue;
+  const d=Math.hypot(dx,dz),ux=d>.0001?dx/d:1,uz=d>.0001?dz/d:0,closing=(p.vx-vx)*ux+(p.vz-vz)*uz;
+  if(closing<0){p.vx-=ux*closing;p.vz-=uz*closing;}
+  const push=Math.min(.065,(.72-d)*.35);
+  p.x+=ux*push;p.z+=uz*push;
+ }
+}
 function buildSim(){
  const rollMemo=extended&&side!==0?{}:null;
  function coverTwoCloud(now,prior,older,sign,room,memory=null){
@@ -547,6 +570,7 @@ function buildSim(){
  const cloudHistory=[];let variant=defenseVariant(scenarioInfo),rx=s[6].map(a=>({x:a[0][0]*mir,z:a[0][1],vx:0,vz:0,wp:1}));let cv=s[7].map((a,i)=>{let base=P(a[0]*mir,a[1]),p=shellAlignment(base,i,s[7].length,deepRole(s[5],i,s[7].length),variant,goal());if(man()&&i<5&&!(variant.shell===2&&i>=s[7].length-2)){p=P(rx[i].x+variant.leverage*Math.sign(-rx[i].x),Math.max(.65,rx[i].z+1.8+variant.press))}if(s[5]==='Cover 3'&&scenarioInfo?.practiceCoverThree===true&&scenarioInfo.id==='practice-cover1-zone'&&(i===4||i===6))p=P(p.x,Math.min(7.5,goal()+1));if(s[5]==='Tampa 2'&&i===2)p=P(0,Math.min(5,goal()+1));if(s[5]==='Cover 3 Sim Pressure'&&i===0)p=P(-7*mir,1.9);return {...p,vx:0,vz:0}});let nr=scenarioInfo?.rush||(s[4]<2.5?6:4),ru=pressureAlignment(s[5],nr,mir).map(p=>({...p,vx:0,vz:0})),ol=Array.from({length:5},(_,i)=>({x:(i-2)*2.65,z:0,vx:0,vz:0}));if(preState){for(let [key,arr] of [['rx',rx],['cv',cv],['ru',ru],['ol',ol]])arr.forEach((p,i)=>{p.x=preState[key][i].x;p.z=preState[key][i].z;});}let extraIds=[4,2].filter(i=>isBlocker(i)||passStyle==='chip'&&i===4),blockers=ol.concat(extraIds.map(i=>rx[i])),assignments=protectionAssignments(ru,ol,extraIds.map(i=>rx[i]),protection.slide),shed=ru.map((p,i)=>Math.max(.32,s[4]-.43+(noise(900+i)*1.6-.8)+defenseIQ(difficulty).rushDelay-cl(((scenarioInfo?.defensiveTraits?.ru?.[i]?.rating??75)-75)*.025,-.35,.45)+(isCampaign()&&camp?.roster?rosterBlock(camp,assignments[i])-(opponentIdentity(camp,opponent(camp)).pressure-1)*.9:0))),engagement=ru.map(()=>null),released=ru.map(()=>false),rushPlans=rushProfiles(ru,variant),rushUnit=input.rushCoordination==='contain-v1'&&!scenarioInfo?.tracking&&!calledRun&&passStyle==='standard'?coordinatedRushLanes(ru):null,zoneMemory=[],helped=new Set();let nextZoneReview=0;sim=[];let option=typeof calledRun!=='undefined'&&calledRun?.option?calledRun:null,readEdge=option?ru.reduce((best,p,i,a)=>-option.dir*p.x>-option.dir*a[best].x?i:best,0):-1;if(readEdge>=0)assignments[readEdge]=-1;let readCrash=option&&noise(5129+readEdge*17)<.54;
 // Lineup, landmarks and zone bounds remain fixed within this trajectory.
 const bases=s[7].map((a,i)=>{let p=P(a[0]*mir,a[1]);if(preState&&motionLog.length){let initial=shellAlignment(p,i,s[7].length,deepRole(s[5],i,s[7].length),variant,goal());p.x=cl(p.x+cl(preState.cv[i].x-initial.x,-4,4),-25.5,25.5);}return p}),flags=s[7].map((a,i)=>deepRole(s[5],i,s[7].length)),iq=defenseIQ(difficulty),roles=bases.map((_,i)=>modeledRole(s[5],i,cv.length)),zoneEligible=bases.map((_,i)=>!(man()&&i<5)&&!roles[i]),zoneBounds=bases.map((_,i)=>zoneResponsibility(bases,flags,i,zoneEligible));
+const spacingActors=scenarioInfo?.lineSpacingShadow!==false&&lineSpacingShadow()?{offense:ol.concat(rx),defense:ru.concat(cv)}:null;
 for(let j=0;j<=Math.ceil(12/DT);j++){let time=j*DT,q=qpos(time);if(bdbLiveAt(time)){let f=bdbFrame(scenarioInfo.tracking,time,nr),previous=bdbFrame(scenarioInfo.tracking,Math.max(0,time-DT),nr);for(let [key,arr] of [['rx',rx],['cv',cv],['ru',ru],['ol',ol]])arr.forEach((p,i)=>{p.x=f[key][i].x;p.z=f[key][i].z;p.vx=(p.x-previous[key][i].x)/DT;p.vz=(p.z-previous[key][i].z)/DT;if(key==='rx'){let a=plan(i);while(p.wp<a.length-1&&dist(p,P(a[p.wp][0]*mir,a[p.wp][1]))<1.0)p.wp++;if(time>=bdbDuration(scenarioInfo.tracking)-DT/2)p.wp=a.length-1;}});}sim.push({rx:rx.map(p=>P(p.x,p.z)),cv:cv.map(p=>P(p.x,p.z)),ru:ru.map(p=>P(p.x,p.z)),ol:ol.map(p=>P(p.x,p.z))});
 if(bdbLiveAt(time+DT))continue;rx.forEach((p,i)=>{if(passStyle==='rpo'&&i===4&&time<.85){const anchor=designedHandoffAnchor();
  if(anchor&&calledRun.name==='COUNTER'&&time<.12){
@@ -648,6 +672,8 @@ for(let r of ru)for(let b of blockers){
  let dx=r.x-b.x,dz=r.z-b.z,d=Math.hypot(dx,dz);
  if(d<.72&&d>.0001){let push=Math.min(.065,(.72-d)*.35),ux=dx/d,uz=dz/d;r.x+=ux*push;r.z+=uz*push;b.x-=ux*push;b.z-=uz*push;}
 }
+// Same-team contact uses the same extant body radius and correction budget.
+if(spacingActors) { separateTeammates(spacingActors.offense);separateTeammates(spacingActors.defense);separateFromQB(spacingActors.offense,q,qpos(time+DT)); }
 }refreshPocket();}
 function refreshPocket(){contactTime=null;contactRusher=null;let wrap=0;const perRusher=difficulty>1.05&&!scenarioInfo?.tracking?new Float64Array(sim[0].ru.length):null;for(let j=Math.ceil(.35/DT);j<=Math.floor(MAX_LIVE/DT);j++){let at=j*DT,q=qb(at),f=frameAt(at),gap=Infinity,nearest=null,rolling=extended&&side!==0&&at>ex;if(perRusher){const r=pocketContactStep(f,q,rolling?.95:1.12,rolling?.13:.10,perRusher);if(r>=0){contactTime=at;contactRusher=r;break;}continue;}for(const p of f.ru){let d=dist(p,q);if(d<gap){gap=d;nearest=p;}}let reach=rolling?.95:difficulty>1.05?1.12:.92;let shield=gap<reach&&nearest&&f.ol.concat(f.rx.filter((_,i)=>isBlocker(i))).some(b=>dist(b,nearest)<1.25&&dist(b,q)<gap&&lane(b,q,nearest)<.65);wrap=gap<reach&&!shield?wrap+DT:Math.max(0,wrap-DT*2);if(gap<.42||wrap>=(rolling?.13:.10)){contactTime=at;break;}}limit=contactTime??MAX_LIVE;}
 function frameAt(time){let idx=cl(time/DT,0,sim.length-1),a=sim[Math.floor(idx)],b=sim[Math.min(sim.length-1,Math.ceil(idx))],u=idx-Math.floor(idx);return Object.fromEntries(['rx','cv','ru','ol'].map(k=>[k,a[k].map((p,i)=>P(mix(p.x,b[k][i].x,u),mix(p.z,b[k][i].z,u)))]));}
@@ -828,6 +854,7 @@ function resolvePassFlight(e,forecast=false){
  if(!forecast&&noise(8251+e.i*137+Math.round(e.release*100)*3+({bullet:1,touch:2,lob:3}[e.type])*71)>=execution){let dx=e.target.x-e.from.x,dz=e.target.z-e.from.z,len=Math.hypot(dx,dz)||1,sign=noise(8267+e.i*43)<.5?-1:1,miss=.85+Math.pow(noise(8279+e.i*31+Math.round(e.release*100)),1.6)*3.3;e.intendedTarget={...e.target};e.target=P(e.target.x+sign*dz/len*miss,e.target.z-sign*dx/len*miss);e.reactions=passReactions(e.release,e.travel,e.target);e.offTarget=true;}
  const intendedDepth=(e.intendedTarget??e.target).z;
  const players=capturePlayers(e.release),frames=[],speed=RECEIVERS[e.i][5],reactionMap=new Map(e.reactions.map(x=>[x.i,x]));
+ const spacingActors=scenarioInfo?.lineSpacingShadow!==false&&lineSpacingShadow()?{offense:players.ol.concat(players.rx),defense:players.ru.concat(players.cv)}:null;
  // For clean, on-target passes, do not force an early fringe attempt while the ball is still closing.
  // Once an accurate pass is in flight, catch difficulty comes from
  // the ball and defenders, not the QB's throwing platform.
@@ -1051,6 +1078,7 @@ function resolvePassFlight(e,forecast=false){
    }
    move(p,target,v,acc,through,key==='rx'?26.65:26.4);
   });
+  if(spacingActors){separateTeammates(spacingActors.offense);separateTeammates(spacingActors.defense);separateFromQB(spacingActors.offense,qb(at),qb(at+DT));}
  }
  // Prefer a direct catch as the yardage representative. If only a tip can
  // yield a catch, use the likeliest actual rebound branch for that estimate.
@@ -1103,6 +1131,7 @@ function runAfterCatch(e,renderTrace=null){
  let hand=e.result==='HANDOFF',designed=e.result==='QB RUN',concept=(hand||designed)&&typeof calledRun!=='undefined'?calledRun:null,carrier=hand?4:e.i,isQB=e.i<0&&!hand,base=copyFrame(isQB||hand?frameAt(e.end):flightSample(e,e.end)),origin=isQB?qb(e.end):base.rx[carrier],p={...origin,vx:0,vz:0},oldAt=Math.max(isQB||hand?0:e.release,e.end-.1),old=isQB||hand?frameAt(oldAt):flightSample(e,oldAt),prev=isQB?qb(oldAt):old.rx[carrier],dt=Math.max(DT,e.end-oldAt),speed=isQB?(concept?.sneak?3.8:cl(PROFILES[selectedQB][6]*1.12,6.7,10.2)):RECEIVERS[carrier][5],acc=isQB?16:13,catchZ=p.z,catchAt=e.end;
  let ds=base.cv.concat(base.ru).map((d,i)=>{let oldD=old.cv.concat(old.ru)[i],max=i<base.cv.length?10:8;return {...d,vx:cl((d.x-oldD.x)/dt,-max,max),vz:cl((d.z-oldD.z)/dt,-max,max)}});
  let support=base.rx.concat(base.ol).map((d,i)=>{let before=old.rx.concat(old.ol)[i];return {...d,vx:(d.x-before.x)/dt,vz:(d.z-before.z)/dt}});
+ const spacingActors=!hand&&!isQB&&e.result==='COMPLETE'&&scenarioInfo?.lineSpacingShadow!==false&&lineSpacingShadow()?support.map((d,i)=>i===carrier?p:d):null;
  let frames=[],tacklers=[],reason='FORWARD PROGRESS',contact=ds.map(()=>0),runContext=hand||isQB?{attempts:{},cooldown:{},time:0,broken:0,designed:hand||designed,power:hand?75+cl((speed-9.2)*10,-12,12):cl(67+(PROFILES[selectedQB][6]-7.2)*15,55,92)}:null,runLocks=new Map(),runSheds=new Set(),runDoubleHelp=new Set(),runHelpers=new Map(),runBlockSamples=new Map(),escapeDir=isQB?pocketEscapeDirection(p,base):0,runTarget=null,nextCut=0,screened=new Set(),learnedCuts=[];p.vx=cl((p.x-prev.x)/dt,-speed,speed);p.vz=cl((p.z-prev.z)/dt,-speed,speed);
  const goalLineBall=Number.isFinite(speed)&&speed<=11&&!hand&&!isQB&&e.result==='COMPLETE'&&!scenarioInfo?.tracking&&Number.isFinite(e.catchPoint?.z)&&Number.isFinite(e.catchPoint?.x)&&Math.abs(e.catchPoint.x)<=25&&Math.abs(origin.x)<=25&&dist(e.catchPoint,origin)<=1.45&&Math.max(e.catchPoint.z,origin.z)>=goal()-1.45&&Math.min(e.catchPoint.z,origin.z)<=goal()+1.45;
  let settledBallZ=catchZ;
@@ -1201,6 +1230,9 @@ function runAfterCatch(e,renderTrace=null){
     aim=P(fit,cl(seen.z+dz*h+.65,-s[3]-9.8,goal()+5));
    }move(d,aim,engaged.has(i)?max*(hand||isQB?(difficulty>1.05&&(hand||designed)&&p.z>=2?.82:.60):.84):max,runContext?(i>=base.cv.length?17:deep||wide?20:18):20,2,26.65,-s[3]-10,goal()+8)}});
   support.forEach((d,i)=>{if(i===carrier){Object.assign(d,p);return}if(isQB&&!designed&&i<5&&k*DT<.55&&p.z<0){let route=frameAt(Math.min(12,catchAt+k*DT)).rx[i];move(d,route,RECEIVERS[i][5],15,2,26.65,-s[3]-10,goal()+8);return;}let j=assignments.get(i),target=j==null?P(cl(p.x+(i%2?5:-5),-25,25),Math.min(goal(),p.z+4)):P(ds[j].x,ds[j].z-(hand&&i>=5?1.0:.45));if(runHelpers.has(i)){let help=runHelpers.get(i),defender=ds[help.j],side=i<help.primary?-1:1;target=P(defender.x+side*.95,defender.z-.65);}else if((hand||isQB)&&runLocks.has(i)){let d=ds[j],dx=p.x-d.x,dz=p.z-d.z,len=Math.hypot(dx,dz)||1;target=P(d.x+dx/len*.85,d.z+dz/len*.85)}else if(concept&&i>=5&&j==null&&p.z<2){let pull=(concept.name==='POWER'||concept.name==='COUNTER'||concept.scheme==='pull')&&i===(concept.dir>0?6:8);target=pull?P(concept.dir*concept.gap,p.z+2.5):P(cl(d.x+concept.dir*(concept.stretch?2.0:concept.scheme==='zone'?1.3:.8),-25,25),Math.max(d.z,p.z+2.0));}move(d,target,i<5?RECEIVERS[i][5]*.86:5.5,13,1.5,26.65,-s[3]-10,goal()+8)});
+  if(spacingActors){
+   separateTeammates(spacingActors);separateTeammates(ds);Object.assign(support[carrier],p);
+  }
  }
  const last=isQB||hand?frames.at(-1).runner:frames.at(-1).rx[carrier];if(last.z<-s[3]&&reason==='FORWARD PROGRESS')reason='SAFETY';e.catchAt=catchAt;e.catchGain=Math.round(catchZ);e.gain=cl(Math.round(goalLineBall?settledBallZ:last.z),-s[3],goal());
  if(goalLineBall)e.catchGain=e.catchPoint.z>=goal()?goal():Math.min(goal()-1,Math.round(e.catchPoint.z));
@@ -1243,6 +1275,7 @@ function runInterception(e,projectionFrame=null){
   move(p,lanes[0],8.8,13,3,27,-s[3],goal()+8);
   // Pursuers may be in their own end zone; only the ballcarrier stops at the goal line.
   off.forEach((a,i)=>{move(a,P(p.x+p.vx*.28,p.z+p.vz*.28),i>=5&&i<10?5.6:9.3,15,2,27,-s[3]-10,goal()+8)})
+  if(scenarioInfo?.lineSpacingShadow!==false&&lineSpacingShadow())separateTeammates(off);
  }
  e.catchAt=at;if(frames)e.runFrames=frames;e.returnEnd=frames?frames.at(-1).runner:P(lastX,lastZ);e.returnYards=Math.max(0,Math.round(origin.z-e.returnEnd.z));e.deadReason=reason;e.end=at+last*DT;return e
 }
