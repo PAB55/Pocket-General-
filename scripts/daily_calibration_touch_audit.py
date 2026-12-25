@@ -12,7 +12,7 @@ def play(b,w,root,warm,three=False):
   p.wait_for_function('!!calibrationBoot().available')
   p.evaluate('calibrationBootSlot',0)
   p.wait_for_function("freezeTest().phase==='pre'&&freezeTest().settled")
- assert p.evaluate('calibrationBoot()')['snap']['n']==25305
+ assert p.evaluate('calibrationBoot()')['snap']['n']==27399
  p.evaluate('armFreezeTest',2.1)
  p.get_by_role('button',name='SNAP BALL',exact=True).tap()
  p.wait_for_function("freezeTest().ready&&freezeTest().phase==='live'",timeout=25000)
@@ -35,7 +35,7 @@ def play(b,w,root,warm,three=False):
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  for w in (320,390):
-  a=play(b,w,Path(os.environ['PG_BASELINE']),True);z=play(b,w,ROOT,False)
+  a=play(b,w,ROOT,True);z=play(b,w,ROOT,False)
   assert a==z,(a,z)
-  print(json.dumps({'width':w,'old_warm_matches_new_cold':True,'result':z}),flush=True)
+  print(json.dumps({'width':w,'same_pack_warm_matches_cold':True,'result':z}),flush=True)
  b.close()

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "attempted_at": "2026-12-14T23:45:36.096792+00:00",
+  "attempted_at": "2026-12-25T00:42:37.378536+00:00",
   "published": {
     "2026": {
       "file": "2026.json",
-      "generated_at": "2026-12-14T23:45:36.096081+00:00",
-      "plays": 25305,
-      "last_week": 14,
+      "generated_at": "2026-12-25T00:42:37.377323+00:00",
+      "plays": 27399,
+      "last_week": 15,
       "chart_source_rows": 0
     }
   },

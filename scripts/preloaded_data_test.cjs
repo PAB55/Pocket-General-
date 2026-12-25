@@ -22,7 +22,7 @@ const verify=function(expected){
  check(real.length===pool.length&&new Set(real.map(p=>p.realId)).size===pool.length,'Real roster identity lost or duplicated');
  check(c.roster[0].name==='Josh Allen'&&c.roster.some(p=>p.pos==='LT'&&p.name==='Dion Dawkins'),'Buffalo roster alignment');
  let q=pack.profile.qbs['Josh Allen'],count=10000,m=liveQBMatch({readCount:count,releaseSum:q[0]*count,tight:Math.round(q[1]*count/100),depthSum:q[2]*count});
- check(m.name==='Josh Allen'&&m.week===14,'Live QB match with real data');
+ check(m.name==='Josh Allen'&&m.week===15,'Live QB match with real data');
  const rows=validateScripts(pack.scenario);
  check(rows.length===3107&&new Set(rows.map(x=>x.offense)).size===32&&rows.every(x=>x.apiSource==='SHIELD'&&!x.coverage),'Historical sample validity');
  check(pack.scenario.coverage.games===45&&pack.scenario.coverage.weeks.join(',')==='1,2,14','Scenario coverage');
@@ -31,5 +31,5 @@ const verify=function(expected){
  return {rosterIdentities:real.length,teams:all.length,qbs:Object.keys(pack.profile.qbs).length,receivers:Object.values(pack.profile.receivers).flat().length,scenarioRows:rows.length,teamGames:pack.teamContext.team_games,liveMatch:m.name};
 };
 const boot=read('data/preloaded-2026.js'),schedule=read('data/schedules/2026.js'),expected={profile:parse('data/profiles/2026.json'),roster:parse('data/rosters/2026.json'),scenario:parse('data/scenarios/2026.json'),context:parse('data/team-context/2026.json'),calibration:parse('data/calibration/2026.json')};
-if(!source.includes('<script src="./data/preloaded-2026.js?v=2"></script>'))throw Error('Missing boot script');
+if(!source.includes('<script src="./data/preloaded-2026.js?v=3"></script>'))throw Error('Missing boot script');
 console.log(new Function('expected',pre+'\n'+schedule+'\n'+boot+'\nconst liveProfiles={2026:window.PG_PRELOADED_2026.profile},realRosterPacks={2026:window.PG_PRELOADED_2026.roster};\n'+declarations+'\n'+names.map(get).join('\n')+'\nreturn ('+verify.toString()+')(expected);')(expected));

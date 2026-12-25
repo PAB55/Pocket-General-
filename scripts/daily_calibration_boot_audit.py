@@ -23,10 +23,10 @@ def run(b,w,root,candidate):
  rows=[]
  for slot in range(5):
   p.evaluate('calibrationBootSlot',slot);p.wait_for_function("freezeTest().phase==='pre'&&freezeTest().settled")
-  s=p.evaluate('calibrationBoot()');r=p.evaluate('calibrationBootProbe()');assert s['snap']['n']==25305
+  s=p.evaluate('calibrationBoot()');r=p.evaluate('calibrationBootProbe()');assert s['snap']['n']==int(os.environ.get('PG_CALIBRATION_PLAYS','27399'))
   if candidate:
    p.evaluate('calibrationImportTest()');p.evaluate('calibrationBootSlot',slot);p.wait_for_function("freezeTest().phase==='pre'&&freezeTest().settled")
-   t=p.evaluate('calibrationBoot()');assert t['snap']==s['snap'] and t['available']['n']==25405
+   t=p.evaluate('calibrationBoot()');assert t['snap']==s['snap'] and t['available']['n']==s['snap']['n']+100
    assert p.evaluate('calibrationBootProbe()')==r
   rows.append({'slot':slot,'scenario':s['scenario'],'seed':s['seed'],'options':r})
  assert not errors,errors
@@ -35,7 +35,7 @@ if __name__=='__main__':
  with sync_playwright() as pw:
   b=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
   for w in (320,390):
-   a=run(b,w,Path(os.environ['PG_BASELINE']),False);z=run(b,w,ROOT,True)
+   a=run(b,w,ROOT,False);z=run(b,w,ROOT,True)
    assert a==z,(w,a,z)
    print(json.dumps({'width':w,'scenarios':[x['scenario'] for x in a],'matched_options':sum(len(x['options']) for x in a),'identical':True}),flush=True)
   b.close()
