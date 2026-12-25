@@ -39,13 +39,13 @@ window.auditPin=async serial=>{await loadHostedSeason(false);await loadCalibrati
 window.discardAudit=()=>{
  const f=frameAt(t),q=qb(t),e=record;
  return {phase,mode,t,limit,rollReady,awayReady,chosenTime,side,settled:!preShift,backend:performanceBackend(),weighted:engine2PreviewGPU?.batch?.skinnedTeam===true,mesh:lastLive3DMesh,backends:[...backends],q,gap:Math.min(...f.ru.map(d=>dist(d,q))),input:selectedInput,
-  record:e?{result:e.result,gain:e.gain,score:e.score,release:e.release??null,end:e.end,from:e.from??null,target:e.target??null,discardFlight:e.discardFlight??null,discardEnvelope:e.discardEnvelope??null,discardGap:e.discardGap??null,epa:e.epa,groups:filmThrowGroups(e).map(g=>({i:g.i,release:g.throws.map(a=>a.release),types:g.throws.map(a=>a.type)})),comparisonFrame:filmComparisonFrame(e),roll:e.rollVisual??null}:null,
+  record:e?{result:e.result,gain:e.gain,score:e.score,release:e.release??null,end:e.end,from:e.from??null,target:e.target??null,discardFlight:e.discardFlight??null,discardEnvelope:e.discardEnvelope??null,decision:e.discardDecision??null,discardGap:e.discardGap??null,epa:e.epa,groups:filmThrowGroups(e).map(g=>({i:g.i,release:g.throws.map(a=>a.release),types:g.throws.map(a=>a.type)})),comparisonFrame:filmComparisonFrame(e),roll:e.rollVisual??null}:null,
   stats:structuredClone(sessionStats),rating:gameRating(sessionStats),draws,gameBoard:gameBoard&&structuredClone(gameBoard)};
 };
 window.clearDiscardDraws=()=>{draws=[]};
 window.pinHalfClock=()=>{if(!driveBoard||!Number.isFinite(chosenTime))return false;driveBoard.quarter=2;driveBoard.seconds=Math.ceil(chosenTime)+1;gameBoard={...driveBoard};renderGameBoard();return true;};
 """
-def run(b,src,w,weighted,kind,dir,candidate,serial,half=False,focus=False,daily=False,expected_flight=None,comparison_base=None):
+def run(b,src,w,weighted,kind,dir,candidate,serial,half=False,focus=False,daily=False,expected_flight=None,comparison_base=None,expect_decision=False):
  if expected_flight is None:expected_flight=candidate and kind=='clean'
  prior=''
  if comparison_base:
@@ -101,7 +101,19 @@ def run(b,src,w,weighted,kind,dir,candidate,serial,half=False,focus=False,daily=
  else:
   assert r['record']['end']==at and not r['draws'],r
   if candidate:assert r['record']['discardFlight'] is False and ('not qualified' in p.locator('#vquickreview' if daily else '#vcoach').inner_text())
- btn('TEACH TAPE').tap();p.locator('#vtapeadvanced').tap();assert p.get_by_role('region',name='Passing options at the throwaway').locator('button[data-pass-type]').count()==15
+ if expect_decision:
+  dec=r['record']['decision'];assert dec and dec['at']==at and dec['bestValue']>=dec['chosenValue'] and abs(dec['gap']-(dec['bestValue']-dec['chosenValue']))<1e-8,dec
+  qtxt=p.locator('#vquickreview').inner_text();assert 'ARCADE PTS' in qtxt,qtxt
+  if daily:assert 'BEST MODELED CHOICE AT DECISION' in qtxt and 'SAMPLED EARLIER REFERENCE' not in qtxt,qtxt
+  if not daily:assert 'DISCARD DECISION · SAME INSTANT' in p.locator('#vcoach').inner_text()
+ btn('TEACH TAPE').tap()
+ if expect_decision:
+  p.locator('#vtapenext').tap();p.locator('#vtapenext').tap()
+  assert 'modeled value' in p.locator('#vtape').inner_text() and 'Discard ' in p.locator('#vtape').inner_text()
+ p.locator('#vtapeadvanced').tap();assert p.get_by_role('region',name='Passing options at the throwaway').locator('button[data-pass-type]').count()==15
+ if expect_decision:
+  note=p.locator('#vfilmnotes').inner_text()
+  assert 'DISCARD DECISION · SAME INSTANT' in note and 'Arcade points (not a passing grade)' in note and 'incomplete pass attempt in NFL passer rating' in note,note
  btn('DECISION FRAME').tap();assert p.evaluate('discardAudit().t')==at
  alt=p.get_by_role('region',name='Passing options at the throwaway').locator('button[data-pass-type]').first
  alt.tap();assert p.evaluate('discardAudit().t')==at
