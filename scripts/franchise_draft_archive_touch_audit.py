@@ -47,6 +47,9 @@ with sync_playwright() as pw:
   p.get_by_role('button',name='SNAP BALL',exact=True).wait_for(timeout=20000)
   archived=save();y=archived['dynasty']['prior'][-1]
   assert archived['dynasty']['year']==3 and not archived['dynasty'].get('draft')
+  assert archived['dynasty']['sourceSeason']=='2026'
+  next=archived['dynasty']['next'];assert next['kickoffStart']['stage']=='opening' and next['spot']==next['kickoffStart']['receivingSpot']
+  assert 'Modeled opening kickoff' in p.locator('#vmsg').inner_text()
   assert y['year']==2 and y['draftClass']==dict(team='BUF',picks=expected)
   assert archived['dynasty']['prior'][0]==legacy and archived['career']==db['career']
   p.reload(wait_until='domcontentloaded');p.locator('#navseason').tap()
@@ -62,6 +65,6 @@ with sync_playwright() as pw:
    assert box.locator('.scoreline').filter(has_text=z['name']).get_by_text(slot,exact=True).is_visible()
   assert hist.locator(':scope > details').filter(has_text='Year 1 · Archived').locator('[aria-label="Archived draft class"]').count()==0
   assert hist.evaluate('(el)=>el.scrollWidth<=el.clientWidth+2') and save()==archived and not errors,errors
-  print(json.dumps(dict(width=w,realDraftTaps=7,leagueSelections=224,archivedUserOnly=True,actualRollover=True,reloadReadOnly=True,legacyUntouched=True)),flush=True)
+  print(json.dumps(dict(width=w,realDraftTaps=7,leagueSelections=224,archivedUserOnly=True,actualRollover=True,openingKickoff=next['kickoffStart'],reloadReadOnly=True,legacyUntouched=True)),flush=True)
   c.close()
  b.close()
