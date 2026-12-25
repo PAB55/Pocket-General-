@@ -1771,6 +1771,11 @@ function chooseAgentAction(p,context,actions,random,priors={}){
  if(random()<exploration)return actions[Math.min(actions.length-1,Math.floor(random()*actions.length))];
  let best=null;for(const action of actions){const r=stats[action],confidence=Math.min(1,(r?.n||0)/20),learned=(r?.n||0)>=6?(r.mean-.5)*confidence:0,m=p?.matchupContexts?.[context]?.[action],matchup=Number.isSafeInteger(m?.n)&&m.n>=12&&Number.isFinite(m.mean)&&m.mean>=0&&m.mean<=1?Math.max(-.16,Math.min(.16,(m.mean-.5)*.32*m.n/(m.n+12))):0,score=(priors[action]||0)+learned*.8+matchup+random()*.075;if(!best||score>best.score)best={action,score};}return best.action;
 }
+// The existing special-teams play consumes five seconds. On a trailing final
+// fourth down, do not choose a kick that cannot tie or take the lead.
+function finalFourthMustContinue(q,sec,lead,spot){
+ return q===4&&Number.isFinite(sec)&&sec>0&&sec<=5&&lead<0&&(lead<-3||spot<58);
+}
 function opponentQBContext(down,need,spot,late,lead){
  return late&&lead<0?'qb-late':spot>=80?'qb-redzone':need<=3?'qb-short':need>=8&&down>=2?'qb-long':'qb-normal';
 }
@@ -1828,7 +1833,7 @@ function betweenPlayBurn(e,q,sec,lead,timeouts,seed,observedPace=null){
  const spend=v=>{duration+=Math.min(Math.max(0,input.available-duration),Math.ceil(v));};
  while(duration<input.available&&snaps<65){
   const {q,sec}=period(),lead=input.lead-defensivePoints,late=q===4&&sec<300,runRate=late&&lead>0?.73:late&&lead<0?.22:need<=2?cl(input.runRate+.15,.4,.72):need>=8?cl(input.runRate-.15,.16,.48):input.runRate;
-  if(down===4){const go=need<=2&&pos>=45&&pos<75&&r()<.31||late&&lead<0&&r()<.65;if(!go){spend(5);if(pos>=58){points=r()<cl(.96-Math.max(0,82-pos)*.015,.15,.96)?3:0;kind=points?'score / kickoff':'missed field goal';nextSpot=points?25:cl(100-pos+7,20,99);}else{kind='punt';const u=r();punt=puntModel?samplePuntPlacement(pos,u):null;nextSpot=punt?.receivingSpot??receivingSpot(pos,Math.round(35+u*15));}break;}}
+  if(down===4){const legacyGo=need<=2&&pos>=45&&pos<75&&r()<.31||late&&lead<0&&r()<.65,go=legacyGo||(!input.opponentOvertime&&finalFourthMustContinue(q,sec,lead,pos));if(!go){spend(5);if(pos>=58){points=r()<cl(.96-Math.max(0,82-pos)*.015,.15,.96)?3:0;kind=points?'score / kickoff':'missed field goal';nextSpot=points?25:cl(100-pos+7,20,99);}else{kind='punt';const u=r();punt=puntModel?samplePuntPlacement(pos,u):null;nextSpot=punt?.receivingSpot??receivingSpot(pos,Math.round(35+u*15));}break;}}
   const rushing=r()<runRate,context=opponentQBContext(down,need,pos,late,lead),action=rushing?null:opponentQBDecision(qb,context,r),policy=action==='quick'?'quick':action==='deep'?'vertical':'balanced',scheme=schemes[Math.floor(r()*schemes.length)],nr=scheme==='Cover 0 blitz'?6:4,dir=r()<.5?-1:1,runName=calls[Math.floor(r()*calls.length)],passConcept=rushing?null:cpuCoachPassMenus[policy][Math.floor(r()*cpuCoachPassMenus[policy].length)],routes=rushing?['slant','quickout','hitch','slant','check']:passConcept.routes.slice(),room=100-pos;
   // Explicit experiment only. One eligible option route, selected without consuming the drive RNG or observing coverage.
   const receiverCoordination=input.receiverCoordination==='shared-option-v1'&&!rushing;
