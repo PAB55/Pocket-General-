@@ -40,7 +40,13 @@ for i,r in enumerate(rows):
   if ret is None or not yes(r,'kickoff_attempt') or 65-int(m.group(1))+ret!=spot:
    reasons['unreconciled_return']+=1;continue
   kind='return'
- selected.append({'game':r['game_id'],'week':num(r['week']),'play':num(r['play_id']),'nextPlay':num(n['play_id']),'kind':kind,'halfStart':r['qtr'] in ('1','3') and num(r['quarter_seconds_remaining'])==900,'spot':spot,'kickDistance':int(m.group(1)),'returnYards':num(r['return_yards'])})
+ # Pooled model, not a pick-six-specific fit. Count only the last preceding scoring play.
+ after_pick_six=False
+ for prior in reversed(rows[max(0,i-10):i]):
+  if prior['game_id']!=r['game_id'] or yes(prior,'kickoff_attempt'):break
+  if yes(prior,'touchdown') and not yes(prior,'extra_point_attempt') and not yes(prior,'two_point_attempt'):
+   after_pick_six=yes(prior,'interception') and yes(prior,'return_touchdown');break
+ selected.append({'game':r['game_id'],'week':num(r['week']),'play':num(r['play_id']),'nextPlay':num(n['play_id']),'kind':kind,'afterPickSix':after_pick_six,'halfStart':r['qtr'] in ('1','3') and num(r['quarter_seconds_remaining'])==900,'spot':spot,'kickDistance':int(m.group(1)),'returnYards':num(r['return_yards'])})
  reasons[kind]+=1
 def report(rows):
  spots=[r['spot'] for r in rows]
@@ -52,6 +58,6 @@ pair=sum(c*d*abs(x-y) for x,c in h for y,d in h)/n**2
 crps=sum(d*(sum(c*abs(x-y) for x,c in h)/n-.5*pair) for y,d in te['histogram'])/te['n']
 openingTest=[r for r in test if r['halfStart']]
 openingCRPS=statistics.mean(sum(c*abs(x-r['spot']) for x,c in h)/n-.5*pair for r in openingTest)
-out={'openingHeldout':{'n':len(openingTest),'mean':statistics.mean(r['spot'] for r in openingTest),'fixed25CRPS':statistics.mean(abs(r['spot']-25) for r in openingTest),'empiricalCRPS':openingCRPS},'sourceSHA256':sha,'exclusions':dict(reasons),'train':tr,'test':te,'heldoutEvaluation':{'fixed25CRPS':te['maeFixed25'],'empiricalCRPS':crps,'fixed25MeanBias':25-te['mean'],'empiricalMeanBias':tr['mean']-te['mean']},'rows':selected}
+out={'pickSixSubgroup':{'train':sum(r['afterPickSix'] for r in train),'heldout':sum(r['afterPickSix'] for r in test)},'openingHeldout':{'n':len(openingTest),'mean':statistics.mean(r['spot'] for r in openingTest),'fixed25CRPS':statistics.mean(abs(r['spot']-25) for r in openingTest),'empiricalCRPS':openingCRPS},'sourceSHA256':sha,'exclusions':dict(reasons),'train':tr,'test':te,'heldoutEvaluation':{'fixed25CRPS':te['maeFixed25'],'empiricalCRPS':crps,'fixed25MeanBias':25-te['mean'],'empiricalMeanBias':tr['mean']-te['mean']},'rows':selected}
 open(sys.argv[2],'w').write(json.dumps(out,indent=2))
 print(json.dumps({k:v for k,v in out.items() if k!='rows'},indent=2))

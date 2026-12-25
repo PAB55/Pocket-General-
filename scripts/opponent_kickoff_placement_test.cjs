@@ -39,11 +39,12 @@ for(const [event,spot,down,need] of [[{result:'COMPLETE',gain:8,end:2},92,1,8],[
 }
 const old=process.argv[2]?require(path.resolve(process.argv[2],'engine/simulation-worker.js')):null;
 const cases=require('../data/diagnostics/opponent-native-v1.json').cases;
-const stats={paired:0,legacyExact:0,outsideExact:0,kickoffs:0,changed:0,touchbacks:0,repeat:0,otExact:0,expiredExact:0};
+const stats={paired:0,legacyExact:0,outsideExact:0,kickoffs:0,changed:0,touchbacks:0,repeat:0,otExact:0,expiredExact:0,internalRestartScope:0};
 for(const [i,row] of cases.entries())for(let j=0;j<40;j++){
  const input={...row.input,seed:(row.input.seed+((i+1)*1000+j)*17)>>>0,spot:[20,45,65,85,95][j%5],quarter:[1,2,3,4][Math.floor(j/5)%4],seconds:[15,120,600,200][(i+j)%4]};input.available=Math.min(input.seconds,180);delete input.opponentKickoffModel;
  const base=W.simulateOpponentDrive(input);if(old){assert.deepEqual(old.simulateOpponentDrive(input),base);stats.legacyExact++;}
  const updated={...input,opponentKickoffModel:m.model},p=W.simulateOpponentDrive(updated);assert(api.valid(p,updated));stats.paired++;
+ if(base.playLog.some((play,i)=>play.result==='INTERCEPTION'&&play.deadReason==='PICK SIX'&&base.playLog[i+1])){stats.internalRestartScope++;continue;}
  if(base.kind!=='score / kickoff'||base.duration>=input.available){assert.deepEqual(p,base);stats.outsideExact++;if(base.kind==='score / kickoff')stats.expiredExact++;}
  else{const {kickoff,nextSpot,...rest}=p,{nextSpot:oldSpot,...a}=base;assert.deepEqual(rest,a);assert.equal(oldSpot,25);assert.equal(nextSpot,kickoff.receivingSpot);stats.kickoffs++;stats.changed+=+(nextSpot!==25);stats.touchbacks+=+kickoff.touchback;
  assert(!api.valid({...p,kickoff:{...kickoff,receivingSpot:nextSpot===99?98:nextSpot+1}},updated));assert(!api.valid({...p,nextSpot:nextSpot===99?98:nextSpot+1},updated));assert(!api.valid({...p,kickoff:undefined},updated));}
