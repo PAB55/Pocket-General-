@@ -10,7 +10,11 @@ window.recapFixture=()=>{
  const c=camp, players=rosterReceivers(c).filter(Boolean),unique=[...new Map(players.map(p=>[p.id,p])).values()];
  const lines=unique.map((p,i)=>({id:p.id,name:p.name,pos:p.pos,stats:{targets:2,catches:1,yards:10,...(p.pos==='RB'?{rushAttempts:3,rushYards:12,rushTD:1}:{})}}));
  const retired={id:'past-only',name:players[1].name,pos:'WR',stats:{targets:3,catches:1,yards:-5}};
- const f=(week,lines,partial=false,legacy=false)=>({week,opponent:'NYJ',points:21,opp:17,stats:legacy?{}:{snaps:24},playerLog:{startSnap:partial?1:0,trackedSnaps:partial?23:24,lines}});
+ const f=(week,lines,partial=false,legacy=false)=>{
+  const sum=k=>lines.reduce((n,p)=>n+(p.stats[k]||0),0),qb={id:'fixture-passer',name:'Fixture passer',pos:'QB',stats:{attempts:sum('targets'),catches:sum('catches'),yards:sum('yards'),td:sum('td')}};
+  const stats=legacy?{}:{snaps:24,attempts:qb.stats.attempts,completions:qb.stats.catches,passYds:qb.stats.yards,td:qb.stats.td,picks:0,sacks:0,readCount:qb.stats.attempts,away:0,rushAtt:sum('rushAttempts'),rushYds:sum('rushYards'),rushTD:sum('rushTD')};
+  return {week,opponent:'NYJ',points:21,opp:17,stats,playerLog:{startSnap:partial?1:0,trackedSnaps:partial?23:24,lines:[...lines,qb]}};
+ };
  c.year=2;c.prior=[{year:1,record:'2-1-0',results:[f(1,[...lines,retired]),f(2,[...lines.map(p=>({...p,stats:{targets:2,catches:2,yards:999}}))],true),f(3,[...lines.map(p=>({...p,stats:{targets:2,catches:2,yards:888}}))],false,true)],postResults:[f(19,unique.map(p=>({id:p.id,name:p.name,pos:p.pos,stats:{targets:1,catches:1,yards:7}})))],draftClass:{team:c.team,picks:unique.map((p,i)=>({id:p.id,name:p.name,pos:p.pos,round:i+1,slot:9}))}}];
  c.results=[];c.week=1;c.quarter=4;c.seconds=1;c.regulation=true;c.points=17;c.defPoints=10;
  c.gameStats=blankStats();c.next={n:0,spot:25,down:1,need:10,seconds:1};c.pending=false;
