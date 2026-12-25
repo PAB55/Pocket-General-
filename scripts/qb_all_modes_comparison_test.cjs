@@ -1,0 +1,31 @@
+'use strict';
+const fs=require('node:fs'),a=require('node:assert/strict');
+const source=fs.readFileSync(__dirname+'/../index.html','utf8'),lines=source.split('\n');
+function fn(n){const i=lines.findIndex(l=>l.startsWith('function '+n+'('));a(i>=0,n);return lines[i].endsWith('}')?lines[i]:lines.slice(i,lines.findIndex((l,j)=>j>i&&l==='}')+1).join('\n')}
+const profile=JSON.parse(fs.readFileSync(__dirname+'/../data/profiles/2026.json','utf8')).profile;
+const helpers=['rankQBStyles','rankQBPerformance','qbStyleSample','gameRating','dailyStyleReferences','dailyStyleRangeNotes','dailyStyleSensitivity','dailyStyleDetailHTML','qbRecordedPerformanceHTML','comparison'];
+const api=new Function('profile','const cl=(x,l,h)=>Math.max(l,Math.min(h,x)); const safeHistory=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");const portraitHTML=()=>"";const liveProfiles={"2026":profile};const window={PG_DATA:{}};const history=[];const dailyStyleHistory=[];const DEMO_PROFILES={};\n'+helpers.map(fn).join('\n')+'; function liveQBMatch(stats,samples,daily){const sample=qbStyleSample(stats,samples);if(!sample)return null;const ranks=rankQBStyles(sample.u,profile.qbs,profile.qbTeams,sample.count);return {...sample,ranks,name:ranks[0]?.name,year:"2026",week:15,profileCount:ranks.length};}return {rankQBStyles,qbStyleSample,gameRating,dailyStyleDetailHTML,qbRecordedPerformanceHTML,comparison};')(profile);
+const st={readCount:30,releaseSum:30,depthSum:300,tight:5,attempts:34,completions:22,passYds:240,td:2,picks:1,snaps:40,points:4000};
+const raw=Array.from({length:105},(_,i)=>({time:i<5?100:1.2,depth:10,tight:i%3===0}));
+const save=JSON.stringify([profile,st,raw]);
+let html=api.comparison(null,st,false,'Career total');
+a(html.includes('Career total · 30 targeted passes')&&html.includes('OUTSIDE REFERENCE RANGE')&&html.includes('Remove-one-throw check unavailable')&&!html.includes('Five snaps are a small sample'));
+a(html.includes('Your career total · 34 attempts')&&html.includes(api.gameRating(st))&&html.includes('PASSER RATING · RESULTS, NOT STYLE'));
+let ranks=api.rankQBStyles(api.qbStyleSample(st).u,profile.qbs,profile.qbTeams,30);
+for(const r of ranks.slice(0,3))a(html.includes(r.reference[4].toFixed(1)));
+a(html.includes('attempt-weighted weekly ratings')&&html.includes('selected by style, not by rating'));
+html=api.comparison(raw,null,false,'Current session · up to 100 targets',st);
+a(html.includes('100 targeted passes')&&html.includes('Remove-one-throw check:')&&html.includes('100 subsets')&&html.includes('Your current session · 34 attempts'));
+a(!html.includes('five-snap sample')&&!html.includes('100.00'));
+raw[7].tight=undefined;
+a(api.comparison(raw,null).includes('Remove-one-throw check unavailable'));
+raw[7].tight=false; // original i=7 false
+const m={ranks:[{name:'Unsafe <QB>',reference:[2,9,7,0,null]}, {name:'Other',reference:[2,9,7,0,120.9]}]};
+a(api.qbRecordedPerformanceHTML(m,st,'game').includes('Unavailable'));
+a(api.qbRecordedPerformanceHTML(m,st,'game').includes('Unsafe &lt;QB&gt;'));
+a(!api.qbRecordedPerformanceHTML({...m,demo:true},st,'game').includes('120.9'));
+a.equal(api.qbRecordedPerformanceHTML(m,{...st,attempts:0},'game'),'');
+a.equal(api.qbRecordedPerformanceHTML(m,{...st,completions:99},'game'),'');
+a(api.comparison(null,{...st,readCount:0}).includes('No targeted passes'));
+a.equal(JSON.stringify([profile,st,raw]),save);
+console.log('QB all-mode report: aggregate and exact last-100 sensitivity, scoped ratings, missing/demo safeguards, actual stored NGS values, no mutation.');
