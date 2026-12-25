@@ -31,4 +31,19 @@ assert.match(archiveHTML,/Regular season · 1 of 2 final game slots/);assert.mat
 assert.match(archiveHTML,/Year 2 Regular season · 5 scrimmage calls/);assert.match(archiveHTML,/Year 2 Playoffs · 5 scrimmage calls/);
 assert.match(archive({...season,results:[g,g]},false),/0 of 1 final game slots/);
 assert.doesNotMatch(archive(season,true),/scrimmage calls/);assert.equal(JSON.stringify(season),beforeArchive);
+// Saved finals must belong to the claimed round, and legacy EPA cannot enter current averages.
+const wrongReg=structuredClone(g);wrongReg.week=19;wrongReg.playerLog.calls.entries[0].name='WRONG REG';
+const wrongPost=structuredClone(g);wrongPost.week=2;wrongPost.playerLog.calls.entries[0].name='WRONG POST';
+const impossible=structuredClone(g);impossible.week=3;impossible.points=999;impossible.playerLog.calls.entries[0].name='IMPOSSIBLE';
+const legacyEPA=structuredClone(g);legacyEPA.week=4;legacyEPA.stats.epaSchema='v3';legacyEPA.playerLog.calls.entries[0].name='LEGACY EPA';
+const scoped={results:[g,wrongReg,impossible,legacyEPA],postResults:[{...g,week:19},wrongPost]},saved=JSON.stringify(scoped);
+assert.equal(ledger(impossible),null);
+assert(ledger(legacyEPA).every(e=>e.epa===null),'keep counting calls without old EPA');
+assert.equal(summary(ledger(legacyEPA)).every(r=>r.epaCount===0),true);
+const visible=book(scoped);
+assert.match(visible,/Regular season · 2 of 3 finals with complete calls/);
+assert.match(visible,/Playoffs · 1 of 1 finals with complete calls/);
+assert.doesNotMatch(visible,/WRONG REG|WRONG POST|IMPOSSIBLE/);
+assert.match(visible,/LEGACY EPA/);
+assert.equal(JSON.stringify(scoped),saved);
 console.log('Actual-call fixture: named call versus outcome, RPO/run separation, kicks, EPA, season/playoffs, strict reconciliation, exclusions, read-only passed.');
