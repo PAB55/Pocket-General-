@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const s=fs.readFileSync(require.resolve('../index.html'),'utf8'),slice=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
-const {captureFranchiseCall:capture,recordFranchiseCall:record,franchiseCallLedger:ledger,franchiseCallBookHTML:book,franchiseCallSummary:summary,blankStats}=new Function(s.match(/function blankStats\(\)\{[^\n]*/)[0]+'\n'+slice('let franchiseSnapCall=null;','function finishedFranchiseGameLog(')+slice('function safeHistory(','function historyScore(')+slice('function franchiseOffensiveMix(','// Team readCount')+'return {captureFranchiseCall,recordFranchiseCall,franchiseCallLedger,franchiseCallBookHTML,franchiseCallSummary,blankStats};')();
+const {captureFranchiseCall:capture,recordFranchiseCall:record,franchiseCallLedger:ledger,franchiseCallBookHTML:book,franchiseCallSummary:summary,franchiseArchivedCallBookHTML:archive,blankStats}=new Function(s.match(/function blankStats\(\)\{[^\n]*/)[0]+'\n'+slice('let franchiseSnapCall=null;','function finishedFranchiseGameLog(')+slice('function safeHistory(','function historyScore(')+slice('function franchiseOffensiveMix(','// Team readCount')+'return {captureFranchiseCall,recordFranchiseCall,franchiseCallLedger,franchiseCallBookHTML,franchiseCallSummary,franchiseArchivedCallBookHTML,blankStats};')();
 assert.deepEqual(capture('RPO SLANT','rpo',{name:'INSIDE ZONE'}),{name:'INSIDE ZONE',style:'run'});
 assert.deepEqual(capture('RPO SLANT','rpo',null),{name:'RPO SLANT',style:'rpo'});
 assert.deepEqual(capture('STICK','standard',null,'PUNT'),{name:'PUNT',style:'kick'});
@@ -25,4 +25,10 @@ assert.match(book(c),/Regular season · 1 of 2 finals with complete calls/);asse
 assert.equal(ledger(legacy),null);
 for(const mutate of [x=>x.playerLog.calls.entries.pop(),x=>x.playerLog.calls.entries[1].snap=0,x=>x.playerLog.calls.entries[0].epa=NaN,x=>x.playerLog.calls.entries[1].gain=-6,x=>x.playerLog.calls.entries[5].style='standard',x=>x.playerLog.calls.schema=2,x=>x.playerLog.calls.invalid=true,x=>x.playerLog.startSnap=1,x=>x.stats.epaCount=6,x=>x.stats.epaSum=0,x=>x.stats.passYds=11]){const copy=structuredClone(g);mutate(copy);assert.equal(ledger(copy),null);}
 assert.match(book({results:[g,structuredClone(g)]}),/0 of 1 finals/);
+const season={year:2,results:[g,legacy,{...g,week:19}],postResults:[{...g,week:19},{...g,week:1}]},beforeArchive=JSON.stringify(season);
+const archiveHTML=archive(season,false);
+assert.match(archiveHTML,/Regular season · 1 of 2 final game slots/);assert.match(archiveHTML,/Playoffs · 1 of 1 final game slots/);
+assert.match(archiveHTML,/Year 2 Regular season · 5 scrimmage calls/);assert.match(archiveHTML,/Year 2 Playoffs · 5 scrimmage calls/);
+assert.match(archive({...season,results:[g,g]},false),/0 of 1 final game slots/);
+assert.doesNotMatch(archive(season,true),/scrimmage calls/);assert.equal(JSON.stringify(season),beforeArchive);
 console.log('Actual-call fixture: named call versus outcome, RPO/run separation, kicks, EPA, season/playoffs, strict reconciliation, exclusions, read-only passed.');
