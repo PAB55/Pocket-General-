@@ -1276,6 +1276,14 @@ function interceptionSpot(e,spot){
  if(!Number.isFinite(z))return null;
  const p=spot+z;return p>=100?20:cl(Math.round(100-p),1,99);
 }
+// Read a verified punt placement consistently in field progression and EPA.
+// Legacy or malformed receipts retain the previous fixed-net approximation.
+function validPuntPlacement(r,spot){
+ return r?.schema===1&&r.model==='nflverse-clean-punt-w1-12'&&r.spot===spot&&Number.isSafeInteger(spot)&&spot>=1&&spot<=60&&Number.isSafeInteger(r.receivingSpot)&&r.receivingSpot>=1&&r.receivingSpot<=99&&Number.isSafeInteger(r.net)&&r.net===100-spot-r.receivingSpot&&typeof r.touchback==='boolean'&&(!r.touchback||r.receivingSpot===20)&&Number.isSafeInteger(r.sampleCount)&&r.sampleCount>=25;
+}
+function puntReceivingSpot(e,spot){
+ const r=e?.punt;return validPuntPlacement(r,spot)?r.receivingSpot:spot+40>=100?20:cl(100-spot-40,1,99);
+}
 function normalizeSack(e,spot){
  if(e.result==='SACK'&&Number.isFinite(e.gain)&&spot+Math.round(e.gain)<=0){e.gain=-spot;e.deadReason='SAFETY';}
  return e;
@@ -1294,7 +1302,7 @@ function epaTransition(e,{down,need,spot,clock=null}){
  else if(e.result==='FIELD GOAL'){
   if(typeof e.good!=='boolean')return null;
   points=e.good?3:0;next=first(e.good?25:cl(100-spot+7,20,99),-1);kind=e.good?'field-goal':'missed-field-goal';
- }else if(e.result==='PUNT'){next=first(spot+40>=100?20:100-spot-40,-1);kind='punt';}
+ }else if(e.result==='PUNT'){next=first(puntReceivingSpot(e,spot),-1);kind='punt';}
  else if(e.result==='INTERCEPTION'){const pos=interceptionSpot(e,spot);if(pos===null)return null;next=first(pos,-1);kind='interception';}
  else if(down===4&&gain<need){next=first(100-p,-1);kind='downs';}
  else if(gain>=need){next=first(p,1);kind='first-down';}
