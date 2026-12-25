@@ -17,9 +17,9 @@ window.prepareTackleAudit=async()=>{
   const probe=structuredClone(c),seed=hash32(c.year+':'+c.week+':'+i),sentinel={};let input=null;
   const ev={i:-1,result:'PUNT',gain:0,score:0,end:4,deadReason:'PUNT · POSSESSION CHANGE',opponentResolver:(club,spot,key,available)=>{input=opponentPhysicsInput(club,spot,key,available,true);throw sentinel;}};
   try{transitionGame(probe,ev,{spot:35,down:4,need:40},true,seed);}catch(e){if(e!==sentinel)throw e;}
-  input.recordInterceptionCredit=true;input.recordTackleCredit=true;input.recordRushingCredit=true;const result=await run(input);
+  input.recordInterceptionCredit=true;input.recordTackleCredit=true;input.recordRushingCredit=true;input.recordPassingCredit=true;const result=await run(input);
   if(!validOpponentPhysics(result,input))throw Error('invalid worker drive');
-  const credited=verifyOpponentRushing(verifyOpponentTackles(verifyOpponentInterceptions(result,input),input),input).playLog.filter(x=>x.verifiedTackle?.terminal&&x.verifiedTackle.players.length);
+  const credited=verifyOpponentPassing(verifyOpponentRushing(verifyOpponentTackles(verifyOpponentInterceptions(result,input),input),input),input).playLog.filter(x=>x.verifiedTackle?.terminal&&x.verifiedTackle.players.length);
   if(credited.length&&result.playLog.some(p=>['HANDOFF','SCRAMBLE','QB RUN'].includes(p.result))){found={i,credited,plays:result.playLog,identity:input.defensiveTraits};break;}
  }
  if(!found)throw Error('no credited terminal tackle in candidate seeds');
