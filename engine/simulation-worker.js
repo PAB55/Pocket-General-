@@ -774,6 +774,12 @@ function resolvePassFlight(e,forecast=false){
  const catchContext=!extended||side!==0&&scenarioInfo?.playerRollout===true&&e.release>=ex;
  const cleanWindow=difficulty>1.05&&catchContext&&!scenarioInfo?.tracking&&!e.offTarget&&e.pressure>=2.5&&e.target.z>=0&&e.target.z<=18&&
   players.cv.concat(players.ru).every(d=>dist(d,players.rx[e.i])>=3);
+ // Behind-LOS screen throws can approach the hands in the same way as
+ // downfield passes. Reuse only the existing arrival sampling, not the
+ // downfield routine catch floor. No extra catch draw or contact suppression.
+ const screenHandsWindow=scenarioInfo?.screenHandsShadow!==false&&passStyle==='screen'&&e.i===4&&!extended&&!calledRun&&difficulty>1.05&&catchContext&&!scenarioInfo?.tracking&&!e.offTarget&&e.pressure>=2.5&&e.target.z<0&&e.target.z>e.from.z&&
+  players.cv.concat(players.ru).every(d=>dist(d,players.rx[e.i])>=3);
+ const approachWindow=cleanWindow||screenHandsWindow;
  let cleanWaitUntil=null,routineWaitStart=null;
  let result='INCOMPLETE',reason='INCOMPLETE · DEAD BALL',catchAt=null,pickDef=null,catchPoint=null,deflection=null;
  const contactSeed=4110+e.i*97+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*39,catchRoll=noise(7120+e.i*67+Math.round(e.release*100)+({bullet:1,touch:2,lob:3}[e.type])*47),contacted=new Set(),assisted=cover3FlightPreview?new Set():null;
@@ -843,7 +849,7 @@ function resolvePassFlight(e,forecast=false){
    if(result!=='INCOMPLETE')break;
    if(wrReach&&catching&&!blocked){
     let nearest=Math.min(...defenders.map(p=>dist(p,receiver))),chance=receiverCatchChance(nearest,reach,e.pressure,RECEIVERS[e.i][2],PROFILES[selectedQB][3],extended&&side!==0,Math.max(0,e.target.z));
-    if(cleanWindow&&nearest>=4.2&&reach>1.0&&elapsed<e.travel-.030&&e.height(elapsed+DT)>=.35){
+    if(approachWindow&&nearest>=4.2&&reach>1.0&&elapsed<e.travel-.030&&e.height(elapsed+DT)>=.35){
      const dx=ball.x-receiver.x,dz=ball.z-receiver.z,vx=(e.target.x-e.from.x)/e.travel-receiver.vx,vz=(e.target.z-e.from.z)/e.travel-receiver.vz;
      const nextReach=Math.hypot(dx+DT*vx,dz+DT*vz);
      if(cleanWaitUntil===null&&nextReach<Math.min(1.29,reach-.18))cleanWaitUntil=elapsed+DT;
@@ -852,7 +858,7 @@ function resolvePassFlight(e,forecast=false){
     // 50 ms, sample those frames before ruling on the ball. Recheck actual
     // coverage and reach every frame; defenders still get their normal contacts.
     let routineWait=false;
-    if(cleanWindow&&nearest>=4.2&&reach>.85&&elapsed<e.travel-DT&&e.height(elapsed+DT)>=1.05){
+    if(approachWindow&&nearest>=4.2&&reach>.85&&elapsed<e.travel-DT&&e.height(elapsed+DT)>=1.05){
      const dx=ball.x-receiver.x,dz=ball.z-receiver.z,vx=(e.target.x-e.from.x)/e.travel-receiver.vx,vz=(e.target.z-e.from.z)/e.travel-receiver.vz;
      const bestT=cl(-(dx*vx+dz*vz)/(vx*vx+vz*vz||1),0,Math.min(3*DT,e.travel-elapsed));
      const bestReach=Math.hypot(dx+bestT*vx,dz+bestT*vz),nextReach=Math.hypot(dx+DT*vx,dz+DT*vz);

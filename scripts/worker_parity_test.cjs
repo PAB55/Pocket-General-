@@ -68,9 +68,12 @@ function verifyWorker(source,worker,perf){
  let standardInput=JSON.parse(JSON.stringify(pressInput));standardInput.difficulty=1;let standardNormal=JSON.parse(JSON.stringify(normalInput));standardNormal.difficulty=1;
  check(JSON.stringify(reference(standardInput).sim[18].rx)===JSON.stringify(reference(standardNormal).sim[18].rx),'Standard receiver movement changed by press');
  let cases=0;
- for(const scheme of ['Cover 1','Cover 3','Cover 0 blitz','Tampa 2'])for(const style of ['standard','chip','rpo'])for(const campaign of [false,true]){
+ for(const scheme of ['Cover 1','Cover 3','Cover 0 blitz','Tampa 2'])for(const style of ['standard','chip','rpo','fake','screen'])for(const campaign of [false,true]){
   let input=JSON.parse(JSON.stringify(base));input.s[5]=scheme;input.scenarioInfo.variant=cases%6;input.seedPlay+=cases;input.passStyle=style;input.campaign=campaign;if(campaign){for(const r of input.RECEIVERS)r[6]={'run-open':{inside:.25,outside:-.15,hold:0},'scramble-open':{inside:-.1,outside:.3,hold:0},'scramble-congested':{inside:.15,outside:-.2,hold:.1}};}input.blockRatings=[.1,-.1,.4,0,-.4];input.opponentPressure=1.15;input.extended=cases%3===0;if(input.extended&&style==='standard'&&!campaign)input.scenarioInfo.playerRollout=true;input.ex=1.05;input.side=cases%2?1:-1;input.eyes=cases%4===0?[{at:.4,side:1}]:[];input.mir=cases%2?1:-1;
   if(scheme==='Cover 0 blitz'){input.scenarioInfo.rush=6;input.s[7]=input.s[7].slice(0,5);}
+  // Actual screen route with the same RB stem used by callSpecialPass.
+  if(style==='screen'){input.s[6]=[[[-23,0],[-23,6],[-23,25]],[[-10,-1.5],[-10,8],[-10,6.9]],[[8,-1.5],[8,8],[8,6.9]],[[23,0],[23,6],[23,25]],[[4,-5],[6,-5],[11,-3.5],[17,-1.5]]];input.RECEIVERS[4][0]='RB';}
+  if(style==='fake')input.RECEIVERS[4][0]='RB';
   if(style==='rpo')input.calledRun={name:'ZONE READ',dir:1,option:true};
   if(campaign)input.scenarioInfo.defensiveTraits={ru:Array.from({length:input.scenarioInfo.rush},(_,i)=>({rating:60+i*6})),cv:input.s[7].map((_,i)=>({id:'test-cv-'+i,rating:97-i*5}))};
   if(cases%2){input.preState=reference(input).sim[0];input.preState.cv[0].x+=1.2;}
@@ -81,7 +84,7 @@ function verifyWorker(source,worker,perf){
   assert.deepEqual(fromSameFrame,{...main},'Identical-alignment reuse changed a trajectory: '+scheme+' '+style+' '+campaign);
 
   const ref=liveReference(input),timeline=run.packSimulation(main);
-  for(const [type,i,release] of [['bullet',1,.85],['touch',2,1.25],['lob',0,1.6]]){
+  for(const [type,i,release] of (style==='screen'?[['bullet',4,.85],['touch',4,1.25],['lob',0,1.6]]:[['bullet',1,.85],['touch',2,1.25],['lob',0,1.6]])){
    const from=ref.qb(release),target=ref.route(i,release+1.1),travel=1.1,gravity=10.72,vz=(1.85-2.15+.5*gravity*travel*travel)/travel;
    const height=u=>Math.max(0,2.15+vz*u-.5*gravity*u*u),ground=(vz+Math.sqrt(vz*vz+2*gravity*2.15))/gravity;
    const event={i,type,release,from,target,travel,ground,pressure:2.5,reactions:ref.passReactions(release,travel,target),gain:0};
