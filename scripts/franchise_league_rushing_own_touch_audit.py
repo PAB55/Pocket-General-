@@ -41,6 +41,7 @@ with sync_playwright() as pw:
   button('NEXT SNAP').tap();p.wait_for_function("callAudit().phase==='pre'")
   # Actual Coach play menu starts designed run. No RPO route mislabel.
   button('RUN BALL').tap();button('ZONE').tap();button('INSIDE ZONE').tap();button('RIGHT').tap()
+  button('SNAP BALL').tap()
   button('TEACH TAPE').wait_for(timeout=45000)
   state=p.evaluate('callAudit()');assert state['log']['calls']['entries'][1]['name']=='INSIDE ZONE' and state['log']['calls']['entries'][1]['style']=='run',state
   p.evaluate('callFinalKick()');button('PUNT').tap();p.wait_for_function("callAudit().phase==='post'",timeout=45000)

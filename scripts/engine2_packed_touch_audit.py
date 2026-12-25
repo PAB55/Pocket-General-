@@ -16,6 +16,7 @@ def run(b,kind):
   p.evaluate('armPacingCase',call)
   if call=='run':
    for label in ['RUN BALL','ZONE','INSIDE ZONE','RIGHT']:button(label).tap()
+   button('SNAP BALL').tap()
   else:
    button('CALL PASS').tap();button('STICK' if call=='pocket' else 'FLOOD').tap();button('SNAP BALL').tap()
   button('TEACH TAPE').wait_for(timeout=45000)

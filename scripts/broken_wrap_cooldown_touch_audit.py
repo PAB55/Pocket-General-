@@ -40,6 +40,7 @@ with sync_playwright() as pw:
    assert setup['seed']==row['input']['seedPlay'] and setup['scheme']==row['input']['s'][5],setup
    button=lambda n:p.get_by_role('button',name=n,exact=True)
    for opt in ['RUN BALL',group,name,dir]:button(opt).tap()
+   button('SNAP BALL').tap()
    if name=='ZONE READ':button('QB KEEP').tap()
    button('TEACH TAPE').wait_for(timeout=40000)
    out=p.evaluate('wrapState()');r=out['record']

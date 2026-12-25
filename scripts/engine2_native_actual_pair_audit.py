@@ -16,6 +16,7 @@ def run(p,team):
   p.wait_for_function("freezeTest().phase==='pre'&&freezeTest().settled")
   if concept=='RUN':
    for n in ['RUN BALL','ZONE','INSIDE ZONE','RIGHT']:btn(n).tap()
+   btn('SNAP BALL').tap()
   else:
    btn('CALL PASS').tap();btn(concept).tap()
    p.evaluate('armFreezeTest',1.05);btn('SNAP BALL').tap()

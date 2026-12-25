@@ -15,6 +15,7 @@ def run(browser,team):
  assert p.evaluate('teamActive().team')==team
  p.evaluate('PGPerf.reset()');p.evaluate('armPacingCase','run')
  for label in ['RUN BALL','ZONE','INSIDE ZONE','RIGHT']:button(label).tap()
+ button('SNAP BALL').tap()
  button('TEACH TAPE').wait_for(timeout=40000)
  state=p.evaluate('pacingAudit()');assert state['active']==['gpu-engine2-preview'],state
  assert state['play']['result']=='HANDOFF' and isinstance(state['play']['epa'],(float,int)),state

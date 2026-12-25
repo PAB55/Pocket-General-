@@ -83,6 +83,8 @@ def audit(browser, root, renderer, candidate):
         if call=='run':
             for label in ['RUN BALL','ZONE','INSIDE ZONE','RIGHT']:
                 button(label).tap()
+            # Older comparison builds snapped immediately; current Coach stages the call.
+            if button('SNAP BALL').is_visible():button('SNAP BALL').tap()
         else:
             button('CALL PASS').tap()
             button('STICK' if call=='pocket' else 'FLOOD').tap()

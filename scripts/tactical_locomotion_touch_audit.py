@@ -22,6 +22,7 @@ with sync_playwright() as pw:
    p.evaluate('armPacingCase',call)
    if call=='run':
     for label in ['RUN BALL','ZONE','INSIDE ZONE','RIGHT']:btn(label).tap()
+    btn('SNAP BALL').tap()
    else:
     btn('CALL PASS').tap();btn('STICK' if call=='pocket' else 'FLOOD').tap();btn('SNAP BALL').tap()
    btn('TEACH TAPE').wait_for(timeout=30000)

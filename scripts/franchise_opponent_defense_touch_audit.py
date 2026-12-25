@@ -44,6 +44,7 @@ with sync_playwright() as pw:
   for name in ['RUN BALL','ZONE','INSIDE ZONE','RIGHT']:
    button(name).tap(timeout=15000)
    if name!='RIGHT':assert menu.get_attribute('aria-expanded')=='true',name
+  button('SNAP BALL').tap()
   p.wait_for_function("currentConceptAudit().phase==='post'&&!!currentConceptAudit().record?.clock",timeout=30000)
   button('TEACH TAPE').wait_for(timeout=30000)
   post=p.evaluate('currentConceptAudit()')
@@ -67,6 +68,7 @@ with sync_playwright() as pw:
   if not post['club']['pending']:
    p.evaluate('finishDefenseAudit()')
    for name in ['RUN BALL','ZONE','INSIDE ZONE','RIGHT']:button(name).tap(timeout=15000)
+   button('SNAP BALL').tap()
    p.wait_for_function("currentConceptAudit().phase==='post'&&currentConceptAudit().club.pending",timeout=30000)
   final=p.evaluate('currentConceptAudit()');game=final['club']['game']
   assert final['club']['pending'] and game and game['opponentDefense']['box']['snaps']==expected,final

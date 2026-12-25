@@ -24,6 +24,7 @@ with sync_playwright() as pw:
    report=p.locator('#vengine2qualification')
    assert '3D ACTIVE-PLAY STAGES' not in report.inner_text()
    for label in ('RUN BALL','ZONE','INSIDE ZONE','RIGHT'):button(label).tap()
+   button('SNAP BALL').tap()
    button('TEACH TAPE').wait_for(timeout=30000)
    button('Read drive sample').tap()
    text=report.inner_text()

@@ -21,6 +21,7 @@ with sync_playwright() as pw:
    p.get_by_text('Drive pacing check',exact=True).tap()
    # Copy after a genuine live handoff to exercise current report, not stale text.
    for label in ['RUN BALL','ZONE','INSIDE ZONE','RIGHT']:p.get_by_role('button',name=label,exact=True).tap()
+   p.get_by_role('button',name='SNAP BALL',exact=True).tap()
    p.get_by_role('button',name='TEACH TAPE',exact=True).wait_for(timeout=30000)
    p.get_by_role('button',name='Copy drive report',exact=True).tap()
    report=p.locator('#vengine2qualification').inner_text()
