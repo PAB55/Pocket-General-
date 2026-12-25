@@ -7,13 +7,14 @@ s=(repo/'index.html').read_text();i=s.rindex('})();')
 s=s[:i]+"""
 window.fhInspect=()=>({mode,phase,statsKey:CAMPKEY,hasDynasty:!!campaigns.dynasty,hasCareer:!!campaigns.career,stats:camp?.stats});
 window.fhFixture=()=>{
- const c=campaigns.dynasty,q=rosterStarters(c,'QB')[0],r=rosterReceivers(c)[0];
- const line={...blankStats(),snaps:19,completions:7,attempts:11,passYds:136,td:2,picks:1,epaCount:11,epaSum:3.4};
+ const c=campaigns.dynasty,q=rosterStarters(c,'QB')[0],r=rosterReceivers(c)[0],r2=rosterReceivers(c)[1];
+ const line={...blankStats(),snaps:19,completions:7,attempts:11,passYds:136,td:2,picks:1,sacks:2,readCount:11,epaCount:11,epaSum:3.4};
  Object.assign(q.stats,{snaps:11,catches:7,attempts:11,yards:136,td:2,picks:1,sacks:2});
  Object.assign(r.stats,{snaps:11,targets:4,catches:3,yards:67,td:1});
- c.results=[{week:1,opponent:opponent(c),points:20,opp:17,stats:line}];c.week=2;Object.assign(c.stats,line);
+ Object.assign(r2.stats,{snaps:11,targets:7,catches:4,yards:69,td:1});
+ c.results=[{week:1,opponent:opponent(c),points:20,opp:17,stats:line,playerLog:{startSnap:0,trackedSnaps:19,lines:[{id:q.id,name:q.name,pos:'QB',stats:{attempts:11,catches:7,yards:136,td:2,picks:1,sacks:2}},{id:r.id,name:r.name,pos:r.pos,stats:{targets:4,catches:3,yards:67,td:1}},{id:r2.id,name:r2.name,pos:r2.pos,stats:{targets:7,catches:4,yards:69,td:1}}]}}];c.week=2;Object.assign(c.stats,line);
  saveCamp();
- return {q:q.name,r:r.name};
+ return {q:q.name,r:r.name,rid:r.id};
 };
 """+s[i:]
 with sync_playwright() as pw:
@@ -46,15 +47,16 @@ with sync_playwright() as pw:
   assert d.get_by_role('heading',name='BUF Franchise').is_visible()
   d.get_by_role('tab',name='Standings').tap();assert d.get_by_text('AFC East',exact=True).is_visible()
   d.get_by_role('tab',name='Leaders').press('ArrowRight');assert d.get_by_role('tab',name='Team stats').get_attribute('aria-selected')=='true'
-  assert d.get_by_text('SEASON STATISTICS · REGULAR SEASON',exact=True).is_visible()
-  assert d.get_by_label('Team stats',exact=True).get_by_text('136',exact=True).first.is_visible()
+  book=d.locator('[data-team-book]');assert book.get_by_label('Team game split').input_value()=='regular'
+  assert book.get_by_text('136',exact=True).first.is_visible()
   d.get_by_role('tab',name='Leaders').tap()
-  row=d.get_by_role('region',name='League passing leaderboard').get_by_role('row').filter(has_text='TEAM TOTAL')
+  row=d.get_by_role('region',name='League passing leaderboard').locator('tr.leagueown')
   assert row.get_by_role('cell',name='136',exact=True).is_visible()
   d.get_by_role('tab',name='Players').tap()
   assert d.get_by_role('heading',name=f['q']+' QB',exact=True).is_visible()
   assert d.get_by_role('heading',name=f['r']+' WR',exact=True).is_visible() or d.get_by_text(f['r'],exact=False).is_visible()
-  assert d.get_by_text('67',exact=True).is_visible()
+  player_book=d.locator('[data-stat-book]');player_book.get_by_label('Stat category').select_option('receiving')
+  assert player_book.locator('[data-stat-player="'+f['rid']+'"]').locator('../..').get_by_text('67',exact=True).is_visible()
   d.get_by_role('tab',name='Roster').tap()
   assert d.get_by_text('ROSTER & DEVELOPMENT',exact=True).is_visible()
   d.get_by_role('tab',name='Front office').tap()
