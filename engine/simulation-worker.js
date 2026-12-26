@@ -1459,6 +1459,13 @@ function runAfterCatch(e,renderTrace=null){
  const rolloutFollow=!hand&&!isQB&&e.result==='COMPLETE'&&extended&&side!==0&&scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking?(()=>{
   const q=qb(catchAt),priorAt=Math.max(0,catchAt-DT),span=catchAt-priorAt,prior=qb(priorAt),vx=span>0?(q.x-prior.x)/span:0,vz=span>0?(q.z-prior.z)/span:0;return {state:{...q,vx,vz},target:P(q.x+vx*Math.abs(vx)/18,q.z),top:Math.max(PROFILES[selectedQB][6],Math.hypot(vx,vz))};
  })():null;
+ // A special HB handoff without a recorded QB path must not freeze a
+ // moving quarterback. Keep the observed last-step velocity, then brake
+ // with the same 9 yd/s² limit used by existing bounded QB fake footwork.
+ const specialFollow=hand&&concept&&!concept.qb&&!concept.option&&!concept.sneak&&!scenarioInfo?.tracking&&['SPLIT ZONE','ISO','TRAP','WHAM','TOSS','PIN & PULL','SWEEP','LEAD OUTSIDE','DRAW'].includes(concept.name)&&!designedHandoffAnchor()&&!standaloneRPOAnchor()&&!sameSideDesignedMesh()?(()=>{
+  const q=qb(catchAt),priorAt=Math.max(0,catchAt-DT),span=catchAt-priorAt,prior=qb(priorAt),vx=span>0?(q.x-prior.x)/span:0,vz=span>0?(q.z-prior.z)/span:0,v=Math.hypot(vx,vz);
+  return Number.isFinite(v)&&v>0?{q,v,vx,vz}:null;
+ })():null;
  for(let k=0;k<=Math.ceil(18/DT);k++){
   let frame=copyFrame(base);
   frame.rx=support.slice(0,5).map(d=>P(d.x,d.z));frame.ol=support.slice(5).map(d=>P(d.x,d.z));
@@ -1466,6 +1473,7 @@ function runAfterCatch(e,renderTrace=null){
   // Preserve the same bounded quarterback path through the actual handoff.
   // A standalone RPO's QB carries out the fake as the back continues the run.
   if(hand&&(designedHandoffAnchor()||standaloneRPOAnchor()||sameSideDesignedMesh()))frame.qb=qb(catchAt+k*DT);
+  else if(specialFollow){const {q,v,vx,vz}=specialFollow,t=Math.min(k*DT,v/9),d=t*(1-4.5*t/v);frame.qb=P(q.x+vx*d,q.z+vz*d);}
   if(rolloutFollow){const {state,target,top}=rolloutFollow;frame.qb=P(state.x,state.z);if(dist(state,target)<.13&&Math.hypot(state.vx,state.vz)<.65)rolloutFollow.settling=true;if(rolloutFollow.settling)settleReceiverStop(state,9);else move(state,target,top,9,0,27,-s[3]-10,goal()+8);}
   frame.cv=ds.slice(0,base.cv.length).map(d=>P(d.x,d.z));frame.ru=ds.slice(base.cv.length).map(d=>P(d.x,d.z));frames.push(frame);if(runContactFrames)runContactFrames.push([]);
   // For a confirmed pass at the goal line, start the ball at its contact
