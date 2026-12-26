@@ -59,7 +59,9 @@ function create(roles,read,motionRead,prefix=null){
      if(contact){
       // The exact causal crossing occurred between the two observed samples.
       // Complete the prior swing at that touchdown, then fix the anchor.
-      if(wrap&&advance>1e-8){
+      // A stopped foot may already be grounded at phase wrap. Do not
+      // replant a grounded anchor as if the preceding step was a swing.
+      if(wrap&&advance>1e-8&&!f.contact){
        const fraction=clamp((1-f.phase)/advance,0,1),touchRoot={x:mix(old.root.x,p.x,fraction),z:mix(old.root.z,p.z,fraction)};
        const touchYaw=old.yaw+angleDiff(m.yaw,old.yaw)*fraction,g=target(touchRoot,{...m,yaw:touchYaw},side,role,rate,duty);
        x=g.x;z=g.z;

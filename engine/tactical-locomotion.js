@@ -34,7 +34,7 @@
      brace+=clamp(goalBrace-brace,-1/(HZ*.16),1/(HZ*.12));
      // An automatic pre-snap shift ends in a ready stance facing the offense.
      // Use the same bounded turn only after observed movement has stopped.
-     const ready=readyFacing&&readyFacing(time)&& (role==='cv'||role==='ru')&&pace<=.20;
+     const ready=readyFacing&&readyFacing(time,role)&&pace<=.20;
      if(pace>.20||brace>0||ready){
       let target=Math.atan2(dx,dz);
       // A QB retreating inside the pocket and pass protectors moving backward
@@ -71,10 +71,11 @@
  // old event accessor after arrival mutates that event. Verify only through
  // the current requested tick, not later replay footage. Stop at first
  // difference: no approximate equality or future contact evidence.
- function verifiedPrefix(oldPoints,oldContacts,read,contacts,limit){
-  const points=new Map(),contactRows=new Map();let count=0;
+ function verifiedPrefix(oldPoints,oldContacts,read,contacts,limit,initial=null){
+  // The caller may supply an already verified immutable input prefix.
+  const points=initial?.points||new Map(),contactRows=initial?.contactRows||new Map();let count=initial?.count||0;
   const sameContacts=(a,b)=>{if(a===b)return true;if(!a||!b||a.length!==b.length)return false;for(let j=0;j<a.length;j++){const x=a[j],y=b[j];if(x===y)continue;if(!x||!y||x.length!==y.length||x.some((v,k)=>v!==y[k]))return false;}return true;};
-  for(let k=0;k<limit;k++){const old=oldPoints.get(k),prior=oldContacts.get(k);if(!old||!oldContacts.has(k))break;const now=read(k/HZ),row=contacts(k/HZ);if(now.length!==old.length||now.some((p,j)=>p.x!==old[j].x||p.z!==old[j].z)||!sameContacts(prior,row))break;points.set(k,old);contactRows.set(k,prior);count++;}
+  for(let k=count;k<limit;k++){const old=oldPoints.get(k),prior=oldContacts.get(k);if(!old||!oldContacts.has(k))break;const now=read(k/HZ),row=contacts(k/HZ);if(now.length!==old.length||now.some((p,j)=>p.x!==old[j].x||p.z!==old[j].z)||!sameContacts(prior,row))break;points.set(k,old);contactRows.set(k,prior);count++;}
   return {count,points,contactRows};
  }
  function bodyAxes(yaw){
