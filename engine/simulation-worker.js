@@ -1330,7 +1330,9 @@ function runAfterCatch(e,renderTrace=null){
   let frame=copyFrame(base);
   frame.rx=support.slice(0,5).map(d=>P(d.x,d.z));frame.ol=support.slice(5).map(d=>P(d.x,d.z));
   if(isQB||hand)frame.runner=P(p.x,p.z);if(!isQB)frame.rx[carrier]=P(p.x,p.z);
-  if(hand&&designedHandoffAnchor())frame.qb=qb(catchAt+k*DT);
+  // Preserve the same bounded quarterback path through the actual handoff.
+  // A standalone RPO's QB carries out the fake as the back continues the run.
+  if(hand&&(designedHandoffAnchor()||standaloneRPOAnchor()))frame.qb=qb(catchAt+k*DT);
   if(rolloutFollow){const {state,target,top}=rolloutFollow;frame.qb=P(state.x,state.z);if(dist(state,target)<.13&&Math.hypot(state.vx,state.vz)<.65)rolloutFollow.settling=true;if(rolloutFollow.settling)settleReceiverStop(state,9);else move(state,target,top,9,0,27,-s[3]-10,goal()+8);}
   frame.cv=ds.slice(0,base.cv.length).map(d=>P(d.x,d.z));frame.ru=ds.slice(base.cv.length).map(d=>P(d.x,d.z));frames.push(frame);if(runContactFrames)runContactFrames.push([]);
   // For a confirmed pass at the goal line, start the ball at its contact
