@@ -624,6 +624,60 @@ function runLineAdvance(players,prior,immovable=null){
 }
 // A direct snap during an automatic defensive shift keeps the actual incoming
 // velocity of the frozen alignment; receipt is derived from the same analytic path.
+function integrateContactStep(input, dt=1/60, radius=.72, {epsilon=1e-10,maxEvents=32,maxIterations=256}={}) {
+ const states=input.map(p=>({...p})).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+ if(new Set(states.map(x=>x.id)).size!==states.length||!states.every(p=>[p.x,p.z,p.vx,p.vz,p.invMass].every(Number.isFinite)&&p.invMass>=0)||!Number.isFinite(dt)||dt<=0||radius<=0)throw Error('invalid step input');
+ const pairs=[];
+ for(let i=0;i<states.length;i++)for(let j=i+1;j<states.length;j++){
+  const a=states[i],b=states[j],r=Math.min(radius,Math.hypot(b.x-a.x,b.z-a.z));
+  if(a.invMass+b.invMass>0){if(r<=epsilon)return {ok:false,reason:'coincident initial bodies',time:0,states,trace:[],segments:[]};pairs.push({i,j,r});}
+ }
+ const trace=[],segments=[];let left=dt,time=0;
+ const advance=t=>{if(t<=0)return;segments.push({from:time,duration:t,velocities:states.map(p=>({id:p.id,vx:p.vx,vz:p.vz}))});for(const p of states){p.x+=p.vx*t;p.z+=p.vz*t;}time+=t;left=Math.max(0,left-t);};
+ function rel(pair){const a=states[pair.i],b=states[pair.j],x=b.x-a.x,z=b.z-a.z,dx=b.vx-a.vx,dz=b.vz-a.vz;return {a,b,x,z,dx,dz,d:Math.hypot(x,z)};}
+ function collision(pair){const {x,z,dx,dz,d}=rel(pair),q=x*dx+z*dz;if(q>=-epsilon)return Infinity;if(d<=pair.r+epsilon)return 0;const a=dx*dx+dz*dz,c=d*d-pair.r*pair.r,disc=q*q-a*c;if(a<=epsilon||disc<0)return Infinity;const t=c/(-q+Math.sqrt(disc));return t>=0&&t<=left+epsilon?t:Infinity;}
+ for(let event=0;left>epsilon;event++){
+  if(event>=maxEvents)return {ok:false,reason:'event limit',time,states,trace,segments};
+  const times=pairs.map(collision),first=Math.min(...times);
+  if(!Number.isFinite(first)||first>left){advance(left);break;}
+  advance(Math.min(left,first));
+  // Include the entire touching cluster, including pairs currently separating:
+  // another impulse can make that pair close. Stable IDs make order explicit.
+  const active=pairs.filter(p=>rel(p).d<=p.r+epsilon*10).map(p=>{const r=rel(p);return {...p,nx:r.x/r.d,nz:r.z/r.d,impulse:0,pre:r.dx*r.x/r.d+r.dz*r.z/r.d};});
+  if(!active.length)return {ok:false,reason:'missing contact',time,states,trace,segments};
+  const normal=p=>{const a=states[p.i],b=states[p.j];return (b.vx-a.vx)*p.nx+(b.vz-a.vz)*p.nz;};
+  let converged=false;
+  for(let iter=0;iter<maxIterations;iter++){
+   for(const p of active){const a=states[p.i],b=states[p.j],delta=Math.max(0,p.impulse-normal(p)/(a.invMass+b.invMass))-p.impulse;p.impulse+=delta;
+    a.vx-=delta*p.nx*a.invMass;a.vz-=delta*p.nz*a.invMass;b.vx+=delta*p.nx*b.invMass;b.vz+=delta*p.nz*b.invMass;}
+   if(active.every(p=>normal(p)>=-epsilon&&(p.impulse<=epsilon||Math.abs(normal(p))<=epsilon))){converged=true;break;}
+  }
+  if(!converged)return {ok:false,reason:'cluster convergence',time,states,trace,segments};
+  const applied=active.filter(p=>p.impulse>epsilon);
+  if(!applied.length)return {ok:false,reason:'zero impulse closure',time,states,trace,segments};
+  for(const p of applied){const a=states[p.i],b=states[p.j];trace.push({time,a:a.id,b:b.id,normal:[p.nx,p.nz],impulse:p.impulse,pre:p.pre,post:normal(p),radius:p.r,positions:[{x:a.x,z:a.z},{x:b.x,z:b.z}],kinematic:a.invMass===0||b.invMass===0});}
+ }
+ if(left>0)advance(left);
+ return {ok:true,time,states,trace,segments};
+}
+
+function runLineAdvanceImpulse(players,prior,group,stats){
+ const free=players.map((p,i)=>({id:String(i).padStart(2,'0'),x:prior[i].x,z:prior[i].z,vx:p.vx,vz:p.vz,invMass:1}));
+ const residual=Math.max(...free.map((p,i)=>Math.hypot(p.x+p.vx*DT-players[i].x,p.z+p.vz*DT-players[i].z)));
+ stats.calls++;stats.maxResidual=Math.max(stats.maxResidual,residual);
+ if(residual>1e-8){stats.incompatible++;if(stats.examples.length<8)stats.examples.push({kind:'incompatible',group,residual});return runLineAdvance(players,prior);}
+ const out=integrateContactStep(free,DT);
+ if(!out.ok){stats.unresolved++;if(stats.examples.length<8)stats.examples.push({kind:'unresolved',group,reason:out.reason});return runLineAdvance(players,prior);}
+ if(!out.trace.length)return; // exact original free proposal, no extra arithmetic
+ stats.contacts+=out.trace.length;stats.stepsWithContact++;
+ for(let i=0;i<players.length;i++){
+  const q=out.states[i],p=players[i],initial=free[i];let x=initial.x,z=initial.z;
+  for(const seg of out.segments){const u=seg.velocities[i];x+=seg.duration*u.vx;z+=seg.duration*u.vz;}
+  stats.maxReintegrate=Math.max(stats.maxReintegrate,Math.hypot(q.x-x,q.z-z));
+  stats.maxVelocityChange=Math.max(stats.maxVelocityChange,Math.hypot(p.vx-q.vx,p.vz-q.vz));stats.maxPosChange=Math.max(stats.maxPosChange,Math.hypot(p.x-q.x,p.z-q.z));
+  p.x=q.x;p.z=q.z;p.vx=q.vx;p.vz=q.vz;
+ }
+}
 function snapShiftKey(seed,audit,mirror,scenario,play){
  return JSON.stringify([seed,audit,mirror,scenario?.id??null,play[0],play[5]]);
 }
@@ -1333,6 +1387,7 @@ function runAfterCatch(e,renderTrace=null){
  let hand=e.result==='HANDOFF',designed=e.result==='QB RUN',concept=(hand||designed)&&typeof calledRun!=='undefined'?calledRun:null,carrier=hand?4:e.i,isQB=e.i<0&&!hand,base=copyFrame(isQB||hand?frameAt(e.end):flightSample(e,e.end)),origin=isQB?qb(e.end):base.rx[carrier],p={...origin,vx:0,vz:0},oldAt=Math.max(isQB||hand?0:e.release,e.end-.1),old=isQB||hand?frameAt(oldAt):flightSample(e,oldAt),prev=isQB?qb(oldAt):old.rx[carrier],dt=Math.max(DT,e.end-oldAt),speed=isQB?(concept?.sneak?3.8:cl(PROFILES[selectedQB][6]*1.12,6.7,10.2)):RECEIVERS[carrier][5],acc=isQB?16:13,catchZ=p.z,catchAt=e.end;
  // Opt-in presentation receipts: same engaged pairs already used by the solver.
  const runContactFrames=e.captureRunContacts===true&&(hand||designed)?[]:null;delete e.captureRunContacts;
+ const contactIntegration=hand&&concept&&!concept.qb&&!concept.option&&!scenarioInfo?.tracking&&['INSIDE ZONE','OUTSIDE ZONE','POWER','COUNTER','DUO','MID ZONE'].includes(concept.name)?{calls:0,incompatible:0,unresolved:0,contacts:0,stepsWithContact:0,maxResidual:0,maxVelocityChange:0,maxPosChange:0,maxReintegrate:0,examples:[]}:null;
  let ds=base.cv.concat(base.ru).map((d,i)=>{let oldD=old.cv.concat(old.ru)[i],max=i<base.cv.length?10:8;return {...d,vx:cl((d.x-oldD.x)/dt,-max,max),vz:cl((d.z-oldD.z)/dt,-max,max)}});
  let support=base.rx.concat(base.ol).map((d,i)=>{let before=old.rx.concat(old.ol)[i];return {...d,vx:(d.x-before.x)/dt,vz:(d.z-before.z)/dt}});
  const spacingActors=!hand&&!isQB&&e.result==='COMPLETE'&&scenarioInfo?.lineSpacingShadow!==false&&lineSpacingShadow()?support.map((d,i)=>i===carrier?p:d):null;
@@ -1459,7 +1514,8 @@ function runAfterCatch(e,renderTrace=null){
    // The runner's proposed physical movement participates in the same
    // continuous constraint system; no actor teleports or synthetic block.
    const off=support.map((d,i)=>i===carrier?p:d);
-   runLineAdvance(off,jointPrior.off);runLineAdvance(ds,jointPrior.def);
+   if(contactIntegration){runLineAdvanceImpulse(off,jointPrior.off,'off',contactIntegration);runLineAdvanceImpulse(ds,jointPrior.def,'def',contactIntegration);}
+   else{runLineAdvance(off,jointPrior.off);runLineAdvance(ds,jointPrior.def);}
    Object.assign(support[carrier],p);
   }
   if(spacingActors){
@@ -1479,7 +1535,7 @@ function runAfterCatch(e,renderTrace=null){
  if(!isQB&&!hand)e.yac=e.gain-e.catchGain;else e.score=runPlayGrade(e.gain,hand,reason);
  e.deadReason=reason;if(hand||designed)e.runConcept=concept?concept.name+' '+(concept.dir<0?'LEFT':'RIGHT')+(e.optionDecision?' · '+e.optionDecision:''):'RPO HANDOFF';if(e.optionDecision&&concept?.readAdvice)e.optionAdvice=concept.readAdvice;e.brokenTackles=runContext?.broken||0;if(concept)e.doubleTeams=runDoubleHelp.size;
  if(hand||designed)e.runBlockSamples=[...runBlockSamples.values()].filter(r=>r.contact>=.25);
- if(runContactFrames)e.runContactFrames=runContactFrames;e.runFrames=frames;e.tacklers=tacklers;e.learnedCuts=learnedCuts.map(r=>({...r,end:Math.min(r.end??frames.length-1,frames.length-1)}));e.end=catchAt+(frames.length-1)*DT;return e;
+ if(contactIntegration)e.contactIntegration=contactIntegration;if(runContactFrames)e.runContactFrames=runContactFrames;e.runFrames=frames;e.tacklers=tacklers;e.learnedCuts=learnedCuts.map(r=>({...r,end:Math.min(r.end??frames.length-1,frames.length-1)}));e.end=catchAt+(frames.length-1)*DT;return e;
 }
 function runInterception(e,projectionFrame=null){
  let at=e.end,base=copyFrame(projectionFrame||flightSample(e,at)),all=base.cv.concat(base.ru),idx=e.pickDef??all.map((p,i)=>({i,d:dist(p,e.pickPoint||e.target)})).sort((a,b)=>a.d-b.d)[0].i,
