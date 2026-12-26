@@ -1381,6 +1381,13 @@ function resolvePassFlight(e,forecast=false){
    }
    acc=18*defenderTurnFactor(p,target);
    }
+   // A non-target receiver whose baseline route has already stopped
+   // must not restart a through-speed run toward the identical landmark.
+   // Preserve the established stopping envelope and actual target pursuit.
+   if(key==='rx'&&i!==e.i&&!isBlocker(i)&&!scenarioInfo?.tracking&&scenarioInfo?.settleBrake!==false&&scenarioInfo?.offBallSettleShadow!==false&&
+      dist(p,target)<.13&&Math.hypot(p.vx,p.vz)<.65&&
+      Math.abs(p.x)+Math.abs(p.vx)*DT<=25.8&&p.z-Math.abs(p.vz)*DT>=Math.max(-15,-s[3]-10)&&p.z+Math.abs(p.vz)*DT<=goal()+8&&
+      dist(target,samplePosition('rx',i,Math.max(0,at+.16-DT)))<1e-8&&dist(target,samplePosition('rx',i,Math.max(0,at+.16-2*DT)))<1e-8){settleReceiverStop(p,acc);return;}
    move(p,target,v,acc,through,key==='rx'?26.65:26.4);
   });
   if(spacingActors){separateTeammates(spacingActors.offense);separateTeammates(spacingActors.defense);separateFromQB(spacingActors.offense,qb(at),qb(at+DT));}
