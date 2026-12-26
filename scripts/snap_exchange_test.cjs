@@ -30,4 +30,11 @@ assert(html.includes("scenarioInfo?.tracking||calledRun?null:modelSnapExchange(s
 assert(html.includes("pocketClosed())return closePocket();if(phase==='live'&&dispatchSnapAction())return;"));
 assert(html.includes("snapExchange&&release<snapExchange.at)return;"));
 assert(html.includes("e.snapExchange=snapExchange;pendingSnapAction=null"));
-console.log({snapReceiptSeconds:+d.toFixed(4),queuedInputs:4,oneDispatch:true,tracksAndDesignedMeshExcluded:true});
+const match=html.match(/snapExchange=([^;]*?modelSnapExchange\(sim\[0\]\.ol\[2\],baseQB\));/);assert(match,'actual startLiveSnap receipt guard');
+const eligibility=new Function('continuous','tap','elite','auto','scenarioInfo','calledRun','const continuousQBMode=()=>continuous,tapHoldMode=()=>tap,eliteMode=()=>elite,coachAutoQB=()=>auto,sim=[{ol:[null,null,{x:0,z:0}]}],baseQB=()=>({x:0,z:-5}),modelSnapExchange=()=>true;return '+match[1]+';');
+assert.equal(eligibility(false,false,false,false,{},null),true,'normal Freeze physically receives snap');
+assert.equal(eligibility(false,false,false,false,{freezeSnapReceiptShadow:false},null),null,'opt-out test control');
+assert.equal(eligibility(true,false,false,false,{},null),true);assert.equal(eligibility(false,true,false,false,{},null),true);
+assert.equal(eligibility(false,false,true,false,{},null),null);assert.equal(eligibility(false,false,false,true,{},null),null);
+assert.equal(eligibility(false,false,false,false,{tracking:{}},null),null);assert.equal(eligibility(false,false,false,false,{}, {name:'POWER'}),null);
+console.log({snapReceiptSeconds:+d.toFixed(4),queuedInputs:4,oneDispatch:true,tracksAndDesignedMeshExcluded:true,freezeDefaultReceipt:true});

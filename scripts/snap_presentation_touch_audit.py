@@ -80,11 +80,11 @@ assert list(map(recorded,before))==list(map(recorded,after)), [
  (j,{k:(a[k],b[k]) for k in a if a[k]!=b[k]})
  for j,(a,b) in enumerate(zip(map(recorded,before),map(recorded,after))) if a!=b
 ]
-assert all(not row['frames'] for row in before)
+assert all(all(not blocking and not queued for t,at,z,blocking,queued in row['frames']) for row in before)
 for row in after:
  frames=row['frames']
  assert len(frames)>=2 and frames[0][0]<=.055,frames
- assert all(0<=t<at and not blocking and not queued for t,at,z,blocking,queued in frames),frames
+ assert all(0<=t<at and blocking and not queued for t,at,z,blocking,queued in frames),frames
  assert frames[-1][2]<frames[0][2],frames
 print(json.dumps(dict(engine=engine,width=width,height=height,matched_snaps=len(before),
   outcomes=[r['physics']['result'] for r in before],
