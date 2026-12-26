@@ -20,8 +20,8 @@ for(const c of fixture.cases){
   checks++;
  }
  const screen=ref.liveReference({...structuredClone(base),passStyle:'screen',extended:false,ex:0,side:0});
- // Screen still has a different contact case. Do not silently ship the
- // same new footwork there without separate geometric validation.
- assert(d(screen.qb(dt),screen.qb(0))/dt>6);
+ // V214 separately validates the screen escort/rollout contact before
+ // enabling its shared bounded drop. Both chip and screen now start from rest.
+ assert(d(screen.qb(dt),screen.qb(0))/dt<=.075001);
 }
-assert.equal(checks,18);console.log({checks,maxAccel,chipStandardMotionExact:true,browserWorkerParity:true,screenLegacyGuard:true});
+assert.equal(checks,18);console.log({checks,maxAccel,chipStandardMotionExact:true,browserWorkerParity:true,screenSharedBoundedDrop:true});

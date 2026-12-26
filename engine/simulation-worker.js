@@ -310,7 +310,7 @@ function baseQB(time){
  // A modeled standard dropback starts at rest and settles at the same
  // intended depth. Reuse the established QB acceleration/braking envelope;
  // no instant speed at the snap and no change to recorded tracking or other calls.
- if(['standard','chip'].includes(passStyle)&&!track&&!calledRun)return P(origin.x,origin.z-rolloutBrakingDistance(time,2.1,PROFILES[selectedQB][6]*.62,9));
+ if(['standard','chip','screen'].includes(passStyle)&&!track&&!calledRun)return P(origin.x,origin.z-rolloutBrakingDistance(time,2.1,PROFILES[selectedQB][6]*.62,9));
  return P(origin.x+(fake?Math.sin(Math.PI*cl(time/.52,0,1))*.65:0),origin.z-(passStyle==='rpo'?1.1:2.1)*(1-Math.exp(-Math.max(0,time-(fake?.32:0))*3)));
 }
 function rolloutDistance(u,top,player=false){
@@ -349,7 +349,7 @@ function qpos(time){
  }
  // Arc behind the tackle, gain width first, then climb toward the line with eyes downfield.
  let player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,arc=rolloutArc(u,top,player);
- if(player&&scenarioInfo?.smoothRollout===true&&['standard','chip'].includes(passStyle)&&!calledRun){
+ if(player&&scenarioInfo?.smoothRollout===true&&['standard','chip','screen'].includes(passStyle)&&!calledRun){
   // Roll laterally while braking the actual incoming backward movement.
   // As in a pocket climb, preserve the observed velocity at the input;
   // the existing vertical retreat/climb arc starts only after that brake.
@@ -867,11 +867,23 @@ const meshReader=readGuard<0?-1:bases.map((p,i)=>({p,i})).filter(({p,i})=>{
  const bounds=zoneBounds[i];
  return !flags[i]&&!man()&&!roles[i]&&(position?position==='LB':Math.abs(p.x)<=8)&&bounds&&readGuardX>=bounds.left&&readGuardX<=bounds.right;
 }).sort((a,b)=>Math.abs(a.p.x-readGuardX)-Math.abs(b.p.x-readGuardX)||a.i-b.i)[0]?.i??-1;
+// Screen-only contact storage is reused for the whole trajectory. The
+// body ordering and exact per-step prior coordinates match the swept solver.
+const screenEnabled=passStyle==='screen'&&!scenarioInfo?.tracking&&!calledRun&&scenarioInfo?.lineSpacingShadow!==false;
+const screenAnchor=screenEnabled?{x:0,z:0,vx:0,vz:0}:null;
+const screenLine=screenEnabled?ol.concat(ru,[screenAnchor]):null,screenAll=screenEnabled?ol.concat(ru,rx,cv,[screenAnchor]):null;
+const makeScreenPrior=b=>b?.map(()=>P(0,0));
+const screenLinePrior=makeScreenPrior(screenLine),screenAllPrior=makeScreenPrior(screenAll),screenLineQB=screenLine?.length-1,screenAllQB=screenAll?.length-1;
+const screenLineFixed=screenEnabled?new Set([screenLineQB]):null,screenAllFixed=screenEnabled?new Set([screenAllQB]):null;
+const screenLinePair=(i,j)=>j!==screenLineQB||i>=5;
 for(let j=0;j<=Math.ceil(12/DT);j++){let time=j*DT,q=qpos(time);if(bdbLiveAt(time)){let f=bdbFrame(scenarioInfo.tracking,time,nr),previous=bdbFrame(scenarioInfo.tracking,Math.max(0,time-DT),nr);for(let [key,arr] of [['rx',rx],['cv',cv],['ru',ru],['ol',ol]])arr.forEach((p,i)=>{p.x=f[key][i].x;p.z=f[key][i].z;p.vx=(p.x-previous[key][i].x)/DT;p.vz=(p.z-previous[key][i].z)/DT;if(key==='rx'){let a=plan(i);while(p.wp<a.length-1&&dist(p,P(a[p.wp][0]*mir,a[p.wp][1]))<1.0)p.wp++;if(time>=bdbDuration(scenarioInfo.tracking)-DT/2)p.wp=a.length-1;}});}sim.push({rx:rx.map(p=>P(p.x,p.z)),cv:cv.map(p=>P(p.x,p.z)),ru:ru.map(p=>P(p.x,p.z)),ol:ol.map(p=>P(p.x,p.z))});
 if(bdbLiveAt(time+DT))continue;
 if(passStyle==='fake'&&!scenarioInfo?.tracking&&!calledRun&&fakeMeshTick===null&&time>=.35&&time<=.65&&dist(q,rx[4])<=1.25)fakeMeshTick=j;
 const jointEnabled=scenarioInfo?.jointRunSweepShadow!==false&&!scenarioInfo?.tracking&&(standaloneRPO||calledRun&&!calledRun.qb&&!calledRun.option);
 const jointPrior=jointEnabled?{off:ol.concat(rx,[q]).map(p=>P(p.x,p.z)),def:ru.concat(cv).map(p=>P(p.x,p.z))}:null;
+const screenRollContact=extended&&side!==0&&scenarioInfo?.playerRollout===true&&scenarioInfo?.smoothRollout===true&&time>=ex;
+const screenBodies=screenEnabled&&(time>.55||screenRollContact)?(screenRollContact?screenAll:screenLine):null,screenPrior=screenBodies?(screenRollContact?screenAllPrior:screenLinePrior):null;
+if(screenPrior){for(let i=0;i<screenBodies.length-1;i++){screenPrior[i].x=screenBodies[i].x;screenPrior[i].z=screenBodies[i].z;}const priorQB=screenPrior[screenBodies.length-1];priorQB.x=q.x;priorQB.z=q.z;}
 // Preserve actual approach of the pulling guard and coverage actors:
 // the old pass-rush-only contact loop does not include this pairing.
 const pullSlot=powerPullSlot(),pullCoveragePrior=pullSlot>=0?[ol[pullSlot],...cv].map(p=>P(p.x,p.z)):null;
@@ -1068,6 +1080,25 @@ if(jointPrior){
 if(pullCoveragePrior)runLineAdvance([ol[pullSlot],...cv],pullCoveragePrior,null,(i,j)=>i===0);
 if(downPrior)runLineAdvance(downBodies,downPrior,null,(i,j)=>i<downSlots.length&&j>=downSlots.length);
 if(hingePrior)runLineAdvance(hingeBodies,hingePrior,null,(i,j)=>i===0);
+// The three releasing interior screen blockers can meet a teammate or
+// a rusher across their new escort path. Resolve the observed swept
+// shoulder contact without changing the assignment or catch decision.
+// A contact impulse can redirect a rusher toward another rusher.
+// Treat the actual coupled trench cluster as one swept step.
+if(screenPrior){
+ // The quarterback is kinematic, but a rusher's actual terminal
+ // contact must not pass through his body while the tackle clock
+ // closes. Keep the same .72 contact radius, existing sack clock
+ // and actual incoming QB motion. Straight screens use rushers only;
+ // the rollout step includes all actual approaching bodies.
+ const next=qpos(time+DT);
+ screenAnchor.x=next.x;screenAnchor.z=next.z;screenAnchor.vx=(next.x-q.x)/DT;screenAnchor.vz=(next.z-q.z)/DT;
+ // On a real screen rollout, the recognized scramble lanes carry
+ // a receiver through the escort and coverage can enter the trench.
+ // Include all actual bodies only for this screen rollout; resolve
+ // approaching contact, never rearrange or set a new assignment.
+ runLineAdvance(screenBodies,screenPrior,screenRollContact?screenAllFixed:screenLineFixed,screenRollContact?null:screenLinePair);
+}
 // Same-team contact uses the same extant body radius and correction budget.
 if(spacingActors) { separateTeammates(spacingActors.offense);separateTeammates(spacingActors.defense);separateFromQB(spacingActors.offense,q,qpos(time+DT)); }
 }refreshPocket();}
