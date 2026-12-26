@@ -55,8 +55,12 @@
  function createFrame(){
   return {streams:meshes.map(()=>new Float32Array(limit*stride)),counts:new Uint16Array(meshes.length),silhouettes:[],team:[]};
  }
+ function projectCarryPalm(ball,x,z,cs,sn,h,width,height,camera,project){
+  const [bx,by,bz]=ball,wx=x+(cs*bx+sn*bz)*h,wz=z+(-sn*bx+cs*bz)*h,hand=project(wx,wz,width,height,camera);
+  return {rootX:x,rootZ:z,x:hand.x,y:hand.y-by*(width/(160/3))*(.52+hand.scale*.95)*(1.12*1.18),worldX:wx,worldZ:wz,worldY:by,vertical:1.12*1.18};
+ }
  function buildInto(frame,data,model,width,height,camera,project,skin=null,teamSkin=null){
-  frame.counts.fill(0);frame.silhouettes.length=0;frame.team.length=0;frame.skin=null;frame.teamSkin=null;
+  frame.counts.fill(0);frame.silhouettes.length=0;frame.team.length=0;frame.skin=null;frame.teamSkin=null;frame.carryPalm=null;
   if(teamSkin&&skin){frame.teamPose??=teamSkin.createFrame(skin,model);frame.teamSkin=teamSkin.beginFrame(frame.teamPose);}
   const {timeline,xy,motion,contact,action}=data;
   // Team colors are per draw uniforms, not repeated for every vertex or actor.
@@ -87,8 +91,14 @@
    }
 
    if(frame.teamSkin){
-    teamSkin.append(frame.teamSkin,skin,e,i,skin.retargetArms(r,e,i,data),x,z);frame.silhouettes.push(p);continue;
+    const pose=skin.retargetArms(r,e,i,data);teamSkin.append(frame.teamSkin,skin,e,i,pose,x,z);
+    // The exact rendered right-hand ball anchor, transformed by the same
+    // horizontal and vertical factors as the resident weighted shader.
+    // Presentation only; no football or world-state changes.
+    if(action?.showBall===false&&i===action.owner&&i>0&&pose.ballPoint?.every(Number.isFinite))frame.carryPalm=projectCarryPalm(pose.ballPoint,x,z,cs,sn,h,width,height,camera,project);
+    frame.silhouettes.push(p);continue;
    }
+   if(action?.showBall===false&&i===action.owner&&i>0&&r.ballPoint?.every(Number.isFinite))frame.carryPalm=projectCarryPalm(r.ballPoint,x,z,cs,sn,h,width,height,camera,project);
    const stream=(group,from,to,w0,d0,w1,d1,slot)=>{
     const count=frame.counts[group];if(count>=limit)throw Error('Resident mesh instance budget exceeded');
     let dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2],len=Math.hypot(dx,dy,dz);if(len<1e-5)return;

@@ -205,6 +205,7 @@
  function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null,frontOnly=false,packedColor=false,appearance=null,displayScale=null){
   // Live All-22 presentation may enlarge the rig around its unchanged ground anchor.
   // The standalone replay lab and all football coordinates retain original dimensions.
+  let carryPalm=null;
   const faces=[],silhouettes=[],refinedMotion=appearance==='pads-motion',equipment=appearance==='pads'||refinedMotion,horizontal=(equipment?1.65:1.44)*clamp(displayScale?.horizontal??1,1,1.45),vertical=(equipment?1.12:1.25)*clamp(displayScale?.vertical??1,1,1.35);
   const pixel=(x,y,z)=>{
    const p=project(x,z,width,height,camera);
@@ -300,6 +301,9 @@
     segment(l.elbow,l.hand,.053,.043,.040,.034,p[4]);
    }
    helmet();
+   if(action?.showBall===false&&action.owner===i&&i>0&&a.ballPoint?.every(Number.isFinite)){
+    const palm=vertex(a.ballPoint);carryPalm={rootX:x,rootZ:z,x:palm.screen.x,y:palm.screen.y,worldX:palm.world[0],worldZ:palm.world[2],worldY:palm.world[1],vertical};
+   }
    if(a.ballPoint&&action?.showBall!==false){
     const [bx,by,bz]=a.ballPoint,leather=[148,74,36],stripe=[248,230,204];
     const r=sphereRings.map(r=>r.map(([x,y,z])=>[bx+x*.074,by+y*.076,bz+z*.142]));
@@ -313,7 +317,7 @@
   }
   // Canvas approximates the GPU Z-buffer with stable far-to-near face ordering.
   faces.sort((a,b)=>b.depth-a.depth);
-  return {faces,silhouettes};
+  return {faces,silhouettes,...(carryPalm?{carryPalm}:{})};
  }
  function paintFaces(ctx,faces){
   for(const f of faces){
