@@ -1258,10 +1258,13 @@ function resolvePassFlight(e,forecast=false){
         routineWaitStart=elapsed;routineWait=true;
       }
     }
-    // A modeled deep rollout can reach an uncontested hands window
-    // a few ticks after the initial stretch. Observe only current velocity,
-    // recheck each defender and never resample the catch roll or raise its floor.
-    if(!routineWait&&!stillClosing&&scenarioInfo?.deepRolloutHandsShadow!==false&&catchContext&&extended&&side!==0&&difficulty>1.05&&
+    // A modeled deep throw can reach an uncontested hands window
+    // a few ticks after the initial stretch. Reuse the existing rollout
+    // approach for an on-target, open-release standard pocket throw.
+    // Observe current velocity, recheck defenders, keep the same catch roll.
+    const deepRollout=catchContext&&extended&&side!==0&&scenarioInfo?.deepRolloutHandsShadow!==false;
+    const deepPocket=!extended&&passStyle==='standard'&&!calledRun&&scenarioInfo?.deepPocketHandsShadow!==false&&frames[0].cv.concat(frames[0].ru).every(d=>dist(d,frames[0].rx[e.i])>=3);
+    if(!routineWait&&!stillClosing&&(deepRollout||deepPocket)&&difficulty>1.05&&
        !cleanWindow&&!scenarioInfo?.tracking&&!e.offTarget&&e.pressure>=2.5&&e.target.z>18&&nearest>=4.65&&reach>.85&&elapsed<e.travel-DT&&z>=1.10&&z<=2.50){
       const dx=ball.x-receiver.x,dz=ball.z-receiver.z,vx=(e.target.x-e.from.x)/e.travel-receiver.vx,vz=(e.target.z-e.from.z)/e.travel-receiver.vz;
       const remaining=routineWaitStart===null?3*DT:Math.max(0,routineWaitStart+3*DT-elapsed);
