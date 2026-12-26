@@ -875,6 +875,9 @@ const jointPrior=jointEnabled?{off:ol.concat(rx,[q]).map(p=>P(p.x,p.z)),def:ru.c
 // Preserve actual approach of the pulling guard and coverage actors:
 // the old pass-rush-only contact loop does not include this pairing.
 const pullSlot=powerPullSlot(),pullCoveragePrior=pullSlot>=0?[ol[pullSlot],...cv].map(p=>P(p.x,p.z)):null;
+ const downSlots=pullSlot<0?[]:ol.map((_,i)=>i).filter(i=>{const j=assignments.indexOf(i);return j>=0&&calledRun.dir*sim[0].ol[i].x>0&&calledRun.dir*(sim[0].ol[i].x-sim[0].ru[j].x)>.36;});
+ const downBodies=downSlots.length?downSlots.map(i=>ol[i]).concat(cv):null,downPrior=downBodies?.map(p=>P(p.x,p.z));
+
  // A real unblocked edge may cross a releasing eligible receiver's
  // path. Use the same swept body contact, excluding the QB/RB mesh.
  const hingeBodies=hinge?.changed?[ru[hinge.outer],...rx.slice(0,4)]:null,hingePrior=hingeBodies?.map(p=>P(p.x,p.z));
@@ -1007,7 +1010,11 @@ ol.forEach((p,i)=>{
  if(passStyle==='rpo'&&time<.85&&r){
   // Designed stretch reach and backside cutoff aim at the assigned defender's playside shoulder.
   const reach=scenarioInfo?.jointRunSweepShadow!==false&&scenarioInfo?.schemeReachShadow!==false&&!scenarioInfo?.tracking&&calledRun&&!calledRun.option&&!calledRun.qb&&['OUTSIDE ZONE','TOSS','SWEEP'].includes(calledRun.name);
-  move(p,P(cl(r.x+(reach?calledRun.dir*.72:0),base-2.5,base+2.5),Math.min(.8,r.z-1.0)),4.8,13,1.2);return
+  // On a direct Power call a playside guard or tackle with an actual
+  // inside-shaded assignment takes the playside shoulder rather than
+  // chasing the defender's center. Keep the same reach and motor.
+  const down=pullSlot>=0&&calledRun.dir*(sim[0].ol[i].x-sim[0].ru[ri].x)>.36&&calledRun.dir*sim[0].ol[i].x>0;
+  move(p,P(cl(r.x+(reach||down?calledRun.dir*.72:0),base-2.5,base+2.5),Math.min(.8,r.z-1.0)),4.8,13,1.2);return
  }
  // A covered/uncovered combination starts at the snap on the standard four-rusher front.
  if(scenarioInfo?.jointRunSweepShadow!==false&&scenarioInfo?.schemeComboShadow!==false&&!scenarioInfo?.tracking&&passStyle==='rpo'&&time<.85&&calledRun&&!calledRun.option&&!calledRun.qb&&['INSIDE ZONE','DUO'].includes(calledRun.name)&&ru.length===4&&!r){
@@ -1059,6 +1066,7 @@ if(jointPrior){
 // possession continuation. Resolve that swept cross-contact only;
 // preserve the existing teammate solver and actual QB/RB exchange.
 if(pullCoveragePrior)runLineAdvance([ol[pullSlot],...cv],pullCoveragePrior,null,(i,j)=>i===0);
+if(downPrior)runLineAdvance(downBodies,downPrior,null,(i,j)=>i<downSlots.length&&j>=downSlots.length);
 if(hingePrior)runLineAdvance(hingeBodies,hingePrior,null,(i,j)=>i===0);
 // Same-team contact uses the same extant body radius and correction budget.
 if(spacingActors) { separateTeammates(spacingActors.offense);separateTeammates(spacingActors.defense);separateFromQB(spacingActors.offense,q,qpos(time+DT)); }
@@ -1521,10 +1529,21 @@ function tackleContact(carrier,defenders,contact,dt,screened=null,runContext=nul
  return wrapped;
 }
 // Adaptive run reads use only delayed recorded defender and blocker positions.
-function adaptiveRunGap(p,frames,k,concept,rating,previous,profile){
+function adaptiveRunGap(p,frames,k,concept,rating,previous,profile,downRead=false){
  const skill=cl((rating-55)/44,0,1),lag=cl(.30-.17*skill,.13,.30),at=Math.max(0,k-Math.ceil(lag/DT)),older=Math.max(0,at-Math.ceil(.12/DT)),f=frames[at],old=frames[older],elapsed=k*DT;
  const defenders=f.cv.concat(f.ru),prior=old.cv.concat(old.ru),blocks=f.ol.concat([f.rx[2]]),dt=Math.max(DT,(at-older)*DT),called=concept.dir*concept.gap;
  const candidates=[...new Set((concept.stretch?[-10,-7.5,-5.3,-2.65,0,2.65,5.3,7.5,10,called]:[-5.3,-2.65,0,2.65,5.3,called]))].filter(x=>Math.abs(x-p.x)<=8);
+ // Direct Power reads the actual lane between its inside-shaded
+ // playside guard and tackle. Add a candidate which crosses that
+ // real gap at its current depth; the existing risk score can reject it.
+ const crossing=x=>mix(p.x,x,cl(-p.z/(2.2-p.z),0,1));
+ if(downRead&&p.z<-.25){
+  const g=f.ol[concept.dir>0?3:1],t=f.ol[concept.dir>0?4:0],depth=(g.z+t.z)*.5,span=2.2-p.z,u=(depth-p.z)/span;
+  if(concept.dir*(t.x-g.x)>=1.44&&u>.10&&u<=1){
+   const mid=(g.x+t.x)*.5,x=p.x+(mid-p.x)/u;
+   if(Math.abs(x-p.x)<=8&&Math.abs(x)<=25.5)candidates.push(x);
+  }
+ }
  const evaluate=x=>{let value=Infinity;
   for(const u of [.25,.5,.75,1]){const point=P(mix(p.x,x,u),mix(p.z,2.2,u));
    for(let i=0;i<defenders.length;i++){const d=defenders[i],a=prior[i],projected=P(d.x+cl((d.x-a.x)/dt*.16*u,-1.25,1.25),d.z+cl((d.z-a.z)/dt*.16*u,-1.25,1.25));
@@ -1533,7 +1552,7 @@ function adaptiveRunGap(p,frames,k,concept,rating,previous,profile){
    }
   }
   const commitment=elapsed<Math.min(.55,concept.read??.7)?(concept.stretch?.45:.68):.25;
-  return Math.min(value,6)-Math.abs(x-p.x)*.18-Math.abs(x-called)*commitment-(p.vx*(x-p.x)<-.5?.85:0)+positionalActionBias(profile,'gap'+(Math.min(...defenders.map(d=>dist(d,p)))<3.5?'-congested':'-open'),p.x,x);
+  return Math.min(value,6)-Math.abs(x-p.x)*.18-Math.abs((downRead?crossing(x):x)-called)*commitment-(p.vx*(x-p.x)<-.5?.85:0)+positionalActionBias(profile,'gap'+(Math.min(...defenders.map(d=>dist(d,p)))<3.5?'-congested':'-open'),p.x,x);
  };
  if(!candidates.length)return previous||P(cl(called,-12,12),2.2);
  const best=candidates.map(x=>({x,z:2.2,score:evaluate(x)})).sort((a,b)=>b.score-a.score||Math.abs(a.x-called)-Math.abs(b.x-called)||a.x-b.x)[0];
@@ -1705,8 +1724,11 @@ function runAfterCatch(e,renderTrace=null){
   // Preserve scripted mesh, sneak, initial stretch and delay; choose only at a decision boundary.
   const adaptiveRun=!!(scenarioInfo?.hybridRunReads&&!scenarioInfo.tracking&&hand&&concept&&!concept.sneak);
   const runVision=cl(Number.isFinite(RECEIVERS[carrier]?.[7])?RECEIVERS[carrier][7]:75,55,99);
+  const powerGuard=powerPull>=0?(concept.dir>0?3:1):-1,powerGuardLock=powerGuard>=0?runLocks.get(powerGuard+5):null,
+   powerDownRead=powerGuardLock&&powerGuardLock.j>=base.cv.length&&concept.dir*(sim[0].ol[powerGuard].x-sim[0].ru[powerGuardLock.j-base.cv.length].x)>.36;
+
   if(adaptiveRun&&p.z<0&&k*DT>=Math.max(concept.delay||0,concept.stretch?.20:concept.name==='COUNTER'?.12:0)&&!(Math.abs(p.x)>24.7&&dist(near,p)<2.4)){
-   target=adaptiveRunGap(p,frames,k,concept,runVision,runTarget,RECEIVERS[carrier][6]);
+   target=adaptiveRunGap(p,frames,k,concept,runVision,runTarget,RECEIVERS[carrier][6],!!powerDownRead);
   }
   if(concept?.sneak)target=P(concept.dir*.55,p.z+2);if(!runTarget||k*DT>=nextCut||dist(p,runTarget)<1.3||concept?.delay&&k*DT>=concept.delay&&(k-1)*DT<concept.delay){if(!isQB){const kind=hand?(p.z<0?'gap':'run'):'yac',context=kind+(dist(near,p)<3.5?'-congested':'-open');if(learnedCuts.length&&!Number.isInteger(learnedCuts.at(-1).end))learnedCuts.at(-1).end=k;if(kind!=='run'&&!learnedCuts.some(r=>r.context===context)&&!(hand&&concept?.delay&&k*DT<concept.delay)&&!(hand&&concept?.sneak)&&!(hand&&concept?.stretch&&k*DT<.20)&&!(Math.abs(p.x)>24.7&&dist(near,p)<2.4)){const delta=Math.abs(target.x)-Math.abs(p.x);learnedCuts.push({context,action:delta>.8?'outside':delta<-.8?'inside':'hold',start:k});}}if(renderTrace&&runTarget&&Math.abs(runTarget.x-target.x)>=2)renderTrace.events.push({kind:'cut',frame:k,x:p.x,z:p.z,targetX:target.x,targetZ:target.z});runTarget=target;nextCut=k*DT+(adaptiveRun&&p.z<0?cl(.30-(runVision-55)*.0025,.19,.30):hand&&p.z<0?.18:hand||isQB?.31:.22)+noise(2400+Math.floor(k/5)*19)*.12;}const fullRun=!!((hand||designed)&&concept&&!concept.option&&!scenarioInfo?.tracking&&scenarioInfo?.jointRunSweepShadow!==false),jointPrior=(fullRun||scenarioInfo?.jointRunSweepShadow!==false&&hand&&!scenarioInfo?.tracking&&(concept&&!concept.option||standaloneRPOAnchor()))?{off:support.map(d=>P(d.x,d.z)),def:ds.map(d=>P(d.x,d.z)),qb:fullRun?P(isQB?p.x:(frame.qb||qb(catchAt)).x,isQB?p.z:(frame.qb||qb(catchAt)).z):null}:null;
   move(p,runTarget,speed,acc,Math.min(6,speed*.7),27,-s[3]-10,goal()+8);
