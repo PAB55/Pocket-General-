@@ -674,6 +674,22 @@ function buildSim(){
 const bases=s[7].map((a,i)=>{let p=P(a[0]*mir,a[1]);if(preState&&motionLog.length){let initial=shellAlignment(p,i,s[7].length,deepRole(s[5],i,s[7].length),variant,goal());p.x=cl(p.x+cl(preState.cv[i].x-initial.x,-4,4),-25.5,25.5);}return p}),flags=s[7].map((a,i)=>deepRole(s[5],i,s[7].length)),iq=defenseIQ(difficulty),roles=bases.map((_,i)=>modeledRole(s[5],i,cv.length)),zoneEligible=bases.map((_,i)=>!(man()&&i<5)&&!roles[i]),zoneBounds=bases.map((_,i)=>zoneResponsibility(bases,flags,i,zoneEligible));
 const spacingActors=scenarioInfo?.lineSpacingShadow!==false&&lineSpacingShadow()?{offense:ol.concat(rx),defense:ru.concat(cv)}:null;
 const runMeshImmovable=new Set([9,10]);
+ // Plan the DUO exchange from the known offensive alignment, not a
+ // future defensive result. The physical through-step is the preferred
+ // path; only brake at its fixed point if that path cannot enter reach.
+ // Actual availability still uses the live QB/RB receipt and pocket limit.
+ let duoBrake=false;
+ const duoAnchor=calledRun?.name==='DUO'&&!scenarioInfo?.tracking?designedHandoffAnchor():null;
+ if(duoAnchor){
+  const start={...rx[4]},side=Math.sign(start.x)||Math.sign(calledRun.dir)||1,mesh=P(duoAnchor.x+.7*side,duoAnchor.z+.55);
+  let reachable=false;
+  for(let j=0;j*DT<=.85;j++){
+   const at=j*DT;if(at>=.35&&dist(start,qpos(at))<=1.25){reachable=true;break}
+   const dx=mesh.x-start.x,dz=mesh.z-start.z,d=Math.hypot(dx,dz),through=d>1e-9?Math.max(0,(start.vx*dx+start.vz*dz)/d):0;
+   move(start,mesh,8.8,19,Math.min(8.8,through));
+  }
+  duoBrake=!reachable;
+ }
 let fakeMeshTick=null;
 const fakeGuard=passStyle==='fake'&&!scenarioInfo?.tracking&&!calledRun?((Math.sign(preState?.rx?.[4]?.x??s[6][4][0][0]*mir)||mir)>0?3:1):-1;
 // Standalone RPO already puts the guards into real run-block steps.
@@ -696,7 +712,9 @@ rx.forEach((p,i)=>{if(passStyle==='rpo'&&i===4&&time<.85){const anchor=designedH
   const origin=preState?.rx?.[4]??P(s[6][4][0][0]*mir,s[6][4][0][1]);
   move(p,P(origin.x-calledRun.dir*1.1,origin.z),8.8,19,0);return;
  }
- if(anchor){const initialX=preState?.rx?.[4]?.x??s[6][4][0][0]*mir,side=Math.sign(initialX)||Math.sign(calledRun.dir)||1,mesh=P(anchor.x+.7*side,anchor.z+.55),dx=mesh.x-p.x,dz=mesh.z-p.z,d=Math.hypot(dx,dz),through=d>1e-9?Math.max(0,(p.vx*dx+p.vz*dz)/d):0;move(p,mesh,8.8,19,Math.min(8.8,through));}
+ if(anchor){const initialX=preState?.rx?.[4]?.x??s[6][4][0][0]*mir,side=Math.sign(initialX)||Math.sign(calledRun.dir)||1,mesh=P(anchor.x+.7*side,anchor.z+.55),dx=mesh.x-p.x,dz=mesh.z-p.z,d=Math.hypot(dx,dz),through=d>1e-9?Math.max(0,(p.vx*dx+p.vz*dz)/d):0;
+  // Brake a planned unreachable through-step at the actual exchange point.
+  move(p,mesh,8.8,19,duoBrake?0:Math.min(8.8,through));}
  else {const rpo=standaloneRPOAnchor();if(rpo){const initialX=preState?.rx?.[4]?.x??s[6][4][0][0]*mir,side=Math.sign(initialX)||mir,mesh=P(rpo.x+.7*side,rpo.z+.55);move(p,mesh,8.8,19,0);}
  else{let mesh=P(q.x+(s[6][4][0][0]<0?-.7:.7),q.z+.55);move(p,mesh,8.8,19,0);}}return}if(passStyle==='fake'&&i===4&&!scenarioInfo?.tracking&&!calledRun&&time<.65&&(fakeMeshTick===null||time<.5)){
  const side=Math.sign(preState?.rx?.[4]?.x??s[6][4][0][0]*mir)||mir;
