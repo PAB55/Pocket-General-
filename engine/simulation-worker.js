@@ -230,6 +230,12 @@ function designedHandoffAnchor(){
  const mid=P(rb.x/2,(rb.z-5)/2),dx=g-mid.x,dz=-mid.z,d=Math.hypot(dx,dz);
  return d>1e-9?P(mid.x+.55*dx/d,mid.z+.55*dz/d):mid;
 }
+// Ordinary same-side runs open toward the actual aligned back.
+// Use the existing bounded QB fake footwork, not the legacy sine impulse.
+function sameSideDesignedMesh(){
+ if(scenarioInfo?.tracking||passStyle!=='rpo'||!calledRun||calledRun.qb||calledRun.option||calledRun.sneak||calledRun.delay||!['INSIDE ZONE','OUTSIDE ZONE','POWER','COUNTER','DUO','MID ZONE'].includes(calledRun.name))return false;
+ return Math.sign(preState?.rx?.[4]?.x??s[6][4][0][0]*mir)*calledRun.dir===1;
+}
 // A standalone shotgun RPO uses an offset back's actual cross-face mesh.
  // Same inside-zone exchange geometry as the designed run, but no called-run
  // label is supplied to defenders and no handoff is guaranteed by this path.
@@ -256,6 +262,10 @@ function baseQB(time){
  if(designedQBSneakPathActive(typeof calledRun==='undefined'?null:calledRun))return designedQBSneakPath(time,calledRun);
  let origin=track?bdbPoint(track,0,0):P(0,-5);if(typeof calledRun!=='undefined'&&calledRun?.sneak)return P(0,-.9);let fake=['fake','rpo'].includes(passStyle);
  const anchor=designedHandoffAnchor();if(anchor){const dx=anchor.x-origin.x,dz=anchor.z-origin.z,d=Math.hypot(dx,dz);if(d<1e-9)return origin;const k=rolloutBrakingDistance(time,d,PROFILES[selectedQB][6]*.62,9)/d;return P(origin.x+dx*k,origin.z+dz*k);}
+ if(sameSideDesignedMesh()){
+  const initial=preState?.rx?.[4]??P(s[6][4][0][0]*mir,s[6][4][0][1]),side=Math.sign(initial.x),top=PROFILES[selectedQB][6]*.62;
+  return P(origin.x+side*rolloutBrakingDistance(time,.65,top,9),origin.z-rolloutBrakingDistance(Math.max(0,time-.65),1.1,top,9));
+ }
  const rpoAnchor=standaloneRPOAnchor();if(rpoAnchor){
   const top=PROFILES[selectedQB][6]*.62,dx=rpoAnchor.x-origin.x,dz=rpoAnchor.z-origin.z,d=Math.hypot(dx,dz),peak=Math.min(top,Math.sqrt(d*9)),duration=peak>0?2*peak/9+Math.max(0,(d-peak*peak/9)/peak):0;
   const retreatStart=Math.max(.85,duration);
@@ -716,7 +726,7 @@ rx.forEach((p,i)=>{if(passStyle==='rpo'&&i===4&&time<.85){const anchor=designedH
   // Brake a planned unreachable through-step at the actual exchange point.
   move(p,mesh,8.8,19,duoBrake?0:Math.min(8.8,through));}
  else {const rpo=standaloneRPOAnchor();if(rpo){const initialX=preState?.rx?.[4]?.x??s[6][4][0][0]*mir,side=Math.sign(initialX)||mir,mesh=P(rpo.x+.7*side,rpo.z+.55);move(p,mesh,8.8,19,0);}
- else{let mesh=P(q.x+(s[6][4][0][0]<0?-.7:.7),q.z+.55);move(p,mesh,8.8,19,0);}}return}if(passStyle==='fake'&&i===4&&!scenarioInfo?.tracking&&!calledRun&&time<.65&&(fakeMeshTick===null||time<.5)){
+ else{const side=sameSideDesignedMesh()?Math.sign(preState?.rx?.[4]?.x??s[6][4][0][0]*mir):(s[6][4][0][0]<0?-1:1);let mesh=P(q.x+side*.7,q.z+.55);move(p,mesh,8.8,19,0);}}return}if(passStyle==='fake'&&i===4&&!scenarioInfo?.tracking&&!calledRun&&time<.65&&(fakeMeshTick===null||time<.5)){
  const side=Math.sign(preState?.rx?.[4]?.x??s[6][4][0][0]*mir)||mir;
  // The back approaches the same reachable exchange geometry as a handoff.
  // This is a fake: possession stays with the QB and no handoff is emitted.
@@ -1353,7 +1363,7 @@ function runAfterCatch(e,renderTrace=null){
    // A standalone RPO is an actual reachable exchange, too. Preserve
    // the back's incoming velocity; possession does not grant free forward speed.
    const standalone=hand&&passStyle==='rpo'&&!calledRun&&!scenarioInfo?.tracking;
-   const priorAt=Math.max(0,e.end-DT),span=e.end-priorAt,prior=hand&&(designedHandoffAnchor()||standalone)&&span>DT*.99?frameAt(priorAt).rx[carrier]:null;
+   const priorAt=Math.max(0,e.end-DT),span=e.end-priorAt,prior=hand&&(designedHandoffAnchor()||standalone||sameSideDesignedMesh())&&span>DT*.99?frameAt(priorAt).rx[carrier]:null;
    if(prior){const vx=(p.x-prior.x)/span,vz=(p.z-prior.z)/span,mag=Math.hypot(vx,vz),scale=Math.min(1,speed/(mag||1));p.vx=vx*scale;p.vz=vz*scale;}
    else if(designed&&isQB&&designedQBSneakPathActive(concept)){
     // Keep the observed sneak momentum at possession continuation.
@@ -1374,7 +1384,7 @@ function runAfterCatch(e,renderTrace=null){
   if(isQB||hand)frame.runner=P(p.x,p.z);if(!isQB)frame.rx[carrier]=P(p.x,p.z);
   // Preserve the same bounded quarterback path through the actual handoff.
   // A standalone RPO's QB carries out the fake as the back continues the run.
-  if(hand&&(designedHandoffAnchor()||standaloneRPOAnchor()))frame.qb=qb(catchAt+k*DT);
+  if(hand&&(designedHandoffAnchor()||standaloneRPOAnchor()||sameSideDesignedMesh()))frame.qb=qb(catchAt+k*DT);
   if(rolloutFollow){const {state,target,top}=rolloutFollow;frame.qb=P(state.x,state.z);if(dist(state,target)<.13&&Math.hypot(state.vx,state.vz)<.65)rolloutFollow.settling=true;if(rolloutFollow.settling)settleReceiverStop(state,9);else move(state,target,top,9,0,27,-s[3]-10,goal()+8);}
   frame.cv=ds.slice(0,base.cv.length).map(d=>P(d.x,d.z));frame.ru=ds.slice(base.cv.length).map(d=>P(d.x,d.z));frames.push(frame);if(runContactFrames)runContactFrames.push([]);
   // For a confirmed pass at the goal line, start the ball at its contact
