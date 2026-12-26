@@ -49,3 +49,20 @@ assert(trioHTML.includes('First-to-third gap separation: 3.27 pp')&&trioHTML.inc
 assert(trioHTML.includes('OTHER CLOSEST REFERENCES · OBSERVED CATEGORIES')&&trioHTML.includes('You / Joe Burrow')&&trioHTML.includes('20.0% / 1.4%')&&trioHTML.includes('40.0% / 34.9%'));
 assert.equal(JSON.stringify(trio),beforeTrio);
 console.log('Named top three and each denominator restored; ranking and sample unchanged.');
+// Visual-only comparison; every rendered segment uses the actual stored count
+// and its own denominator, never a made-up similarity or confidence score.
+const blocks=[...trioHTML.matchAll(/<div class="qb-style-mix"[^>]*>(.*?)<\/div>/g)].map(m=>m[1]);
+assert.equal(blocks.length,4);
+const actualMixes=[{counts:trio.counts,n:trio.n},...ranked];
+for(let i=0;i<blocks.length;i++){
+ const segs=[...blocks[i].matchAll(/data-mix-category="(\d+)" data-mix-count="(\d+)" style="width:([\d.eE+-]+)%"/g)],expected=actualMixes[i];let sum=0;
+ for(const seg of segs){const [_,k,n,w]=seg;assert.equal(Number(n),expected.counts[Number(k)]);assert(Math.abs(Number(w)-100*Number(n)/expected.n)<1e-9);sum+=Number(n);}
+ assert.equal(sum,expected.n);
+}
+assert(trioHTML.includes('PASSING PERFORMANCE · YOU /')&&trioHTML.includes('results do not select the style reference')&&trioHTML.includes('Your dropback mix'));
+assert(!api.qbPlayStyleComparisonHTML({playStyle:trio},trioFixture,true,'Final',null).includes('qb-style-outcome-grid'));
+console.log('All four visual distribution bars reconcile exactly; results comparison preserves existing style ranks and denominator.');
+// Actual finish() must pass the current full session ledger, not only
+// targeted-throw history, so Coach/free play uses the same dropback denominator as its badge.
+assert(source.includes("comparison(sessionHistory,isCampaign()?camp.gameStats:sessionStats,false,isCampaign()?'Current game':'Current session',isCampaign()?camp.gameStats:sessionStats)"));
+console.log('Current-session report routes complete dropback ledger to style comparison, rather than target-only fallback.');
