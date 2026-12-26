@@ -761,7 +761,19 @@ ru.forEach((p,i)=>{
   if(rushUnit&&time>.45&&(plan.releaseAt===null||time-plan.releaseAt>=.34)){const delayed=sim[Math.max(0,j-Math.round(.15/DT))],observed=delayed.ru[i],qbSeen=qpos(Math.max(0,time-.15)),shared=coordinatedRushTarget(rushUnit[i],observed,qbSeen,delayed.ru);if(shared)target=P(shared.x,shared.z);}
   if(extended&&side!==0&&plan.edge&&plan.dir===side&&time>ex+.32&&p.z>seen.z)target=P(cl(seen.x+side*.75,-25,25),seen.z+.4);
  }
- if(i===readEdge&&time<.95){target=readCrash?P(option.dir*1.5,Math.max(-3.1,q.z+1.5)):P(-option.dir*9,Math.max(-1.5,q.z+3.5));}else if(passStyle==='rpo'&&time<.53+noise(2481+i*31)*.26&&noise(2483+i*37)>(plan.edge?.18:.36)){let laneX=blocker?blocker.x+plan.cut*(plan.edge?.85:.50):p.x;target=P(cl(laneX,-15,15),engaged?-.55:Math.max(-1.15,target.z));}
+ if(i===readEdge&&time<.95){target=readCrash?P(option.dir*1.5,Math.max(-3.1,q.z+1.5)):P(-option.dir*9,Math.max(-1.5,q.z+3.5));}
+ else if(standaloneRPO){
+  // Read the assigned lineman's actual forward block, not the coordinator's RPO label.
+  // Use the existing delayed trench recognition and contact radius; no blind run-fit timer.
+  if(engaged&&k>=0&&k<5){
+   const physical=cl(scenarioInfo?.defensiveTraits?.ru?.[i]?.rating??75,55,99),recognition=cl(physical+(cl(scenarioInfo?.defensiveTraits?.ru?.[i]?.rushRecognition??75,55,99)-75)*.65,55,99),lag=cl(.18-(recognition-75)*.003,.10,.26);
+   const observedTick=Math.max(0,j-Math.round(lag/DT)),earlier=Math.max(0,observedTick-1),seen=sim[observedTick],prior=sim[earlier],b=seen.ol[k],r=seen.ru[i];
+   if(observedTick>earlier&&observedTick*DT<=.85&&b.z>sim[0].ol[k].z&&b.z>prior.ol[k].z&&dist(b,r)<1.75){
+    // Keep the actual blocker's shoulder and line leverage while fighting that block.
+    target=P(cl(b.x+plan.cut*(plan.edge?.85:.50),-15,15),Math.max(target.z,b.z+.15));
+   }
+  }
+ }else if(passStyle==='rpo'&&time<.53+noise(2481+i*31)*.26&&noise(2483+i*37)>(plan.edge?.18:.36)){let laneX=blocker?blocker.x+plan.cut*(plan.edge?.85:.50):p.x;target=P(cl(laneX,-15,15),engaged?-.55:Math.max(-1.15,target.z));}
  let speed=engaged?3.8:plan.edge?(difficulty>1.05?8.7:8.3):(difficulty>1.05?7.9:7.5);
  let rating=cl(scenarioInfo?.defensiveTraits?.ru?.[i]?.rating??75,55,99);move(p,target,speed*(.92+noise(930+i)*.16)*cl(1+(rating-75)*.003,.94,1.07),(engaged?15:19)*cl(1+(rating-75)*.005,.90,1.12)*(scenarioInfo?.tracking?1:snapAcceleration(time,.72,.24)),engaged?1.1:3.0);
 });
