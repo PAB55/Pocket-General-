@@ -187,6 +187,15 @@
     l.elbow=blend(l.elbow,[side*(lineman?.25:.225)*width,l.shoulder[1]-.17,l.shoulder[2]+reach*.40],ready*.75);
    }
   }
+  // Lean through the hips as a rigid upper-body group. World support
+  // estimate is bounded and independently gated away from football actions.
+  // Legs, hip anchors, ball point and underlying motion are untouched.
+  if(freeSync>0&&Number.isFinite(locks.balanceX)&&Number.isFinite(locks.balanceZ)){
+   const c=Math.cos(angle),s=Math.sin(angle),roll=clamp((locks.balanceX*c-locks.balanceZ*s)*freeSync,-.17,.17),pitch=clamp((locks.balanceX*s+locks.balanceZ*c)*freeSync,-.17,.17);
+   const cr=Math.cos(roll),sr=Math.sin(roll),cp=Math.cos(pitch),sp=Math.sin(pitch);
+   const tilt=v=>{const x=v[0],y=v[1]-pelvis[1],z=v[2],py=cp*y-sp*z;v[0]=cr*x+sr*py;v[1]=pelvis[1]+cr*py-sr*x;v[2]=sp*y+cp*z;};
+   tilt(torso);tilt(head);for(const l of limbs){tilt(l.shoulder);tilt(l.elbow);tilt(l.hand);}
+  }
   return {angle,plant,stride,braced,down,stagger,width,pelvis,torso,head,limbs,ballPoint,...(locks?{footPhase:locks.phase}:{})};
  }
  function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null,frontOnly=false,packedColor=false,appearance=null,displayScale=null){

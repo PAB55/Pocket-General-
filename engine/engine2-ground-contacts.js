@@ -35,7 +35,7 @@ function target(p,m,side,role,rate,duty){
 }
 function create(roles,read,motionRead){
  const frames=[];
- const make=(p,m,role)=>({phase:0,feet:[-1,1].map(side=>{const n=neutral(p,m.yaw,side,role);return {...n,phase:side===1?.5:0,y:.065,contact:true,from:n,duty:.56,forced:false}}),yaw:m.yaw,pace:m.pace,root:{x:p.x,z:p.z}});
+ const make=(p,m,role)=>({phase:0,feet:[-1,1].map(side=>{const n=neutral(p,m.yaw,side,role);return {...n,phase:side===1?.5:0,y:.065,contact:true,from:n,duty:.56,forced:false}}),yaw:m.yaw,pace:m.pace,root:{x:p.x,z:p.z},vx:m.vx,vz:m.vz,accelX:0,accelZ:0,balanceX:0,balanceZ:0});
  function extend(k){
   while(frames.length<=k){
    const t=frames.length/HZ,pts=read(t),motion=motionRead(t),prior=frames.at(-1);
@@ -44,7 +44,7 @@ function create(roles,read,motionRead){
     if(!prior)return make(p,m,role);
     const old=prior[i],forward=m.pace>.01?(m.vx*m.x+m.vz*m.z)/m.pace:1,rate=stepRate(m.pace,forward);
     const advance=rate/(2*HZ)*ease(m.pace/.55);
-    return {phase:old.phase+advance,yaw:m.yaw,pace:m.pace,root:{x:p.x,z:p.z},feet:old.feet.map((f,j)=>{
+    const feet=old.feet.map((f,j)=>{
      const side=j===0?-1:1,n=neutral(p,m.yaw,side,role),phase=(f.phase+advance)%1,wrap=phase<f.phase,duty=wrap?stanceDuty(m.pace):f.duty;
      const stationary=m.pace<.25,cut=Math.abs(angleDiff(m.yaw,old.yaw))>.25||m.plant>.62;
      const reach=Math.hypot(f.x-n.x,f.z-n.z),anchor=feasible(p,m.yaw,side,role,f);let forced=!wrap&&(f.forced||f.contact&&(reach>1.02||anchor.correction>.015||cut&&reach>.62));
@@ -76,7 +76,16 @@ function create(roles,read,motionRead){
      }
      const legal=feasible(p,m.yaw,side,role,{x,z});if(legal.correction>1e-6){if(contact){contact=false;forced=true;from={x,z};}x=legal.x;z=legal.z;y=Math.max(y,.065+Math.min(.07,legal.correction*.10));}
      return {x,z,y,phase,duty,contact,from,forced,correction:legal.correction};
-    })};
+    });
+    // Causal support/loading estimate from real root acceleration and
+    // near-ground feet. Smooth in world space before converting to the
+    // current heading, so direction changes do not flip the chest.
+    const accelX=mix(old.accelX,clamp((m.vx-old.vx)*HZ,-28,28),.22),accelZ=mix(old.accelZ,clamp((m.vz-old.vz)*HZ,-28,28),.22);
+    let wx=0,wz=0,total=0;
+    for(const f of feet){const weight=1-ease((f.y-.065)/.10);wx+=(f.x-p.x)*weight;wz+=(f.z-p.z)*weight;total+=weight;}
+    const supportX=wx/Math.max(1,total),supportZ=wz/Math.max(1,total);
+    const speedGate=ease(m.pace/2),targetX=clamp((accelX*.004+supportX*.065+m.vx*.009)*speedGate,-.17,.17),targetZ=clamp((accelZ*.004+supportZ*.065+m.vz*.009)*speedGate,-.17,.17);
+    return {phase:old.phase+advance,yaw:m.yaw,pace:m.pace,root:{x:p.x,z:p.z},feet,vx:m.vx,vz:m.vz,accelX,accelZ,balanceX:mix(old.balanceX,targetX,.25),balanceZ:mix(old.balanceZ,targetZ,.25)};
    }));
   }
  }
@@ -84,7 +93,7 @@ function create(roles,read,motionRead){
   const tick=Math.max(0,time)*HZ,k=Math.floor(tick),u=tick-k;extend(k);const a=frames[k],b=frames[Math.max(0,k-1)];
   const pts=pointsAtTime||read(time),motion=motionAtTime||motionRead(time);
   return a.map((row,i)=>({feet:row.feet.map((f,j)=>{const q=b[i].feet[j],raw={x:mix(q.x,f.x,u),z:mix(q.z,f.z,u)},safe=feasible(pts[i],motion[i].yaw,j===0?-1:1,roles[i],raw),correction=safe.correction;
-    return {x:safe.x,z:safe.z,y:Math.max(mix(q.y,f.y,u),.065+Math.min(.07,correction*.10)),contact:f.contact&&q.contact&&correction<1e-6,phase:f.phase,duty:f.duty,correction,early:!!f.forced&&f.phase<f.duty};}),phase:mix(b[i].phase,row.phase,u)}));
+    return {x:safe.x,z:safe.z,y:Math.max(mix(q.y,f.y,u),.065+Math.min(.07,correction*.10)),contact:f.contact&&q.contact&&correction<1e-6,phase:f.phase,duty:f.duty,correction,early:!!f.forced&&f.phase<f.duty};}),phase:mix(b[i].phase,row.phase,u),balanceX:mix(b[i].balanceX,row.balanceX,u),balanceZ:mix(b[i].balanceZ,row.balanceZ,u)}));
  };
 }
 const api={create,stepRate,stanceDuty,neutral,horizontal,feasible};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2GroundContacts=api;
