@@ -1447,6 +1447,17 @@ function runAfterCatch(e,renderTrace=null){
  let ds=base.cv.concat(base.ru).map((d,i)=>{let oldD=old.cv.concat(old.ru)[i],max=i<base.cv.length?10:8;return {...d,vx:cl((d.x-oldD.x)/dt,-max,max),vz:cl((d.z-oldD.z)/dt,-max,max)}});
  let support=base.rx.concat(base.ol).map((d,i)=>{let before=old.rx.concat(old.ol)[i];return {...d,vx:(d.x-before.x)/dt,vz:(d.z-before.z)/dt}});
  const spacingActors=!hand&&!isQB&&e.result==='COMPLETE'&&scenarioInfo?.lineSpacingShadow!==false&&lineSpacingShadow()?support.map((d,i)=>i===carrier?p:d):null;
+ // A free teammate needs his own pursuit lane, rather than all nine
+ // off-ball players chasing two coincident points. Keep actual block
+ // assignments unchanged; order fallback lanes from catch-side geometry.
+ const yacLanes=spacingActors&&scenarioInfo?.yacLaneShadow!==false?(()=>{
+  const slots=new Float64Array(support.length),left=[],right=[];
+  support.forEach((d,i)=>{if(i===carrier)return;(d.x<origin.x?left:right).push({i,x:d.x});});
+  left.sort((a,b)=>b.x-a.x||a.i-b.i);right.sort((a,b)=>a.x-b.x||a.i-b.i);
+  left.forEach((d,i)=>{slots[d.i]=-(5+2.65*i);});right.forEach((d,i)=>{slots[d.i]=5+2.65*i;});
+  return {slots,min:Math.min(0,...slots),max:Math.max(0,...slots)};
+ })():null;
+
  let frames=[],tacklers=[],reason='FORWARD PROGRESS',contact=ds.map(()=>0),runContext=hand||isQB?{attempts:{},cooldown:{},time:0,broken:0,designed:hand||designed,power:hand?75+cl((speed-9.2)*10,-12,12):cl(67+(PROFILES[selectedQB][6]-7.2)*15,55,92)}:null,runLocks=new Map(),runSheds=new Set(),runDoubleHelp=new Set(),runHelpers=new Map(),runBlockSamples=new Map(),escapeDir=isQB?pocketEscapeDirection(p,base):0,runTarget=null,nextCut=0,screened=new Set(),learnedCuts=[];p.vx=cl((p.x-prev.x)/dt,-speed,speed);p.vz=cl((p.z-prev.z)/dt,-speed,speed);
  const goalLineBall=Number.isFinite(speed)&&speed<=11&&!hand&&!isQB&&e.result==='COMPLETE'&&!scenarioInfo?.tracking&&Number.isFinite(e.catchPoint?.z)&&Number.isFinite(e.catchPoint?.x)&&Math.abs(e.catchPoint.x)<=25&&Math.abs(origin.x)<=25&&dist(e.catchPoint,origin)<=1.45&&Math.max(e.catchPoint.z,origin.z)>=goal()-1.45&&Math.min(e.catchPoint.z,origin.z)<=goal()+1.45;
  let settledBallZ=catchZ;
@@ -1578,7 +1589,8 @@ function runAfterCatch(e,renderTrace=null){
     const dx=cl((seen.x-older.x)/span,-10,10),dz=cl((seen.z-older.z)/span,-10,10),h=cl(lag+dist(d,seen)/Math.max(8,max),.18,.80),fit=cl(seen.x+dx*h,-25.8,25.8);
     aim=P(fit,cl(seen.z+dz*h+.65,-s[3]-9.8,goal()+5));
    }move(d,aim,engaged.has(i)?max*(hand||isQB?(difficulty>1.05&&(hand||designed)&&p.z>=2?.82:.60):.84):max,runContext?(i>=base.cv.length?17:deep||wide?20:18):20,2,26.65,-s[3]-10,goal()+8)}});
-  support.forEach((d,i)=>{if(i===carrier){Object.assign(d,p);return}if(isQB&&!designed&&i<5&&k*DT<.55&&p.z<0){let route=frameAt(Math.min(12,catchAt+k*DT)).rx[i];move(d,route,RECEIVERS[i][5],15,2,26.65,-s[3]-10,goal()+8);return;}let j=assignments.get(i),target=j==null?P(cl(p.x+(i%2?5:-5),-25,25),Math.min(goal(),p.z+4)):P(ds[j].x,ds[j].z-(hand&&i>=5?1.0:.45));if(runHelpers.has(i)){let help=runHelpers.get(i),defender=ds[help.j],side=i<help.primary?-1:1;target=P(defender.x+side*.95,defender.z-.65);}else if((hand||isQB)&&runLocks.has(i)){let d=ds[j],dx=p.x-d.x,dz=p.z-d.z,len=Math.hypot(dx,dz)||1;target=P(d.x+dx/len*.85,d.z+dz/len*.85)}else if(concept&&i>=5&&j==null&&p.z<2){let pull=(concept.name==='POWER'||concept.name==='COUNTER'||concept.scheme==='pull')&&i===(concept.dir>0?6:8);target=pull?P(concept.dir*concept.gap,p.z+2.5):P(cl(d.x+concept.dir*(concept.stretch?2.0:concept.scheme==='zone'?1.3:.8),-25,25),Math.max(d.z,p.z+2.0));}move(d,target,i<5?RECEIVERS[i][5]*.86:5.5,13,1.5,26.65,-s[3]-10,goal()+8)});
+  const yacCenter=yacLanes?cl(p.x,-25-yacLanes.min,25-yacLanes.max):0;
+  support.forEach((d,i)=>{if(i===carrier){Object.assign(d,p);return}if(isQB&&!designed&&i<5&&k*DT<.55&&p.z<0){let route=frameAt(Math.min(12,catchAt+k*DT)).rx[i];move(d,route,RECEIVERS[i][5],15,2,26.65,-s[3]-10,goal()+8);return;}let j=assignments.get(i),target=j==null?P(yacLanes?yacCenter+yacLanes.slots[i]:cl(p.x+(i%2?5:-5),-25,25),Math.min(goal(),p.z+4)):P(ds[j].x,ds[j].z-(hand&&i>=5?1.0:.45));if(runHelpers.has(i)){let help=runHelpers.get(i),defender=ds[help.j],side=i<help.primary?-1:1;target=P(defender.x+side*.95,defender.z-.65);}else if((hand||isQB)&&runLocks.has(i)){let d=ds[j],dx=p.x-d.x,dz=p.z-d.z,len=Math.hypot(dx,dz)||1;target=P(d.x+dx/len*.85,d.z+dz/len*.85)}else if(concept&&i>=5&&j==null&&p.z<2){let pull=(concept.name==='POWER'||concept.name==='COUNTER'||concept.scheme==='pull')&&i===(concept.dir>0?6:8);target=pull?P(concept.dir*concept.gap,p.z+2.5):P(cl(d.x+concept.dir*(concept.stretch?2.0:concept.scheme==='zone'?1.3:.8),-25,25),Math.max(d.z,p.z+2.0));}move(d,target,i<5?RECEIVERS[i][5]*.86:5.5,13,1.5,26.65,-s[3]-10,goal()+8)});
   if(jointPrior){
    // The runner's proposed physical movement participates in the same
    // continuous constraint system; no actor teleports or synthetic block.
