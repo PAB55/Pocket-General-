@@ -16,7 +16,7 @@ function verify(source){
  class MockWorker{constructor(url){assert.equal(url,'./engine/simulation-worker.js?v='+version);this.terminated=0;workers.push(this);}postMessage(data,transfer){this.data=data;this.transfer=transfer;}terminate(){this.terminated++;}}
  const app=make(MockWorker);
  const pt={x:0,z:1},best={i:0,type:'bullet',release:1,from:pt,target:pt,score:170,prob:.7,risk:.05,sep:2,space:3,pressure:2,expectedGain:8,decisionEPA:.1,decisionValue:.2,tdProbability:0,conversionProbability:.4};
- const result={scan:{tested:10,refined:5,step:.15,best,byReceiver:[best]},frame:Object.fromEntries(['rx','cv','ru','ol'].map(k=>[k,[pt]]))};
+ const result={scan:{tested:10,refined:5,step:.15,best,byReceiver:[best],byType:[best]},frame:Object.fromEntries(['rx','cv','ru','ol'].map(k=>[k,[pt]]))};
  function send(worker,result,id=1,ok=true){worker.onmessage({data:{id,ok,result,computeMs:22}});}
  assert(app.valid(result,4));assert(!app.valid({...result,scan:{...result.scan,best:{...best,release:5}}},4));assert(!app.valid({...result,frame:{}},4));assert(!app.valid({...result,scan:{...result.scan,best:{...best,score:NaN}}},4));
  app.seed();app.start();let a=workers.at(-1);assert.equal(a.data.job.kind,'reference');assert.equal(a.data.job.pocket,4);assert.equal(a.data.input.reviewEP[0][0],'a');assert.equal(a.transfer[0],a.data.job.timeline.frames.buffer);send(a,result);assert.equal(app.finish().best.score,170);assert.equal(app.state().fallbacks,0);assert.equal(app.state().referenceRequest,null);assert.equal(app.state().benchmarkSnapshot,null);

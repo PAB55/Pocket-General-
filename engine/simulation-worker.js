@@ -1405,7 +1405,10 @@ function benchmarkPasses(pocket,evaluator,pressureAt,count=5){
  best=atBest[0]||best;
  let perReceiver=refined.filter((e,i,all)=>all.findIndex(x=>x.i===e.i)===i);
  let freeze=e=>Object.freeze({i:e.i,type:e.type,release:e.release,score:e.score,prob:e.prob,risk:e.risk,sep:e.sep,space:e.space,pressure:e.pressure,expectedGain:e.expectedGain,decisionEPA:e.decisionEPA,decisionValue:e.decisionValue,tdProbability:e.tdProbability,conversionProbability:e.conversionProbability,forecastCatchYards:e.forecastCatchYards,forecastYAC:e.forecastYAC,forecastWhistle:e.forecastWhistle,forecastClock:e.forecastClock,refined:true,target:Object.freeze({...e.target}),from:Object.freeze({...e.from})});
- return Object.freeze({best:freeze(best),tested,refined:refined.length+atBest.length,step,byReceiver:Object.freeze(perReceiver.map(freeze))});
+ // Retain the best already-evaluated sampled window for each receiver
+ // and exact trajectory. No new forecasts, chance rolls, or grade changes.
+ let perType=[...refined,...atBest].sort(footballReadOrder).filter((e,i,all)=>all.findIndex(x=>x.i===e.i&&x.type===e.type)===i);
+ return Object.freeze({best:freeze(best),tested,refined:refined.length+atBest.length,step,byReceiver:Object.freeze(perReceiver.map(freeze)),byType:Object.freeze(perType.map(freeze))});
 }
 function availableReceiver(i,at){return !isBlocker(i)&&!(passStyle==='chip'&&i===4&&at<CHIP_TIME)&&!(passStyle==='screen'&&i===4&&at<.55)&&!(passStyle==='rpo'&&i===4&&at<.85)}
 function pocketSpace(at){let q=qb(at),min=Infinity;for(let i=0;i<sim[0].ru.length;i++)min=Math.min(min,dist(samplePosition('ru',i,at),q));return min}
