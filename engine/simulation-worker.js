@@ -275,6 +275,20 @@ function baseQB(time){
  if(track&&bdbUnchanged())return bdbPoint(track,0,time);
  if(designedQBSneakPathActive(typeof calledRun==='undefined'?null:calledRun))return designedQBSneakPath(time,calledRun);
  let origin=track?bdbPoint(track,0,0):P(0,-5);if(typeof calledRun!=='undefined'&&calledRun?.sneak)return P(0,-.9);let fake=['fake','rpo'].includes(passStyle);
+ // A called quarterback run does not use a generic rightward handoff
+ // fake. Power drives toward its authored inside lane; sweep opens
+ // toward its authored perimeter landmark. Draw presents a pass set.
+ // The same bounded QB launch envelope, no future defensive results.
+ if(!track&&passStyle==='rpo'&&calledRun?.qb&&!calledRun.option&&scenarioInfo?.jointRunSweepShadow!==false){
+  const top=PROFILES[selectedQB][6]*.62;
+  if(calledRun.name==='QB DRAW')return P(origin.x,origin.z-rolloutBrakingDistance(time,1.1,top,9));
+  if(calledRun.name==='QB POWER'||calledRun.name==='QB SWEEP'){
+   const sweep=calledRun.name==='QB SWEEP',target=P(calledRun.dir*(sweep?calledRun.edge:calledRun.gap),sweep?Math.min(2.2,origin.z+3.6):2.2),dx=target.x-origin.x,dz=target.z-origin.z,d=Math.hypot(dx,dz);
+   const u=d>0?rolloutBrakingDistance(time,d,top,9)/d:0;
+   return P(origin.x+dx*u,origin.z+dz*u);
+  }
+ }
+
  const anchor=designedHandoffAnchor();if(anchor){const dx=anchor.x-origin.x,dz=anchor.z-origin.z,d=Math.hypot(dx,dz);if(d<1e-9)return origin;const k=rolloutBrakingDistance(time,d,PROFILES[selectedQB][6]*.62,9)/d;return P(origin.x+dx*k,origin.z+dz*k);}
  if(sameSideDesignedMesh()){
   const initial=preState?.rx?.[4]??P(s[6][4][0][0]*mir,s[6][4][0][1]),side=Math.sign(initial.x),top=PROFILES[selectedQB][6]*.62;
@@ -830,7 +844,15 @@ if(bdbLiveAt(time+DT))continue;
 if(passStyle==='fake'&&!scenarioInfo?.tracking&&!calledRun&&fakeMeshTick===null&&time>=.35&&time<=.65&&dist(q,rx[4])<=1.25)fakeMeshTick=j;
 const jointEnabled=scenarioInfo?.jointRunSweepShadow!==false&&!scenarioInfo?.tracking&&(standaloneRPO||calledRun&&!calledRun.qb&&!calledRun.option);
 const jointPrior=jointEnabled?{off:ol.concat(rx,[q]).map(p=>P(p.x,p.z)),def:ru.concat(cv).map(p=>P(p.x,p.z))}:null;
-rx.forEach((p,i)=>{if(passStyle==='rpo'&&i===4&&time<.85){const anchor=designedHandoffAnchor();
+rx.forEach((p,i)=>{if(passStyle==='rpo'&&i===4&&time<.85){
+ if(!scenarioInfo?.tracking&&calledRun?.qb&&!calledRun.option&&scenarioInfo?.jointRunSweepShadow!==false&&['QB POWER','QB DRAW','QB SWEEP'].includes(calledRun.name)){
+  // QB keeps on a direct call. The back leads into the same called run
+  // lane, not into the quarterback's handoff pocket. Existing run aiming
+  // landmark and RB motor; no invisible block or extra acceleration.
+  const lane=calledRun.name==='QB SWEEP'?calledRun.edge:calledRun.gap;
+  move(p,P(calledRun.dir*lane,2.2),8.8,19,0);return;
+ }
+ const anchor=designedHandoffAnchor();
  if(anchor&&calledRun.name==='COUNTER'&&time<.12){
   const origin=preState?.rx?.[4]??P(s[6][4][0][0]*mir,s[6][4][0][1]);
   move(p,P(origin.x-calledRun.dir*1.1,origin.z),8.8,19,0);return;
@@ -1537,8 +1559,8 @@ function runAfterCatch(e,renderTrace=null){
    const standalone=hand&&passStyle==='rpo'&&!calledRun&&!scenarioInfo?.tracking;
    const priorAt=Math.max(0,e.end-DT),span=e.end-priorAt,prior=hand&&(designedHandoffAnchor()||standalone||sameSideDesignedMesh())&&span>DT*.99?frameAt(priorAt).rx[carrier]:null;
    if(prior){const vx=(p.x-prior.x)/span,vz=(p.z-prior.z)/span,mag=Math.hypot(vx,vz),scale=Math.min(1,speed/(mag||1));p.vx=vx*scale;p.vz=vz*scale;}
-   else if(designed&&isQB&&designedQBSneakPathActive(concept)){
-    // Keep the observed sneak momentum at possession continuation.
+   else if(designed&&isQB&&(designedQBSneakPathActive(concept)||!scenarioInfo?.tracking&&scenarioInfo?.jointRunSweepShadow!==false&&!concept?.option&&['QB POWER','QB DRAW','QB SWEEP'].includes(concept?.name))){
+    // Keep the observed designed QB momentum at possession continuation.
     const previous=qb(priorAt),vx=(p.x-previous.x)/span,vz=(p.z-previous.z)/span,mag=Math.hypot(vx,vz),scale=Math.min(1,speed/(mag||1));
     if(span>DT*.99&&Number.isFinite(mag)){p.vx=vx*scale;p.vz=vz*scale;}
    }
@@ -1590,7 +1612,8 @@ function runAfterCatch(e,renderTrace=null){
 
    // A reserved run-block assignment can recontact, but it cannot constrain a detached defender.
    // Use the same current physical radius as real block frames and screening.
-   let engaged=new Set();for(let [i,j] of assignments){let b=support[i],d=ds[j],gap=dist(b,d);if((hand||isQB)&&(i>=5||((hand||designed)&&i===2)||isQB&&p.z>=0&&b.z>=p.z-1)&&!runSheds.has(j)&&!runLocks.has(i)&&!runHelpers.has(i)&&gap<1.7&&b.z<=d.z+.35&&dist(d,p)>1.35)runLocks.set(i,{j,until:k*DT+(i>=5?.65:.35)+noise(2010+j*17)*(i>=5?1.65:.95)});if(contactIntegration&&runLocks.get(i)?.j===j&&gap>=1.7&&dist(d,p)>1.05){contactIntegration.detachedLocks=(contactIntegration.detachedLocks||0)+1;contactIntegration.maxDetachedGap=Math.max(contactIntegration.maxDetachedGap||0,gap);}if(((hand||isQB)&&runLocks.get(i)?.j===j&&(!contactIntegration||gap<1.7)||gap<1.1)&&dist(d,p)>1.05)engaged.add(j)}
+   const currentContact=!!(contactIntegration||(hand||designed)&&concept&&!concept.option&&!scenarioInfo?.tracking&&scenarioInfo?.jointRunSweepShadow!==false);
+   let engaged=new Set();for(let [i,j] of assignments){let b=support[i],d=ds[j],gap=dist(b,d);if((hand||isQB)&&(i>=5||((hand||designed)&&i===2)||isQB&&p.z>=0&&b.z>=p.z-1)&&!runSheds.has(j)&&!runLocks.has(i)&&!runHelpers.has(i)&&gap<1.7&&b.z<=d.z+.35&&dist(d,p)>1.35)runLocks.set(i,{j,until:k*DT+(i>=5?.65:.35)+noise(2010+j*17)*(i>=5?1.65:.95)});if(contactIntegration&&runLocks.get(i)?.j===j&&gap>=1.7&&dist(d,p)>1.05){contactIntegration.detachedLocks=(contactIntegration.detachedLocks||0)+1;contactIntegration.maxDetachedGap=Math.max(contactIntegration.maxDetachedGap||0,gap);}if(((hand||isQB)&&runLocks.get(i)?.j===j&&(!currentContact||gap<1.7)||gap<1.1)&&dist(d,p)>1.05)engaged.add(j)}
   screened=new Set([...engaged].filter(j=>[...assignments].some(([i,d])=>d===j&&dist(support[i],ds[j])<1.7&&dist(support[i],p)<dist(ds[j],p)&&lane(support[i],p,ds[j])<.85)));
   if(renderTrace||runContactFrames){const pairs=[...assignments].filter(([i,j])=>engaged.has(j)&&dist(support[i],ds[j])<1.7);if(renderTrace)renderTrace.blocks[k]=pairs;if(runContactFrames)runContactFrames[k]=pairs;}
   // Sample each individual block in the actual run, not from the final gain.
