@@ -59,3 +59,5 @@ passes. Short RB targets are a measurable routing proxy, not confirmed
 checkdowns. No player tracking, actual NFL read grades, crowd data, or
 historical throwback. Regenerate using
 `python scripts/build_qb_playstyle_profiles.py PBP.csv.gz ROSTER.csv.gz`.
+
+- `data/rosters/2026-jersey-numbers.js`: Original filtered exact identity join of the [NFLverse 2026 season roster](https://github.com/nflverse/nflverse-data/releases/download/rosters/roster_2026.csv.gz), [roster dictionary](https://nflreadr.nflverse.com/articles/dictionary_rosters.html), CC BY 4.0, read 2026-12-26, gzip SHA-256 `ece3274b6eb5966c2fc208a4d118debb6fdce1dfb7882754870fa32c211e1c9f`. 1,279 unambiguous exact player/name/team active week-16 jersey numbers. Visual-only 2026 listed numbers; unknown, ambiguous, other-club and later-year numbers are not invented. Reproducible via `scripts/generate_jersey_numbers.py`; no raw roster redistribution.

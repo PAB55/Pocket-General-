@@ -49,7 +49,11 @@
    writeBone(tex,dst+60,A[b+5],wx,wy,wz,ha[0],ha[1],ha[2],plane,cal[b+5],skin.stableArmX);
   }
   const stream=frame.streams[group],j=count*instanceStride;
-  stream[j]=x;stream[j+1]=z;stream[j+2]=Math.sin(r.angle);stream[j+3]=Math.cos(r.angle);stream[j+4]=base;stream[j+5]=e.team==='defense'?1:0;
+  stream[j]=x;stream[j+1]=z;stream[j+2]=Math.sin(r.angle);stream[j+3]=Math.cos(r.angle);stream[j+4]=base;
+  // Keep the existing six-float instance stream; an exact binary fractional
+  // part carries the listed jersey number plus one. Unknown stays zero.
+  const mark=Number.isInteger(e.jerseyNumber)&&e.jerseyNumber>=0&&e.jerseyNumber<=99?e.jerseyNumber+1:0;
+  stream[j+5]=(e.team==='defense'?1:0)+mark/256;
   frame.counts[group]++;frame.actors[i]=group;
   return group;
  }
@@ -57,10 +61,32 @@
   const start=(actor*boneCount+bone)*textureWidth*4;
   return [0,1,2].map(row=>{const k=start+row*4;return texture[k]*p[0]+texture[k+1]*p[1]+texture[k+2]*p[2]+texture[k+3]*w;});
  }
+ // Original block jersey-font atlas. One tiny immutable texture; no new
+ // vertices, bone matrices, texture upload per frame or draw calls.
+ const digits=[
+  ['01110','11011','11011','11011','11011','11011','01110'],
+  ['01100','11100','01100','01100','01100','01100','11110'],
+  ['01110','11011','00011','00110','01100','11000','11111'],
+  ['11110','00011','00011','01110','00011','00011','11110'],
+  ['11011','11011','11011','11111','00011','00011','00011'],
+  ['11111','11000','11000','11110','00011','00011','11110'],
+  ['01110','11000','11000','11110','11011','11011','01110'],
+  ['11111','00011','00110','01100','01100','11000','11000'],
+  ['01110','11011','11011','01110','11011','11011','01110'],
+  ['01110','11011','11011','01111','00011','00011','01110']
+ ];
+ function jerseyAtlas(){
+  // Six texels per glyph plus one blank trailing column; seven rows.
+  const pixels=new Uint8Array(60*7*4);
+  for(let n=0;n<digits.length;n++)for(let y=0;y<7;y++)for(let x=0;x<5;x++)if(digits[n][y][x]==='1'){
+   const k=(y*60+n*6+x)*4;pixels[k]=pixels[k+1]=pixels[k+2]=255;pixels[k+3]=255;
+  }
+  return pixels;
+ }
  const buildVS=skin=>`
  attribute vec3 aPosition;attribute vec3 aNormal;attribute float aMaterial;attribute vec4 aSkin;
  attribute vec4 iAnchor;attribute vec2 iMeta;
- uniform highp sampler2D uBoneTexture;uniform vec2 uSize;uniform vec2 uDepth;uniform vec2 uCamera;uniform vec3 uColors[10];varying vec3 vColor;
+ uniform highp sampler2D uBoneTexture;uniform vec2 uSize;uniform vec2 uDepth;uniform vec2 uCamera;uniform vec3 uColors[10];uniform vec4 uJersey;varying vec3 vColor;varying vec4 vJersey;
  ${skin.materialsGLSL}
  vec3 color(float slot,float team){int i=int(team+.25)*5;return uniformMaterial(slot,uColors[i],uColors[i+1],uColors[i+2],uColors[i+3],uColors[i+4]);}
  void joint(float bone,out vec3 p,out vec3 n){
@@ -79,9 +105,36 @@
  vec2 screen=vec2(uSize.x*.5+world.x*((uSize.x-4.0)/(160.0/3.0))*(.83+.17*v),uSize.y*v-world.y*(uSize.x/(160.0/3.0))*(.52+k*.95)*(1.12*1.18));
  float d=max(1.0,world.z-(uCamera.x-uCamera.y)+24.0-.5*world.y);
  vec2 ndc=vec2(screen.x/uSize.x*2.0-1.0,1.0-screen.y/uSize.y*2.0);gl_Position=vec4(ndc*d,uDepth.x*d+uDepth.y,d);
- vColor=finishMaterial(aMaterial,color(aMaterial,iMeta.y),n);
+ float team=floor(iMeta.y),mark=floor(fract(iMeta.y)*256.0+.5);
+ vColor=finishMaterial(aMaterial,color(aMaterial,team),n);
+ // Canonical bind-space surface coordinates follow the same skinning.
+ // The front and back are readable from their respective viewer side;
+ // neither sleeve nor pants nor pads receive a numeral.
+ float front=aPosition.z>uJersey.w? -1.0:1.0;
+ float mask=aMaterial<.5?smoothstep(.40,.72,abs(aNormal.z)):0.0;
+ float lightInk=dot(color(0.0,team),vec3(.2126,.7152,.0722))>.50?-1.0:1.0;
+ vJersey=vec4(.5+front*aPosition.x/(2.0*uJersey.x),(aPosition.y-uJersey.y)/uJersey.z,mask*lightInk,mark);
  }`;
- const FS='precision mediump float;varying vec3 vColor;void main(){gl_FragColor=vec4(vColor,1.0);}';
+ const FS=`precision mediump float;varying vec3 vColor;varying vec4 vJersey;uniform sampler2D uJerseyAtlas;
+ void main(){
+  vec3 c=vColor;
+  if(vJersey.w>=1.0&&abs(vJersey.z)>.5&&vJersey.x>=0.0&&vJersey.x<=1.0&&vJersey.y>=0.0&&vJersey.y<=1.0){
+   float number=floor(vJersey.w+.5)-1.0,cell=vJersey.x*12.0;
+   if(number<10.0)cell-=3.0;
+   if(cell>=0.0&&cell< (number<10.0?6.0:12.0)){
+    float digit=number<10.0?number:(cell<6.0?floor(number/10.0):mod(number,10.0));
+    float glyph=mod(cell,6.0);
+    if(glyph<5.0){
+     vec2 uv=vec2((digit*6.0+glyph)/60.0,clamp(1.0-vJersey.y,.0,.99999));
+     float coverage=texture2D(uJerseyAtlas,uv).a*smoothstep(.5,.8,abs(vJersey.z));
+     vec3 ink=vJersey.z>0.0?vec3(.91,.93,.95):vec3(.045,.060,.078);
+     c=mix(c,ink,coverage*.96);
+    }
+   }
+  }
+  gl_FragColor=vec4(c,1.0);
+ }`;
+
  function createDrawer(gl,skin,model){
   const native2=typeof gl.drawElementsInstanced==='function'&&typeof gl.bindBufferBase==='function';
   if(native2){try{const drawer=createDrawerPath(gl,skin,model,true);if(drawer)return drawer;}catch{}
@@ -97,10 +150,10 @@
   if(!ext||(!gl2&&(!native2&&!gl.getExtension('OES_texture_float')||gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)<1||gl.getParameter(gl.MAX_TEXTURE_SIZE)<textureHeight))||gl2&&gl.getParameter(gl.MAX_UNIFORM_BLOCK_SIZE)<bytes||gl.getParameter(gl.MAX_VERTEX_ATTRIBS)<6)return null;
   const compile=(type,src)=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){gl.deleteShader(sh);throw Error('Team skin shader compile failed');}return sh;};
   const vertex=gl2?'#version 300 es\n'+buildVS(skin).replace(/\battribute\b/g,'in').replace(/\bvarying\b/g,'out').replace('uniform highp sampler2D uBoneTexture;','layout(std140) uniform BonePalette { vec4 uBoneRows[990]; };').replace('float t=(iMeta.x+bone+.5)/330.0;','int row=int(iMeta.x+bone+.5)*3;').replace('vec4 r0=texture2D(uBoneTexture,vec2(1.0/6.0,t)),r1=texture2D(uBoneTexture,vec2(.5,t)),r2=texture2D(uBoneTexture,vec2(5.0/6.0,t));','vec4 r0=uBoneRows[row],r1=uBoneRows[row+1],r2=uBoneRows[row+2];'):buildVS(skin);
-  const fragment=gl2?'#version 300 es\n'+FS.replace('varying vec3 vColor;','in vec3 vColor;out vec4 outColor;').replace('gl_FragColor','outColor'):FS;
+  const fragment=gl2?'#version 300 es\n'+FS.replace(/\bvarying\b/g,'in').replace('in vec3 vColor;','in vec3 vColor;out vec4 outColor;').replace(/\btexture2D\b/g,'texture').replace('gl_FragColor','outColor'):FS;
   const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment),program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);return null;}
   const loc=['aPosition','aNormal','aMaterial','aSkin','iAnchor','iMeta'].map(n=>gl.getAttribLocation(program,n));if(loc.some(n=>n<0)){gl.deleteProgram(program);return null;}
-  const u=['uBoneTexture','uSize','uDepth','uCamera','uColors[0]'].map(n=>gl.getUniformLocation(program,n));if(u.slice(gl2?1:0).some(n=>!n)){gl.deleteProgram(program);return null;}
+  const u=['uBoneTexture','uSize','uDepth','uCamera','uColors[0]','uJersey','uJerseyAtlas'].map(n=>gl.getUniformLocation(program,n));if(u.slice(gl2?1:0).some(n=>!n)){gl.deleteProgram(program);return null;}
   const assets=roleAssets(skin)(model),buffers=assets.map(a=>{
    const vb=gl.createBuffer(),ib=gl.createBuffer(),instance=gl.createBuffer();
    gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,a.vertices,gl.STATIC_DRAW);
@@ -116,12 +169,13 @@
    tex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
    gl.texImage2D(gl.TEXTURE_2D,0,native2?gl.RGBA32F:gl.RGBA,textureWidth,textureHeight,0,gl.RGBA,gl.FLOAT,null);gl.activeTexture(gl.TEXTURE0);
   }
-  if(gl.getError()!==gl.NO_ERROR){for(const b of buffers){gl.deleteBuffer(b.vb);gl.deleteBuffer(b.ib);gl.deleteBuffer(b.instance);}if(tex)gl.deleteTexture(tex);if(ubo)gl.deleteBuffer(ubo);gl.deleteProgram(program);return null;}
+  const atlas=gl.createTexture();if(atlas){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,60,7,0,gl.RGBA,gl.UNSIGNED_BYTE,jerseyAtlas());gl.activeTexture(gl.TEXTURE0);}
+  if(!atlas||gl.getError()!==gl.NO_ERROR){if(atlas)gl.deleteTexture(atlas);for(const b of buffers){gl.deleteBuffer(b.vb);gl.deleteBuffer(b.ib);gl.deleteBuffer(b.instance);}if(tex)gl.deleteTexture(tex);if(ubo)gl.deleteBuffer(ubo);gl.deleteProgram(program);return null;}
   const staticBytes=assets.reduce((s,a)=>s+a.vertices.byteLength+a.indices.byteLength,0);
   const attr=(i,size,stride,offset,divisor)=>{gl.enableVertexAttribArray(loc[i]);gl.vertexAttribPointer(loc[i],size,gl.FLOAT,false,stride,offset);ext.vertexAttribDivisorANGLE(loc[i],divisor);};
   return {assets,draw(frame,cam,colors){
    let draws=0,triangles=0,instanceBytes=0;
-   gl.useProgram(program);if(!gl2)gl.uniform1i(u[0],1);gl.uniform2f(u[1],cam.width,cam.height);gl.uniform2f(u[2],(160+cam.near)/(160-cam.near),-320*cam.near/(160-cam.near));gl.uniform2f(u[3],cam.top,cam.depth);gl.uniform3fv(u[4],new Float32Array(colors.flat()));
+   gl.useProgram(program);gl.uniform1i(u[6],2);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,atlas);if(!gl2)gl.uniform1i(u[0],1);gl.uniform2f(u[1],cam.width,cam.height);gl.uniform2f(u[2],(160+cam.near)/(160-cam.near),-320*cam.near/(160-cam.near));gl.uniform2f(u[3],cam.top,cam.depth);gl.uniform3fv(u[4],new Float32Array(colors.flat()));
    if(gl2){gl.bindBuffer(gl.UNIFORM_BUFFER,ubo);gl.bufferSubData(gl.UNIFORM_BUFFER,0,frame.matrixTexture);gl.bindBufferBase(gl.UNIFORM_BUFFER,0,ubo);gl.bindBuffer(gl.UNIFORM_BUFFER,null);}else{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,textureWidth,textureHeight,gl.RGBA,gl.FLOAT,frame.matrixTexture);}
    // Current connected low-LOD assets use two-sided geometry; do not hide a
    // bent/joined limb until the full winding contract is validated.
@@ -130,6 +184,7 @@
     for(let k=0;k<assets.length;k++){
      const count=frame.counts[k];if(!count)continue;
      const a=assets[k],b=buffers[k],stream=frame.streams[k].subarray(0,count*instanceStride);
+     gl.uniform4f(u[5],k===2?.225:.185,k===2?.914:.965,.245,k===2?.055:0);
      gl.bindBuffer(gl.ARRAY_BUFFER,b.vb);attr(0,3,skin.stride*4,0,0);attr(1,3,skin.stride*4,12,0);attr(2,1,skin.stride*4,24,0);attr(3,4,skin.stride*4,28,0);
      gl.bindBuffer(gl.ARRAY_BUFFER,b.instance);gl.bufferData(gl.ARRAY_BUFFER,stream,gl.STREAM_DRAW);attr(4,4,instanceStride*4,0,1);attr(5,2,instanceStride*4,16,1);
      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.ib);ext.drawElementsInstancedANGLE(gl.TRIANGLES,a.indices.length,gl.UNSIGNED_SHORT,0,count);
@@ -139,5 +194,5 @@
    return {draws,triangles,instanceBytes,textureBytes:frame.matrixTexture.byteLength,uniformPalette:gl2,nativeWebGL2:native2,staticBytes,roleCounts:Array.from(frame.counts),actors:frame.counts.reduce((s,c)=>s+c,0)};
   }};
  }
- const api={variants,variantFor,createFrame,beginFrame,append,readAffine,createDrawer,textureWidth,textureHeight,boneCount,instanceStride,buildVS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedTeam=api;
+ const api={variants,variantFor,createFrame,beginFrame,append,readAffine,createDrawer,textureWidth,textureHeight,boneCount,instanceStride,buildVS,FS,jerseyAtlas};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedTeam=api;
 })(typeof window!=='undefined'?window:globalThis);
