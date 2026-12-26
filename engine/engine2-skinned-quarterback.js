@@ -75,17 +75,33 @@
   return (1-Math.max(0,Math.min(1,e.armGuard)))*ease((Math.sqrt(gap2)-3)/2)*ease((pace-1)/3)*
     ease(m[k+5]/.65)*ease((qbGap-4)/3)*(1-.70*r.plant);
  }
+ // Separate from the existing all-free-arm guard: only the left arm
+ // of an actual non-QB owner may swing in an open, protected possession.
+ // Use the same current-position and causal movement envelopes.
+ function carrierFreeArmWeight(r,e,index,data){
+  const a=data?.action,m=data?.motion,k=index*8,c=data?.contact;
+  if(e.role!=='SKILL'||!a?.groundGait||!a.causalFacing||a.owner!==index||!Number.isFinite(e.carryFree)||e.carryFree<=0||
+     !m||!data?.xy||!Number.isFinite(r.footPhase)||!r.ballPoint||a.exchange>0||a.catching>0||a.catchReach>0&&a.catchReceiver===index||
+     a.missBlend>0&&a.missReceiver===index||a.tipBlend>0&&a.tipDefender===index||c?.kind[index]||c?.weight[index]>0||r.braced||r.down||r.stagger)return 0;
+  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  const pace=Math.hypot(m[k+2],m[k+3]);if(!Number.isFinite(pace)||pace<=1)return 0;
+  let gap2=Infinity;const x=data.xy[2*index],z=data.xy[2*index+1],entities=data.timeline.entities;
+  for(let j=0;j<entities.length;j++)if(entities[j].team!==e.team){
+   const dx=x-data.xy[2*j],dz=z-data.xy[2*j+1];gap2=Math.min(gap2,dx*dx+dz*dz);if(gap2<=9)return 0;
+  }
+  return Math.max(0,Math.min(1,e.carryFree))*ease((Math.sqrt(gap2)-3)/2)*ease((pace-1)/3)*(1-.70*r.plant);
+ }
  function syncFreeArms(r,e,index,data){
-  const weight=freeArmWeight(r,e,index,data);if(weight<=0)return r;
+  const free=freeArmWeight(r,e,index,data),carrier=free>0?0:carrierFreeArmWeight(r,e,index,data),weight=free||carrier;if(weight<=0)return r;
   const k=index*8,m=data.motion,pace=Math.hypot(m[k+2],m[k+3]),forward=m[k+2]/pace;
   // Same-side arm opposes the grounded foot along the body-forward axis;
   // lateral shuffle uses a smaller counterbalance, not a forward pump.
-  for(let j=0;j<2;j++){
+  for(let j=0;j<(carrier?1:2);j++){
    const l=r.limbs[j],side=j===0?-1:1,stance=side*(.107+r.plant*.047)*r.width;
    const slide=l.foot[0]-stance,phase=(Number.isFinite(r.footPhase)?r.footPhase:m[k+4])+(j?.5:0);
    // The grounded foot changes forward sign at phase .25/.75. A cosine
    // shares that sign reversal but avoids the cubic foot's swing speed peak.
-   const grounded=Number.isFinite(r.footPhase),range=grounded?.205:.145;
+   const grounded=Number.isFinite(r.footPhase),range=grounded&&!carrier?.205:.145;
    const opposing=grounded?(.5*Math.tanh((l.foot[2]+.04)/.26)*Math.abs(forward)+.5*Math.cos(2*Math.PI*phase)*forward):Math.cos(2*Math.PI*phase)*forward;
    const pump=-range*opposing*Math.min(1,pace/6)*(1-.6*r.plant),counter=Math.max(-.03,Math.min(.03,-slide*.32));
    // At running pace the forward hand rises toward the chest, with
@@ -94,7 +110,7 @@
    const desired=[side*(grounded?.255:.235)*r.width+counter,l.shoulder[1]-(grounded?.30:.285)+(grounded?.135:.055)*Math.max(0,pump/range),l.shoulder[2]+pump];
    // Bounded correction limits any unavoidable short event already
    // imminent at first release/receipt evidence. No independent clock.
-   const d=sub(desired,l.hand),scale=Math.min(1,(grounded?.15:.12)/(len(d)||1))*weight;
+   const d=sub(desired,l.hand),scale=Math.min(1,(grounded&&!carrier?.15:.12)/(len(d)||1))*weight;
    l.hand=add(l.hand,mul(d,scale));
    const hint=[l.elbow[0]+counter*.35,l.elbow[1],l.shoulder[2]+pump*.46];
    l.elbow=mix(l.elbow,hint,weight);
@@ -103,7 +119,7 @@
    // previous solved swing target; the shoulder follows reciprocal arm
    // travel and the elbow is re-fitted on its existing length circle.
    // A real foot-lock sample and the uncontested guard are required.
-   if(Number.isFinite(r.footPhase)){
+   if(!carrier&&Number.isFinite(r.footPhase)){
     const travel=Math.min(1,pace/6),spread=.026*travel*weight,scapular=pump*.20*weight;
     const dx=side*spread,dz=scapular;
     l.shoulder[0]+=dx;l.shoulder[2]+=dz;
@@ -445,5 +461,5 @@
    return {triangles:a.indices.length/3,staticBytes:a.vertices.byteLength+a.indices.byteLength,uniformBytes:p.matrices.byteLength+p.anchor.byteLength+5*3*4};
   }};
  }
- const api={asset,createAsset,bones,basis,armPlane,armCalibration,stableArmX,stableArmBasis,retargetArms,retargetElbow,armLength,freeArmWeight,syncFreeArms,makePose,fillPose,transform,cpuSkin,createDrawer,stride,boneCount,materialsGLSL,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedQB=api;
+ const api={asset,createAsset,bones,basis,armPlane,armCalibration,stableArmX,stableArmBasis,retargetArms,retargetElbow,armLength,freeArmWeight,carrierFreeArmWeight,syncFreeArms,makePose,fillPose,transform,cpuSkin,createDrawer,stride,boneCount,materialsGLSL,VS,FS};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedQB=api;
 })(typeof window!=='undefined'?window:globalThis);
