@@ -32,6 +32,7 @@
   const causal=refinedMotion&&!reduced&&Array.isArray(causalTrack)&&causalTrack.length===records.length&&causalTrack.every(p=>['x','z','travel','plant','pace','brace'].every(k=>Number.isFinite(p?.[k])));
   // The authoritative game still draws the ball. Here possession changes the body pose only.
   const groundGait=causal&&causalTrack.every(p=>['gait','vx','vz'].every(k=>Number.isFinite(p?.[k])));
+  const footLocks=groundGait&&causalTrack.every(p=>p.footLock?.feet?.length===2)?causalTrack.map(p=>p.footLock):null;
   const hasHandoff=Number.isFinite(time)&&Number.isFinite(handoffAt);
   const rb=hasHandoff?records.findIndex(x=>x.i===4):-1;
   const carrying=records.filter(x=>x.pose?.carry===true);
@@ -75,7 +76,7 @@
   if(misses!==1||tips)missReceiver=-1;
   if(tips!==1||misses)tipDefender=-1;
   if(catches!==1||misses||tips)catchReceiver=-1;
-  return {timeline:{entities},xy,motion,contact:{kind,partner,weight:weights},action:{owner,showBall:false,...(refinedMotion&&Number.isFinite(time)&&time>=0&&time<.45?{readyStance:1-ease(time/.45)}:{}),...(causal?{causalFacing:true}:{}),...(groundGait?{groundGait:true}:{}),exchangeWith:rb,exchange,catching:owner>0?clamp(records[owner].pose?.catchBlend):0,throwing:clamp(qPose?.throwBlend),missReceiver,missBlend:missReceiver>=0?clamp(records[missReceiver].pose?.missBlend):0,tipDefender,tipBlend:tipDefender>=0?clamp(records[tipDefender].pose?.tipBlend):0,catchReceiver,catchReach:catchReceiver>=0?clamp(records[catchReceiver].pose?.catchBlend):0}};
+  return {timeline:{entities},xy,motion,contact:{kind,partner,weight:weights},action:{owner,showBall:false,...(refinedMotion&&Number.isFinite(time)&&time>=0&&time<.45?{readyStance:1-ease(time/.45)}:{}),...(causal?{causalFacing:true}:{}),...(groundGait?{groundGait:true}:{}),...(footLocks?{footLocks}:{}),exchangeWith:rb,exchange,catching:owner>0?clamp(records[owner].pose?.catchBlend):0,throwing:clamp(qPose?.throwBlend),missReceiver,missBlend:missReceiver>=0?clamp(records[missReceiver].pose?.missBlend):0,tipDefender,tipBlend:tipDefender>=0?clamp(records[tipDefender].pose?.tipBlend):0,catchReceiver,catchReach:catchReceiver>=0?clamp(records[catchReceiver].pose?.catchBlend):0}};
  }
  // Blend only observed camera targets with tapered weights. The camera
  // eases into and out of a follow without reacting to a single hard edge.

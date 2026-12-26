@@ -82,7 +82,7 @@
   // lateral shuffle uses a smaller counterbalance, not a forward pump.
   for(let j=0;j<2;j++){
    const l=r.limbs[j],side=j===0?-1:1,stance=side*(.107+r.plant*.047)*r.width;
-   const slide=l.foot[0]-stance,phase=m[k+4]+(j?.5:0);
+   const slide=l.foot[0]-stance,phase=(Number.isFinite(r.footPhase)?r.footPhase:m[k+4])+(j?.5:0);
    // The grounded foot changes forward sign at phase .25/.75. A cosine
    // shares that sign reversal but avoids the cubic foot's swing speed peak.
    const pump=-.145*Math.cos(2*Math.PI*phase)*forward*Math.min(1,pace/6)*(1-.6*r.plant),counter=Math.max(-.03,Math.min(.03,-slide*.32));
@@ -114,28 +114,40 @@
   if(slot<2.5)return trim;
   if(slot<3.5)return pants;
   if(slot<4.5)return skin;
-  if(slot<5.5)return mix(vec3(.38,.42,.46),trim,.28);
+  if(slot<5.5)return mix(vec3(.53,.58,.62),trim,.18);
   if(slot<6.5)return vec3(.055,.075,.085);
-  if(slot<7.5)return mix(jersey,trim,.23);
-  if(slot<8.5)return mix(jersey,vec3(.035,.045,.055),.38);
+  if(slot<7.5)return mix(jersey,trim,.30);
+  if(slot<8.5)return mix(jersey,vec3(.025,.035,.045),.47);
   if(slot<9.5)return vec3(.075,.12,.15);
-  if(slot<10.5)return mix(trim,vec3(.08,.10,.13),.72);
-  if(slot<11.5)return mix(trim,vec3(.055,.075,.095),.76);
-  if(slot<12.5)return mix(helmet,trim,.64);
+  if(slot<10.5)return mix(trim,vec3(.10,.13,.16),.58);
+  if(slot<11.5)return mix(trim,vec3(.07,.09,.11),.58);
+  if(slot<12.5)return mix(helmet,trim,.76);
   if(slot<13.5)return mix(trim,jersey,.12);
   if(slot<14.5)return mix(helmet,vec3(.08,.10,.13),.30);
   return trim;
  }
  vec3 finishMaterial(float slot,vec3 base,vec3 n){
-  // Soft sky/grass bounce, darker underside; directional side light helps
-  // distinguish shoulder/helmet volume even at small field screen sizes.
+  // Field-sized sports miniature lighting: broad sky fill makes dark
+  // helmet/pad volume readable; subdued camera-facing edge shade separates
+  // bodies from turf and each other without an outline draw or extra varyings.
   float key=max(0.0,dot(n,vec3(-.42,.80,-.43)));
   float fill=max(0.0,dot(n,vec3(.75,.35,.56)));
-  float ambient=.48+.16*clamp(n.y*.5+.5,0.0,1.0);
-  float diffuse=ambient+.31*key+.12*fill;
+  float above=clamp(n.y*.5+.5,0.0,1.0);
+  float diffuse=.55+.16*above+.27*key+.12*fill;
+  float shell=slot>.5&&slot<1.5||slot>11.5&&slot<12.5?1.0:0.0;
+  float cage=slot>4.5&&slot<5.5||slot>8.5&&slot<9.5?1.0:0.0;
+  float dark=1.0-dot(base,vec3(.2126,.7152,.0722));
+  vec3 sky=vec3(.13,.16,.20)*dark*(.10+.17*above+.13*key);
+  float facing=abs(dot(n,vec3(0.0,.83,-.56)));
+  float edge=1.0-smoothstep(.06,.42,facing);
   float l=max(0.0,dot(n,vec3(-.23,.88,-.41))),l2=l*l,l4=l2*l2;
-  float gloss=(slot>.5&&slot<1.5||slot>11.5&&slot<12.5)?.26:(slot>4.5&&slot<5.5||slot>8.5&&slot<9.5)?.18:.022;
-  return clamp(base*diffuse+gloss*l4*l2,0.0,1.0);
+  float gloss=.022+.28*shell+.15*cage;
+  vec3 lit=base*diffuse+sky+gloss*l4;
+  // A small dark edge cue, plus reflected sky on the glossy shell's
+  // upper edge. This is original procedural material shading, not a decal.
+  lit=mix(lit,vec3(.025,.038,.049),edge*(.20+.11*shell));
+  lit+=vec3(.065,.085,.11)*edge*above*shell;
+  return clamp(lit,0.0,1.0);
  }`;
  function basis(a,b){
   const tang=sub(b,a),length=len(tang)||1e-5,y=mul(tang,1/length),ref=Math.abs(y[0])>.86?[0,0,1]:[1,0,0],x=unit(sub(ref,mul(y,dot(ref,y)))),z=cross(x,y);

@@ -52,6 +52,14 @@
   const lift=phase<.5?0:Math.sin(Math.PI*u)**2*(lineman?.11:.19)*smooth(pace/2)*weight*(1-.62*plant);
   return {z,lift,phase};
  }
+ // Smooth forward knee fold avoids singularities at extension.
+ // Verify segment lengths against the unchanged presentation baseline.
+ function fitGroundLeg(leg,foot){
+  const H=leg.hip,dx=foot[0]-H[0],dy=foot[1]-H[1],dz=foot[2]-H[2],d=Math.hypot(dx,dy,dz);if(d<1e-6)return leg.knee;
+  const ux=dx/d,uy=dy/d,uz=dz/d,px=Math.sign(H[0])*.04,scalar=px*ux+uz,bx=px-ux*scalar,by=-uy*scalar,bz=1-uz*scalar,bendLen=Math.hypot(bx,by,bz)||1;
+  const height=(.075+.25*clamp(foot[1]-.065,0,.22))/bendLen;
+  return [H[0]+dx*.50+bx*height,H[1]+dy*.50+by*height,H[2]+dz*.50+bz*height];
+ }
  // All lengths are presentation units in yards. No coordinate is written back into the timeline.
  function rig(entity,positions,locomotion,contact,index,action=null,equipment=false,refinedMotion=false,groundScale=1){
   const j=index*2,k=index*8,kind=contact?.kind[index]||0,partner=contact?.partner[index]??-1;
@@ -79,10 +87,17 @@
   }
   const plant=clamp(Math.max(locomotion?.[k+6]||0,kind===2?weight:0,braced*.8),0,1);
   const stride=clamp(locomotion?.[k+7]||0,0,1)*(1-.88*Math.max(braced,down,stagger));
-  const gait=(locomotion?.[k+5]||0)*2*Math.PI/2.2,swing=Math.sin(gait)*stride*(refinedMotion?1-.60*plant:1);
+  const gait=(locomotion?.[k+5]||0)*2*Math.PI/2.2;
   const lineman=entity.id?.startsWith('OL')||entity.id?.startsWith('RUSH')||entity.role==='OL'||entity.role==='RUSH';
-  const useGround=!!(refinedMotion&&action?.groundGait&&action?.causalFacing);
-  const width=lineman?(equipment?1.28:1.22):1,base=.89-(equipment?(lineman?.095:.045):0)-.14*plant-.24*braced-.64*down-.10*stagger+Math.abs(Math.cos(gait))*stride*.045;
+  const useGround=!!(refinedMotion&&action?.groundGait&&action?.causalFacing),locks=useGround&&groundScale>1.4?action?.footLocks?.[index]:null;
+  // Synchronize the free runner's shoulder swing and small vertical bob to
+  // the same contact clock. Preserve reserved football hand/ball and contact
+  // poses; the existing causal event guard fades the transition.
+  const freeSync=locks&&Number.isFinite(locks.phase)&&entity.role==='SKILL'&&Number.isFinite(entity.armGuard)&&!palm&&!receiving&&!catching&&!miss&&!tip&&!qbThrow&&!qbLoad&&!kind?
+   (1-clamp(entity.armGuard,0,1))*smooth((locomotion[k+5]-.65)/1.2)*smooth((stride-.12)/.40)*(1-.7*plant):0;
+  const contactPhase=locks?locks.phase*2*Math.PI:gait;
+  const swing=(Math.sin(gait)*(1-freeSync)+Math.sin(contactPhase)*freeSync)*stride*(refinedMotion?1-.60*plant:1),bounce=Math.abs(Math.cos(gait))*(1-freeSync)+Math.abs(Math.cos(contactPhase))*freeSync;
+  const width=lineman?(equipment?1.28:1.22):1,base=.89-(equipment?(lineman?.095:.045):0)-.14*plant-.24*braced-.64*down-.10*stagger+bounce*stride*.045;
   const lean=(equipment&&lineman?.055:0)+braced*.27+down*.62-stagger*.22+stride*.11;
   const shoulderY=base+(equipment?.47:.44)*(1-down*.73),headY=shoulderY+.24*(1-down*.68);
   const pelvis=[0,base,0],torso=[0,shoulderY,lean],head=[stagger*.08,headY,lean+.035];
@@ -106,6 +121,18 @@
    };
   });
   const blend=(a,b,t)=>a.map((n,i)=>n+(b[i]-n)*t);
+  if(locks?.feet?.length===2){
+   const c=Math.cos(angle),s=Math.sin(angle),eventWeight=Math.max(down,stagger,tackling);
+   for(let i=0;i<2;i++){
+    const l=limbs[i],f=locks.feet[i],dx=f.x-positions[j],dz=f.z-positions[j+1],x=(dx*c-dz*s)/groundScale,z=(dx*s+dz*c)/groundScale;
+    // A recorded hit/fall may explicitly lift or twist the feet; blend only
+    // this event pose, never two different locomotion clocks.
+    if(![x,z,f.y].every(Number.isFinite))continue;
+    const side=i===0?-1:1,xSafe=side*Math.max(.04,side*x),maxZ=Math.sqrt(Math.max(.005,.44*.44-xSafe*xSafe)),local=[xSafe,Math.max(.065,f.y),clamp(z,-maxZ,maxZ)];
+    const foot=blend(local,l.foot,eventWeight),knee=fitGroundLeg(l,foot);
+    l.foot=foot;l.knee=blend(knee,l.knee,eventWeight);
+   }
+  }
   let ballPoint=null;
   for(let i=0;i<limbs.length;i++){
    const l=limbs[i],side=i===0?-1:1;
@@ -160,7 +187,7 @@
     l.elbow=blend(l.elbow,[side*(lineman?.25:.225)*width,l.shoulder[1]-.17,l.shoulder[2]+reach*.40],ready*.75);
    }
   }
-  return {angle,plant,stride,braced,down,stagger,width,pelvis,torso,head,limbs,ballPoint};
+  return {angle,plant,stride,braced,down,stagger,width,pelvis,torso,head,limbs,ballPoint,...(locks?{footPhase:locks.phase}:{})};
  }
  function buildFaces(timeline,positions,locomotion,contact,width,height,camera,project,action=null,frontOnly=false,packedColor=false,appearance=null,displayScale=null){
   // Live All-22 presentation may enlarge the rig around its unchanged ground anchor.
