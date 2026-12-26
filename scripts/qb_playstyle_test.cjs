@@ -36,3 +36,16 @@ const finished={points:7,opp:3,stats:st},season=split({results:[finished,finishe
 const historic={...st};delete historic.styleDBN;
 const mixed=split({results:[finished,{...finished,stats:historic}]},'regular');assert.equal(mixed.qualified,2);assert.equal(api.qbPlayStyleSample(mixed.stats),null);
 console.log('Qualified Franchise summaries pool complete dropbacks and reject partial legacy counts without rejecting the game.');
+// The real full-model comparison restores the named rank alternatives,
+// preserving the existing ranks and using each reference's own denominator.
+const trioFixture=fixture([0,0,0,1,1,0,2,1,0]),trio=api.qbPlayStyleModel(trioFixture,'2026',pack),beforeTrio=JSON.stringify(trio);
+const ranked=trio.ranks.slice(0,3),trioHTML=api.qbPlayStyleComparisonHTML({playStyle:trio},trioFixture,true,'Final sample',trioFixture);
+assert.deepEqual(ranked.map(r=>r.name),['Matthew Stafford','Joe Burrow','Jacoby Brissett']);
+assert.deepEqual(ranked.map(r=>r.gap.toFixed(2)),['23.37','26.15','26.64']);
+for(let i=0;i<ranked.length;i++){
+ const r=ranked[i];assert(trioHTML.includes((i+1)+'. '+r.name+' · '+r.team));assert(trioHTML.includes(r.gap.toFixed(2)+' pp'));
+}
+assert(trioHTML.includes('First-to-third gap separation: 3.27 pp')&&trioHTML.includes('One recorded dropback contributes 20.0 pp'));
+assert(trioHTML.includes('OTHER CLOSEST REFERENCES · OBSERVED CATEGORIES')&&trioHTML.includes('You / Joe Burrow')&&trioHTML.includes('20.0% / 1.4%')&&trioHTML.includes('40.0% / 34.9%'));
+assert.equal(JSON.stringify(trio),beforeTrio);
+console.log('Named top three and each denominator restored; ranking and sample unchanged.');
