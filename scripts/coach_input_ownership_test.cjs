@@ -15,7 +15,7 @@ function extract(name){
 const names=['hasCoachControls','activeCoachRole','coachAutoQB','manualQBLocked','choose','releaseSelected','extend','look','run','handoff','away','liveControls','runMenu','callRunBall'];
 const factory=new Function('config',`
  let {mode,role,pendingRunMesh,phase='live'}=config;
- let camp={coachRole:role},scrimmageCoachRole=role,physicsPending=false,pick=0,extended=false,passStyle='rpo',ids=['X','Y'],calls=[];
+ let camp={coachRole:role},scrimmageCoachRole=role,physicsPending=false,t=0,pick=0,extended=false,passStyle='rpo',ids=['X','Y'],calls=[];
  const runConcepts={'INSIDE ZONE':{}};
  const sentinel=()=>{throw Error('MANUAL_PATH')};
  const isCampaign=()=>['season','career','dynasty'].includes(mode);
