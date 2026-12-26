@@ -59,10 +59,39 @@ for(let i=0;i<blocks.length;i++){
  for(const seg of segs){const [_,k,n,w]=seg;assert.equal(Number(n),expected.counts[Number(k)]);assert(Math.abs(Number(w)-100*Number(n)/expected.n)<1e-9);sum+=Number(n);}
  assert.equal(sum,expected.n);
 }
-assert(trioHTML.includes('PASSING PERFORMANCE · YOU /')&&trioHTML.includes('results do not select the style reference')&&trioHTML.includes('Your dropback mix'));
+assert(trioHTML.includes('PASSING PERFORMANCE · YOU /')&&trioHTML.includes('legacy mix includes interception frequency.')&&trioHTML.includes('Your dropback mix'));
 assert(!api.qbPlayStyleComparisonHTML({playStyle:trio},trioFixture,true,'Final',null).includes('qb-style-outcome-grid'));
 console.log('All four visual distribution bars reconcile exactly; results comparison preserves existing style ranks and denominator.');
 // Actual finish() must pass the current full session ledger, not only
 // targeted-throw history, so Coach/free play uses the same dropback denominator as its badge.
 assert(source.includes("comparison(sessionHistory,isCampaign()?camp.gameStats:sessionStats,false,isCampaign()?'Current game':'Current session',isCampaign()?camp.gameStats:sessionStats)"));
 console.log('Current-session report routes complete dropback ledger to style comparison, rather than target-only fallback.');
+
+// Current intent comparison uses the same target category for a completion,
+// miss or interception. Legacy counts and outcomes remain distinct.
+const makeIntent=(result,idx,depth)=>{
+ const a=track.blankStats();for(let j=0;j<4;j++)track.recordStats(a,pass(1,7,'COMPLETE'));
+ track.recordStats(a,pass(idx,depth,result));return a;
+};
+for(const [i,depth] of [[4,-3],[2,-2],[4,7],[3,7],[1,14],[0,28]]){
+ const cases=['COMPLETE','INCOMPLETE','INTERCEPTION'].map(result=>makeIntent(result,i,depth));
+ const models=cases.map(a=>api.qbPlayStyleModel(a,'2026',pack));
+ assert(models.every(m=>m.intent&&m.counts.length===8&&m.n===5));
+ assert.deepEqual(models[0].counts,models[1].counts);assert.deepEqual(models[0].counts,models[2].counts);
+ const ranks=m=>m.ranks.map(r=>[r.name,r.gap]);assert.deepEqual(ranks(models[0]),ranks(models[2]));
+ assert.equal(cases[0].completions,5);assert.equal(cases[1].completions,4);assert.equal(cases[2].picks,1);
+ const html=api.qbPlayStyleComparisonHTML({playStyle:models[2]},cases[2],true,'Daily five',cases[2]);
+ assert(html.includes('Intercepted passes retain the attempted receiver/depth category'));
+ assert(html.includes('known passer ranked first in 40/726')&&html.includes('top three in 110/726'));
+ assert(html.includes('passing results do not select the style reference.'));
+}
+const valid=makeIntent('INTERCEPTION',4,7),oldPick={...valid};
+for(const k of ['styleDBPickUnassigned','styleDBPickShortRB','styleDBPickBehind','styleDBPickShort','styleDBPickMiddle','styleDBPickDeep'])delete oldPick[k];
+assert.equal(api.qbPlayStyleModel(oldPick,'2026',pack).intent,false);
+const oldZero=makeIntent('INCOMPLETE',4,7);for(const k of Object.keys(valid).filter(k=>/^styleDBPick[A-Z]/.test(k)))delete oldZero[k];
+assert.equal(api.qbPlayStyleModel(oldZero,'2026',pack).intent,true);
+const combines=[{points:7,opp:3,stats:valid},{points:7,opp:3,stats:valid}];
+assert.equal(api.qbPlayStyleModel(split({results:combines},'regular').stats,'2026',pack).intent,true);
+assert.equal(api.qbPlayStyleModel(split({results:[combines[0],{...combines[1],stats:oldPick}]},'regular').stats,'2026',pack).intent,false);
+for(const [name,r] of Object.entries(pack.refs)){assert.equal(r.intentCounts.length,8);assert.equal(r.intentCounts.reduce((a,b)=>a+b,0),r.n);const ranks=api.qbPlayStyleRank({n:r.n,counts:r.intentCounts,mean:r.mean},pack);assert(ranks.some(x=>x.name===name&&x.gap<1e-9));}
+console.log('Outcome-independent intended target comparison: six throws, three results each; exactly same categories and ranks, actual result stats preserved; legacy/mixed save fallback and 36 actual profiles verified.');

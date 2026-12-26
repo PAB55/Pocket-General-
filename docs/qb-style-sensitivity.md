@@ -178,3 +178,36 @@ dropbacks, rank 1 was 8/171, top 3 24/171; depth-only 6/171 and 19/171.
 This modest gain and low identity recovery bar explicit similarity
 claims. We report the closest observed reference, not a learned identity
 prediction, crowd comparison, NFL read grade, or historical throwback.
+
+## Outcome-independent attempted target mix (V6.99.196)
+
+The previous nine-way comparison assigned all interceptions their own
+category; an identical intended pass could change the reference just
+because it was intercepted, even though the comparison screen said
+passing results didn't select the style reference. The now-default
+complete comparison uses eight categories. A targeted interception
+retains its attempted receiver role and air-yard band, exactly as a
+completion or incompletion. Sack, scramble and untargeted pass remain
+distinct observed dropbacks (not necessarily QB-controlled decisions).
+Passer rating, completion percentage, yards, TD, INT, EPA, mechanics
+and decision grades are not changed. Old saves with picks but no
+complete recorded intended-target breakdown retain the legacy reference
+model explicitly labeled as including interception frequency. A complete
+old sample with zero interceptions can be compared without fabricated
+history. Regular/playoff and archived totals reconcile only observed
+pick-target receipts.
+
+The official NFLverse CC BY 4.0 files acquired on Dec 26 have additional
+partial Week 16 events; all Week 16 is excluded here. Their SHA-256s are
+recorded in the intent source metadata. All 36 prior Week 15 QB counts,
+dropback totals and mean intended depths independently reconcile exactly.
+The eight-category TV gap remains a descriptive distribution gap, not
+an estimated probability of NFL identity. With Weeks 1–10 training
+and Weeks 11–15 chronological holdout, actual known passers were first
+in 40/726 and top three in 110/726 five-dropback blocks (old nine-way
+43/726 and 108/726); twenty-dropback results were 7/171 and 21/171
+(old 8/171 and 24/171). No accuracy gain is claimed. A separate
+contextual-likelihood prototype was held because five-snap retrieval
+worsened despite improvement at 20. No model is chosen after observing
+the holdout. This release corrects the target-choice definition, not
+an NFL identity prediction or trained read-correctness model.
