@@ -638,7 +638,7 @@ function runLineAdvance(players,prior,immovable=null){
 }
 // A direct snap during an automatic defensive shift keeps the actual incoming
 // velocity of the frozen alignment; receipt is derived from the same analytic path.
-function integrateContactStep(input, dt=1/60, radius=.72, {epsilon=1e-10,maxEvents=32,maxIterations=256,eligiblePair=null}={}) {
+function integrateContactStep(input, dt=1/60, radius=.72, {epsilon=1e-10,maxEvents=32,maxIterations=256,eligiblePair=null,broadphase=false}={}) {
  const states=input.map(p=>({...p})).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
  if(new Set(states.map(x=>x.id)).size!==states.length||!states.every(p=>[p.x,p.z,p.vx,p.vz,p.invMass].every(Number.isFinite)&&p.invMass>=0)||!Number.isFinite(dt)||dt<=0||radius<=0)throw Error('invalid step input');
  const pairs=[];
@@ -649,7 +649,11 @@ function integrateContactStep(input, dt=1/60, radius=.72, {epsilon=1e-10,maxEven
  const trace=[],segments=[];let left=dt,time=0;
  const advance=t=>{if(t<=0)return;segments.push({from:time,duration:t,velocities:states.map(p=>({id:p.id,vx:p.vx,vz:p.vz}))});for(const p of states){p.x+=p.vx*t;p.z+=p.vz*t;}time+=t;left=Math.max(0,left-t);};
  function rel(pair){const a=states[pair.i],b=states[pair.j],x=b.x-a.x,z=b.z-a.z,dx=b.vx-a.vx,dz=b.vz-a.vz;return {a,b,x,z,dx,dz,d:Math.hypot(x,z)};}
- function collision(pair){const {x,z,dx,dz,d}=rel(pair),q=x*dx+z*dz;if(q>=-epsilon)return Infinity;if(d<=pair.r+epsilon)return 0;const a=dx*dx+dz*dz,c=d*d-pair.r*pair.r,disc=q*q-a*c;if(a<=epsilon||disc<0)return Infinity;const t=c/(-q+Math.sqrt(disc));return t>=0&&t<=left+epsilon?t:Infinity;}
+ function collision(pair){
+  // Conservative swept-axis rejection during the current remaining step.
+  // Recomputed after every impulse, so newly reachable contacts are kept.
+  if(broadphase){const a=states[pair.i],b=states[pair.j];if(Math.abs(b.x-a.x)>pair.r+Math.abs(b.vx-a.vx)*left+epsilon*10||Math.abs(b.z-a.z)>pair.r+Math.abs(b.vz-a.vz)*left+epsilon*10)return Infinity;}
+  const {x,z,dx,dz,d}=rel(pair),q=x*dx+z*dz;if(q>=-epsilon)return Infinity;if(d<=pair.r+epsilon)return 0;const a=dx*dx+dz*dz,c=d*d-pair.r*pair.r,disc=q*q-a*c;if(a<=epsilon||disc<0)return Infinity;const t=c/(-q+Math.sqrt(disc));return t>=0&&t<=left+epsilon?t:Infinity;}
  for(let event=0;left>epsilon;event++){
   if(event>=maxEvents)return {ok:false,reason:'event limit',time,states,trace,segments};
   const times=pairs.map(collision),first=Math.min(...times);
@@ -657,7 +661,7 @@ function integrateContactStep(input, dt=1/60, radius=.72, {epsilon=1e-10,maxEven
   advance(Math.min(left,first));
   // Include the entire touching cluster, including pairs currently separating:
   // another impulse can make that pair close. Stable IDs make order explicit.
-  const active=pairs.filter(p=>rel(p).d<=p.r+epsilon*10).map(p=>{const r=rel(p);return {...p,nx:r.x/r.d,nz:r.z/r.d,impulse:0,pre:r.dx*r.x/r.d+r.dz*r.z/r.d};});
+  const active=pairs.filter(p=>{if(broadphase){const a=states[p.i],b=states[p.j],r=p.r+epsilon*10;if(Math.abs(b.x-a.x)>r||Math.abs(b.z-a.z)>r)return false;}return rel(p).d<=p.r+epsilon*10;}).map(p=>{const r=rel(p);return {...p,nx:r.x/r.d,nz:r.z/r.d,impulse:0,pre:r.dx*r.x/r.d+r.dz*r.z/r.d};});
   if(!active.length)return {ok:false,reason:'missing contact',time,states,trace,segments};
   const normal=p=>{const a=states[p.i],b=states[p.j];return (b.vx-a.vx)*p.nx+(b.vz-a.vz)*p.nz;};
   let converged=false;
@@ -716,6 +720,30 @@ function runCarrierLineAdvanceImpulse(off,def,priorOff,priorDef,carrier,ctx,stat
   const q=result.states[i],p=players[i],initial=free[i];let x=initial.x,z=initial.z;
   for(const seg of result.segments){const u=seg.velocities[i];x+=seg.duration*u.vx;z+=seg.duration*u.vz;}
   stats.maxReintegrate=Math.max(stats.maxReintegrate,Math.hypot(q.x-x,q.z-z));stats.maxVelocityChange=Math.max(stats.maxVelocityChange,Math.hypot(p.vx-q.vx,p.vz-q.vz));stats.maxPosChange=Math.max(stats.maxPosChange,Math.hypot(p.x-q.x,p.z-q.z));p.x=q.x;p.z=q.z;p.vx=q.vx;p.vz=q.vz;
+ }
+}
+// One continuous contact solve for the actual normal designed run actors.
+// Kinematic QB follows the existing authored fake, never a phantom collider.
+function runFullBodyContactAdvance(players,prior,offN,carrier,qbIndex,ctx,stats){
+ const fixed=qbIndex!==carrier?new Set([qbIndex]):null;
+ const free=players.map((p,i)=>({id:String(i).padStart(2,'0'),x:prior[i].x,z:prior[i].z,vx:p.vx,vz:p.vz,invMass:fixed?.has(i)?0:1}));
+ const residual=Math.max(...free.map((p,i)=>Math.hypot(p.x+p.vx*DT-players[i].x,p.z+p.vz*DT-players[i].z)));
+ if(stats){stats.calls++;stats.maxResidual=Math.max(stats.maxResidual,residual);}
+ if(residual>1e-8){if(stats){stats.incompatible++;if(stats.examples.length<8)stats.examples.push({kind:'incompatible',group:'all',residual});}return runLineAdvance(players,prior,fixed);}
+ const result=integrateContactStep(free,DT,.72,{broadphase:true});
+ if(!result.ok){if(stats){stats.unresolved++;if(stats.examples.length<8)stats.examples.push({kind:'unresolved',group:'all',reason:result.reason});}return runLineAdvance(players,prior,fixed);}
+ if(!result.trace.length)return;
+ if(stats){
+  const isDef=i=>i>=offN&&i!==qbIndex;
+  const crossing=result.trace.filter(c=>{const a=Number(c.a),b=Number(c.b);return (a===carrier||b===carrier)&&isDef(a)!==isDef(b);});
+  stats.contacts+=result.trace.length;stats.stepsWithContact++;
+  if(crossing.length){stats.carrierSteps=(stats.carrierSteps||0)+1;stats.carrierContacts=(stats.carrierContacts||0)+crossing.length;stats.carrierMaxImpulse=Math.max(stats.carrierMaxImpulse||0,...crossing.map(c=>c.impulse));stats.recoveryContacts=(stats.recoveryContacts||0)+crossing.filter(c=>[Number(c.a),Number(c.b)].some(i=>isDef(i)&&(ctx?.cooldown[i-offN]||0)>ctx.time)).length;}
+ }
+ for(let i=0;i<players.length;i++){
+  if(fixed?.has(i))continue;
+  const q=result.states[i],p=players[i];
+  if(stats){let x=free[i].x,z=free[i].z;for(const seg of result.segments){const u=seg.velocities[i];x+=seg.duration*u.vx;z+=seg.duration*u.vz;}stats.maxReintegrate=Math.max(stats.maxReintegrate,Math.hypot(q.x-x,q.z-z));stats.maxVelocityChange=Math.max(stats.maxVelocityChange,Math.hypot(p.vx-q.vx,p.vz-q.vz));stats.maxPosChange=Math.max(stats.maxPosChange,Math.hypot(p.x-q.x,p.z-q.z));}
+  p.x=q.x;p.z=q.z;p.vx=q.vx;p.vz=q.vz;
  }
 }
 function snapShiftKey(seed,audit,mirror,scenario,play){
@@ -1447,6 +1475,26 @@ function runAfterCatch(e,renderTrace=null){
  const contactIntegration=hand&&concept&&!concept.qb&&!concept.option&&!scenarioInfo?.tracking&&['INSIDE ZONE','OUTSIDE ZONE','POWER','COUNTER','DUO','MID ZONE'].includes(concept.name)?{calls:0,incompatible:0,unresolved:0,contacts:0,stepsWithContact:0,maxResidual:0,maxVelocityChange:0,maxPosChange:0,maxReintegrate:0,examples:[]}:null;
  let ds=base.cv.concat(base.ru).map((d,i)=>{let oldD=old.cv.concat(old.ru)[i],max=i<base.cv.length?10:8;return {...d,vx:cl((d.x-oldD.x)/dt,-max,max),vz:cl((d.z-oldD.z)/dt,-max,max)}});
  let support=base.rx.concat(base.ol).map((d,i)=>{let before=old.rx.concat(old.ol)[i];return {...d,vx:(d.x-before.x)/dt,vz:(d.z-before.z)/dt}});
+ // A free off-ball player's actual last step is the incoming momentum.
+ // The 100 ms average erased acceleration / direction at the exchange.
+ // Keep contact-heavy actors on the established collision continuation;
+ // do not change option reads, tracked plays, receiver catches or runner motion.
+ if((hand||designed)&&concept&&!concept.option&&!scenarioInfo?.tracking&&scenarioInfo?.jointRunSweepShadow!==false){
+  const previous=Math.max(0,e.end-DT),span=e.end-previous;
+  if(span>DT*.99){
+   const prior=frameAt(previous),actors=support.concat(ds),before=prior.rx.concat(prior.ol,prior.cv,prior.ru),q=qb(e.end),oldQ=qb(previous);
+   for(let i=0;i<actors.length;i++){
+    if(i===carrier)continue;
+    const d=actors[i],oldD=before[i];
+    // The same 1.7 yd current-contact radius used in run engagements;
+    // both observed endpoints must be free of other bodies.
+    if(dist(d,q)<1.7||dist(oldD,oldQ)<1.7||actors.some((a,j)=>j!==i&&(dist(d,a)<1.7||dist(oldD,before[j])<1.7)))continue;
+    const vx=(d.x-oldD.x)/span,vz=(d.z-oldD.z)/span;
+    if(Number.isFinite(vx)&&Number.isFinite(vz)){d.vx=vx;d.vz=vz;}
+   }
+  }
+ }
+
  const recoveredWham=hand&&concept?.name==='WHAM'&&designedHandoffAnchor()&&crossFaceNeedsBrake(designedHandoffAnchor(),sim[0].rx[4]);
  const spacingActors=!hand&&!isQB&&e.result==='COMPLETE'&&scenarioInfo?.lineSpacingShadow!==false&&lineSpacingShadow()?support.map((d,i)=>i===carrier?p:d):null;
  // A free teammate needs his own pursuit lane, rather than all nine
@@ -1573,7 +1621,7 @@ function runAfterCatch(e,renderTrace=null){
   if(adaptiveRun&&p.z<0&&k*DT>=Math.max(concept.delay||0,concept.stretch?.20:concept.name==='COUNTER'?.12:0)&&!(Math.abs(p.x)>24.7&&dist(near,p)<2.4)){
    target=adaptiveRunGap(p,frames,k,concept,runVision,runTarget,RECEIVERS[carrier][6]);
   }
-  if(concept?.sneak)target=P(concept.dir*.55,p.z+2);if(!runTarget||k*DT>=nextCut||dist(p,runTarget)<1.3||concept?.delay&&k*DT>=concept.delay&&(k-1)*DT<concept.delay){if(!isQB){const kind=hand?(p.z<0?'gap':'run'):'yac',context=kind+(dist(near,p)<3.5?'-congested':'-open');if(learnedCuts.length&&!Number.isInteger(learnedCuts.at(-1).end))learnedCuts.at(-1).end=k;if(kind!=='run'&&!learnedCuts.some(r=>r.context===context)&&!(hand&&concept?.delay&&k*DT<concept.delay)&&!(hand&&concept?.sneak)&&!(hand&&concept?.stretch&&k*DT<.20)&&!(Math.abs(p.x)>24.7&&dist(near,p)<2.4)){const delta=Math.abs(target.x)-Math.abs(p.x);learnedCuts.push({context,action:delta>.8?'outside':delta<-.8?'inside':'hold',start:k});}}if(renderTrace&&runTarget&&Math.abs(runTarget.x-target.x)>=2)renderTrace.events.push({kind:'cut',frame:k,x:p.x,z:p.z,targetX:target.x,targetZ:target.z});runTarget=target;nextCut=k*DT+(adaptiveRun&&p.z<0?cl(.30-(runVision-55)*.0025,.19,.30):hand&&p.z<0?.18:hand||isQB?.31:.22)+noise(2400+Math.floor(k/5)*19)*.12;}const jointPrior=scenarioInfo?.jointRunSweepShadow!==false&&hand&&!scenarioInfo?.tracking&&(concept&&!concept.option||standaloneRPOAnchor())?{off:support.map(d=>P(d.x,d.z)),def:ds.map(d=>P(d.x,d.z))}:null;
+  if(concept?.sneak)target=P(concept.dir*.55,p.z+2);if(!runTarget||k*DT>=nextCut||dist(p,runTarget)<1.3||concept?.delay&&k*DT>=concept.delay&&(k-1)*DT<concept.delay){if(!isQB){const kind=hand?(p.z<0?'gap':'run'):'yac',context=kind+(dist(near,p)<3.5?'-congested':'-open');if(learnedCuts.length&&!Number.isInteger(learnedCuts.at(-1).end))learnedCuts.at(-1).end=k;if(kind!=='run'&&!learnedCuts.some(r=>r.context===context)&&!(hand&&concept?.delay&&k*DT<concept.delay)&&!(hand&&concept?.sneak)&&!(hand&&concept?.stretch&&k*DT<.20)&&!(Math.abs(p.x)>24.7&&dist(near,p)<2.4)){const delta=Math.abs(target.x)-Math.abs(p.x);learnedCuts.push({context,action:delta>.8?'outside':delta<-.8?'inside':'hold',start:k});}}if(renderTrace&&runTarget&&Math.abs(runTarget.x-target.x)>=2)renderTrace.events.push({kind:'cut',frame:k,x:p.x,z:p.z,targetX:target.x,targetZ:target.z});runTarget=target;nextCut=k*DT+(adaptiveRun&&p.z<0?cl(.30-(runVision-55)*.0025,.19,.30):hand&&p.z<0?.18:hand||isQB?.31:.22)+noise(2400+Math.floor(k/5)*19)*.12;}const fullRun=!!((hand||designed)&&concept&&!concept.option&&!scenarioInfo?.tracking&&scenarioInfo?.jointRunSweepShadow!==false),jointPrior=(fullRun||scenarioInfo?.jointRunSweepShadow!==false&&hand&&!scenarioInfo?.tracking&&(concept&&!concept.option||standaloneRPOAnchor()))?{off:support.map(d=>P(d.x,d.z)),def:ds.map(d=>P(d.x,d.z)),qb:fullRun?P(isQB?p.x:(frame.qb||qb(catchAt)).x,isQB?p.z:(frame.qb||qb(catchAt)).z):null}:null;
   move(p,runTarget,speed,acc,Math.min(6,speed*.7),27,-s[3]-10,goal()+8);
   ds.forEach((d,i)=>{let lead=cl(dist(d,p)/Math.max(8,speed)*(difficulty>1.05?1.02:.72),.06,1.05),deep=i<base.cv.length&&deepRole(s[5],i,base.cv.length),wide=i<base.cv.length&&Math.abs(base.cv[i].x)>14,max=i<base.cv.length?(difficulty>1.05?10.5:10.0):8.0;if(runContext){max=i<base.cv.length?(deep||wide?10.4:9.75):8.0;max*=.92+noise(3261+i*29)*.16;}if(runContext&&(runContext.cooldown[i]||0)>k*DT){move(d,P(d.x+d.vx*.12,d.z+d.vz*.12),max*.35,8,0,26.65,-s[3]-10,goal()+8);return;}
    let lock=(hand||isQB)?[...runLocks].find(([b,l])=>l.j===i):null;if(lock&&engaged.has(i)){let b=support[lock[0]],side=Math.sign(d.x-b.x)||Math.sign(d.x-p.x)||1;move(d,P(b.x+side*.85,b.z+.9),max*((hand||designed)?.32:.46),10,0,26.65,-s[3]-10,goal()+8)}else {let ahead=d.z>p.z+2&&i<base.cv.length,aim=P(p.x+p.vx*lead,p.z+p.vz*lead);if(runContext&&k>6&&d.z<p.z-1){let j=Math.max(0,k-6),seen=frames[j].runner;aim.x=mix(aim.x,seen.x+p.vx*lead,.22);aim.z=mix(aim.z,seen.z+p.vz*lead,.22);}if(runContext&&isQB&&!designed){let read=.18+noise(3273+i*37)*.34+(deep?1.12:.72)+(man()?.55:0),backTurn=man()&&i<5&&d.vz>2&&d.z>p.z+4;let unaware=i<base.cv.length&&(k*DT<read||backTurn&&p.z<1&&k*DT<read+.55);if(unaware){let original=frameAt(Math.min(12,catchAt+k*DT)).cv[i];move(d,original,max*.90,15,1,26.65,-s[3]-10,goal()+8);return;}}if(hand||designed){let read=i<base.cv.length?.18+noise(2451+i*43)*.24+(deep?.18:wide?.08:0):.06+noise(2451+i*43)*.15;if(k*DT<read){let original=i<base.cv.length?base.cv[i]:base.ru[i-base.cv.length];aim=P(original.x+cl(d.vx*.10,-1,1),Math.max(original.z-.6,d.z-.5));move(d,aim,max*.65,14,0,26.65,-s[3]-10,goal()+8);return;}}if(ahead&&difficulty>=.95&&!(difficulty>1.05&&(hand||designed))){aim.z=Math.max(aim.z,p.z+Math.min(3,(d.z-p.z)*.5));aim.x=cl(aim.x,-25.8,25.8);}if(runContext&&i<base.cv.length&&!deep&&Math.abs(d.x-p.x)>6&&d.z>p.z&&!(difficulty>1.05&&(hand||designed)&&p.z>=0)){aim.x+=Math.sign(d.x-p.x)*Math.min(1.8,Math.abs(d.x-p.x)*.18);}if(concept&&i<base.cv.length&&!deep&&k*DT<.65&&p.z<1&&d.z>0){
@@ -1597,12 +1645,23 @@ function runAfterCatch(e,renderTrace=null){
    // The runner's proposed physical movement participates in the same
    // continuous constraint system; no actor teleports or synthetic block.
    const off=support.map((d,i)=>i===carrier?p:d);
-   if(recoveredWham){
+   if(fullRun){
+     // Actual existing 0.72 body contact sweep, not extra success odds.
+     // The previously authored QB fake remains kinematic.
+     if(isQB)runFullBodyContactAdvance(off.concat(ds,[p]),jointPrior.off.concat(jointPrior.def,[jointPrior.qb]),off.length,off.length+ds.length,off.length+ds.length,runContext,contactIntegration);
+     else{
+       const t=(k+1)*DT;let after=qb(catchAt);
+       if(designedHandoffAnchor()||standaloneRPOAnchor()||sameSideDesignedMesh())after=qb(catchAt+t);
+       else if(specialFollow){const {q,v,vx,vz}=specialFollow,u=Math.min(t,v/9),d=u*(1-4.5*u/v);after=P(q.x+vx*d,q.z+vz*d);}
+       const before=jointPrior.qb,virtual={...after,vx:(after.x-before.x)/DT,vz:(after.z-before.z)/DT};
+       runFullBodyContactAdvance(off.concat(ds,[virtual]),jointPrior.off.concat(jointPrior.def,[before]),off.length,carrier,off.length+ds.length,runContext,contactIntegration);
+     }
+   }else if(recoveredWham){
     const before=qb(catchAt+k*DT),after=qb(catchAt+(k+1)*DT),virtual={...after,vx:(after.x-before.x)/DT,vz:(after.z-before.z)/DT};
     runLineAdvance(off.concat(ds,[virtual]),jointPrior.off.concat(jointPrior.def,[before]),new Set([off.length+ds.length]));
    }else if(contactIntegration){runCarrierLineAdvanceImpulse(off,ds,jointPrior.off,jointPrior.def,carrier,runContext,contactIntegration);}
    else{runLineAdvance(off,jointPrior.off);runLineAdvance(ds,jointPrior.def);}
-   Object.assign(support[carrier],p);
+   if(carrier>=0)Object.assign(support[carrier],p);
   }
   if(spacingActors){
    separateTeammates(spacingActors);separateTeammates(ds);Object.assign(support[carrier],p);
