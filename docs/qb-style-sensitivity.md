@@ -133,3 +133,48 @@ claim that a five-snap sample is a stable player similarity or that
 NFL game conditions are controlled. The comparison is read-only: no
 change to physics, release timing, outcome, scoring, grade, EPA,
 passer-rating formula, or recorded statistics.
+
+## QB play-style reference (V6.99.152 follow-up)
+
+The primary comparison is no longer just target depth. A verified
+2026 NFLverse dropback reference uses 36 matched QBs with at least
+150 actual regular-season dropbacks through Week 15 (14,272 joined
+dropbacks, from 16,406 total). The previously acquired PBP and roster
+source hashes are preserved in `data/qb-playstyle-2026.js`. Every
+targeted non-spike dropback has finite air yards and an unambiguous
+roster position. No older acquired PBP snapshot with compatible
+denominators is present, so no historical player throwback is invented.
+
+One category per dropback: sack, scramble, untargeted pass, interception,
+short RB target (under 10 air yards, including behind LOS), other behind
+LOS, other 0–9, 10–19, or 20+ yards. Interception takes precedence over
+depth. Untargeted NFL throws lack an identified receiver; game untargeted
+throws are throwaways. Short RB target is not an observed checkdown.
+Pass attempts, sacks, and QB scrambles constitute game dropbacks;
+designed QB runs/hand-offs, spikes and two-point tries are excluded.
+New counters must reconcile to existing attempts + sacks + scrambles,
+and existing sack/scramble/throwaway/interception counts, before display.
+Incomplete historic samples fall back to their available depth evidence.
+Outcome stats use actual NFL passing attempts including spikes, not
+dropback denominators. The game-only decision grade is not an NFL read
+label and never selects a reference.
+
+The ranking uses total variation across the nine mutually exclusive
+shares, not manually weighted scores. Average intended target depth
+breaks ties where available, then name. A compact result names the
+closest observed QB and states one shared action category with observed
+sample count/rate and the reference rate. Explain exact categories,
+per-attempt outcome rates, gap, and leave-one-category-out sensitivity
+inside optional details. A remove-one test for 3–20 dropbacks does not
+invent the removed throw's depth (tie-break omitted). Small samples
+remain preliminary, not a player identity claim or skill rating.
+
+Heldout validation: train from Weeks 1–10 only, with >=150 dropbacks
+per training QB (31 training profiles); score non-overlapping actual
+chronological dropback blocks of five and twenty from Weeks 11–15.
+The known QB was rank 1 in 43/726 five-dropback blocks (5.9%) and top 3
+in 108/726 (14.9%); depth-only TV baseline 32/726 and 69/726. For twenty
+dropbacks, rank 1 was 8/171, top 3 24/171; depth-only 6/171 and 19/171.
+This modest gain and low identity recovery bar explicit similarity
+claims. We report the closest observed reference, not a learned identity
+prediction, crowd comparison, NFL read grade, or historical throwback.

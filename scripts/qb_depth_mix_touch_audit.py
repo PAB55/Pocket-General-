@@ -34,6 +34,7 @@ def run(browser,root,width,candidate):
   u=q.request.url
   if not u.startswith(BASE):return q.abort()
   f=urlsplit(u[len(BASE):]).path or 'index.html'
+  if f.endswith('qb-playstyle-2026.js'):return q.abort() # exercise the earlier depth-only report
   if f.endswith(('.json','.csv','.gz')):return q.abort()
   try:q.fulfill(status=200,body=html if f=='index.html' else (root/f).read_bytes(),content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
   except OSError:q.abort()
@@ -90,7 +91,7 @@ if __name__=='__main__':
    assert [(r['match']['u'],r['match']['count']) for r in old]==[(r['match']['u'],r['match']['count']) for r in new]
    for a,c in zip(old,new):
     for k in ('scenario','result','gain','release','epa','rating'):assert a['physics'][k]==c['physics'][k],(k,a,c)
-    assert a['physics']['stats']==c['physics']['stats']
+    assert {k:v for k,v in a['physics']['stats'].items() if not k.startswith('styleDB')}=={k:v for k,v in c['physics']['stats'].items() if not k.startswith('styleDB')}
    Path('/tmp/qb-v151-depth-mix-'+str(width)+'.json').write_text(json.dumps([old,new],indent=2))
    print(json.dumps({'width':width,'matched':5,'sameIntentAndPhysics':True,'responsiveDepthCards':True,'gradeEqual':[r['physics']['score'] for r in old]==[r['physics']['score'] for r in new]}),flush=True)
   b.close()

@@ -47,3 +47,15 @@ identity-unjoined qualified passer. Reproduce with
 `python scripts/build_qb_depth_profiles.py /path/to/play_by_play_2026.csv.gz`.
 Source: NFLverse CC BY 4.0; data modified and aggregated, not official NFL
 tracking or a player identity/skill prediction.
+
+### 2026 QB dropback play-style comparison
+`data/qb-playstyle-2026.js` uses the previously authorized and acquired 2026
+NFLverse PBP and roster snapshots (CC BY 4.0; derived aggregation; source
+SHA-256s embedded). Non-spike, non-two-point regular-season QB dropbacks
+through Week 15: 16,406, of which 14,272 belong to 36 named GSIS-joined
+QB references with at least 150 dropbacks. Categories combine observed
+target depth/receiver role, sacks, scrambles, interceptions, and untargeted
+passes. Short RB targets are a measurable routing proxy, not confirmed
+checkdowns. No player tracking, actual NFL read grades, crowd data, or
+historical throwback. Regenerate using
+`python scripts/build_qb_playstyle_profiles.py PBP.csv.gz ROSTER.csv.gz`.

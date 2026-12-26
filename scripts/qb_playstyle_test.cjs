@@ -1,0 +1,38 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=__dirname+'/..',source=fs.readFileSync(root+'/index.html','utf8'),lines=source.split('\n');
+function fn(n){const i=lines.findIndex(l=>l.startsWith('function '+n+'('));assert(i>=0,n);return lines[i].endsWith('}')?lines[i]:lines.slice(i,lines.findIndex((l,j)=>j>i&&l==='}')+1).join('\n')}
+const window={};vm.runInNewContext(fs.readFileSync(root+'/data/qb-playstyle-2026.js','utf8'),{window});const pack=JSON.parse(JSON.stringify(window.PG_QB_PLAYSTYLE));
+const api=new Function('const cl=(v,a,b)=>Math.max(a,Math.min(b,v));const safeHistory=String,portraitHTML=()=>"",qbPortraitURL=()=>"";'+['qbPlayStyleSample','qbPlayStyleRank','qbPlayStyleModel','qbPlayStyleReason','qbPlayStyleComparisonHTML','qbOutcomeRates','gameRating'].map(fn).join('\n')+';return {qbPlayStyleSample,qbPlayStyleRank,qbPlayStyleModel,qbPlayStyleReason,qbPlayStyleComparisonHTML}')();
+assert.equal(pack.totalDropbacks,16406);assert.equal(pack.joinedDropbacks,14272);assert.equal(Object.keys(pack.refs).length,36);assert.equal(pack.minDropbacks,150);
+for(const [name,r] of Object.entries(pack.refs)){
+ assert(r.n>=150);assert.equal(r.counts.reduce((a,b)=>a+b,0),r.n);
+ const ranks=api.qbPlayStyleRank(r,pack);assert.equal(ranks.length,36);assert(ranks.some(x=>x.name===name&&Math.abs(x.gap)<1e-9));
+}
+const keys=['styleDBSack','styleDBScramble','styleDBUnassigned','styleDBPick','styleDBShortRB','styleDBBehind','styleDBShort','styleDBMiddle','styleDBDeep'];
+const fixture=(x)=>({attempts:x.slice(2).reduce((a,b)=>a+b,0),sacks:x[0],scrambleAtt:x[1],away:x[2],picks:x[3],styleDBN:x.reduce((a,b)=>a+b,0),...Object.fromEntries(keys.map((k,i)=>[k,x[i]])),readCount:x.slice(3).reduce((a,b)=>a+b,0),depthSum:12,snaps:5,points:800,completions:2,passYds:25,td:0});
+for(const x of [[1,1,1,1,1,0,0,0,0],[0,0,0,0,2,0,1,1,1],[5,0,0,0,0,0,0,0,0],[0,5,0,0,0,0,0,0,0],[0,0,5,0,0,0,0,0,0]]){
+ const st=fixture(x),snap=JSON.stringify(st),sample=api.qbPlayStyleSample(st);assert.deepEqual(sample.counts,x);
+ const z=api.qbPlayStyleModel(st,'2026',pack);assert(z&&z.ranks.length===36&&z.sensitivity.total===5);
+ assert(api.qbPlayStyleModel({...st,styleDBN:4},'2026',pack)===null);assert(api.qbPlayStyleModel(st,'2025',pack)===null);
+ const html=api.qbPlayStyleComparisonHTML({playStyle:z},st,true,'Final sample',st);
+ assert(html.includes('CLOSEST PLAY-STYLE REFERENCE')&&html.includes(z.ranks[0].name)&&html.includes('5 recorded dropbacks')&&html.includes('not a proven player match')&&html.includes('Compare play-style evidence')&&html.includes('Held-out actual five-dropback samples')&&!html.includes('NaN'));
+ const reason=api.qbPlayStyleReason(z);assert(reason.count>0&&reason.share>0);
+ assert.equal(JSON.stringify(st),snap);
+}
+const held=pack.holdout.testBlocks[0];assert(held.samples===726&&held.fullTop1<held.samples*.1&&held.fullTop3>held.depthTop3);
+assert.equal(api.qbPlayStyleSample(fixture([0,0,0,0,0,0,0,0,0])),null);
+const missing=fixture([1,1,1,1,1,0,0,0,0]);delete missing.styleDBShortRB;assert.equal(api.qbPlayStyleSample(missing),null);
+console.log(JSON.stringify({refs:36,dropbacks:14272,selfRanks:true,noTargetSamples:true,heldout:pack.holdout,noMutation:true}));
+// Exercise the actual stat recorder, not merely an assembled comparison fixture.
+const track=new Function('const goal=()=>80,s=["FIX","1st",10,20],extended=false,eyes=[],protectionChanged=false,motionLog=[],aud=0,hot={},footballReadValue=()=>0,receiverRole=i=>i===4?"RB":"WR",recordFranchiseSpecialTeams=()=>{};'+fn('blankStats')+';'+fn('recordStats')+';return {blankStats,recordStats}')();
+const st=track.blankStats(),pass=(i,depth,result='COMPLETE')=>({i,result,gain:5,score:150,release:1,target:{z:depth},type:'bullet',sep:2,read:10,timing:10,pass:10,eyeScore:10,chains:10});
+const events=[{i:-1,result:'SACK',gain:-3,score:0},{i:-1,result:'SCRAMBLE',gain:4,score:80},{i:-1,result:'THROW AWAY',gain:0,score:25},pass(2,12,'INTERCEPTION'),pass(4,4),pass(1,-2),pass(1,4,'INCOMPLETE'),pass(0,12),pass(3,25),{i:-1,result:'QB RUN',gain:3,score:30},{i:-1,result:'HANDOFF',gain:3,score:30}];
+for(const e of events)track.recordStats(st,e);
+assert.deepEqual(api.qbPlayStyleSample(st).counts,Array(9).fill(1));assert.equal(st.styleDBN,9);assert.equal(st.snaps,11);assert.equal(st.attempts+st.sacks+st.scrambleAtt,9);
+console.log('Actual stat recorder: all nine categories once; excluded designed QB run and handoff; denominator reconciled.');
+const split=new Function('const franchiseUniqueFinal=()=>true;'+fn('franchiseQBStyleSplit')+';return franchiseQBStyleSplit')();
+const finished={points:7,opp:3,stats:st},season=split({results:[finished,finished]},'regular');assert.equal(season.qualified,2);assert.deepEqual(api.qbPlayStyleSample(season.stats).counts,Array(9).fill(2));
+const historic={...st};delete historic.styleDBN;
+const mixed=split({results:[finished,{...finished,stats:historic}]},'regular');assert.equal(mixed.qualified,2);assert.equal(api.qbPlayStyleSample(mixed.stats),null);
+console.log('Qualified Franchise summaries pool complete dropbacks and reject partial legacy counts without rejecting the game.');

@@ -34,6 +34,7 @@ def run(browser,root,width,candidate):
   u=q.request.url
   if not u.startswith(BASE):return q.abort()
   f=urlsplit(u[len(BASE):]).path or 'index.html'
+  if f.endswith('qb-playstyle-2026.js'):return q.abort() # exercise the earlier depth-only report
   if f.endswith('qb-depth-2026.js'):return q.abort() # exercise the average-only fallback
   if f.endswith(('.json','.csv','.gz')):return q.abort()
   try:q.fulfill(status=200,body=html if f=='index.html' else (root/f).read_bytes(),content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
