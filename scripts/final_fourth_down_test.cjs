@@ -13,8 +13,8 @@ for(let q=1;q<=5;q++)for(const sec of [0,1,2,3,4,5,6,15,120,900])for(let lead=-1
 const gate="go=legacyGo||(!input.opponentOvertime&&finalFourthMustContinue(q,sec,lead,pos));";
 assert(worker.includes(gate));
 const instrument=s=>{
- assert(s.includes("const qbAgentEvidence=[],playerRoleEvidence=[],offensiveEvidence=[],playLog=[];"));
- return s.replace("const qbAgentEvidence=[],playerRoleEvidence=[],offensiveEvidence=[],playLog=[];","const qbAgentEvidence=[],playerRoleEvidence=[],offensiveEvidence=[],playLog=[],fourthTrace=[];")
+ assert(s.includes("const qbAgentEvidence=[],playerRoleEvidence=[],offensiveEvidence=[],playLog=[],kickoffRestarts=[];"));
+ return s.replace("const qbAgentEvidence=[],playerRoleEvidence=[],offensiveEvidence=[],playLog=[],kickoffRestarts=[];","const qbAgentEvidence=[],playerRoleEvidence=[],offensiveEvidence=[],playLog=[],kickoffRestarts=[],fourthTrace=[];")
  .replace("if(!go){spend(5);","fourthTrace.push({q,sec,lead,spot:pos,need,go,action:go?'go':pos>=58?'field goal':'punt',available:input.available-duration});if(!go){spend(5);")
  .replace("source:'physics',...(punt?{punt}:{})","source:'physics',...(punt?{punt}:{}),fourthTrace");
 };

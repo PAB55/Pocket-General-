@@ -5,7 +5,7 @@ const take=(src,a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i+1);assert(i>=0&&
 const model=take(s,'const KICKOFF_PLACEMENT_2026=','const PUNT_PLACEMENT_2026=');assert.equal(model,take(w,'const KICKOFF_PLACEMENT_2026=','const PUNT_PLACEMENT_2026='));
 const api=new Function(take(w,'function hash32(str)','function routeFor(')+model+take(s,'function validOpponentKickoff(','function validOpponentPhysics(')+'return {valid:validOpponentKickoff,sample:(seed,snap)=>sampleKickoffPlacement(rng(hash32(seed+\':cpu-pick-six-kickoff:\'+snap))())};')();
 const cases=require('../data/diagnostics/opponent-native-v1.json').cases;
-const rows=[],stats={paired:0,outsideExact:0,resumedDrives:0,restarts:0,changedRestarts:0,legacyExact:0,otExact:0,repeat:0,expiredExact:0,changedTerminalOutcome:0};
+const rows=[],stats={paired:0,outsideExact:0,resumedDrives:0,restarts:0,changedRestarts:0,legacyExact:0,otExact:0,otWalkoff:0,repeat:0,expiredExact:0,changedTerminalOutcome:0};
 const strip=x=>{const {kickoffRestarts,...a}=x;return a;};
 for(let i=0;i<cases.length;i++)for(let j=0;j<120;j++){
  const input={...cases[i].input,seed:(cases[i].input.seed+((i+1)*1000+j)*37)>>>0,spot:[2,5,10,15,25,45][j%6],quarter:[1,2,3,4][Math.floor(j/6)%4],seconds:[150,240,350,600][(j+i)%4],available:150};
@@ -29,7 +29,9 @@ for(let i=0;i<cases.length;i++)for(let j=0;j<120;j++){
  }
  if(j%12===0||first>=0){
   const legacy={...input};delete legacy.opponentKickoffModel;assert.deepEqual(B.simulateOpponentDrive(legacy),W.simulateOpponentDrive(legacy));stats.legacyExact++;
-  const ot={...input,opponentOvertime:true};assert.deepEqual(B.simulateOpponentDrive(ot),W.simulateOpponentDrive(ot));stats.otExact++;
+  const ot={...input,opponentOvertime:true},otOld=B.simulateOpponentDrive(ot),otNew=W.simulateOpponentDrive(ot),decisive=otOld.playLog.findIndex(v=>v.result==='INTERCEPTION'&&v.deadReason==='PICK SIX');
+  if(decisive<0){assert.deepEqual(otOld,otNew);stats.otExact++;}
+  else{assert(otNew.overtimeWalkoff===true&&otNew.defensivePoints===6&&otNew.extraPossessions===0&&otNew.points===0);assert.deepEqual(otNew.playLog,otOld.playLog.slice(0,decisive+1));stats.otWalkoff++;}
   assert.deepEqual(W.simulateOpponentDrive(input),p);stats.repeat++;
  }
 }
