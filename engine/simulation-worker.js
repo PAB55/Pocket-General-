@@ -1463,7 +1463,9 @@ function runAfterCatch(e,renderTrace=null){
   }
   pairs.sort((a,b)=>a.d-b.d);for(let a of pairs)if(!assignments.has(a.i)&&!covered.has(a.j)){assignments.set(a.i,a.j);covered.add(a.j)}
 
-   let engaged=new Set();for(let [i,j] of assignments){let b=support[i],d=ds[j],gap=dist(b,d);if((hand||isQB)&&(i>=5||((hand||designed)&&i===2)||isQB&&p.z>=0&&b.z>=p.z-1)&&!runSheds.has(j)&&!runLocks.has(i)&&!runHelpers.has(i)&&gap<1.7&&b.z<=d.z+.35&&dist(d,p)>1.35)runLocks.set(i,{j,until:k*DT+(i>=5?.65:.35)+noise(2010+j*17)*(i>=5?1.65:.95)});if(((hand||isQB)&&runLocks.get(i)?.j===j||gap<1.1)&&dist(d,p)>1.05)engaged.add(j)}
+   // A reserved run-block assignment can recontact, but it cannot constrain a detached defender.
+   // Use the same current physical radius as real block frames and screening.
+   let engaged=new Set();for(let [i,j] of assignments){let b=support[i],d=ds[j],gap=dist(b,d);if((hand||isQB)&&(i>=5||((hand||designed)&&i===2)||isQB&&p.z>=0&&b.z>=p.z-1)&&!runSheds.has(j)&&!runLocks.has(i)&&!runHelpers.has(i)&&gap<1.7&&b.z<=d.z+.35&&dist(d,p)>1.35)runLocks.set(i,{j,until:k*DT+(i>=5?.65:.35)+noise(2010+j*17)*(i>=5?1.65:.95)});if(contactIntegration&&runLocks.get(i)?.j===j&&gap>=1.7&&dist(d,p)>1.05){contactIntegration.detachedLocks=(contactIntegration.detachedLocks||0)+1;contactIntegration.maxDetachedGap=Math.max(contactIntegration.maxDetachedGap||0,gap);}if(((hand||isQB)&&runLocks.get(i)?.j===j&&(!contactIntegration||gap<1.7)||gap<1.1)&&dist(d,p)>1.05)engaged.add(j)}
   screened=new Set([...engaged].filter(j=>[...assignments].some(([i,d])=>d===j&&dist(support[i],ds[j])<1.7&&dist(support[i],p)<dist(ds[j],p)&&lane(support[i],p,ds[j])<.85)));
   if(renderTrace||runContactFrames){const pairs=[...assignments].filter(([i,j])=>engaged.has(j)&&dist(support[i],ds[j])<1.7);if(renderTrace)renderTrace.blocks[k]=pairs;if(runContactFrames)runContactFrames[k]=pairs;}
   // Sample each individual block in the actual run, not from the final gain.
