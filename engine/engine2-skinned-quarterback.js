@@ -143,26 +143,27 @@
   return trim;
  }
  vec3 finishMaterial(float slot,vec3 base,vec3 n){
-  // Field-sized sports miniature lighting: broad sky fill makes dark
-  // helmet/pad volume readable; subdued camera-facing edge shade separates
-  // bodies from turf and each other without an outline draw or extra varyings.
+  // Original broadcast miniature lighting: readable material boundaries
+  // at field scale. Shoulder and helmet normals follow the real sculpted
+  // surfaces below; illuminate the pad cap, shell, and shaded sides rather
+  // than whitening the entire helmet with a broad specular bloom.
   float key=max(0.0,dot(n,vec3(-.42,.80,-.43)));
-  float fill=max(0.0,dot(n,vec3(.75,.35,.56)));
   float above=clamp(n.y*.5+.5,0.0,1.0);
-  float diffuse=.55+.16*above+.27*key+.12*fill;
+  float band=.20*smoothstep(.22,.40,key)+.16*smoothstep(.65,.82,key);
+  float diffuse=.59+.13*above+band;
   float shell=slot>.5&&slot<1.5||slot>11.5&&slot<12.5?1.0:0.0;
   float cage=slot>4.5&&slot<5.5||slot>8.5&&slot<9.5?1.0:0.0;
   float dark=1.0-dot(base,vec3(.2126,.7152,.0722));
-  vec3 sky=vec3(.13,.16,.20)*dark*(.10+.17*above+.13*key);
+  vec3 sky=vec3(.13,.16,.20)*dark*(.11+.25*above);
   float facing=abs(dot(n,vec3(0.0,.83,-.56)));
-  float edge=1.0-smoothstep(.06,.42,facing);
+  float edge=1.0-smoothstep(.08,.40,facing);
   float l=max(0.0,dot(n,vec3(-.23,.88,-.41))),l2=l*l,l4=l2*l2;
-  float gloss=.022+.28*shell+.15*cage;
-  vec3 lit=base*diffuse+sky+gloss*l4;
-  // A small dark edge cue, plus reflected sky on the glossy shell's
-  // upper edge. This is original procedural material shading, not a decal.
-  lit=mix(lit,vec3(.025,.038,.049),edge*(.20+.11*shell));
-  lit+=vec3(.065,.085,.11)*edge*above*shell;
+  float gloss=.014+.18*shell+.12*cage;
+  vec3 lit=base*diffuse+sky+gloss*l4*l4;
+  // Tapered near-silhouette shading makes distinct gear edges readable
+  // without another outline pass, fragment work, or new varying.
+  lit=mix(lit,vec3(.020,.030,.041),edge*(.29+.12*shell));
+  lit+=vec3(.055,.075,.10)*edge*above*shell;
   return clamp(lit,0.0,1.0);
  }`;
  function basis(a,b){
@@ -262,6 +263,19 @@
    return point(add(center,add(mul(b.x,u*radii[0]*sideScale),mul(b.z,w*radii[1]))),n,skin);
   });
   const horizontal={x:V(1,0,0),z:V(0,0,1)};
+  // A closed surface's tangent and vertical profile derivative give its
+  // real outward normal, including the slope of the padded shoulder and
+  // curved helmet. This is bind-time only: topology, rig anchors, skin
+  // weights, indices and per-frame shader resources are unchanged.
+  const profileNormals=rings=>{
+   for(let k=0;k<rings.length;k++){const r=rings[k],a=rings[Math.max(0,k-1)],b=rings[Math.min(rings.length-1,k+1)];
+    for(let j=0;j<r.length;j++){
+     const tangent=sub(r[(j+1)%r.length].p,r[(j+r.length-1)%r.length].p),rise=sub(b[j].p,a[j].p),n=unit(cross(tangent,rise));
+     if(len(n)>.5)r[j].n=n;
+    }
+   }
+   return rings;
+  };
   // Padded football silhouette: chest and shoulder yoke have broad, gently
   // squared face/back surfaces rather than a thin circular cylinder.
   const torsoRing=(center,w,d,skin,power=1)=>Array.from({length:torsoN},(_,i)=>{
@@ -275,12 +289,14 @@
    [waist[1]+.075,line?.248:.190,line?.203:.145,0,S(0,1,.65),line?.90:1],
    [shoulder[1]-.19,line?.294:.235,line?.219:.178,shoulder[2]-.020,S(1),line?.84:1],
    [shoulder[1]-(line?.062:.026),line?.380:skill?.386:.382,line?.218:.188,shoulder[2]-.006,S(1),.73],
-   [shoulder[1]+(line?.036:.052),line?.314:.330,line?.185:.165,shoulder[2],S(1),.78],
+   [shoulder[1]+(line?.036:.052),line?.314:.330,line?.211:.194,shoulder[2],S(1),.78],
    [shoulder[1]+(line?.074:.087),line?.119:.110,line?.112:.096,shoulder[2]+.012,S(1,2,.12),.95]
   ];
+  const jerseyRings=torsoProfiles.map(([y,w,d,z,skin,power])=>torsoRing(V(0,y,z),w*body,d*body,skin,power));
+  profileNormals([waistRing,...jerseyRings]);
   let prior=waistRing;
-  for(let j=0;j<torsoProfiles.length;j++){
-   const [y,w,d,z,skin,power]=torsoProfiles[j],r=torsoRing(V(0,y,z),w*body,d*body,skin,power);
+  for(let j=0;j<jerseyRings.length;j++){
+   const r=jerseyRings[j];
    const outer=i=>[torsoN/4-1,torsoN/4,torsoN*3/4-1,torsoN*3/4].includes(i);
    // Define shoulder cap, under-pad seam and collar using existing bands.
    strip(prior,r,j===4?8:j===3?(i=>outer(i)?15:7):j===2?(i=>outer(i)?8:0):0);prior=r;
@@ -310,10 +326,10 @@
    // Blended rings carry genuine two-bone weights at the hip and knee. Same
    // static tuples reused across adjoining rings, no independent limb meshes.
    const medial=i===0?1:-1;
-   const thighMid=ringAround(mix(th,kn,.42),tb,[(line?.135:.125)*limb,(line?.116:.110)*limb],loop.length,S(b),angles,medial,.88);
-   const knee=ringAround(kn,basis(mix(th,kn,.8),mix(kn,ft,.2)),[.093*limb,.083*limb],loop.length,S(b,b+1,.50),angles,medial,.83);
-   const calf=ringAround(mix(kn,ft,.34),sb,[.084*limb,.072*limb],loop.length,S(b+1),angles,medial,.78);
-   const ankle=ringAround(ft,sb,[.055*limb,.049*limb],loop.length,S(b+1,b+2,.25),angles,medial,.85);
+   const thighMid=ringAround(mix(th,kn,.42),tb,[(line?.135:.125)*limb,(line?.128:.122)*limb],loop.length,S(b),angles,medial,.88);
+   const knee=ringAround(kn,basis(mix(th,kn,.8),mix(kn,ft,.2)),[.093*limb,.092*limb],loop.length,S(b,b+1,.50),angles,medial,.83);
+   const calf=ringAround(mix(kn,ft,.34),sb,[.084*limb,.082*limb],loop.length,S(b+1),angles,medial,.78);
+   const ankle=ringAround(ft,sb,[.055*limb,.052*limb],loop.length,S(b+1,b+2,.25),angles,medial,.85);
    // A continuous outward seam follows each leg without moving a single
    // weighted vertex; choose one outer panel rather than blanket trim.
    const outerSegment=angles.map((a,j)=>Math.sin(a)+Math.sin(angles[(j+1)%angles.length])).reduce((best,x,j,all)=>(i===0?x<all[best]:x>all[best])?j:best,0);
@@ -337,28 +353,33 @@
   }
   // Original curved football helmet. Shell profile opens to the front at
   // lower rows; dark visor and two thin face bars, with cheek guards.
-  const hp=[[-.142,.80,.76],[-.082,1,.94],[.012,1,1],[.112,.94,.89],[.178,.65,.58],[.193,.31,.24]],n=lod==='low'?8:16;
+  // Readable sports-miniature silhouette: slightly fuller protective dome
+  // and a more pronounced cage; the head joint and skin weights are fixed.
+  // Preserve lower helmet height/neck clearance and existing mesh budget.
+  const hx=1.12,hz=1.10;
+  const hp=[[-.142,.80,.76],[-.082,1,.94],[.012,1,1],[.112,.97,.93],[.181,.69,.62],[.199,.35,.29]],n=lod==='low'?8:16;
   const helmet=hp.map(([y,w,d],r)=>Array.from({length:n},(_,j)=>{
    const t=j*2*Math.PI/n,u=Math.sin(t),v=Math.cos(t);
    const front=Math.max(0,v),lower=r<2?(r===0?1:.50):0;
    // Actual recessed face opening and dropped temple/ear pads, not an egg.
    const yy=y+lower*.064*front*front-lower*.012*Math.abs(u);
-   const zz=v*.208*d-.012-lower*.052*front*front;
-   return point(add(head,V(u*.210*w,yy,zz)),V(u*w,y/.198,v*d),S(2));
+   const zz=(v*.208*d-.012-lower*.052*front*front)*hz;
+   return point(add(head,V(u*.210*w*hx,yy,zz)),V(u*w,y/.198,v*d),S(2));
   }));
+  profileNormals(helmet);
   for(let r=0;r<helmet.length-1;r++)for(let j=0;j<n;j++){
    const k=(j+1)%n,front=j===0||j===n-1,back=j===n/2-1||j===n/2,
     mat=front&&r<2?(r===0?4:9):((front||back)&&r>=2||back&&r<2?12:1);
    face(helmet[r][j],helmet[r][k],helmet[r+1][k],mat);face(helmet[r][j],helmet[r+1][k],helmet[r+1][j],mat);
   }
   cap(helmet[0],1);cap(helmet.at(-1),1);
-  const panel=(a,b,c,d,mat,norm)=>{const p=[a,b,c,d].map(v=>point(add(head,v),norm,S(2)));face(p[0],p[1],p[2],mat);face(p[0],p[2],p[3],mat);};
+  const panel=(a,b,c,d,mat,norm)=>{const p=[a,b,c,d].map(v=>point(add(head,V(v[0]*hx,v[1],v[2]*hz)),norm,S(2)));face(p[0],p[1],p[2],mat);face(p[0],p[2],p[3],mat);};
   panel(V(-.152,-.052,.177),V(.152,-.052,.177),V(.136,.030,.198),V(-.136,.030,.198),9,V(0,0,1));
   // Cage with prominent forward bars and angular side returns, no flat
   // rectangular wall standing in for a real facemask.
   for(const y of [-.130,-.074]){
-   panel(V(-.154,y,.266),V(.154,y,.266),V(.154,y+.024,.266),V(-.154,y+.024,.266),5,V(0,0,1));
-   for(const side of [-1,1])panel(V(side*.154,y,.266),V(side*.197,y+.026,.098),V(side*.197,y+.050,.098),V(side*.154,y+.024,.266),5,V(side*.94,0,.34));
+   panel(V(-.154,y,.266),V(.154,y,.266),V(.154,y+.030,.266),V(-.154,y+.030,.266),5,V(0,0,1));
+   for(const side of [-1,1])panel(V(side*.154,y,.266),V(side*.197,y+.026,.098),V(side*.197,y+.056,.098),V(side*.154,y+.030,.266),5,V(side*.94,0,.34));
   }
 
   const asset={vertices:new Float32Array(vertices),indices:new Uint16Array(indices),bindBones,marks,bind,variant,lod,armCalibration:armCalibration(bind,bindBones)};

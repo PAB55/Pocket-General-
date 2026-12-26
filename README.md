@@ -274,3 +274,7 @@ The primary comparison now uses nine mutually exclusive recorded dropback catego
 ### V6.99.155 — Same-throw timing evidence
 
 The existing passing reference search now retains its already-computed best sampled window for each receiver and exact trajectory. After an unchanged, neutral-pocket throw, a useful alternate release is shown on the completed-play reveal and detailed grade/Film Room, comparing modeled catch and pick risk, projected gain/YAC and expected value for that same receiver and pass type. Neither the alternate forecast nor its result is presented as guaranteed; changed eye/rollout or tracking situations suppress this baseline comparison. Grades, actual outcomes, EPA and the QB report are unchanged. No extra passing forecast search is introduced.
+
+### V6.99.156 — Original protective-equipment silhouette and clearer shading
+
+Full-team weighted 3D models now use a wider and deeper sculpted helmet/cage silhouette, fuller upper shoulder-cap depth above the original shoulder joints, and athletic front-to-back leg contours while keeping existing medial clearance and shoe contact. Corrected geometric surface normals and restrained protective-material lighting increase readable color contrast. Original bones, action/ball/hand/world anchors, skin weights, triangle counts, draw calls and GPU transfer remain unchanged. Standard gameplay, Freeze, actual contact poses, pass/run result, Film, EPA and QB comparison stay the same. The current graphics upgrade is incremental, not native-iPhone certification or visual parity with commercial games.
