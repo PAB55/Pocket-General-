@@ -1,0 +1,2190 @@
+{
+  "description": "Roster-initialized modeled five-rusher Power and QB Power fixtures with four-rusher controls. Not NFL tracking data.",
+  "cases": [
+    {
+      "name": "POWER",
+      "dir": -1,
+      "expected": {
+        "ids": [
+          0,
+          1,
+          2,
+          4,
+          -1
+        ],
+        "changed": true,
+        "outer": 4,
+        "old": [
+          0,
+          1,
+          2,
+          -1,
+          4
+        ],
+        "mesh": 0.5,
+        "gain": 16,
+        "end": 3.1333333333333333,
+        "reason": "TACKLED"
+      },
+      "seed": 1415382801
+    },
+    {
+      "name": "POWER",
+      "dir": 1,
+      "expected": {
+        "ids": [
+          -1,
+          0,
+          2,
+          3,
+          4
+        ],
+        "changed": true,
+        "outer": 0,
+        "old": [
+          0,
+          -1,
+          2,
+          3,
+          4
+        ],
+        "mesh": 0.5166666666666667,
+        "gain": 0,
+        "end": 2.4,
+        "reason": "TACKLED"
+      },
+      "seed": 1415382801
+    },
+    {
+      "name": "QB POWER",
+      "dir": -1,
+      "expected": {
+        "ids": [
+          0,
+          1,
+          2,
+          4,
+          -1
+        ],
+        "changed": true,
+        "outer": 4,
+        "old": [
+          0,
+          1,
+          2,
+          -1,
+          4
+        ],
+        "mesh": 0.45,
+        "gain": 12,
+        "end": 2.666666666666667,
+        "reason": "TACKLED"
+      },
+      "seed": 1415382801
+    },
+    {
+      "name": "QB POWER",
+      "dir": 1,
+      "expected": {
+        "ids": [
+          -1,
+          0,
+          2,
+          3,
+          4
+        ],
+        "changed": true,
+        "outer": 0,
+        "old": [
+          0,
+          -1,
+          2,
+          3,
+          4
+        ],
+        "mesh": 0.45,
+        "gain": 14,
+        "end": 2.966666666666667,
+        "reason": "TACKLED"
+      },
+      "seed": 1415382801
+    },
+    {
+      "name": "POWER",
+      "dir": -1,
+      "expected": {
+        "ids": [
+          1,
+          2,
+          4,
+          0
+        ],
+        "changed": false,
+        "outer": null,
+        "old": [
+          1,
+          2,
+          4,
+          0
+        ],
+        "mesh": 0.4166666666666667,
+        "gain": 0,
+        "end": 1.0666666666666667,
+        "reason": "TACKLED"
+      },
+      "seed": 3214598330
+    },
+    {
+      "name": "POWER",
+      "dir": 1,
+      "expected": {
+        "ids": [
+          2,
+          3,
+          4,
+          0
+        ],
+        "changed": false,
+        "outer": null,
+        "old": [
+          2,
+          3,
+          4,
+          0
+        ],
+        "mesh": 0.38333333333333336,
+        "gain": 4,
+        "end": 1.7833333333333332,
+        "reason": "TACKLED"
+      },
+      "seed": 3214598330
+    },
+    {
+      "name": "QB POWER",
+      "dir": -1,
+      "expected": {
+        "ids": [
+          1,
+          2,
+          4,
+          0
+        ],
+        "changed": false,
+        "outer": null,
+        "old": [
+          1,
+          2,
+          4,
+          0
+        ],
+        "mesh": 0.45,
+        "gain": 0,
+        "end": 1.0666666666666667,
+        "reason": "TACKLED"
+      },
+      "seed": 3214598330
+    },
+    {
+      "name": "QB POWER",
+      "dir": 1,
+      "expected": {
+        "ids": [
+          2,
+          3,
+          4,
+          0
+        ],
+        "changed": false,
+        "outer": null,
+        "old": [
+          2,
+          3,
+          4,
+          0
+        ],
+        "mesh": 0.45,
+        "gain": 7,
+        "end": 2.1,
+        "reason": "TACKLED"
+      },
+      "seed": 3214598330
+    },
+    {
+      "name": "POWER",
+      "dir": -1,
+      "expected": {
+        "ids": [
+          0,
+          1,
+          2,
+          4,
+          -1
+        ],
+        "changed": true,
+        "outer": 4,
+        "old": [
+          0,
+          1,
+          2,
+          -1,
+          4
+        ],
+        "mesh": 0.5,
+        "gain": 1,
+        "end": 1.25,
+        "reason": "TACKLED"
+      },
+      "seed": 3601635923
+    },
+    {
+      "name": "POWER",
+      "dir": 1,
+      "expected": {
+        "ids": [
+          -1,
+          0,
+          2,
+          3,
+          4
+        ],
+        "changed": true,
+        "outer": 0,
+        "old": [
+          0,
+          -1,
+          2,
+          3,
+          4
+        ],
+        "mesh": 0.5166666666666667,
+        "gain": 0,
+        "end": 1.6333333333333333,
+        "reason": "TACKLED"
+      },
+      "seed": 3601635923
+    },
+    {
+      "name": "QB POWER",
+      "dir": -1,
+      "expected": {
+        "ids": [
+          0,
+          1,
+          2,
+          4,
+          -1
+        ],
+        "changed": true,
+        "outer": 4,
+        "old": [
+          0,
+          1,
+          2,
+          -1,
+          4
+        ],
+        "mesh": 0.45,
+        "gain": 5,
+        "end": 1.95,
+        "reason": "TACKLED"
+      },
+      "seed": 3601635923
+    },
+    {
+      "name": "QB POWER",
+      "dir": 1,
+      "expected": {
+        "ids": [
+          -1,
+          0,
+          2,
+          3,
+          4
+        ],
+        "changed": true,
+        "outer": 0,
+        "old": [
+          0,
+          -1,
+          2,
+          3,
+          4
+        ],
+        "mesh": 0.45,
+        "gain": 2,
+        "end": 1.4666666666666666,
+        "reason": "TACKLED"
+      },
+      "seed": 3601635923
+    },
+    {
+      "name": "POWER",
+      "dir": -1,
+      "expected": {
+        "ids": [
+          0,
+          1,
+          2,
+          4,
+          -1
+        ],
+        "changed": true,
+        "outer": 4,
+        "old": [
+          0,
+          1,
+          2,
+          -1,
+          4
+        ],
+        "mesh": 0.5166666666666667,
+        "gain": 5,
+        "end": 2.35,
+        "reason": "TACKLED"
+      },
+      "seed": 2890608052
+    },
+    {
+      "name": "POWER",
+      "dir": 1,
+      "expected": {
+        "ids": [
+          -1,
+          0,
+          2,
+          3,
+          4
+        ],
+        "changed": true,
+        "outer": 0,
+        "old": [
+          0,
+          -1,
+          2,
+          3,
+          4
+        ],
+        "mesh": 0.5,
+        "gain": 4,
+        "end": 1.9,
+        "reason": "TACKLED"
+      },
+      "seed": 2890608052
+    },
+    {
+      "name": "QB POWER",
+      "dir": -1,
+      "expected": {
+        "ids": [
+          0,
+          1,
+          2,
+          4,
+          -1
+        ],
+        "changed": true,
+        "outer": 4,
+        "old": [
+          0,
+          1,
+          2,
+          -1,
+          4
+        ],
+        "mesh": 0.45,
+        "gain": 4,
+        "end": 1.8833333333333333,
+        "reason": "TACKLED"
+      },
+      "seed": 2890608052
+    },
+    {
+      "name": "QB POWER",
+      "dir": 1,
+      "expected": {
+        "ids": [
+          -1,
+          0,
+          2,
+          3,
+          4
+        ],
+        "changed": true,
+        "outer": 0,
+        "old": [
+          0,
+          -1,
+          2,
+          3,
+          4
+        ],
+        "mesh": 0.45,
+        "gain": 12,
+        "end": 2.566666666666667,
+        "reason": "TACKLED"
+      },
+      "seed": 2890608052
+    }
+  ],
+  "inputs": {
+    "1415382801": {
+      "s": [
+        "SNAG",
+        "3rd",
+        7,
+        72,
+        3.109874767647125,
+        "Cover 6",
+        [
+          [
+            [
+              -23,
+              0
+            ],
+            [
+              -23,
+              8
+            ],
+            [
+              -25.6,
+              16
+            ],
+            [
+              -25.6,
+              24
+            ]
+          ],
+          [
+            [
+              -10,
+              -1.5
+            ],
+            [
+              -10,
+              3
+            ],
+            [
+              -5,
+              5
+            ],
+            [
+              -6,
+              4.5
+            ]
+          ],
+          [
+            [
+              8,
+              -1.5
+            ],
+            [
+              11,
+              -1.5
+            ],
+            [
+              17,
+              1.5
+            ],
+            [
+              25.6,
+              3
+            ]
+          ],
+          [
+            [
+              23,
+              0
+            ],
+            [
+              23,
+              6
+            ],
+            [
+              23,
+              23
+            ],
+            [
+              23,
+              36
+            ]
+          ],
+          [
+            [
+              4,
+              -5
+            ],
+            [
+              6,
+              -2
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              11,
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            -22.91586115444079,
+            6.567450425121933
+          ],
+          [
+            -0.6709982505999506,
+            9.84404349885881
+          ],
+          [
+            22.454744739457965,
+            6.103175089228898
+          ],
+          [
+            -13.725245980778709,
+            25.70675614103675
+          ],
+          [
+            5.8502441719174385,
+            26.163015908561647
+          ],
+          [
+            22.381898461841047,
+            29.62798852380365
+          ]
+        ],
+        ""
+      ],
+      "scenarioInfo": {
+        "variant": 1,
+        "source": "SIMULATED SITUATION",
+        "id": "SIM-wjqntj",
+        "formation": "DOUBLES",
+        "concept": "SNAG",
+        "coverage": "Cover 6",
+        "chartedCoverage": false,
+        "season": null,
+        "week": null,
+        "offense": null,
+        "defense": null,
+        "quarter": null,
+        "seconds": null,
+        "scoreDiff": null,
+        "offScore": null,
+        "defScore": null,
+        "original": null,
+        "rush": 5,
+        "observedFormation": null,
+        "observedPersonnel": null,
+        "observedRush": 5,
+        "observedCoverage": null,
+        "observedTime": null,
+        "observedPressure": null,
+        "observedRoute": null,
+        "observedTarget": null,
+        "observedTargetRole": null,
+        "conceptSource": "procedural",
+        "reconstructedSlot": null,
+        "reconstructedRoute": null,
+        "shotgun": null,
+        "noHuddle": null,
+        "throwWeather": "clear",
+        "defensiveTraits": {
+          "ru": [
+            {
+              "id": "BASE-LAR-11",
+              "position": "EDGE",
+              "rating": 85,
+              "rushRecognition": 76
+            },
+            {
+              "id": "BASE-LAR-12",
+              "position": "DT",
+              "rating": 77,
+              "rushRecognition": 84
+            },
+            {
+              "id": "BASE-LAR-15",
+              "position": "LB",
+              "rating": 80,
+              "runRecognition": 79
+            },
+            {
+              "id": "BASE-LAR-13",
+              "position": "DT",
+              "rating": 79,
+              "rushRecognition": 67
+            },
+            {
+              "id": "BASE-LAR-14",
+              "position": "EDGE",
+              "rating": 80,
+              "rushRecognition": 71
+            }
+          ],
+          "cv": [
+            {
+              "id": "BASE-LAR-19",
+              "position": "CB",
+              "rating": 86,
+              "coverageRecognition": 83
+            },
+            {
+              "id": "BASE-LAR-16",
+              "position": "LB",
+              "rating": 83,
+              "runRecognition": 75
+            },
+            {
+              "id": "BASE-LAR-17",
+              "position": "LB",
+              "rating": 77,
+              "runRecognition": 81
+            },
+            {
+              "id": "BASE-LAR-18",
+              "position": "CB",
+              "rating": 83,
+              "coverageRecognition": 80
+            },
+            {
+              "id": "BASE-LAR-21",
+              "position": "S",
+              "rating": 77,
+              "coverageRecognition": 72
+            },
+            {
+              "id": "BASE-LAR-20",
+              "position": "S",
+              "rating": 87,
+              "coverageRecognition": 71
+            }
+          ]
+        },
+        "hybridReceiverReads": true,
+        "hybridTrenches": true,
+        "blockRecognition": [
+          70,
+          75,
+          65,
+          69,
+          73
+        ],
+        "hybridRunReads": true,
+        "hybridDefense": null
+      },
+      "cover3FlightPreview": false,
+      "practiceCoverTwo": false,
+      "practiceCoverThree": false,
+      "seedPlay": 1415382801,
+      "hot": {},
+      "eyes": [],
+      "extended": false,
+      "ex": 0,
+      "side": 1,
+      "mir": 1,
+      "preState": null,
+      "snapShiftReceipt": null,
+      "motionLog": [],
+      "difficulty": 1.13,
+      "selectedQB": "Josh Allen",
+      "PROFILES": {
+        "Josh Allen": [
+          2.9016,
+          14.4231,
+          8.6434,
+          3.2,
+          94.6014,
+          1.0275,
+          7.7250000000000005
+        ]
+      },
+      "RECEIVERS": [
+        [
+          "Mike Evans",
+          3.4749999999999996,
+          69.15,
+          8,
+          0,
+          9.955,
+          {},
+          null,
+          72
+        ],
+        [
+          "Keenan Allen",
+          2.5749999999999997,
+          72.95,
+          8,
+          0,
+          9.435,
+          {},
+          null,
+          74
+        ],
+        [
+          "George Kittle",
+          2.8,
+          71.05,
+          8,
+          0,
+          9.09,
+          {},
+          null,
+          78
+        ],
+        [
+          "Jordan Watkins",
+          2.65,
+          72,
+          8,
+          0,
+          9.565,
+          {},
+          null,
+          66
+        ],
+        [
+          "Christian McCaffrey",
+          3.25,
+          69.15,
+          8,
+          0,
+          9.524999999999999,
+          {},
+          74
+        ]
+      ],
+      "protection": {
+        "slide": 0,
+        "extra": 0
+      },
+      "passStyle": "standard",
+      "calledRun": null,
+      "aud": 0,
+      "protectionChanged": false,
+      "blockRatings": [
+        0.66,
+        0.33,
+        0.88,
+        0.715,
+        0.77,
+        0,
+        0
+      ],
+      "opponentPressure": 0.895532865113226,
+      "campaign": true,
+      "calibrationLeague": {
+        "n": 27399,
+        "dropbacks": 15596,
+        "attempts": 14516,
+        "runs": 11803,
+        "run_rate": 0.43078,
+        "completion": 0.64212,
+        "interception": 0.02301,
+        "sack": 0.06925,
+        "complete_gain": 11.256,
+        "rush_gain": 4.342,
+        "cpoe": 0.126
+      },
+      "calibrationDefense": {
+        "n": 799,
+        "dropbacks": 459,
+        "attempts": 433,
+        "runs": 340,
+        "run_rate": 0.42553,
+        "completion": 0.62356,
+        "interception": 0.03002,
+        "sack": 0.05664,
+        "complete_gain": 10.744,
+        "rush_gain": 4.053,
+        "cpoe": -5.042
+      }
+    },
+    "2890608052": {
+      "s": [
+        "SHALLOW",
+        "3rd",
+        7,
+        72,
+        2.706884390069172,
+        "Cover 6",
+        [
+          [
+            [
+              17,
+              0
+            ],
+            [
+              17,
+              8
+            ],
+            [
+              16,
+              6
+            ]
+          ],
+          [
+            [
+              7,
+              -1.5
+            ],
+            [
+              7,
+              3.1
+            ],
+            [
+              -1,
+              3.6
+            ],
+            [
+              -23,
+              5.1
+            ]
+          ],
+          [
+            [
+              -7,
+              -1.5
+            ],
+            [
+              -7,
+              8
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              19,
+              8
+            ]
+          ],
+          [
+            [
+              -17,
+              0
+            ],
+            [
+              -17,
+              8
+            ],
+            [
+              -17,
+              6.9
+            ]
+          ],
+          [
+            [
+              -4,
+              -5
+            ],
+            [
+              -8,
+              -4.3
+            ],
+            [
+              -14,
+              -1
+            ],
+            [
+              -25.6,
+              2
+            ]
+          ]
+        ],
+        [
+          [
+            -21.452078183880076,
+            5.784462770912796
+          ],
+          [
+            1.0680939985904843,
+            9.735512245446444
+          ],
+          [
+            21.219198274426162,
+            6.903757221531123
+          ],
+          [
+            -16.400661567226052,
+            25.35186924878508
+          ],
+          [
+            6.960165252443403,
+            29.891756326891482
+          ],
+          [
+            21.549744572024792,
+            26.772296317853034
+          ]
+        ],
+        ""
+      ],
+      "scenarioInfo": {
+        "variant": 3,
+        "source": "SIMULATED SITUATION",
+        "id": "SIM-1437wbt",
+        "formation": "TIGHT",
+        "concept": "SHALLOW",
+        "coverage": "Cover 6",
+        "chartedCoverage": false,
+        "season": null,
+        "week": null,
+        "offense": null,
+        "defense": null,
+        "quarter": null,
+        "seconds": null,
+        "scoreDiff": null,
+        "offScore": null,
+        "defScore": null,
+        "original": null,
+        "rush": 5,
+        "observedFormation": null,
+        "observedPersonnel": null,
+        "observedRush": 5,
+        "observedCoverage": null,
+        "observedTime": null,
+        "observedPressure": null,
+        "observedRoute": null,
+        "observedTarget": null,
+        "observedTargetRole": null,
+        "conceptSource": "procedural",
+        "reconstructedSlot": null,
+        "reconstructedRoute": null,
+        "shotgun": null,
+        "noHuddle": null,
+        "throwWeather": "clear",
+        "defensiveTraits": {
+          "ru": [
+            {
+              "id": "BASE-LV-11",
+              "position": "EDGE",
+              "rating": 78,
+              "rushRecognition": 65
+            },
+            {
+              "id": "BASE-LV-12",
+              "position": "DT",
+              "rating": 81,
+              "rushRecognition": 80
+            },
+            {
+              "id": "BASE-LV-15",
+              "position": "LB",
+              "rating": 70,
+              "runRecognition": 73
+            },
+            {
+              "id": "BASE-LV-13",
+              "position": "DT",
+              "rating": 71,
+              "rushRecognition": 68
+            },
+            {
+              "id": "BASE-LV-14",
+              "position": "EDGE",
+              "rating": 72,
+              "rushRecognition": 83
+            }
+          ],
+          "cv": [
+            {
+              "id": "BASE-LV-19",
+              "position": "CB",
+              "rating": 76,
+              "coverageRecognition": 73
+            },
+            {
+              "id": "BASE-LV-16",
+              "position": "LB",
+              "rating": 69,
+              "runRecognition": 85
+            },
+            {
+              "id": "BASE-LV-17",
+              "position": "LB",
+              "rating": 76,
+              "runRecognition": 71
+            },
+            {
+              "id": "BASE-LV-18",
+              "position": "CB",
+              "rating": 68,
+              "coverageRecognition": 74
+            },
+            {
+              "id": "BASE-LV-21",
+              "position": "S",
+              "rating": 74,
+              "coverageRecognition": 83
+            },
+            {
+              "id": "BASE-LV-20",
+              "position": "S",
+              "rating": 75,
+              "coverageRecognition": 79
+            }
+          ]
+        },
+        "hybridReceiverReads": true,
+        "hybridTrenches": true,
+        "blockRecognition": [
+          72,
+          75,
+          67,
+          76,
+          79
+        ],
+        "hybridRunReads": true,
+        "hybridDefense": null
+      },
+      "cover3FlightPreview": false,
+      "practiceCoverTwo": false,
+      "practiceCoverThree": false,
+      "seedPlay": 2890608052,
+      "hot": {},
+      "eyes": [],
+      "extended": false,
+      "ex": 0,
+      "side": 1,
+      "mir": 1,
+      "preState": {
+        "rx": [
+          {
+            "x": 17,
+            "z": 0
+          },
+          {
+            "x": 7,
+            "z": -1.5
+          },
+          {
+            "x": -7,
+            "z": -1.5
+          },
+          {
+            "x": -17,
+            "z": 0
+          },
+          {
+            "x": -4,
+            "z": -5
+          }
+        ],
+        "cv": [
+          {
+            "x": -21.452078183880076,
+            "z": 5
+          },
+          {
+            "x": 1.0680939985904843,
+            "z": 5
+          },
+          {
+            "x": 21.219198274426162,
+            "z": 5
+          },
+          {
+            "x": -13.120529253780843,
+            "z": 5.5
+          },
+          {
+            "x": -13,
+            "z": 12
+          },
+          {
+            "x": 13,
+            "z": 12
+          }
+        ],
+        "ru": [
+          {
+            "x": -7,
+            "z": 2
+          },
+          {
+            "x": -3.5,
+            "z": 2
+          },
+          {
+            "x": 0,
+            "z": 2
+          },
+          {
+            "x": 3.5,
+            "z": 2
+          },
+          {
+            "x": 7,
+            "z": 2
+          }
+        ],
+        "ol": [
+          {
+            "x": -5.3,
+            "z": 0
+          },
+          {
+            "x": -2.65,
+            "z": 0
+          },
+          {
+            "x": 0,
+            "z": 0
+          },
+          {
+            "x": 2.65,
+            "z": 0
+          },
+          {
+            "x": 5.3,
+            "z": 0
+          }
+        ]
+      },
+      "snapShiftReceipt": null,
+      "motionLog": [],
+      "difficulty": 1.13,
+      "selectedQB": "Josh Allen",
+      "PROFILES": {
+        "Josh Allen": [
+          2.9016,
+          14.4231,
+          8.6434,
+          -2.56,
+          94.6014,
+          1.066,
+          7.62
+        ]
+      },
+      "RECEIVERS": [
+        [
+          "Caleb Douglas",
+          3.4,
+          65.35,
+          8,
+          0,
+          9.695,
+          {},
+          null,
+          72
+        ],
+        [
+          "Chris Bell",
+          2.875,
+          61.55,
+          8,
+          0,
+          9.89,
+          {},
+          null,
+          85
+        ],
+        [
+          "Greg Dulcich",
+          3.0999999999999996,
+          72.95,
+          8,
+          0,
+          8.635,
+          {},
+          null,
+          74
+        ],
+        [
+          "Kevin Coleman Jr.",
+          2.9499999999999997,
+          59.65,
+          8,
+          0,
+          9.045,
+          {},
+          null,
+          80
+        ],
+        [
+          "Ollie Gordon II",
+          2.9499999999999997,
+          68.2,
+          8,
+          0,
+          8.745,
+          {},
+          81
+        ]
+      ],
+      "protection": {
+        "slide": 0,
+        "extra": 0
+      },
+      "passStyle": "standard",
+      "calledRun": null,
+      "aud": 0,
+      "protectionChanged": false,
+      "blockRatings": [
+        0.165,
+        -0.11,
+        0.11,
+        -0.495,
+        0.44,
+        0,
+        0
+      ],
+      "opponentPressure": 0.8623312635379061,
+      "campaign": true,
+      "calibrationLeague": {
+        "n": 27399,
+        "dropbacks": 15596,
+        "attempts": 14516,
+        "runs": 11803,
+        "run_rate": 0.43078,
+        "completion": 0.64212,
+        "interception": 0.02301,
+        "sack": 0.06925,
+        "complete_gain": 11.256,
+        "rush_gain": 4.342,
+        "cpoe": 0.126
+      },
+      "calibrationDefense": {
+        "n": 851,
+        "dropbacks": 465,
+        "attempts": 436,
+        "runs": 386,
+        "run_rate": 0.45358,
+        "completion": 0.66055,
+        "interception": 0.02523,
+        "sack": 0.06237,
+        "complete_gain": 12.399,
+        "rush_gain": 4.99,
+        "cpoe": 4.598
+      }
+    },
+    "3214598330": {
+      "s": [
+        "SAIL",
+        "3rd",
+        7,
+        72,
+        2.75703787044622,
+        "Cover 3 Sim Pressure",
+        [
+          [
+            [
+              -23,
+              0
+            ],
+            [
+              -23,
+              6
+            ],
+            [
+              -23,
+              23
+            ],
+            [
+              -23,
+              36
+            ]
+          ],
+          [
+            [
+              7,
+              -1.5
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              14,
+              16
+            ],
+            [
+              25.6,
+              24
+            ]
+          ],
+          [
+            [
+              13,
+              -1.5
+            ],
+            [
+              13,
+              8
+            ],
+            [
+              25.6,
+              8
+            ]
+          ],
+          [
+            [
+              23,
+              0
+            ],
+            [
+              23,
+              8
+            ],
+            [
+              22,
+              6
+            ]
+          ],
+          [
+            [
+              3,
+              -5
+            ],
+            [
+              6,
+              -2
+            ],
+            [
+              12,
+              1.5
+            ],
+            [
+              25.6,
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            -19.71281777950935,
+            5.439530189614743
+          ],
+          [
+            -7.081753003643826,
+            10.586222135927528
+          ],
+          [
+            7.92098090890795,
+            9.891122109722346
+          ],
+          [
+            19.703768362523988,
+            6.722534836269915
+          ],
+          [
+            -19.18842660356313,
+            25.28231500275433
+          ],
+          [
+            0.6289083582814783,
+            30.248573101125658
+          ],
+          [
+            18.846164644462988,
+            27.912675876170397
+          ]
+        ],
+        ""
+      ],
+      "scenarioInfo": {
+        "variant": 0,
+        "source": "SIMULATED SITUATION",
+        "id": "SIM-12iavlw",
+        "formation": "TRIPS",
+        "concept": "SAIL",
+        "coverage": "Cover 3 Sim Pressure",
+        "chartedCoverage": false,
+        "season": null,
+        "week": null,
+        "offense": null,
+        "defense": null,
+        "quarter": null,
+        "seconds": null,
+        "scoreDiff": null,
+        "offScore": null,
+        "defScore": null,
+        "original": null,
+        "rush": 4,
+        "observedFormation": null,
+        "observedPersonnel": null,
+        "observedRush": 4,
+        "observedCoverage": null,
+        "observedTime": null,
+        "observedPressure": null,
+        "observedRoute": null,
+        "observedTarget": null,
+        "observedTargetRole": null,
+        "conceptSource": "procedural",
+        "reconstructedSlot": null,
+        "reconstructedRoute": null,
+        "shotgun": null,
+        "noHuddle": null,
+        "throwWeather": "clear",
+        "defensiveTraits": {
+          "ru": [
+            {
+              "id": "BASE-WAS-12",
+              "position": "DT",
+              "rating": 79,
+              "rushRecognition": 76
+            },
+            {
+              "id": "BASE-WAS-13",
+              "position": "DT",
+              "rating": 83,
+              "rushRecognition": 74
+            },
+            {
+              "id": "BASE-WAS-11",
+              "position": "EDGE",
+              "rating": 73,
+              "rushRecognition": 71
+            },
+            {
+              "id": "BASE-WAS-15",
+              "position": "LB",
+              "rating": 80,
+              "runRecognition": 84
+            }
+          ],
+          "cv": [
+            {
+              "id": "BASE-WAS-14",
+              "position": "EDGE",
+              "rating": 81,
+              "rushRecognition": 70
+            },
+            {
+              "id": "BASE-WAS-16",
+              "position": "LB",
+              "rating": 73,
+              "runRecognition": 71
+            },
+            {
+              "id": "BASE-WAS-17",
+              "position": "LB",
+              "rating": 76,
+              "runRecognition": 79
+            },
+            {
+              "id": "BASE-WAS-19",
+              "position": "CB",
+              "rating": 70,
+              "coverageRecognition": 70
+            },
+            {
+              "id": "BASE-WAS-18",
+              "position": "CB",
+              "rating": 75,
+              "coverageRecognition": 78
+            },
+            {
+              "id": "BASE-WAS-21",
+              "position": "S",
+              "rating": 75,
+              "coverageRecognition": 77
+            },
+            {
+              "id": "BASE-WAS-20",
+              "position": "S",
+              "rating": 71,
+              "coverageRecognition": 66
+            }
+          ]
+        },
+        "hybridReceiverReads": true,
+        "hybridTrenches": true,
+        "blockRecognition": [
+          75,
+          77,
+          79,
+          69,
+          76
+        ],
+        "hybridRunReads": true,
+        "hybridDefense": null
+      },
+      "cover3FlightPreview": false,
+      "practiceCoverTwo": false,
+      "practiceCoverThree": false,
+      "seedPlay": 3214598330,
+      "hot": {},
+      "eyes": [],
+      "extended": false,
+      "ex": 0,
+      "side": 1,
+      "mir": 1,
+      "preState": {
+        "rx": [
+          {
+            "x": -23,
+            "z": 0
+          },
+          {
+            "x": 7,
+            "z": -1.5
+          },
+          {
+            "x": 13,
+            "z": -1.5
+          },
+          {
+            "x": 23,
+            "z": 0
+          },
+          {
+            "x": 3,
+            "z": -5
+          }
+        ],
+        "cv": [
+          {
+            "x": -7,
+            "z": 1.9
+          },
+          {
+            "x": -7.081753003643826,
+            "z": 5
+          },
+          {
+            "x": 7.92098090890795,
+            "z": 5
+          },
+          {
+            "x": 19.703768362523988,
+            "z": 5
+          },
+          {
+            "x": -19.18842660356313,
+            "z": 12
+          },
+          {
+            "x": 0.6289083582814783,
+            "z": 12
+          },
+          {
+            "x": 18.846164644462988,
+            "z": 12
+          }
+        ],
+        "ru": [
+          {
+            "x": 0,
+            "z": 2
+          },
+          {
+            "x": 3.5,
+            "z": 2
+          },
+          {
+            "x": 7,
+            "z": 2
+          },
+          {
+            "x": -5.5,
+            "z": 3.5
+          }
+        ],
+        "ol": [
+          {
+            "x": -5.3,
+            "z": 0
+          },
+          {
+            "x": -2.65,
+            "z": 0
+          },
+          {
+            "x": 0,
+            "z": 0
+          },
+          {
+            "x": 2.65,
+            "z": 0
+          },
+          {
+            "x": 5.3,
+            "z": 0
+          }
+        ]
+      },
+      "snapShiftReceipt": null,
+      "motionLog": [],
+      "difficulty": 1.13,
+      "selectedQB": "Josh Allen",
+      "PROFILES": {
+        "Josh Allen": [
+          2.9016,
+          14.4231,
+          8.6434,
+          -2.56,
+          94.6014,
+          1,
+          7.305000000000001
+        ]
+      },
+      "RECEIVERS": [
+        [
+          "DeVonta Smith",
+          2.9499999999999997,
+          67.25,
+          8,
+          0,
+          9.24,
+          {},
+          null,
+          77
+        ],
+        [
+          "Makai Lemon",
+          2.7249999999999996,
+          72,
+          8,
+          0,
+          9.76,
+          {},
+          null,
+          69
+        ],
+        [
+          "Eli Stowers",
+          3.0999999999999996,
+          75.8,
+          8,
+          0,
+          8.44,
+          {},
+          null,
+          80
+        ],
+        [
+          "Darius Cooper",
+          3.4749999999999996,
+          62.5,
+          8,
+          0,
+          9.63,
+          {},
+          null,
+          74
+        ],
+        [
+          "Saquon Barkley",
+          3.4749999999999996,
+          83.4,
+          8,
+          0,
+          9.33,
+          {},
+          66
+        ]
+      ],
+      "protection": {
+        "slide": 0,
+        "extra": 0
+      },
+      "passStyle": "standard",
+      "calledRun": null,
+      "aud": 0,
+      "protectionChanged": false,
+      "blockRatings": [
+        0.165,
+        0.055,
+        -0.275,
+        -0.22,
+        0.165,
+        0,
+        0
+      ],
+      "opponentPressure": 0.72,
+      "campaign": true,
+      "calibrationLeague": {
+        "n": 27399,
+        "dropbacks": 15596,
+        "attempts": 14516,
+        "runs": 11803,
+        "run_rate": 0.43078,
+        "completion": 0.64212,
+        "interception": 0.02301,
+        "sack": 0.06925,
+        "complete_gain": 11.256,
+        "rush_gain": 4.342,
+        "cpoe": 0.126
+      },
+      "calibrationDefense": {
+        "n": 917,
+        "dropbacks": 537,
+        "attempts": 511,
+        "runs": 380,
+        "run_rate": 0.41439,
+        "completion": 0.65753,
+        "interception": 0.02348,
+        "sack": 0.04842,
+        "complete_gain": 10.902,
+        "rush_gain": 3.755,
+        "cpoe": 2.078
+      }
+    },
+    "3601635923": {
+      "s": [
+        "Y CROSS",
+        "3rd",
+        7,
+        72,
+        2.9863798630656677,
+        "Cover 9",
+        [
+          [
+            [
+              -17,
+              0
+            ],
+            [
+              -17,
+              6
+            ],
+            [
+              -17,
+              23
+            ],
+            [
+              -17,
+              36
+            ]
+          ],
+          [
+            [
+              -7,
+              -1.5
+            ],
+            [
+              -7,
+              8
+            ],
+            [
+              -6,
+              6
+            ]
+          ],
+          [
+            [
+              7,
+              -1.5
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              -1,
+              5.5
+            ],
+            [
+              -23,
+              7
+            ]
+          ],
+          [
+            [
+              17,
+              0
+            ],
+            [
+              17,
+              8
+            ],
+            [
+              6,
+              8
+            ],
+            [
+              -9,
+              8
+            ]
+          ],
+          [
+            [
+              4,
+              -5
+            ],
+            [
+              6,
+              -2
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              11,
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            -20.86487536225468,
+            6.8324731341563165
+          ],
+          [
+            0.3657553419470787,
+            10.07001642556861
+          ],
+          [
+            21.798804288031533,
+            5.862214064691216
+          ],
+          [
+            -22.192528099520132,
+            28.159979244694114
+          ],
+          [
+            -8.39496913109906,
+            27.610693597234786
+          ],
+          [
+            14.585301871877164,
+            26.126914183609188
+          ]
+        ],
+        ""
+      ],
+      "scenarioInfo": {
+        "variant": 4,
+        "source": "SIMULATED SITUATION",
+        "id": "SIM-sx8evj",
+        "formation": "TIGHT",
+        "concept": "Y CROSS",
+        "coverage": "Cover 9",
+        "chartedCoverage": false,
+        "season": null,
+        "week": null,
+        "offense": null,
+        "defense": null,
+        "quarter": null,
+        "seconds": null,
+        "scoreDiff": null,
+        "offScore": null,
+        "defScore": null,
+        "original": null,
+        "rush": 5,
+        "observedFormation": null,
+        "observedPersonnel": null,
+        "observedRush": 5,
+        "observedCoverage": null,
+        "observedTime": null,
+        "observedPressure": null,
+        "observedRoute": null,
+        "observedTarget": null,
+        "observedTargetRole": null,
+        "conceptSource": "procedural",
+        "reconstructedSlot": null,
+        "reconstructedRoute": null,
+        "shotgun": null,
+        "noHuddle": null,
+        "throwWeather": "clear",
+        "defensiveTraits": {
+          "ru": [
+            {
+              "id": "BASE-DEN-11",
+              "position": "EDGE",
+              "rating": 83,
+              "rushRecognition": 71
+            },
+            {
+              "id": "BASE-DEN-12",
+              "position": "DT",
+              "rating": 81,
+              "rushRecognition": 67
+            },
+            {
+              "id": "BASE-DEN-15",
+              "position": "LB",
+              "rating": 91,
+              "runRecognition": 73
+            },
+            {
+              "id": "BASE-DEN-13",
+              "position": "DT",
+              "rating": 78,
+              "rushRecognition": 71
+            },
+            {
+              "id": "BASE-DEN-14",
+              "position": "EDGE",
+              "rating": 80,
+              "rushRecognition": 79
+            }
+          ],
+          "cv": [
+            {
+              "id": "BASE-DEN-19",
+              "position": "CB",
+              "rating": 84,
+              "coverageRecognition": 72
+            },
+            {
+              "id": "BASE-DEN-16",
+              "position": "LB",
+              "rating": 90,
+              "runRecognition": 77
+            },
+            {
+              "id": "BASE-DEN-17",
+              "position": "LB",
+              "rating": 85,
+              "runRecognition": 77
+            },
+            {
+              "id": "BASE-DEN-18",
+              "position": "CB",
+              "rating": 84,
+              "coverageRecognition": 74
+            },
+            {
+              "id": "BASE-DEN-21",
+              "position": "S",
+              "rating": 85,
+              "coverageRecognition": 73
+            },
+            {
+              "id": "BASE-DEN-20",
+              "position": "S",
+              "rating": 82,
+              "coverageRecognition": 78
+            }
+          ]
+        },
+        "hybridReceiverReads": true,
+        "hybridTrenches": true,
+        "blockRecognition": [
+          78,
+          83,
+          69,
+          67,
+          74
+        ],
+        "hybridRunReads": true,
+        "hybridDefense": null
+      },
+      "cover3FlightPreview": false,
+      "practiceCoverTwo": false,
+      "practiceCoverThree": false,
+      "seedPlay": 3601635923,
+      "hot": {},
+      "eyes": [],
+      "extended": false,
+      "ex": 0,
+      "side": 1,
+      "mir": 1,
+      "preState": {
+        "rx": [
+          {
+            "x": -17,
+            "z": 0
+          },
+          {
+            "x": -7,
+            "z": -1.5
+          },
+          {
+            "x": 7,
+            "z": -1.5
+          },
+          {
+            "x": 17,
+            "z": 0
+          },
+          {
+            "x": 4,
+            "z": -5
+          }
+        ],
+        "cv": [
+          {
+            "x": -20.86487536225468,
+            "z": 4.2
+          },
+          {
+            "x": 0.3657553419470787,
+            "z": 4.2
+          },
+          {
+            "x": 21.798804288031533,
+            "z": 4.2
+          },
+          {
+            "x": -22.192528099520132,
+            "z": 12
+          },
+          {
+            "x": -8.39496913109906,
+            "z": 12
+          },
+          {
+            "x": 14.585301871877164,
+            "z": 12
+          }
+        ],
+        "ru": [
+          {
+            "x": -7,
+            "z": 2
+          },
+          {
+            "x": -3.5,
+            "z": 2
+          },
+          {
+            "x": 0,
+            "z": 2
+          },
+          {
+            "x": 3.5,
+            "z": 2
+          },
+          {
+            "x": 7,
+            "z": 2
+          }
+        ],
+        "ol": [
+          {
+            "x": -5.3,
+            "z": 0
+          },
+          {
+            "x": -2.65,
+            "z": 0
+          },
+          {
+            "x": 0,
+            "z": 0
+          },
+          {
+            "x": 2.65,
+            "z": 0
+          },
+          {
+            "x": 5.3,
+            "z": 0
+          }
+        ]
+      },
+      "snapShiftReceipt": null,
+      "motionLog": [],
+      "difficulty": 1.13,
+      "selectedQB": "Josh Allen",
+      "PROFILES": {
+        "Josh Allen": [
+          2.9016,
+          14.4231,
+          8.6434,
+          -0.64,
+          94.6014,
+          1.0165,
+          6.78
+        ]
+      },
+      "RECEIVERS": [
+        [
+          "Rashee Rice",
+          3.025,
+          73.9,
+          8,
+          0,
+          10.15,
+          {},
+          null,
+          84
+        ],
+        [
+          "Xavier Worthy",
+          3.4,
+          68.2,
+          8,
+          0,
+          9.955,
+          {},
+          null,
+          77
+        ],
+        [
+          "Travis Kelce",
+          2.875,
+          71.05,
+          8,
+          0,
+          9.155,
+          {},
+          null,
+          69
+        ],
+        [
+          "Josh Downs",
+          3.55,
+          68.2,
+          8,
+          0,
+          10.02,
+          {},
+          null,
+          74
+        ],
+        [
+          "Kenneth Walker III",
+          2.9499999999999997,
+          70.1,
+          8,
+          0,
+          9.655,
+          {},
+          75
+        ]
+      ],
+      "protection": {
+        "slide": 0,
+        "extra": 0
+      },
+      "passStyle": "standard",
+      "calledRun": null,
+      "aud": 0,
+      "protectionChanged": false,
+      "blockRatings": [
+        0.605,
+        0.275,
+        0.495,
+        0.935,
+        0.165,
+        0,
+        0
+      ],
+      "opponentPressure": 1.3348745914013784,
+      "campaign": true,
+      "calibrationLeague": {
+        "n": 27399,
+        "dropbacks": 15596,
+        "attempts": 14516,
+        "runs": 11803,
+        "run_rate": 0.43078,
+        "completion": 0.64212,
+        "interception": 0.02301,
+        "sack": 0.06925,
+        "complete_gain": 11.256,
+        "rush_gain": 4.342,
+        "cpoe": 0.126
+      },
+      "calibrationDefense": {
+        "n": 896,
+        "dropbacks": 519,
+        "attempts": 477,
+        "runs": 377,
+        "run_rate": 0.42076,
+        "completion": 0.59958,
+        "interception": 0.02096,
+        "sack": 0.08092,
+        "complete_gain": 11.241,
+        "rush_gain": 4.626,
+        "cpoe": -1.992
+      }
+    }
+  }
+}

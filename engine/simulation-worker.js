@@ -429,11 +429,24 @@ function powerPullLaneClear(p,aim,linemen,index){
  const dx=aim.x-p.x,dz=aim.z-p.z,len=dx*dx+dz*dz;
  return linemen.every((other,i)=>{if(i===index)return true;const u=len>0?cl(((other.x-p.x)*dx+(other.z-p.z)*dz)/len,0,1):0;return Math.hypot(other.x-p.x-u*dx,other.z-p.z-u*dz)>=.72;});
 }
-function powerRunAssignments(ru,ol,extra,slide){
+function powerBaseAssignments(ru,ol,extra,slide){
  const pull=powerPullSlot();if(pull<0)return protectionAssignments(ru,ol,extra,slide);
  const active=ol.filter((_,i)=>i!==pull),ids=protectionAssignments(ru,active,extra,slide);
  return ids.map(i=>i>=pull?i+1:i);
 }
+// Hinge the actual backside tackle into the vacated inside gap if
+// that threat is free and the existing assignment is wider outside.
+// No added blocker: the real outside defender remains in pursuit.
+function powerHingePlan(ru,ol,extra,slide){
+ const ids=powerBaseAssignments(ru,ol,extra,slide),pull=powerPullSlot();
+ if(pull<0||extra.length)return {ids,changed:false};
+ const dir=calledRun.dir,tackle=dir>0?0:4,outer=ids.indexOf(tackle),b=ol[tackle],g=ol[pull];
+ if(outer<0||dir*(ru[outer].x-b.x)>=0)return {ids,changed:false};
+ const inside=ru.map((d,j)=>({d,j})).filter(({d,j})=>ids[j]<0&&dir*(d.x-b.x)>0&&dir*(d.x-g.x)<=0&&dist(b,d)<3).sort((a,b2)=>dist(b,a.d)-dist(b,b2.d)||a.j-b2.j)[0];
+ if(!inside)return {ids,changed:false};
+ ids[outer]=-1;ids[inside.j]=tackle;return {ids,changed:true,outer};
+}
+function powerRunAssignments(ru,ol,extra,slide){return powerHingePlan(ru,ol,extra,slide).ids;}
 function defenseVariant(info){return info?.tracking?defensiveVariants[0]:defensiveVariants[info?.variant??0]||defensiveVariants[0]}
 function shellAlignment(base,i,count,deep,variant,room){
  let x=base.x,z=initialCoverageDepth(base.z,room,deep);
@@ -830,7 +843,7 @@ function buildSim(){
                       :{x:sign*clip(out.x-.8,12,25.3),z:clip(out.z-1.5,5.5,Math.min(13,room+1))};
   return {out:out.i,inside:inside.i,flat:arrival?.i??null,corner,safety};
  }
- const cloudHistory=[];let variant=defenseVariant(scenarioInfo),rx=s[6].map(a=>({x:a[0][0]*mir,z:a[0][1],vx:0,vz:0,wp:1}));let cv=s[7].map((a,i)=>{let base=P(a[0]*mir,a[1]),p=shellAlignment(base,i,s[7].length,deepRole(s[5],i,s[7].length),variant,goal());if(man()&&i<5&&!(variant.shell===2&&i>=s[7].length-2)){p=P(rx[i].x+variant.leverage*Math.sign(-rx[i].x),Math.max(.65,rx[i].z+1.8+variant.press))}if(s[5]==='Cover 3'&&scenarioInfo?.practiceCoverThree===true&&scenarioInfo.id==='practice-cover1-zone'&&(i===4||i===6))p=P(p.x,Math.min(7.5,goal()+1));if(s[5]==='Tampa 2'&&i===2)p=P(0,Math.min(5,goal()+1));if(s[5]==='Cover 3 Sim Pressure'&&i===0)p=P(-7*mir,1.9);return {...p,vx:0,vz:0}});let nr=scenarioInfo?.rush||(s[4]<2.5?6:4),ru=pressureAlignment(s[5],nr,mir).map(p=>({...p,vx:0,vz:0})),ol=Array.from({length:5},(_,i)=>({x:(i-2)*2.65,z:0,vx:0,vz:0}));if(preState){for(let [key,arr] of [['rx',rx],['cv',cv],['ru',ru],['ol',ol]])arr.forEach((p,i)=>{p.x=preState[key][i].x;p.z=preState[key][i].z;});}const snapMomentum=!scenarioInfo?.tracking&&!calledRun?readSnapShiftMomentum(input.snapShiftReceipt,snapShiftKey(seedPlay,aud,mir,scenarioInfo,s),preState):null;if(snapMomentum)for(const [key,arr] of [['cv',cv],['ru',ru]])arr.forEach((p,i)=>{p.vx=snapMomentum[key][i].vx;p.vz=snapMomentum[key][i].vz;});let extraIds=[4,2].filter(i=>isBlocker(i)||passStyle==='chip'&&i===4),blockers=ol.concat(extraIds.map(i=>rx[i])),assignments=powerRunAssignments(ru,ol,extraIds.map(i=>rx[i]),protection.slide),shed=ru.map((p,i)=>Math.max(.32,s[4]-.43+(noise(900+i)*1.6-.8)+defenseIQ(difficulty).rushDelay-cl(((scenarioInfo?.defensiveTraits?.ru?.[i]?.rating??75)-75)*.025,-.35,.45)+(isCampaign()&&camp?.roster?rosterBlock(camp,assignments[i])-(opponentIdentity(camp,opponent(camp)).pressure-1)*.9:0))),engagement=ru.map(()=>null),released=ru.map(()=>false),rushPlans=rushProfiles(ru,variant),rushUnit=input.rushCoordination==='contain-v1'&&!scenarioInfo?.tracking&&!calledRun&&passStyle==='standard'?coordinatedRushLanes(ru):null,zoneMemory=[],helped=new Set();let nextZoneReview=0;sim=[];let option=typeof calledRun!=='undefined'&&calledRun?.option?calledRun:null,readEdge=option?ru.reduce((best,p,i,a)=>-option.dir*p.x>-option.dir*a[best].x?i:best,0):-1;if(readEdge>=0)assignments[readEdge]=-1;let readCrash=option&&noise(5129+readEdge*17)<.54;
+ const cloudHistory=[];let variant=defenseVariant(scenarioInfo),rx=s[6].map(a=>({x:a[0][0]*mir,z:a[0][1],vx:0,vz:0,wp:1}));let cv=s[7].map((a,i)=>{let base=P(a[0]*mir,a[1]),p=shellAlignment(base,i,s[7].length,deepRole(s[5],i,s[7].length),variant,goal());if(man()&&i<5&&!(variant.shell===2&&i>=s[7].length-2)){p=P(rx[i].x+variant.leverage*Math.sign(-rx[i].x),Math.max(.65,rx[i].z+1.8+variant.press))}if(s[5]==='Cover 3'&&scenarioInfo?.practiceCoverThree===true&&scenarioInfo.id==='practice-cover1-zone'&&(i===4||i===6))p=P(p.x,Math.min(7.5,goal()+1));if(s[5]==='Tampa 2'&&i===2)p=P(0,Math.min(5,goal()+1));if(s[5]==='Cover 3 Sim Pressure'&&i===0)p=P(-7*mir,1.9);return {...p,vx:0,vz:0}});let nr=scenarioInfo?.rush||(s[4]<2.5?6:4),ru=pressureAlignment(s[5],nr,mir).map(p=>({...p,vx:0,vz:0})),ol=Array.from({length:5},(_,i)=>({x:(i-2)*2.65,z:0,vx:0,vz:0}));if(preState){for(let [key,arr] of [['rx',rx],['cv',cv],['ru',ru],['ol',ol]])arr.forEach((p,i)=>{p.x=preState[key][i].x;p.z=preState[key][i].z;});}const snapMomentum=!scenarioInfo?.tracking&&!calledRun?readSnapShiftMomentum(input.snapShiftReceipt,snapShiftKey(seedPlay,aud,mir,scenarioInfo,s),preState):null;if(snapMomentum)for(const [key,arr] of [['cv',cv],['ru',ru]])arr.forEach((p,i)=>{p.vx=snapMomentum[key][i].vx;p.vz=snapMomentum[key][i].vz;});let extraIds=[4,2].filter(i=>isBlocker(i)||passStyle==='chip'&&i===4),blockers=ol.concat(extraIds.map(i=>rx[i])),hinge=powerHingePlan(ru,ol,extraIds.map(i=>rx[i]),protection.slide),assignments=hinge.ids,shed=ru.map((p,i)=>Math.max(.32,s[4]-.43+(noise(900+i)*1.6-.8)+defenseIQ(difficulty).rushDelay-cl(((scenarioInfo?.defensiveTraits?.ru?.[i]?.rating??75)-75)*.025,-.35,.45)+(isCampaign()&&camp?.roster?rosterBlock(camp,assignments[i])-(opponentIdentity(camp,opponent(camp)).pressure-1)*.9:0))),engagement=ru.map(()=>null),released=ru.map(()=>false),rushPlans=rushProfiles(ru,variant),rushUnit=input.rushCoordination==='contain-v1'&&!scenarioInfo?.tracking&&!calledRun&&passStyle==='standard'?coordinatedRushLanes(ru):null,zoneMemory=[],helped=new Set();let nextZoneReview=0;sim=[];let option=typeof calledRun!=='undefined'&&calledRun?.option?calledRun:null,readEdge=option?ru.reduce((best,p,i,a)=>-option.dir*p.x>-option.dir*a[best].x?i:best,0):-1;if(readEdge>=0)assignments[readEdge]=-1;let readCrash=option&&noise(5129+readEdge*17)<.54;
 // Lineup, landmarks and zone bounds remain fixed within this trajectory.
 const bases=s[7].map((a,i)=>{let p=P(a[0]*mir,a[1]);if(preState&&motionLog.length){let initial=shellAlignment(p,i,s[7].length,deepRole(s[5],i,s[7].length),variant,goal());p.x=cl(p.x+cl(preState.cv[i].x-initial.x,-4,4),-25.5,25.5);}return p}),flags=s[7].map((a,i)=>deepRole(s[5],i,s[7].length)),iq=defenseIQ(difficulty),roles=bases.map((_,i)=>modeledRole(s[5],i,cv.length)),zoneEligible=bases.map((_,i)=>!(man()&&i<5)&&!roles[i]),zoneBounds=bases.map((_,i)=>zoneResponsibility(bases,flags,i,zoneEligible));
 const spacingActors=scenarioInfo?.lineSpacingShadow!==false&&lineSpacingShadow()?{offense:ol.concat(rx),defense:ru.concat(cv)}:null;
@@ -862,6 +875,10 @@ const jointPrior=jointEnabled?{off:ol.concat(rx,[q]).map(p=>P(p.x,p.z)),def:ru.c
 // Preserve actual approach of the pulling guard and coverage actors:
 // the old pass-rush-only contact loop does not include this pairing.
 const pullSlot=powerPullSlot(),pullCoveragePrior=pullSlot>=0?[ol[pullSlot],...cv].map(p=>P(p.x,p.z)):null;
+ // A real unblocked edge may cross a releasing eligible receiver's
+ // path. Use the same swept body contact, excluding the QB/RB mesh.
+ const hingeBodies=hinge?.changed?[ru[hinge.outer],...rx.slice(0,4)]:null,hingePrior=hingeBodies?.map(p=>P(p.x,p.z));
+
 
 rx.forEach((p,i)=>{if(passStyle==='rpo'&&i===4&&time<.85){
  if(!scenarioInfo?.tracking&&calledRun?.qb&&!calledRun.option&&scenarioInfo?.jointRunSweepShadow!==false&&['QB POWER','QB DRAW','QB SWEEP'].includes(calledRun.name)){
@@ -1042,6 +1059,7 @@ if(jointPrior){
 // possession continuation. Resolve that swept cross-contact only;
 // preserve the existing teammate solver and actual QB/RB exchange.
 if(pullCoveragePrior)runLineAdvance([ol[pullSlot],...cv],pullCoveragePrior,null,(i,j)=>i===0);
+if(hingePrior)runLineAdvance(hingeBodies,hingePrior,null,(i,j)=>i===0);
 // Same-team contact uses the same extant body radius and correction budget.
 if(spacingActors) { separateTeammates(spacingActors.offense);separateTeammates(spacingActors.defense);separateFromQB(spacingActors.offense,q,qpos(time+DT)); }
 }refreshPocket();}
@@ -1598,7 +1616,7 @@ function runAfterCatch(e,renderTrace=null){
     if(span>DT*.99&&Number.isFinite(mag)){p.vx=vx*scale;p.vz=vz*scale;}
    }
    else{p.vz=Math.max(p.vz,concept?.sneak?3:concept?.delay?1.4:2.4);p.vx*=.65;if(concept?.name==='COUNTER')p.vx-=concept.dir*1.3;}
-  }else{p.vz=Math.max(p.vz,2.5);if(escapeDir)p.vx+=escapeDir*2.5;}const assignments=powerRunAssignments(base.ru,base.ol,[],protection.slide);for(let j=0;j<assignments.length;j++){let b=assignments[j],d=base.ru[j];if(b>=0&&!(concept?.option&&j===concept.readEdge)&&!(concept&&(concept.name==='POWER'||concept.name==='COUNTER'||concept.scheme==='pull')&&b===(concept.dir>0?1:3))&&dist(base.ol[b],d)<(hand||designed?3.0:1.85)&&(!isQB||designed||base.ol[b].z<=d.z+.60))runLocks.set(b+5,{j:base.cv.length+j,until:(hand||designed)?cl(.85+noise(2081+j*23)*1.05+(isCampaign()&&camp?.roster?rosterBlock(camp,b)*.35:0),.40,2.4):.45+noise(2081+j*23)*.9});}}
+  }else{p.vz=Math.max(p.vz,2.5);if(escapeDir)p.vx+=escapeDir*2.5;}const snapHinge=powerPullSlot()>=0&&protection.extra===0?powerHingePlan(sim[0].ru,sim[0].ol,[],protection.slide):null,assignments=snapHinge?.changed?snapHinge.ids:powerBaseAssignments(base.ru,base.ol,[],protection.slide);for(let j=0;j<assignments.length;j++){let b=assignments[j],d=base.ru[j];if(b>=0&&!(concept?.option&&j===concept.readEdge)&&!(concept&&(concept.name==='POWER'||concept.name==='COUNTER'||concept.scheme==='pull')&&b===(concept.dir>0?1:3))&&dist(base.ol[b],d)<(hand||designed?3.0:1.85)&&(!isQB||designed||base.ol[b].z<=d.z+.60))runLocks.set(b+5,{j:base.cv.length+j,until:(hand||designed)?cl(.85+noise(2081+j*23)*1.05+(isCampaign()&&camp?.roster?rosterBlock(camp,b)*.35:0),.40,2.4):.45+noise(2081+j*23)*.9});}}
  // Once the pass is secured, the noncarrier quarterback decelerates
  // from the actual incoming rollout motion instead of continuing a stale
  // scramble route. This recorded path never changes catch/run decisions.

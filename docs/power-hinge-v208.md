@@ -1,0 +1,13 @@
+# Pocket General V0.6.99.208 — Power backside hinge
+
+Pocket General remains pre-1.0; this build adopts the V0.6.99.xxx display convention. Worker protocol/version increments from 785 to 786 independently.
+
+The five-rusher modeled front exposed a specific Power/QB Power fit: the pulling backside guard vacated an inside lane while generic matching assigned its tackle to the outside rusher. The inside rusher was therefore initially unassigned. The tackle now hinges toward that actual inside threat only when it is unassigned, between the actual backside tackle and puller and within the existing three-yard run-lock reach. The real outer rusher remains unblocked; no extra actor, contact, motor, tackle probability, or run gain is manufactured. The actual assignment persists through the existing mesh. Other alignments, extra protections and play concepts keep their existing assignment policy. The first candidate introduced four receiver/outer-rusher crossings; the final candidate uses the existing swept body radius for the actual unblocked edge and eligible receivers, excluding the QB/RB exchange.
+
+Validation:
+- 192 development and 192 independent residual modeled Power/QB Power cases, both call directions, 1,008 exact other-run receipts and 32 source-extracted browser/worker parity cases.
+- All legal possession exchange times preserved, zero newly severe body overlaps or nonfinite positions before/after mesh. All 168 fresh unaffected Power receipts matched exactly. In 52 modeled five-rusher cases actual backside tackle–inside defender contact improved from 0/52 to 52/52; mean separation at exchange 3.269 to 0.765 yd. Contact required actual reachable body geometry, not the assignment label.
+- Six existing pull-timing, 16 dedicated hinge (12 changed), seven full-body and six current-engagement tests, worker parity (40 timelines/120 passes/120 runs/56 continuations), 16 opponent-drive cases. Six deterministic fixed opponent fixtures twice against the new worker.
+- Roster-pinned SF five-rusher scenario, standard 320px and weighted full-team 3D 390px, both directions on Power and QB Power, exact touchdown/tackle result, gain, EPA and replay receipts, Film Room and Next Snap. Browser checks are not native iPhone render-performance validation.
+
+This corrects a specific real assignment gap, not all Power schemes. The center's existing assignment was appropriate or covered elsewhere in the audited cases; frontside down-blocks, option fit and advanced athlete animation remain outstanding. The test scenarios are modeled roster situations, not observed NFL player tracking; no scheme-specific NFL outcome calibration is claimed.
