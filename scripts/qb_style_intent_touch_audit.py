@@ -68,6 +68,7 @@ with sync_playwright() as pw:
   def route(q):
    if not q.request.url.startswith(base):return q.abort()
    f=urlsplit(q.request.url[len(base):]).path or 'index.html'
+   if f.endswith('qb-depth-2026.js'):return q.abort() # exercise the average-only fallback
    if f.endswith(('.json','.csv','.gz')):return q.abort()
    try:q.fulfill(status=200,body=html if f=='index.html' else (src/f).read_bytes(),content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
    except OSError:q.abort()

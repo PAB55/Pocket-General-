@@ -254,3 +254,7 @@ Uncontested skill-player arms now follow the observed planted-foot displacement 
 ### V6.99.150 — Handoff continuity and recorded rushing engagements
 
 During a real mesh, both renderers ease the unoccupied hands into and out of the existing handoff event while preserving the physical ball and ownership. During designed rushing, the solver supplies its actual engaged blocker–defender pairs at each tick, and live play and Film use those same causal pairs for braced contact poses. Old records without these receipts do not invent engagements. The worker and in-page fallback use the same contact evidence. Rushing trajectories, gains, EPA, ratings, stats, and gameplay controls are unchanged; this does not yet correct the distinct first-level blocking assignments for all schemes or establish real NFL tracking calibration.
+
+### V6.99.151 — Consistent QB player comparison
+
+The same 2026 NFL target-depth pattern ranks one consistent set of real quarterback references across the headline, depth comparisons, passing outcomes and leave-one-out sensitivity. Post-snap Season/Career comparisons and badges both use the current game; campaign totals stay in their own stat screens. Passing outcome comparisons report completion rate, yards per attempt, touchdown and interception rates, and passer rating using their own denominators. Legacy incomplete target records retain the explicitly labeled mean-depth-only fallback. No changes to football physics, grades or recorded performance.

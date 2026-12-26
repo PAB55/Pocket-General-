@@ -105,3 +105,31 @@ summaries; play-by-play contains 34 additional QB/week records not
 present in that NGS qualifying-player subset. The matched reference
 outcome card identifies different sample sizes and does not feed the
 style ranking.
+
+## Unified comparison report (V6.99.150 follow-up)
+
+V6.99.150 could show contradictory names: the initial reference cards used
+four-band depth mix, but a second visible list used mean depth only, with a
+remove-one check that measured the latter. In campaign modes the compact
+post-snap badge also used the entire campaign totals while the detailed
+post-snap report used the current game. The fix presents one named set
+of three references per report, uses the same names for outcomes, and
+uses current-game counts in the compact campaign badge. All-time,
+career, regular-season and playoff reports retain their own scopes.
+
+The four-band target mix is unchanged. A complete sample of 3–20 exact
+throws now shows leave-one-target-out sensitivity of the actual mix
+ranking, not the mean-depth-only ranking, together with the leading
+gaps and sampling caveat. Large aggregate reports do not recompute
+individual removals. Legacy records without complete depth counts retain
+the separately labeled average-depth references; missing data does not
+become zero observations. Game timing and defender-gap proxy are offered
+as game context only, never as NFL matching dimensions.
+
+Outcome cards use the same three named references and comparable
+per-attempt rates (completion, yards, TD and INT) with attempts and
+passer rating; raw totals remain visible for auditing. There is no
+claim that a five-snap sample is a stable player similarity or that
+NFL game conditions are controlled. The comparison is read-only: no
+change to physics, release timing, outcome, scoring, grade, EPA,
+passer-rating formula, or recorded statistics.

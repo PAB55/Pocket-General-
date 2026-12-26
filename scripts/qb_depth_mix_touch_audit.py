@@ -60,29 +60,19 @@ def run(browser,root,width,candidate):
    report=p.locator('#vcoach .qb-report').first
    assert report.get_by_text('YOUR FIVE-SNAP PERFORMANCE').count()
    if candidate:
-    assert report.get_by_text('YOUR SIMULATED TENDENCIES',exact=True).is_visible()
     mix=report.get_by_role('list',name='NFL throwing pattern comparison');assert mix.is_visible() and mix.get_by_role('listitem').count()==4
     assert report.get_by_text('PASSING RESULTS · SEPARATE FROM STYLE',exact=True).is_visible()
     resultcards=report.get_by_role('list',name='Passing results against depth-pattern references');assert resultcards.get_by_role('listitem').count()==4
     for card in (mix,resultcards):assert card.evaluate("el=>Array.from(el.querySelectorAll('dd,h4,dt')).every(n=>n.getBoundingClientRect().right<=el.getBoundingClientRect().right+1 && n.scrollWidth<=n.clientWidth+1)")
     assert 'one throw changes these shares by 20.0' in report.inner_text()
-    assert sum(state['physics']['stats'][k] for k in ('styleDepthBehind','styleDepthShort','styleDepthMiddle','styleDepthDeep'))==5
-    assert report.get_by_text('NFL TARGET-DEPTH BENCHMARK',exact=True).is_visible()
+    assert 'CLOSEST INTENDED-DEPTH REFERENCES' not in report.inner_text()
+    assert 'Remove-one-throw check:' in report.inner_text()
+    assert 'Yards / attempt' in resultcards.inner_text() and 'TD rate' in resultcards.inner_text()
+    assert [c.locator('h4').inner_text().split(' · ')[0] for c in [mix.get_by_role('listitem').nth(i) for i in range(1,4)]]==[c.locator('h4').inner_text().split(' · ')[0] for c in [resultcards.get_by_role('listitem').nth(i) for i in range(1,4)]]
     assert 'not a player match' in p.locator('#vqbmatch').inner_text()
-    assert 'not used to select a player' in report.inner_text()
-    detail=report.get_by_text('Compare all three depth references',exact=True);detail.tap()
-    cards=report.get_by_role('list',name='Target-depth benchmarks and context')
-    assert cards.is_visible()
-    rows=cards.get_by_role('listitem')
-    u=state['match']['u']
-    assert rows.nth(0).locator('dd').all_text_contents()==[f'{u[0]:.2f} s',f'{u[1]:.1f}%',f'{u[2]:.1f} yd','—']
-    for k,r in enumerate(state['match']['ranks']):
-     row=rows.nth(k+1)
-     assert r['name'] in row.locator('h4').inner_text()
-     a=r['reference'];assert row.locator('dd').all_text_contents()==[f'{a[0]:.2f} s',f'{a[1]:.1f}%',f'{a[2]:.1f} yd',f"{r['distance']:.2f} yd"]
-    assert cards.evaluate("el=>Array.from(el.querySelectorAll('dd,h4,dt')).every(n=>n.getBoundingClientRect().right<=el.getBoundingClientRect().right+1 && n.scrollWidth<=n.clientWidth+1)")
-    assert report.get_by_text('Remove-one-throw check:',exact=False).is_visible()
-    assert report.get_by_text('not statistical confidence',exact=False).is_visible()
+    report.get_by_text('Game timing and window context',exact=True).tap()
+    assert report.get_by_text('YOUR SIMULATED TENDENCIES',exact=True).is_visible()
+    assert sum(state['physics']['stats'][k] for k in ('styleDepthBehind','styleDepthShort','styleDepthMiddle','styleDepthDeep'))==5
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
     assert p.evaluate('styleAudit()')==state
   button('RESULTS' if j==4 else 'NEXT SNAP').tap()
@@ -100,7 +90,7 @@ if __name__=='__main__':
    assert [(r['match']['u'],r['match']['count']) for r in old]==[(r['match']['u'],r['match']['count']) for r in new]
    for a,c in zip(old,new):
     for k in ('scenario','result','gain','release','epa','rating'):assert a['physics'][k]==c['physics'][k],(k,a,c)
-    assert a['physics']['stats']=={k:v for k,v in c['physics']['stats'].items() if not k.startswith('styleDepth')}
-   Path('/tmp/qb-depth-mix-'+str(width)+'.json').write_text(json.dumps([old,new],indent=2))
+    assert a['physics']['stats']==c['physics']['stats']
+   Path('/tmp/qb-v151-depth-mix-'+str(width)+'.json').write_text(json.dumps([old,new],indent=2))
    print(json.dumps({'width':width,'matched':5,'sameIntentAndPhysics':True,'responsiveDepthCards':True,'gradeEqual':[r['physics']['score'] for r in old]==[r['physics']['score'] for r in new]}),flush=True)
   b.close()

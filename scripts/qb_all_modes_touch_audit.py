@@ -20,6 +20,15 @@ window.qbAuditPin=async kind=>{
  deckSerial=1798142400000;scenarioCache.clear();lastScenario=null;usedScripts.clear();prep();
 };
 window.qbAudit=()=>({phase,held,settled:!preShift,receiver:readProgression().find(i=>availableReceiver(i,t)),stats:structuredClone(sessionStats),lifetime:structuredClone(lifetime),camp:camp&&structuredClone(camp.stats),game:camp&&structuredClone(camp.gameStats),record:record&&JSON.parse(JSON.stringify(record)),match:liveQBMatch(isCampaign()?camp.stats:sessionStats),gameMatch:liveQBMatch(isCampaign()?camp.gameStats:null,sessionHistory),rating:gameRating(isCampaign()?camp.gameStats:sessionStats)});
+window.qbAuditScopes=()=>{
+ if(!camp)return null;
+ const old=camp.stats,originalName=liveQBMatch(camp.gameStats,sessionHistory).pattern.ranks[0].name;
+ camp.stats={...old,readCount:100,releaseSum:200,depthSum:-500,tight:0,styleDepthN:100,styleDepthBehind:100,styleDepthShort:0,styleDepthMiddle:0,styleDepthDeep:0};
+ const cumulativeName=liveQBMatch(camp.stats).pattern.ranks[0].name;
+ showLiveQBMatch(record);
+ const badge=$('vqbmatch').innerText;camp.stats=old;showLiveQBMatch(record);
+ return {originalName,cumulativeName,badge};
+};
 window.qbAuditRolling=()=>{const d=document.createElement('div');d.id='audit-rolling';d.innerHTML=comparison();document.body.append(d)};
 """
 def run(b,repo,w,kind,candidate):
@@ -45,17 +54,21 @@ def run(b,repo,w,kind,candidate):
  st=p.evaluate('qbAudit()');assert st['record']['release']==.95 and st['stats']['readCount']==1,st
  save=lambda:p.evaluate("JSON.stringify([localStorage.getItem('pg-campaign-v1'),localStorage.getItem('pg-private-history'),localStorage.getItem('pg-stats-v1')])")
  before=save();report=p.locator('#vcoach .qb-report').first
+ if not candidate and kind!='coach':
+  scope=p.evaluate('qbAuditScopes()');print(json.dumps({'baselineScope':scope}),flush=True)
  if candidate:
-  match=st['gameMatch'];text=report.inner_text();assert 'NFL TARGET-DEPTH BENCHMARK' in text and 'Five snaps are a small sample' not in text,text
+  match=st['gameMatch'];text=report.inner_text();assert 'NFL QB THROWING PATTERN' in text and 'Five snaps are a small sample' not in text,text
   assert 'PASSER RATING · RESULTS, NOT STYLE' in text and st['rating'] in text,text
   assert ('Current session · up to 100 targets' if kind=='coach' else 'Current game') in text
   assert '1 attempt' in text and 'PASSING RESULTS · SEPARATE FROM STYLE' in text
   assert match['pattern'] and sum(match['pattern']['bins'])==1
   for r in match['pattern']['ranks'][:3]:assert r['name'] in text and f"{r['outcome']['rating']:.1f}" in text
   assert report.get_by_role('list',name='NFL throwing pattern comparison').get_by_role('listitem').count()==4
-  report.get_by_text('Compare all three depth references',exact=True).tap()
-  table=report.get_by_role('list',name='Target-depth benchmarks and context');assert table.is_visible()
-  assert ('At least three targeted throws' if kind=='coach' else 'Remove-one-throw check unavailable') in report.inner_text()
+  assert 'CLOSEST INTENDED-DEPTH REFERENCES' not in text
+  table=report.get_by_role('list',name='NFL throwing pattern comparison');assert table.is_visible()
+  report.get_by_text('Game timing and window context',exact=True).tap()
+  if kind!='coach':
+   scope=p.evaluate('qbAuditScopes()');assert scope['originalName']!=scope['cumulativeName'] and scope['originalName'] in scope['badge'] and scope['cumulativeName'] not in scope['badge'],scope
   assert 'not a player match' in p.locator('#vqbmatch').inner_text()
   assert 'not a player match' in p.locator('#vqbstatus').inner_text()
   assert table.evaluate("el=>Array.from(el.querySelectorAll('dd,h4,dt')).every(n=>n.getBoundingClientRect().right<=el.getBoundingClientRect().right+1 && n.scrollWidth<=n.clientWidth+1)")
@@ -66,9 +79,7 @@ def run(b,repo,w,kind,candidate):
  p.locator('#navstats').tap();dlg=p.get_by_role('dialog');report=dlg.locator('.qb-report')
  if candidate:
   txt=report.inner_text();assert 'All modes · lifetime · 1 targeted pass' in txt and 'Your all modes · lifetime · 1 attempt' in txt,txt
-  report.get_by_text('Compare all three depth references',exact=True).tap()
-  assert 'Remove-one-throw check unavailable' in report.inner_text()
-  assert report.get_by_role('list',name='Target-depth benchmarks and context').is_visible()
+  assert report.get_by_role('list',name='NFL throwing pattern comparison').is_visible()
  dlg.locator('#dashclose').tap()
  if candidate and kind in ['dynasty','career']:
   p.locator('#navcareer' if kind=='career' else '#navseason').tap()
@@ -79,21 +90,19 @@ def run(b,repo,w,kind,candidate):
   report=dlg.locator('#fp-team .qb-report')
   assert 'Career total · 1 targeted pass' in report.inner_text()
   assert 'Your career total · 1 attempt' in report.inner_text()
-  report.get_by_text('Compare all three depth references',exact=True).tap()
-  assert 'Remove-one-throw check unavailable' in report.inner_text()
+  assert report.get_by_role('list',name='NFL throwing pattern comparison').is_visible()
   dlg.locator('#dashclose').tap()
  if candidate:
   p.evaluate('qbAuditRolling()')
   rolling=p.locator('#audit-rolling .qb-report')
   assert 'Rolling sample · up to 100 targets · 1 targeted pass' in rolling.inner_text()
   assert 'PASSER RATING · RESULTS, NOT STYLE' not in rolling.inner_text()
-  rolling.get_by_text('Compare all three depth references',exact=True).tap()
-  assert 'At least three targeted throws' in rolling.inner_text()
+  assert rolling.get_by_role('list',name='NFL throwing pattern comparison').is_visible()
  assert save()==before and p.evaluate('qbAudit()')==st and not err,err
  print(json.dumps({'width':w,'mode':kind,'candidate':candidate,'result':st['record']['result'],'gain':st['record']['gain'],'EPA':st['record']['epa']['value'],'rating':st['rating'],'readonly':True}),flush=True)
  c.close();return st
 def normalize(x):
- if isinstance(x,dict):return {k:normalize(v) for k,v in x.items() if k not in ('match','gameMatch') and not k.startswith('styleDepth')}
+ if isinstance(x,dict):return {k:normalize(v) for k,v in x.items() if k not in ('match','gameMatch') }
  if isinstance(x,list):return [normalize(v) for v in x]
  return x
 with sync_playwright() as pw:
