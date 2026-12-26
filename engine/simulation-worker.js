@@ -206,7 +206,11 @@ function routeStep(p,i,time,q,rollMemo){
    }
    p.optionTarget=candidates.sort((a,b)=>b.score-a.score)[0].t;
   }
-  target=p.optionTarget;move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;
+  target=p.optionTarget;
+  // A receiver who sits or breaks into an option window must settle there
+  // with the same bounded endpoint braking as an ordinary closed route.
+  if(scenarioInfo?.settleBrake!==false&&scenarioInfo?.optionSettleShadow!==false&&dist(p,target)<.13&&Math.hypot(p.vx,p.vz)<.65){settleReceiverStop(p,acc);return;}
+  move(p,target,max,acc,0,25.8,Math.max(-15,-s[3]-10),goal()+8);return;
  }
  let through=0;
  if(j<a.length-1){let next=a[j+1],prev=a[j-1],ux=(w[0]-prev[0])*mir,uz=w[1]-prev[1],vx=(next[0]-w[0])*mir,vz=next[1]-w[1],angle=Math.acos(cl((ux*vx+uz*vz)/(Math.hypot(ux,uz)*Math.hypot(vx,vz)||1),-1,1)),d=dist(p,target),along=(p.x-target.x)*ux+(p.z-target.z)*uz,corner=modeledCompetitive?routeCornerSpeed(max,angle,skill):cl(max*(1-angle/Math.PI*.86),1.5,max);
