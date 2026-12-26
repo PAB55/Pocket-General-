@@ -1258,6 +1258,22 @@ function resolvePassFlight(e,forecast=false){
         routineWaitStart=elapsed;routineWait=true;
       }
     }
+    // The same bounded two-frame hands approach as a short pocket bullet,
+    // with actual rollout motion. A clean release does not imply wide-open
+    // arrival, so this additional window is independent of cleanWindow.
+    if(!routineWait&&!stillClosing&&scenarioInfo?.shortRolloutHandsPredictiveShadow!==false&&catchContext&&extended&&side!==0&&difficulty>1.05&&
+       !scenarioInfo?.tracking&&!e.offTarget&&e.type==='bullet'&&e.pressure>=2.5&&e.target.z>=0&&e.target.z<=12&&
+       nearest>=3.2&&reach>.85&&elapsed<e.travel-DT&&z>=1.10&&z<=2.35&&
+       frames[0].cv.concat(frames[0].ru).every(d=>dist(d,frames[0].rx[e.i])>=2.4)){
+      const dx=ball.x-receiver.x,dz=ball.z-receiver.z,vx=(e.target.x-e.from.x)/e.travel-receiver.vx,vz=(e.target.z-e.from.z)/e.travel-receiver.vz;
+      const remaining=routineWaitStart===null?2*DT:Math.max(0,routineWaitStart+2*DT-elapsed);
+      const bestT=cl(-(dx*vx+dz*vz)/(vx*vx+vz*vz||1),0,Math.min(remaining,e.travel-elapsed));
+      const nextReach=Math.hypot(dx+DT*vx,dz+DT*vz),bestReach=Math.hypot(dx+bestT*vx,dz+bestT*vz),height=e.height(elapsed+bestT);
+      if(bestT>=DT-1e-9&&bestReach<=.45&&nextReach<=reach-.25&&height>=1.1&&height<=2.35){
+        if(routineWaitStart===null)routineWaitStart=elapsed;
+        routineWait=elapsed<routineWaitStart+2*DT-1e-9;
+      }
+    }
     // A modeled deep throw can reach an uncontested hands window
     // a few ticks after the initial stretch. Reuse the existing rollout
     // approach for an on-target, open-release standard pocket throw.
