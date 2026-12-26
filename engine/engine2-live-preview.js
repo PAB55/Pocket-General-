@@ -34,10 +34,13 @@
   const groundGait=causal&&causalTrack.every(p=>['gait','vx','vz'].every(k=>Number.isFinite(p?.[k])));
   const footLocks=groundGait&&causalTrack.every(p=>p.footLock?.feet?.length===2)?causalTrack.map(p=>p.footLock):null;
   const hasHandoff=Number.isFinite(time)&&Number.isFinite(handoffAt);
-  const rb=hasHandoff?records.findIndex(x=>x.i===4):-1;
   const carrying=records.filter(x=>x.pose?.carry===true);
-  const owner=carrying.length===1?records.indexOf(carrying[0]):rb>0&&time<handoffAt?0:-1;
-  const exchange=rb>0?clamp(1-Math.abs(time-handoffAt)/(time<handoffAt?.20:.25)):0;
+  // A physical fake uses the exchange reach but never switches possession.
+  // The game remains authoritative for ball rendering and pass release.
+  const fake=!reduced&&!hasHandoff&&carrying.length===0?clamp(qPose?.fakeMeshReach):0;
+  const rb=hasHandoff||fake>0?records.findIndex(x=>x.i===4):-1;
+  const owner=carrying.length===1?records.indexOf(carrying[0]):rb>0&&(fake>0||time<handoffAt)?0:-1;
+  const exchange=rb>0?(fake>0?fake:clamp(1-Math.abs(time-handoffAt)/(time<handoffAt?.20:.25))):0;
   // Consume only the production event-pose evidence. No ball ownership is
   // synthesized on a failed reception or a defender's deflection.
   // One actor at a time: retain the same pose contract in both live play and
@@ -53,7 +56,7 @@
     if((a.d||!a.l)&&clamp(m.catchBlend)>0){catchReceiver=i;catches++;}
    }
    const role=a.qb?'QB':a.l?(a.d?'RUSH':'OL'):'SKILL';
-   const handoffGuard=rb===i&&groundGait?ease((time-handoffAt+.36)/.16)*(1-ease((time-handoffAt-.25)/.16)):0;
+   const handoffGuard=rb===i&&groundGait?(fake>0?fake:ease((time-handoffAt+.36)/.16)*(1-ease((time-handoffAt-.25)/.16))):0;
    entities.push({id:a.qb?'QB':role+i,team:a.d?'defense':'offense',role,palette:a.d?defense:offense,
     ...(groundGait&&Number.isFinite(m.armGuard)?{armGuard:Math.max(clamp(m.armGuard),handoffGuard,m.carry||m.tackleActor||m.tackle?1:0)}:{})});
    xy[j]=a.p.x;xy[j+1]=a.p.z;
