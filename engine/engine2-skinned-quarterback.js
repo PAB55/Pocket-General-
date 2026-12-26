@@ -159,27 +159,25 @@
   return trim;
  }
  vec3 finishMaterial(float slot,vec3 base,vec3 n){
-  // Original broadcast miniature lighting: readable material boundaries
-  // at field scale. Shoulder and helmet normals follow the real sculpted
-  // surfaces below; illuminate the pad cap, shell, and shaded sides rather
-  // than whitening the entire helmet with a broad specular bloom.
+  // Smooth stadium key/fill for the original weighted football uniforms.
+  // Fabric stays matte; molded shell and bright facemask reflect a narrow
+  // stadium light. No screen-space pass, new varying or texture sampling.
   float key=max(0.0,dot(n,vec3(-.42,.80,-.43)));
+  float fill=max(0.0,dot(n,vec3(.71,.48,.52)));
   float above=clamp(n.y*.5+.5,0.0,1.0);
-  float band=.20*smoothstep(.22,.40,key)+.16*smoothstep(.65,.82,key);
-  float diffuse=.59+.13*above+band;
+  float diffuse=.49+.42*key+.15*fill+.08*above;
   float shell=slot>.5&&slot<1.5||slot>11.5&&slot<12.5?1.0:0.0;
   float cage=slot>4.5&&slot<5.5||slot>8.5&&slot<9.5?1.0:0.0;
   float dark=1.0-dot(base,vec3(.2126,.7152,.0722));
-  vec3 sky=vec3(.13,.16,.20)*dark*(.11+.25*above);
+  vec3 sky=vec3(.12,.16,.22)*dark*(.12+.21*above);
   float facing=abs(dot(n,vec3(0.0,.83,-.56)));
-  float edge=1.0-smoothstep(.08,.40,facing);
+  float edge=1.0-smoothstep(.12,.62,facing);
   float l=max(0.0,dot(n,vec3(-.23,.88,-.41))),l2=l*l,l4=l2*l2;
-  float gloss=.014+.18*shell+.12*cage;
-  vec3 lit=base*diffuse+sky+gloss*l4*l4;
-  // Tapered near-silhouette shading makes distinct gear edges readable
-  // without another outline pass, fragment work, or new varying.
-  lit=mix(lit,vec3(.020,.030,.041),edge*(.37+.16*shell));
-  lit+=vec3(.055,.075,.10)*edge*above*shell;
+  float gloss=.014+.34*shell+.24*cage;
+  vec3 lit=base*diffuse+sky+vec3(.94,.97,1.0)*gloss*l4*l4;
+  // Slight bounced stadium rim preserves separation from the turf.
+  lit=mix(lit,vec3(.024,.033,.043),edge*(.22+.08*shell));
+  lit+=vec3(.085,.10,.13)*edge*above*(.30+.70*shell);
   return clamp(lit,0.0,1.0);
  }`;
  function basis(a,b){
@@ -342,9 +340,9 @@
    // Blended rings carry genuine two-bone weights at the hip and knee. Same
    // static tuples reused across adjoining rings, no independent limb meshes.
    const medial=i===0?1:-1;
-   const thighMid=ringAround(mix(th,kn,.42),tb,[(line?.135:.125)*limb,(line?.128:.122)*limb],loop.length,S(b),angles,medial,.88);
+   const thighMid=ringAround(mix(th,kn,.42),tb,[(line?.149:.145)*limb,(line?.142:.138)*limb],loop.length,S(b),angles,medial,.75);
    const knee=ringAround(kn,basis(mix(th,kn,.8),mix(kn,ft,.2)),[.093*limb,.092*limb],loop.length,S(b,b+1,.50),angles,medial,.83);
-   const calf=ringAround(mix(kn,ft,.34),sb,[.084*limb,.082*limb],loop.length,S(b+1),angles,medial,.78);
+   const calf=ringAround(mix(kn,ft,.34),sb,[.092*limb,.098*limb],loop.length,S(b+1),angles,medial,.70);
    const ankle=ringAround(ft,sb,[.055*limb,.052*limb],loop.length,S(b+1,b+2,.25),angles,medial,.85);
    // A continuous outward seam follows each leg without moving a single
    // weighted vertex; choose one outer panel rather than blanket trim.
@@ -375,13 +373,13 @@
   // Wider upper crown for non-QB field miniatures; the QB retains the
   // original shell envelope for hand/helmet throwing clearance. Lower
   // helmet and cage remain at the prior geometry for all roles.
-  const hx=variant==='qb'?1.12:1.46,hz=variant==='qb'?1.10:1.30;
+  const hx=variant==='qb'?1.12:1.34,hz=variant==='qb'?1.10:1.24;
   const hp=[[-.142,.80,.76],[-.082,1,.94],[.012,1,1],[.112,.97,.93],[.181,.69,.62],[.199,.35,.29]],n=lod==='low'?8:16;
   const helmet=hp.map(([y,w,d],r)=>Array.from({length:n},(_,j)=>{
    const t=j*2*Math.PI/n,u=Math.sin(t),v=Math.cos(t);
    const front=Math.max(0,v),lower=r<2?(r===0?1:.50):0;
    // Actual recessed face opening and dropped temple/ear pads, not an egg.
-   const yy=y+(variant!=='qb'&&y>0?y*.34:0)+lower*.064*front*front-lower*.012*Math.abs(u);
+   const yy=y+(variant!=='qb'&&y>0?y*.24:0)+lower*.064*front*front-lower*.012*Math.abs(u);
    const crown=r===0?0:r===1?.35:1,ringX=1.12+(hx-1.12)*crown,ringZ=1.10+(hz-1.10)*crown;
    const zz=(v*.208*d-.012-lower*.052*front*front)*ringZ;
    return point(add(head,V(u*.210*w*ringX,yy,zz)),V(u*w,y/.198,v*d),S(2));

@@ -53,10 +53,20 @@
   // Keep the existing six-float instance stream; an exact binary fractional
   // part carries the listed jersey number plus one. Unknown stays zero.
   const mark=Number.isInteger(e.jerseyNumber)&&e.jerseyNumber>=0&&e.jerseyNumber<=99?e.jerseyNumber+1:0;
-  stream[j+5]=(e.team==='defense'?1:0)+mark/256;
+  // Four bounded visual-only build bins from listed height/weight index.
+  // Unknown actors retain stock mesh. Role family changes only the bin cutoffs.
+  const build=mark?buildCode(e.listedBuildIndex,group):0;
+  stream[j+5]=(e.team==='defense'?1:0)+mark/256+build/4096;
   frame.counts[group]++;frame.actors[i]=group;
   return group;
  }
+ function buildCode(index,group){
+  if(!Number.isInteger(index)||index<150||index>500)return 0;
+  const thresholds=group===2?[330,350,370]:[260,280,300];
+  return index<thresholds[0]?4:index<thresholds[1]?3:index<thresholds[2]?2:1;
+ }
+ // Uniform and CPU witness share the exact existing bind waist/yoke anchors.
+ function buildBounds(a){return [a.bind.pelvis[1],a.bind.torso[1]-(a.variant==="line"?.062:.026),a.bind.torso[2],0];}
  function readAffine(texture,actor,bone,p,w=1){
   const start=(actor*boneCount+bone)*textureWidth*4;
   return [0,1,2].map(row=>{const k=start+row*4;return texture[k]*p[0]+texture[k+1]*p[1]+texture[k+2]*p[2]+texture[k+3]*w;});
@@ -86,18 +96,34 @@
  const buildVS=skin=>`
  attribute vec3 aPosition;attribute vec3 aNormal;attribute float aMaterial;attribute vec4 aSkin;
  attribute vec4 iAnchor;attribute vec2 iMeta;
- uniform highp sampler2D uBoneTexture;uniform vec2 uSize;uniform vec2 uDepth;uniform vec2 uCamera;uniform vec3 uColors[10];uniform vec4 uJersey;varying vec3 vColor;varying vec4 vJersey;
+ uniform highp sampler2D uBoneTexture;uniform vec2 uSize;uniform vec2 uDepth;uniform vec2 uCamera;uniform vec3 uColors[10];uniform vec4 uJersey;uniform vec4 uBuild;varying vec3 vColor;varying vec4 vJersey;
  ${skin.materialsGLSL}
  vec3 color(float slot,float team){int i=int(team+.25)*5;return uniformMaterial(slot,uColors[i],uColors[i+1],uColors[i+2],uColors[i+3],uColors[i+4]);}
- void joint(float bone,out vec3 p,out vec3 n){
+ void joint(float bone,vec3 bodyPos,vec3 bodyNormal,out vec3 p,out vec3 n){
  float t=(iMeta.x+bone+.5)/330.0;
  vec4 r0=texture2D(uBoneTexture,vec2(1.0/6.0,t)),r1=texture2D(uBoneTexture,vec2(.5,t)),r2=texture2D(uBoneTexture,vec2(5.0/6.0,t));
- vec4 v=vec4(aPosition,1.0),norm=vec4(aNormal,0.0);
+ vec4 v=vec4(bodyPos,1.0),norm=vec4(bodyNormal,0.0);
  p=vec3(dot(r0,v),dot(r1,v),dot(r2,v));n=vec3(dot(r0,norm),dot(r1,norm),dot(r2,norm));
  }
  void main(){
- vec3 p,n,p2,n2;joint(aSkin.x,p,n);
- if(aSkin.w>.001&&abs(aSkin.x-aSkin.y)>.1){joint(aSkin.y,p2,n2);p=p*aSkin.z+p2*aSkin.w;n=n*aSkin.z+n2*aSkin.w;}
+ float selectionCode=fract(iMeta.y)*256.0,mark=floor(selectionCode),build=floor(fract(selectionCode)*16.0+.5);
+ vec3 bodyPos=aPosition,bodyNormal=aNormal;
+ // Only waist-to-chest jersey rings with pelvis/torso weights. The
+ // closed waist, yoke, arm/leg/helmet, joints and numeral UV are fixed.
+ // Smooth inward taper never enlarges occupied visual footprint.
+ if(build>1.0&&aSkin.x<=1.0&&aSkin.y<=1.0&&aPosition.y>uBuild.x&&aPosition.y<uBuild.y){
+  float span=uBuild.y-uBuild.x,q=(aPosition.y-uBuild.x)/span;
+  float envelope=16.0*q*q*(1.0-q)*(1.0-q);
+  float deriv=32.0*q*(1.0-q)*(1.0-2.0*q)/span;
+  float thin=(build-1.0)*.0733333333,sx=1.0-thin*envelope,sz=1.0-thin*.72*envelope;
+  float dz=aPosition.z-uBuild.z*q;
+  bodyPos.x=aPosition.x*sx;
+  bodyPos.z=uBuild.z*q+dz*sz;
+  float dxdY=-thin*deriv*aPosition.x,dzdY=-thin*.72*deriv*dz+(1.0-sz)*uBuild.z/span;
+  bodyNormal=vec3(aNormal.x/sx,aNormal.y-aNormal.x*dxdY/sx-aNormal.z*dzdY/sz,aNormal.z/sz);
+ }
+ vec3 p,n,p2,n2;joint(aSkin.x,bodyPos,bodyNormal,p,n);
+ if(aSkin.w>.001&&abs(aSkin.x-aSkin.y)>.1){joint(aSkin.y,bodyPos,bodyNormal,p2,n2);p=p*aSkin.z+p2*aSkin.w;n=n*aSkin.z+n2*aSkin.w;}
  float sn=iAnchor.z,cs=iAnchor.w,h=1.65*1.42;
  vec3 world=vec3(iAnchor.x+(cs*p.x+sn*p.z)*h,p.y,iAnchor.y+(-sn*p.x+cs*p.z)*h);
  n=normalize(vec3(cs*n.x+sn*n.z,n.y,-sn*n.x+cs*n.z));
@@ -105,7 +131,7 @@
  vec2 screen=vec2(uSize.x*.5+world.x*((uSize.x-4.0)/(160.0/3.0))*(.83+.17*v),uSize.y*v-world.y*(uSize.x/(160.0/3.0))*(.52+k*.95)*(1.12*1.18));
  float d=max(1.0,world.z-(uCamera.x-uCamera.y)+24.0-.5*world.y);
  vec2 ndc=vec2(screen.x/uSize.x*2.0-1.0,1.0-screen.y/uSize.y*2.0);gl_Position=vec4(ndc*d,uDepth.x*d+uDepth.y,d);
- float team=floor(iMeta.y),mark=floor(fract(iMeta.y)*256.0+.5);
+ float team=floor(iMeta.y);
  vColor=finishMaterial(aMaterial,color(aMaterial,team),n);
  // Canonical bind-space surface coordinates follow the same skinning.
  // The front and back are readable from their respective viewer side;
@@ -153,7 +179,7 @@
   const fragment=gl2?'#version 300 es\n'+FS.replace(/\bvarying\b/g,'in').replace('in vec3 vColor;','in vec3 vColor;out vec4 outColor;').replace(/\btexture2D\b/g,'texture').replace('gl_FragColor','outColor'):FS;
   const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment),program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);return null;}
   const loc=['aPosition','aNormal','aMaterial','aSkin','iAnchor','iMeta'].map(n=>gl.getAttribLocation(program,n));if(loc.some(n=>n<0)){gl.deleteProgram(program);return null;}
-  const u=['uBoneTexture','uSize','uDepth','uCamera','uColors[0]','uJersey','uJerseyAtlas'].map(n=>gl.getUniformLocation(program,n));if(u.slice(gl2?1:0).some(n=>!n)){gl.deleteProgram(program);return null;}
+  const u=['uBoneTexture','uSize','uDepth','uCamera','uColors[0]','uJersey','uJerseyAtlas','uBuild'].map(n=>gl.getUniformLocation(program,n));if(u.slice(gl2?1:0).some(n=>!n)){gl.deleteProgram(program);return null;}
   const assets=roleAssets(skin)(model),buffers=assets.map(a=>{
    const vb=gl.createBuffer(),ib=gl.createBuffer(),instance=gl.createBuffer();
    gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,a.vertices,gl.STATIC_DRAW);
@@ -185,6 +211,7 @@
      const count=frame.counts[k];if(!count)continue;
      const a=assets[k],b=buffers[k],stream=frame.streams[k].subarray(0,count*instanceStride);
      gl.uniform4f(u[5],k===2?.225:.185,k===2?.914:.965,.245,k===2?.055:0);
+     gl.uniform4fv(u[7],buildBounds(a));
      gl.bindBuffer(gl.ARRAY_BUFFER,b.vb);attr(0,3,skin.stride*4,0,0);attr(1,3,skin.stride*4,12,0);attr(2,1,skin.stride*4,24,0);attr(3,4,skin.stride*4,28,0);
      gl.bindBuffer(gl.ARRAY_BUFFER,b.instance);gl.bufferData(gl.ARRAY_BUFFER,stream,gl.STREAM_DRAW);attr(4,4,instanceStride*4,0,1);attr(5,2,instanceStride*4,16,1);
      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.ib);ext.drawElementsInstancedANGLE(gl.TRIANGLES,a.indices.length,gl.UNSIGNED_SHORT,0,count);
@@ -194,5 +221,5 @@
    return {draws,triangles,instanceBytes,textureBytes:frame.matrixTexture.byteLength,uniformPalette:gl2,nativeWebGL2:native2,staticBytes,roleCounts:Array.from(frame.counts),actors:frame.counts.reduce((s,c)=>s+c,0)};
   }};
  }
- const api={variants,variantFor,createFrame,beginFrame,append,readAffine,createDrawer,textureWidth,textureHeight,boneCount,instanceStride,buildVS,FS,jerseyAtlas};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedTeam=api;
+ const api={variants,variantFor,createFrame,beginFrame,append,readAffine,createDrawer,textureWidth,textureHeight,boneCount,instanceStride,buildCode,buildBounds,buildVS,FS,jerseyAtlas};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2SkinnedTeam=api;
 })(typeof window!=='undefined'?window:globalThis);
