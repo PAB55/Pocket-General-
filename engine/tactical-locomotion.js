@@ -4,7 +4,7 @@
  // independent of display FPS, and retain each player's travel and facing.
  const HZ=30,TAU=2*Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
- function createTrack(roles,read,contactRead=null,withGait=false,prefix=null){
+ function createTrack(roles,read,contactRead=null,withGait=false,prefix=null,readyFacing=null){
   // Prefix rows are immutable completed fixed-step poses; only the caller
   // that verified identical world/contact inputs may supply them.
   const frames=prefix?prefix.slice():[];
@@ -32,7 +32,10 @@
      if(contactIndex!==null){const q=points[contactIndex];contactYaw=Math.atan2(q.x-p.x,q.z-p.z);}
      const goalBrace=contactIndex===null?0:1;
      brace+=clamp(goalBrace-brace,-1/(HZ*.16),1/(HZ*.12));
-     if(pace>.20||brace>0){
+     // An automatic pre-snap shift ends in a ready stance facing the offense.
+     // Use the same bounded turn only after observed movement has stopped.
+     const ready=readyFacing&&readyFacing(time)&& (role==='cv'||role==='ru')&&pace<=.20;
+     if(pace>.20||brace>0||ready){
       let target=Math.atan2(dx,dz);
       // A QB retreating inside the pocket and pass protectors moving backward
       // keep their shoulders downfield; a lateral rollout turns the hips.
@@ -40,7 +43,7 @@
       // Slow coverage drops use a backpedal before opening the hips.
       const backpedal=role==='cv'&&dz>0&&pace<4.0&&Math.abs(dx)<dz*.75&&Math.abs(angleDiff(old.yaw,home))<1;
       if(retreat||backpedal)target=home;
-      if(pace<=.20)target=yaw;
+      if(pace<=.20)target=ready?home:yaw;
       if(brace>0)target+=angleDiff(contactYaw,target)*brace;
       delta=angleDiff(target,yaw);
       if(Math.abs(Math.abs(delta)-Math.PI)<.001)delta=Math.PI;
