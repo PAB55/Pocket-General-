@@ -260,6 +260,16 @@ function designedQBSneakPath(time,concept){
  const u=rolloutBrakingDistance(time,d,3.8,16)/d;
  return P(origin.x+dx*u,origin.z+dz*u);
 }
+// Same existing deterministic fixed-point mesh planning for DUO/WHAM.
+function crossFaceNeedsBrake(anchor,initial){
+ const start={...initial,vx:initial.vx||0,vz:initial.vz||0},side=Math.sign(start.x)||Math.sign(calledRun.dir)||1,mesh=P(anchor.x+.7*side,anchor.z+.55);
+ for(let j=0;j*DT<=.85;j++){
+  const at=j*DT;if(at>=.35&&dist(start,qpos(at))<=1.25)return false;
+  const dx=mesh.x-start.x,dz=mesh.z-start.z,d=Math.hypot(dx,dz),through=d>1e-9?Math.max(0,(start.vx*dx+start.vz*dz)/d):0;
+  move(start,mesh,8.8,19,Math.min(8.8,through));
+ }
+ return true;
+}
 function baseQB(time){
  let track=scenarioInfo?.tracking;
  if(track&&bdbUnchanged())return bdbPoint(track,0,time);
@@ -773,17 +783,8 @@ const runMeshImmovable=new Set([9,10]);
  // path; only brake at its fixed point if that path cannot enter reach.
  // Actual availability still uses the live QB/RB receipt and pocket limit.
  let duoBrake=false;
- const duoAnchor=calledRun?.name==='DUO'&&!scenarioInfo?.tracking?designedHandoffAnchor():null;
- if(duoAnchor){
-  const start={...rx[4]},side=Math.sign(start.x)||Math.sign(calledRun.dir)||1,mesh=P(duoAnchor.x+.7*side,duoAnchor.z+.55);
-  let reachable=false;
-  for(let j=0;j*DT<=.85;j++){
-   const at=j*DT;if(at>=.35&&dist(start,qpos(at))<=1.25){reachable=true;break}
-   const dx=mesh.x-start.x,dz=mesh.z-start.z,d=Math.hypot(dx,dz),through=d>1e-9?Math.max(0,(start.vx*dx+start.vz*dz)/d):0;
-   move(start,mesh,8.8,19,Math.min(8.8,through));
-  }
-  duoBrake=!reachable;
- }
+ const duoAnchor=['DUO','WHAM'].includes(calledRun?.name)&&!scenarioInfo?.tracking?designedHandoffAnchor():null;
+ if(duoAnchor)duoBrake=crossFaceNeedsBrake(duoAnchor,rx[4]);
 let fakeMeshTick=null;
 const fakeGuard=passStyle==='fake'&&!scenarioInfo?.tracking&&!calledRun?((Math.sign(preState?.rx?.[4]?.x??s[6][4][0][0]*mir)||mir)>0?3:1):-1;
 // Standalone RPO already puts the guards into real run-block steps.
@@ -1446,6 +1447,7 @@ function runAfterCatch(e,renderTrace=null){
  const contactIntegration=hand&&concept&&!concept.qb&&!concept.option&&!scenarioInfo?.tracking&&['INSIDE ZONE','OUTSIDE ZONE','POWER','COUNTER','DUO','MID ZONE'].includes(concept.name)?{calls:0,incompatible:0,unresolved:0,contacts:0,stepsWithContact:0,maxResidual:0,maxVelocityChange:0,maxPosChange:0,maxReintegrate:0,examples:[]}:null;
  let ds=base.cv.concat(base.ru).map((d,i)=>{let oldD=old.cv.concat(old.ru)[i],max=i<base.cv.length?10:8;return {...d,vx:cl((d.x-oldD.x)/dt,-max,max),vz:cl((d.z-oldD.z)/dt,-max,max)}});
  let support=base.rx.concat(base.ol).map((d,i)=>{let before=old.rx.concat(old.ol)[i];return {...d,vx:(d.x-before.x)/dt,vz:(d.z-before.z)/dt}});
+ const recoveredWham=hand&&concept?.name==='WHAM'&&designedHandoffAnchor()&&crossFaceNeedsBrake(designedHandoffAnchor(),sim[0].rx[4]);
  const spacingActors=!hand&&!isQB&&e.result==='COMPLETE'&&scenarioInfo?.lineSpacingShadow!==false&&lineSpacingShadow()?support.map((d,i)=>i===carrier?p:d):null;
  // A free teammate needs his own pursuit lane, rather than all nine
  // off-ball players chasing two coincident points. Keep actual block
@@ -1595,7 +1597,10 @@ function runAfterCatch(e,renderTrace=null){
    // The runner's proposed physical movement participates in the same
    // continuous constraint system; no actor teleports or synthetic block.
    const off=support.map((d,i)=>i===carrier?p:d);
-   if(contactIntegration){runCarrierLineAdvanceImpulse(off,ds,jointPrior.off,jointPrior.def,carrier,runContext,contactIntegration);}
+   if(recoveredWham){
+    const before=qb(catchAt+k*DT),after=qb(catchAt+(k+1)*DT),virtual={...after,vx:(after.x-before.x)/DT,vz:(after.z-before.z)/DT};
+    runLineAdvance(off.concat(ds,[virtual]),jointPrior.off.concat(jointPrior.def,[before]),new Set([off.length+ds.length]));
+   }else if(contactIntegration){runCarrierLineAdvanceImpulse(off,ds,jointPrior.off,jointPrior.def,carrier,runContext,contactIntegration);}
    else{runLineAdvance(off,jointPrior.off);runLineAdvance(ds,jointPrior.def);}
    Object.assign(support[carrier],p);
   }
