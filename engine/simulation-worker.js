@@ -269,6 +269,10 @@ function baseQB(time){
   // acceleration/braking as the designed mesh. Plant before pulling back.
   return P(origin.x+side*rolloutBrakingDistance(time,.65,top,9),origin.z-rolloutBrakingDistance(Math.max(0,time-.65),2.1,top,9));
  }
+ // A modeled standard dropback starts at rest and settles at the same
+ // intended depth. Reuse the established QB acceleration/braking envelope;
+ // no instant speed at the snap and no change to recorded tracking or other calls.
+ if(passStyle==='standard'&&!track&&!calledRun)return P(origin.x,origin.z-rolloutBrakingDistance(time,2.1,PROFILES[selectedQB][6]*.62,9));
  return P(origin.x+(fake?Math.sin(Math.PI*cl(time/.52,0,1))*.65:0),origin.z-(passStyle==='rpo'?1.1:2.1)*(1-Math.exp(-Math.max(0,time-(fake?.32:0))*3)));
 }
 function rolloutDistance(u,top,player=false){
@@ -307,6 +311,14 @@ function qpos(time){
  }
  // Arc behind the tackle, gain width first, then climb toward the line with eyes downfield.
  let player=scenarioInfo?.playerRollout===true&&!scenarioInfo?.tracking,arc=rolloutArc(u,top,player);
+ if(player&&scenarioInfo?.smoothRollout===true&&passStyle==='standard'&&!calledRun){
+  // Roll laterally while braking the actual incoming backward movement.
+  // As in a pocket climb, preserve the observed velocity at the input;
+  // the existing vertical retreat/climb arc starts only after that brake.
+  const span=Math.min(DT,ex),v=span>0?Math.min(0,(base.z-baseQB(ex-span).z)/span):0,brake=-v/9;
+  const z=u<brake?v*u+4.5*u*u:v*brake/2+rolloutArc(u-brake,top,true).z;
+  return P(cl(base.x+side*arc.x,-24,24),Math.min(-.85,base.z+z));
+ }
  return P(cl(base.x+side*arc.x,-24,24),Math.min(-.85,arc.z!==undefined?base.z+arc.z:base.z-arc.retreat+arc.climb));
 }
 function scrambleRoles(initial,eligible,rollSide,player=false){
