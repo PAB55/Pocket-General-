@@ -1,0 +1,28 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),{completePlayerGame,validatorSource}=require('./franchise_reconciled_fixture.cjs'),s=fs.readFileSync(require.resolve('../index.html'),'utf8');
+const {model,render}=new Function(validatorSource(s)+s.slice(s.indexOf('function safeHistory('),s.indexOf('function historyScore('))+';return {model:franchiseRecordBookModel,render:franchiseRecordBookHTML};')();
+const game=(week,yd,td=2,id='a',rush=75)=>completePlayerGame({week,opponent:'MIA',points:27,opp:17,playerLog:{startSnap:0,trackedSnaps:60,lines:[{id,name:'Shared <QB>',pos:'QB',stats:{attempts:24,catches:18,yards:yd,td}},{id:'back',name:'Running Back',pos:'RB',stats:{rushAttempts:14,rushYards:rush,rushTD:1}}]}});
+const invalid=game(5,900);invalid.stats.passYds++;const partial=game(6,800);partial.playerLog.startSnap=1;
+const c={team:'BUF',year:3,results:[game(1,220),game(2,240),game(3,260),game(4,280,3,'b',110)],postResults:[],prior:[{year:1,team:'BUF',results:[game(1,250,3),game(2,260,2)],postResults:[game(19,420,4)]}]};
+const before=JSON.stringify(c),a=model(c),metric=(m,k)=>m.metrics.find(r=>r.key===k);
+assert.equal(a.regular.complete,6);assert.equal(metric(a.regular,'passYds').value,280);assert.equal(metric(a.post,'passYds').value,420);
+assert.deepEqual(metric(a.regular,'passYds').holders.map(x=>[x.id,x.year,x.week]),[['b',3,4]]);
+assert.deepEqual(metric(a.regular,'passTD').holders.map(x=>[x.id,x.year,x.week]),[['a',1,1],['b',3,4]]);
+assert.deepEqual(a.newRecords.map(r=>r.label),['Passing yards','Rushing yards','Receiving yards']);
+assert(a.newRecords.every(r=>r.priorGames>=3));assert.match(render(a),/Shared &lt;QB&gt;/);assert.doesNotMatch(render(a),/Shared <QB>/);
+assert.match(render(a),/Regular-season records/);assert.match(render(a),/Playoff records/);assert.match(render(a),/Year 3 · Week 4 vs MIA/);assert.match(render(a),/6 \/ 6 verified finals/);assert.equal(JSON.stringify(c),before);
+const corrupt={...c,results:[...c.results,invalid,partial],prior:[...c.prior,{year:2,results:[game(1,999)]},{year:2,results:[game(2,998)]}]};
+const b=model(corrupt);assert.equal(b.excludedYears,2);assert.equal(b.regular.complete,6);assert.equal(b.regular.verified,8);assert.equal(metric(b.regular,'passYds').value,280);assert.equal(b.newRecords.length,0);
+const duplicate={...c,results:[...c.results,structuredClone(c.results[3])]},d=model(duplicate);assert.equal(metric(d.regular,'passYds').value,260);assert.equal(d.regular.complete,5);assert.equal(d.newRecords.length,0);
+const post=model({...c,postResults:[game(19,300)]});assert.equal(metric(post.post,'passYds').value,420);assert.equal(post.newRecords.length,0);
+const empty=model({year:1,results:[]});assert.equal(metric(empty.regular,'passYds').value,null);assert.match(render(empty),/No positive counting records/);assert.equal(model({}).newRecords.length,0);
+
+const slice=(x,y)=>s.slice(s.indexOf(x),s.indexOf(y,s.indexOf(x)));
+const story=new Function(validatorSource(s)+slice('function safeHistory(','function historyScore(')+slice('function franchiseQBDecisionHistory(','function franchiseQBDecisionHistoryHTML(')+slice('function franchiseRecapGames(','function franchiseGamePlayerSummary(')+slice('function franchiseGameStandouts(','function franchiseHubHTML(')+'return {stories:franchiseStorylines,render:franchiseStorylinesHTML};')();
+const headlines=story.stories(c,null).filter(x=>x.kicker==='RECORD WATCH');
+assert.deepEqual(headlines.map(x=>x.title),['New recorded passing yards best','New recorded rushing yards best','New recorded receiving yards best']);
+assert.match(headlines[0].evidence,/280; previous recorded best 260/);
+assert.match(story.render(c,null),/&lt;QB&gt;/);
+assert(!story.stories(corrupt,null).some(x=>x.kicker==='RECORD WATCH'));
+assert.equal(JSON.stringify(c),before);
+console.log('Record book: 8 metrics, exact full-game reconciliation, unique phase/year, ties and stable identity, latest strict records, archive exclusions, escaping and no save mutation passed.');
