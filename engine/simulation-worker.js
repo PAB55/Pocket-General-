@@ -230,6 +230,16 @@ function designedHandoffAnchor(){
  const mid=P(rb.x/2,(rb.z-5)/2),dx=g-mid.x,dz=-mid.z,d=Math.hypot(dx,dz);
  return d>1e-9?P(mid.x+.55*dx/d,mid.z+.55*dz/d):mid;
 }
+// A standalone shotgun RPO uses an offset back's actual cross-face mesh.
+ // Same inside-zone exchange geometry as the designed run, but no called-run
+ // label is supplied to defenders and no handoff is guaranteed by this path.
+function standaloneRPOAnchor(){
+ if(scenarioInfo?.tracking||passStyle!=='rpo'||calledRun)return null;
+ const shift=preState?.rx?.[4],rb=Number.isFinite(shift?.x)&&Number.isFinite(shift?.z)?shift:P(s[6][4][0][0]*mir,s[6][4][0][1]);
+ if(![rb.x,rb.z].every(Number.isFinite))return null;
+ const side=Math.sign(rb.x)||mir,mid=P(rb.x/2,(rb.z-5)/2),dx=-side*2.65-mid.x,dz=-mid.z,d=Math.hypot(dx,dz);
+ return d>1e-9?P(mid.x+.55*dx/d,mid.z+.55*dz/d):mid;
+}
 // Under-center sneak retains QB possession and starts from the actual aligned stance.
 function designedQBSneakPathActive(concept){
  return !scenarioInfo?.tracking&&passStyle==='rpo'&&concept?.qb&&concept.sneak&&!concept.option&&concept.name==='QB SNEAK'&&scenarioInfo?.designedQBSneakPathShadow!==false;
@@ -246,6 +256,13 @@ function baseQB(time){
  if(designedQBSneakPathActive(typeof calledRun==='undefined'?null:calledRun))return designedQBSneakPath(time,calledRun);
  let origin=track?bdbPoint(track,0,0):P(0,-5);if(typeof calledRun!=='undefined'&&calledRun?.sneak)return P(0,-.9);let fake=['fake','rpo'].includes(passStyle);
  const anchor=designedHandoffAnchor();if(anchor){const dx=anchor.x-origin.x,dz=anchor.z-origin.z,d=Math.hypot(dx,dz);if(d<1e-9)return origin;const k=rolloutBrakingDistance(time,d,PROFILES[selectedQB][6]*.62,9)/d;return P(origin.x+dx*k,origin.z+dz*k);}
+ const rpoAnchor=standaloneRPOAnchor();if(rpoAnchor){
+  const top=PROFILES[selectedQB][6]*.62,dx=rpoAnchor.x-origin.x,dz=rpoAnchor.z-origin.z,d=Math.hypot(dx,dz),peak=Math.min(top,Math.sqrt(d*9)),duration=peak>0?2*peak/9+Math.max(0,(d-peak*peak/9)/peak):0;
+  const retreatStart=Math.max(.85,duration);
+  if(time<=retreatStart){const u=d>1e-9?rolloutBrakingDistance(time,d,top,9)/d:0;return P(origin.x+dx*u,origin.z+dz*u);}
+  const end=P(origin.x,origin.z-1.1),vx=end.x-rpoAnchor.x,vz=end.z-rpoAnchor.z,room=Math.hypot(vx,vz),u=room>1e-9?rolloutBrakingDistance(time-retreatStart,room,top,9)/room:0;
+  return P(rpoAnchor.x+vx*u,rpoAnchor.z+vz*u);
+ }
  if(passStyle==='fake'&&!scenarioInfo?.tracking&&!calledRun){
   const side=Math.sign(preState?.rx?.[4]?.x??s[6][4][0][0]*mir)||mir,top=PROFILES[selectedQB][6]*.62;
   // Existing fake sidestep and .65s fake window, with the same bounded
@@ -660,7 +677,7 @@ const meshReader=readGuard<0?-1:bases.map((p,i)=>({p,i})).filter(({p,i})=>{
 for(let j=0;j<=Math.ceil(12/DT);j++){let time=j*DT,q=qpos(time);if(bdbLiveAt(time)){let f=bdbFrame(scenarioInfo.tracking,time,nr),previous=bdbFrame(scenarioInfo.tracking,Math.max(0,time-DT),nr);for(let [key,arr] of [['rx',rx],['cv',cv],['ru',ru],['ol',ol]])arr.forEach((p,i)=>{p.x=f[key][i].x;p.z=f[key][i].z;p.vx=(p.x-previous[key][i].x)/DT;p.vz=(p.z-previous[key][i].z)/DT;if(key==='rx'){let a=plan(i);while(p.wp<a.length-1&&dist(p,P(a[p.wp][0]*mir,a[p.wp][1]))<1.0)p.wp++;if(time>=bdbDuration(scenarioInfo.tracking)-DT/2)p.wp=a.length-1;}});}sim.push({rx:rx.map(p=>P(p.x,p.z)),cv:cv.map(p=>P(p.x,p.z)),ru:ru.map(p=>P(p.x,p.z)),ol:ol.map(p=>P(p.x,p.z))});
 if(bdbLiveAt(time+DT))continue;
 if(passStyle==='fake'&&!scenarioInfo?.tracking&&!calledRun&&fakeMeshTick===null&&time>=.35&&time<=.65&&dist(q,rx[4])<=1.25)fakeMeshTick=j;
-const jointEnabled=scenarioInfo?.jointRunSweepShadow!==false&&calledRun&&!scenarioInfo.tracking&&!calledRun.qb&&!calledRun.option;
+const jointEnabled=scenarioInfo?.jointRunSweepShadow!==false&&!scenarioInfo?.tracking&&(standaloneRPO||calledRun&&!calledRun.qb&&!calledRun.option);
 const jointPrior=jointEnabled?{off:ol.concat(rx,[q]).map(p=>P(p.x,p.z)),def:ru.concat(cv).map(p=>P(p.x,p.z))}:null;
 rx.forEach((p,i)=>{if(passStyle==='rpo'&&i===4&&time<.85){const anchor=designedHandoffAnchor();
  if(anchor&&calledRun.name==='COUNTER'&&time<.12){
@@ -668,7 +685,8 @@ rx.forEach((p,i)=>{if(passStyle==='rpo'&&i===4&&time<.85){const anchor=designedH
   move(p,P(origin.x-calledRun.dir*1.1,origin.z),8.8,19,0);return;
  }
  if(anchor){const initialX=preState?.rx?.[4]?.x??s[6][4][0][0]*mir,side=Math.sign(initialX)||Math.sign(calledRun.dir)||1,mesh=P(anchor.x+.7*side,anchor.z+.55),dx=mesh.x-p.x,dz=mesh.z-p.z,d=Math.hypot(dx,dz),through=d>1e-9?Math.max(0,(p.vx*dx+p.vz*dz)/d):0;move(p,mesh,8.8,19,Math.min(8.8,through));}
- else {let mesh=P(q.x+(s[6][4][0][0]<0?-.7:.7),q.z+.55);move(p,mesh,8.8,19,0);}return}if(passStyle==='fake'&&i===4&&!scenarioInfo?.tracking&&!calledRun&&time<.65&&(fakeMeshTick===null||time<.5)){
+ else {const rpo=standaloneRPOAnchor();if(rpo){const initialX=preState?.rx?.[4]?.x??s[6][4][0][0]*mir,side=Math.sign(initialX)||mir,mesh=P(rpo.x+.7*side,rpo.z+.55);move(p,mesh,8.8,19,0);}
+ else{let mesh=P(q.x+(s[6][4][0][0]<0?-.7:.7),q.z+.55);move(p,mesh,8.8,19,0);}}return}if(passStyle==='fake'&&i===4&&!scenarioInfo?.tracking&&!calledRun&&time<.65&&(fakeMeshTick===null||time<.5)){
  const side=Math.sign(preState?.rx?.[4]?.x??s[6][4][0][0]*mir)||mir;
  // The back approaches the same reachable exchange geometry as a handoff.
  // This is a fake: possession stays with the QB and no handoff is emitted.
@@ -1290,7 +1308,10 @@ function runAfterCatch(e,renderTrace=null){
   }
  }
  if(hand||isQB){if(hand||designed){
-   const priorAt=Math.max(0,e.end-DT),span=e.end-priorAt,prior=hand&&designedHandoffAnchor()&&span>DT*.99?frameAt(priorAt).rx[carrier]:null;
+   // A standalone RPO is an actual reachable exchange, too. Preserve
+   // the back's incoming velocity; possession does not grant free forward speed.
+   const standalone=hand&&passStyle==='rpo'&&!calledRun&&!scenarioInfo?.tracking;
+   const priorAt=Math.max(0,e.end-DT),span=e.end-priorAt,prior=hand&&(designedHandoffAnchor()||standalone)&&span>DT*.99?frameAt(priorAt).rx[carrier]:null;
    if(prior){const vx=(p.x-prior.x)/span,vz=(p.z-prior.z)/span,mag=Math.hypot(vx,vz),scale=Math.min(1,speed/(mag||1));p.vx=vx*scale;p.vz=vz*scale;}
    else if(designed&&isQB&&designedQBSneakPathActive(concept)){
     // Keep the observed sneak momentum at possession continuation.
@@ -1361,7 +1382,7 @@ function runAfterCatch(e,renderTrace=null){
   if(adaptiveRun&&p.z<0&&k*DT>=Math.max(concept.delay||0,concept.stretch?.20:concept.name==='COUNTER'?.12:0)&&!(Math.abs(p.x)>24.7&&dist(near,p)<2.4)){
    target=adaptiveRunGap(p,frames,k,concept,runVision,runTarget,RECEIVERS[carrier][6]);
   }
-  if(concept?.sneak)target=P(concept.dir*.55,p.z+2);if(!runTarget||k*DT>=nextCut||dist(p,runTarget)<1.3||concept?.delay&&k*DT>=concept.delay&&(k-1)*DT<concept.delay){if(!isQB){const kind=hand?(p.z<0?'gap':'run'):'yac',context=kind+(dist(near,p)<3.5?'-congested':'-open');if(learnedCuts.length&&!Number.isInteger(learnedCuts.at(-1).end))learnedCuts.at(-1).end=k;if(kind!=='run'&&!learnedCuts.some(r=>r.context===context)&&!(hand&&concept?.delay&&k*DT<concept.delay)&&!(hand&&concept?.sneak)&&!(hand&&concept?.stretch&&k*DT<.20)&&!(Math.abs(p.x)>24.7&&dist(near,p)<2.4)){const delta=Math.abs(target.x)-Math.abs(p.x);learnedCuts.push({context,action:delta>.8?'outside':delta<-.8?'inside':'hold',start:k});}}if(renderTrace&&runTarget&&Math.abs(runTarget.x-target.x)>=2)renderTrace.events.push({kind:'cut',frame:k,x:p.x,z:p.z,targetX:target.x,targetZ:target.z});runTarget=target;nextCut=k*DT+(adaptiveRun&&p.z<0?cl(.30-(runVision-55)*.0025,.19,.30):hand&&p.z<0?.18:hand||isQB?.31:.22)+noise(2400+Math.floor(k/5)*19)*.12;}const jointPrior=scenarioInfo?.jointRunSweepShadow!==false&&hand&&concept&&!scenarioInfo.tracking&&!concept.option?{off:support.map(d=>P(d.x,d.z)),def:ds.map(d=>P(d.x,d.z))}:null;
+  if(concept?.sneak)target=P(concept.dir*.55,p.z+2);if(!runTarget||k*DT>=nextCut||dist(p,runTarget)<1.3||concept?.delay&&k*DT>=concept.delay&&(k-1)*DT<concept.delay){if(!isQB){const kind=hand?(p.z<0?'gap':'run'):'yac',context=kind+(dist(near,p)<3.5?'-congested':'-open');if(learnedCuts.length&&!Number.isInteger(learnedCuts.at(-1).end))learnedCuts.at(-1).end=k;if(kind!=='run'&&!learnedCuts.some(r=>r.context===context)&&!(hand&&concept?.delay&&k*DT<concept.delay)&&!(hand&&concept?.sneak)&&!(hand&&concept?.stretch&&k*DT<.20)&&!(Math.abs(p.x)>24.7&&dist(near,p)<2.4)){const delta=Math.abs(target.x)-Math.abs(p.x);learnedCuts.push({context,action:delta>.8?'outside':delta<-.8?'inside':'hold',start:k});}}if(renderTrace&&runTarget&&Math.abs(runTarget.x-target.x)>=2)renderTrace.events.push({kind:'cut',frame:k,x:p.x,z:p.z,targetX:target.x,targetZ:target.z});runTarget=target;nextCut=k*DT+(adaptiveRun&&p.z<0?cl(.30-(runVision-55)*.0025,.19,.30):hand&&p.z<0?.18:hand||isQB?.31:.22)+noise(2400+Math.floor(k/5)*19)*.12;}const jointPrior=scenarioInfo?.jointRunSweepShadow!==false&&hand&&!scenarioInfo?.tracking&&(concept&&!concept.option||standaloneRPOAnchor())?{off:support.map(d=>P(d.x,d.z)),def:ds.map(d=>P(d.x,d.z))}:null;
   move(p,runTarget,speed,acc,Math.min(6,speed*.7),27,-s[3]-10,goal()+8);
   ds.forEach((d,i)=>{let lead=cl(dist(d,p)/Math.max(8,speed)*(difficulty>1.05?1.02:.72),.06,1.05),deep=i<base.cv.length&&deepRole(s[5],i,base.cv.length),wide=i<base.cv.length&&Math.abs(base.cv[i].x)>14,max=i<base.cv.length?(difficulty>1.05?10.5:10.0):8.0;if(runContext){max=i<base.cv.length?(deep||wide?10.4:9.75):8.0;max*=.92+noise(3261+i*29)*.16;}if(runContext&&(runContext.cooldown[i]||0)>k*DT){move(d,P(d.x+d.vx*.12,d.z+d.vz*.12),max*.35,8,0,26.65,-s[3]-10,goal()+8);return;}
    let lock=(hand||isQB)?[...runLocks].find(([b,l])=>l.j===i):null;if(lock&&engaged.has(i)){let b=support[lock[0]],side=Math.sign(d.x-b.x)||Math.sign(d.x-p.x)||1;move(d,P(b.x+side*.85,b.z+.9),max*((hand||designed)?.32:.46),10,0,26.65,-s[3]-10,goal()+8)}else {let ahead=d.z>p.z+2&&i<base.cv.length,aim=P(p.x+p.vx*lead,p.z+p.vz*lead);if(runContext&&k>6&&d.z<p.z-1){let j=Math.max(0,k-6),seen=frames[j].runner;aim.x=mix(aim.x,seen.x+p.vx*lead,.22);aim.z=mix(aim.z,seen.z+p.vz*lead,.22);}if(runContext&&isQB&&!designed){let read=.18+noise(3273+i*37)*.34+(deep?1.12:.72)+(man()?.55:0),backTurn=man()&&i<5&&d.vz>2&&d.z>p.z+4;let unaware=i<base.cv.length&&(k*DT<read||backTurn&&p.z<1&&k*DT<read+.55);if(unaware){let original=frameAt(Math.min(12,catchAt+k*DT)).cv[i];move(d,original,max*.90,15,1,26.65,-s[3]-10,goal()+8);return;}}if(hand||designed){let read=i<base.cv.length?.18+noise(2451+i*43)*.24+(deep?.18:wide?.08:0):.06+noise(2451+i*43)*.15;if(k*DT<read){let original=i<base.cv.length?base.cv[i]:base.ru[i-base.cv.length];aim=P(original.x+cl(d.vx*.10,-1,1),Math.max(original.z-.6,d.z-.5));move(d,aim,max*.65,14,0,26.65,-s[3]-10,goal()+8);return;}}if(ahead&&difficulty>=.95&&!(difficulty>1.05&&(hand||designed))){aim.z=Math.max(aim.z,p.z+Math.min(3,(d.z-p.z)*.5));aim.x=cl(aim.x,-25.8,25.8);}if(runContext&&i<base.cv.length&&!deep&&Math.abs(d.x-p.x)>6&&d.z>p.z&&!(difficulty>1.05&&(hand||designed)&&p.z>=0)){aim.x+=Math.sign(d.x-p.x)*Math.min(1.8,Math.abs(d.x-p.x)*.18);}if(concept&&i<base.cv.length&&!deep&&k*DT<.65&&p.z<1&&d.z>0){let fit=concept.dir*(concept.stretch?7.0:concept.gap),leverage=cl((d.x-fit)*.28,-3,3);aim.x=mix(aim.x,fit+leverage,.45);aim.z=Math.max(aim.z,1.0);}if(adaptiveRun&&i<base.cv.length&&!deep&&!engaged.has(i)&&scenarioInfo.defensiveTraits?.cv?.[i]?.position==='LB'){
