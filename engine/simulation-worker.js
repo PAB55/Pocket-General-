@@ -624,12 +624,12 @@ function runLineAdvance(players,prior,immovable=null){
 }
 // A direct snap during an automatic defensive shift keeps the actual incoming
 // velocity of the frozen alignment; receipt is derived from the same analytic path.
-function integrateContactStep(input, dt=1/60, radius=.72, {epsilon=1e-10,maxEvents=32,maxIterations=256}={}) {
+function integrateContactStep(input, dt=1/60, radius=.72, {epsilon=1e-10,maxEvents=32,maxIterations=256,eligiblePair=null}={}) {
  const states=input.map(p=>({...p})).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
  if(new Set(states.map(x=>x.id)).size!==states.length||!states.every(p=>[p.x,p.z,p.vx,p.vz,p.invMass].every(Number.isFinite)&&p.invMass>=0)||!Number.isFinite(dt)||dt<=0||radius<=0)throw Error('invalid step input');
  const pairs=[];
  for(let i=0;i<states.length;i++)for(let j=i+1;j<states.length;j++){
-  const a=states[i],b=states[j],r=Math.min(radius,Math.hypot(b.x-a.x,b.z-a.z));
+  const a=states[i],b=states[j];if(eligiblePair&&!eligiblePair(a,b))continue;const r=Math.min(radius,Math.hypot(b.x-a.x,b.z-a.z));
   if(a.invMass+b.invMass>0){if(r<=epsilon)return {ok:false,reason:'coincident initial bodies',time:0,states,trace:[],segments:[]};pairs.push({i,j,r});}
  }
  const trace=[],segments=[];let left=dt,time=0;
@@ -676,6 +676,32 @@ function runLineAdvanceImpulse(players,prior,group,stats){
   stats.maxReintegrate=Math.max(stats.maxReintegrate,Math.hypot(q.x-x,q.z-z));
   stats.maxVelocityChange=Math.max(stats.maxVelocityChange,Math.hypot(p.vx-q.vx,p.vz-q.vz));stats.maxPosChange=Math.max(stats.maxPosChange,Math.hypot(p.x-q.x,p.z-q.z));
   p.x=q.x;p.z=q.z;p.vx=q.vx;p.vz=q.vz;
+ }
+}
+// A physical body-normal contact is distinct from a successful tackle.
+// Keep the actual tackle decisions and cooldown intact; integrate the
+// carrier against real opponent bodies only, never a fabricated wrap.
+// Only commit the shared path when an actual cross-group impulse occurred.
+function runCarrierLineAdvanceImpulse(off,def,priorOff,priorDef,carrier,ctx,stats){
+ const recovering=new Set();for(let j=0;j<def.length;j++)if((ctx?.cooldown[j]||0)>ctx.time)recovering.add(j);
+ const separate=()=>{runLineAdvanceImpulse(off,priorOff,'off',stats);runLineAdvanceImpulse(def,priorDef,'def',stats);};
+ const players=off.concat(def),prior=priorOff.concat(priorDef),free=players.map((p,i)=>({id:String(i).padStart(2,'0'),team:i<off.length?'off':'def',carrier:i===carrier,recovering:i>=off.length&&recovering.has(i-off.length),x:prior[i].x,z:prior[i].z,vx:p.vx,vz:p.vz,invMass:1}));
+ const runner=free[carrier],reachable=def.some((_,j)=>{const d=free[off.length+j],dx=d.x-runner.x,dz=d.z-runner.z;return Math.hypot(dx,dz)<=.72+DT*(Math.hypot(runner.vx,runner.vz)+Math.hypot(d.vx,d.vz));});
+ if(!reachable)return separate();
+ const residual=Math.max(...free.map((p,i)=>Math.hypot(p.x+p.vx*DT-players[i].x,p.z+p.vz*DT-players[i].z)));
+ const fallback=reason=>{stats.carrierFallback=(stats.carrierFallback||0)+1;if(stats.examples.length<8)stats.examples.push({kind:'carrier',reason,residual});return separate();};
+ if(residual>1e-8)return fallback('incompatible');
+ const eligible=(a,b)=>a.team===b.team||a.carrier||b.carrier;
+ const result=integrateContactStep(free,DT,.72,{eligiblePair:eligible});
+ if(!result.ok)return fallback(result.reason);
+ const crossing=result.trace.filter(c=>free[Number(c.a)].team!==free[Number(c.b)].team);
+ if(!crossing.length)return separate();
+ stats.carrierSteps=(stats.carrierSteps||0)+1;stats.carrierContacts=(stats.carrierContacts||0)+crossing.length;stats.recoveryContacts=(stats.recoveryContacts||0)+crossing.filter(c=>free[Number(c.a)].recovering||free[Number(c.b)].recovering).length;stats.contacts+=result.trace.length;stats.stepsWithContact++;
+ stats.carrierMaxImpulse=Math.max(stats.carrierMaxImpulse||0,...crossing.map(c=>c.impulse));
+ for(let i=0;i<players.length;i++){
+  const q=result.states[i],p=players[i],initial=free[i];let x=initial.x,z=initial.z;
+  for(const seg of result.segments){const u=seg.velocities[i];x+=seg.duration*u.vx;z+=seg.duration*u.vz;}
+  stats.maxReintegrate=Math.max(stats.maxReintegrate,Math.hypot(q.x-x,q.z-z));stats.maxVelocityChange=Math.max(stats.maxVelocityChange,Math.hypot(p.vx-q.vx,p.vz-q.vz));stats.maxPosChange=Math.max(stats.maxPosChange,Math.hypot(p.x-q.x,p.z-q.z));p.x=q.x;p.z=q.z;p.vx=q.vx;p.vz=q.vz;
  }
 }
 function snapShiftKey(seed,audit,mirror,scenario,play){
@@ -1516,7 +1542,7 @@ function runAfterCatch(e,renderTrace=null){
    // The runner's proposed physical movement participates in the same
    // continuous constraint system; no actor teleports or synthetic block.
    const off=support.map((d,i)=>i===carrier?p:d);
-   if(contactIntegration){runLineAdvanceImpulse(off,jointPrior.off,'off',contactIntegration);runLineAdvanceImpulse(ds,jointPrior.def,'def',contactIntegration);}
+   if(contactIntegration){runCarrierLineAdvanceImpulse(off,ds,jointPrior.off,jointPrior.def,carrier,runContext,contactIntegration);}
    else{runLineAdvance(off,jointPrior.off);runLineAdvance(ds,jointPrior.def);}
    Object.assign(support[carrier],p);
   }
