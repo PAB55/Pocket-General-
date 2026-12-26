@@ -39,7 +39,11 @@
   // The game remains authoritative for ball rendering and pass release.
   const fake=!reduced&&!hasHandoff&&carrying.length===0?clamp(qPose?.fakeMeshReach):0;
   const rb=hasHandoff||fake>0?records.findIndex(x=>x.i===4):-1;
-  const owner=carrying.length===1?records.indexOf(carrying[0]):rb>0&&(fake>0||time<handoffAt)?0:-1;
+  // Keep QB grip synchronized with the actual held-ball marker; this is
+  // presentation evidence, not an extra possession event or football.
+  // Do not suppress the physical fake by adding it to the run-carrier list.
+  const held=qPose?.qbHeld===true&&(!hasHandoff||time<handoffAt);
+  const owner=carrying.length===1?records.indexOf(carrying[0]):rb>0&&(fake>0||time<handoffAt)||held?0:-1;
   const exchange=rb>0?(fake>0?fake:clamp(1-Math.abs(time-handoffAt)/(time<handoffAt?.20:.25))):0;
   // Consume only the production event-pose evidence. No ball ownership is
   // synthesized on a failed reception or a defender's deflection.
