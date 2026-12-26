@@ -4,14 +4,15 @@ const source=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const snap=source.match(/^function snap\(\)\{[^]*?^\}/m)?.[0];
 const same=source.match(/^function sameSnapAlignment\(a,b\)\{[^]*?^\}/m)?.[0];
 assert(snap&&same);
-const setup=new Function('shift','allowed','now','still','motion',`
- let phase='pre',preShift=shift,preState,sim,limit,contactTime,request,live=0,rebuild=0,settled=0,visualAt;
+const setup=new Function('shift','allowed','now','still','motion','momentum',`
+ let phase='pre',preShift=shift,preState,sim,limit,contactTime,request,live=0,rebuild=0,settled=0,visualAt,snapShiftReceipt=null,calledRun=null;
  const frame=Object.fromEntries(['rx','cv','ru','ol'].map(k=>[k,[{x:1,z:2}]]));sim=[frame];
- const eliteMode=()=>false,protection={extra:allowed?0:1},canProtect=()=>false,motionLog=motion?[1]:[],s=[,,,,,,[[[0,0]]]],settledLegal=()=>true;
+ const eliteMode=()=>false,hasCoachControls=()=>false,engine2DriveSession=()=>false,protection={extra:allowed?0:1},canProtect=()=>false,motionLog=motion?[1]:[],s=[,,,,,,[[[0,0]]]],settledLegal=()=>true;
  const performance={now:()=>now},window={PGPerf:{markSnap(){}}},document={querySelectorAll:()=>[]},$=()=>({});
  const adjustButtons=()=>{},actions=()=>{},msg=()=>{},unlockArcadeAudio=()=>{};
  const settlePreShift=()=>{settled++;};
  const preShiftView=at=>{visualAt=at;return still?structuredClone(frame):{...frame,cv:[{x:1.01,z:2}],exactAt:at};};
+ const directSnapShiftReceipt=()=>momentum?{schema:1}:null;
  const buildSim=()=>{rebuild++;sim='fallback';limit=4;contactTime=4;};
  const startPhysicsAction=(kind,event,fallback,commit)=>{request={kind,event,fallback,commit};};
  const startLiveSnap=()=>{live++;phase='live';};
@@ -35,5 +36,6 @@ for(const ready of [null,shift]){
 }
 const unchanged=setup(shift,true,at,true,false);unchanged.snap();assert.equal(unchanged.state().live,1);assert.equal(unchanged.state().request,undefined);assert.equal(unchanged.state().preShift,null);
 const shiftedLandmarks=setup(shift,true,at,true,true);shiftedLandmarks.snap();assert.equal(shiftedLandmarks.state().live,0);assert.equal(shiftedLandmarks.state().request.kind,'trajectory');
+const moving=setup(shift,true,at,true,false,true);moving.snap();assert.equal(moving.state().live,0);assert.equal(moving.state().request.kind,'trajectory','Moving receipt must prevent exact-position fast-path reuse');
 const invalid=setup(shift,false,at);invalid.snap();assert.equal(invalid.state().phase,'pre');assert.equal(invalid.state().request,undefined);
 console.log({midShiftWorker:true,doubleTapBlocked:true,synchronousFallback:true,settledFastPath:true,illegalSnapBlocked:true,exactUnmovedReuse:true,motionGuard:true});
