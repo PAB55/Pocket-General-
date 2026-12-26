@@ -230,9 +230,20 @@ function designedHandoffAnchor(){
  const mid=P(rb.x/2,(rb.z-5)/2),dx=g-mid.x,dz=-mid.z,d=Math.hypot(dx,dz);
  return d>1e-9?P(mid.x+.55*dx/d,mid.z+.55*dz/d):mid;
 }
+// Under-center sneak retains QB possession and starts from the actual aligned stance.
+function designedQBSneakPathActive(concept){
+ return !scenarioInfo?.tracking&&passStyle==='rpo'&&concept?.qb&&concept.sneak&&!concept.option&&concept.name==='QB SNEAK'&&scenarioInfo?.designedQBSneakPathShadow!==false;
+}
+function designedQBSneakPath(time,concept){
+ const origin=P(0,-.9),target=P(concept.dir*.55,origin.z+2);
+ const dx=target.x-origin.x,dz=target.z-origin.z,d=Math.hypot(dx,dz);
+ const u=rolloutBrakingDistance(time,d,3.8,16)/d;
+ return P(origin.x+dx*u,origin.z+dz*u);
+}
 function baseQB(time){
  let track=scenarioInfo?.tracking;
  if(track&&bdbUnchanged())return bdbPoint(track,0,time);
+ if(designedQBSneakPathActive(typeof calledRun==='undefined'?null:calledRun))return designedQBSneakPath(time,calledRun);
  let origin=track?bdbPoint(track,0,0):P(0,-5);if(typeof calledRun!=='undefined'&&calledRun?.sneak)return P(0,-.9);let fake=['fake','rpo'].includes(passStyle);
  const anchor=designedHandoffAnchor();if(anchor){const dx=anchor.x-origin.x,dz=anchor.z-origin.z,d=Math.hypot(dx,dz);if(d<1e-9)return origin;const k=rolloutBrakingDistance(time,d,PROFILES[selectedQB][6]*.62,9)/d;return P(origin.x+dx*k,origin.z+dz*k);}
  return P(origin.x+(fake?Math.sin(Math.PI*cl(time/.52,0,1))*.65:0),origin.z-(passStyle==='rpo'?1.1:2.1)*(1-Math.exp(-Math.max(0,time-(fake?.32:0))*3)));
@@ -1210,6 +1221,11 @@ function runAfterCatch(e,renderTrace=null){
  if(hand||isQB){if(hand||designed){
    const priorAt=Math.max(0,e.end-DT),span=e.end-priorAt,prior=hand&&designedHandoffAnchor()&&span>DT*.99?frameAt(priorAt).rx[carrier]:null;
    if(prior){const vx=(p.x-prior.x)/span,vz=(p.z-prior.z)/span,mag=Math.hypot(vx,vz),scale=Math.min(1,speed/(mag||1));p.vx=vx*scale;p.vz=vz*scale;}
+   else if(designed&&isQB&&designedQBSneakPathActive(concept)){
+    // Keep the observed sneak momentum at possession continuation.
+    const previous=qb(priorAt),vx=(p.x-previous.x)/span,vz=(p.z-previous.z)/span,mag=Math.hypot(vx,vz),scale=Math.min(1,speed/(mag||1));
+    if(span>DT*.99&&Number.isFinite(mag)){p.vx=vx*scale;p.vz=vz*scale;}
+   }
    else{p.vz=Math.max(p.vz,concept?.sneak?3:concept?.delay?1.4:2.4);p.vx*=.65;if(concept?.name==='COUNTER')p.vx-=concept.dir*1.3;}
   }else{p.vz=Math.max(p.vz,2.5);if(escapeDir)p.vx+=escapeDir*2.5;}const assignments=protectionAssignments(base.ru,base.ol,[],protection.slide);for(let j=0;j<assignments.length;j++){let b=assignments[j],d=base.ru[j];if(b>=0&&!(concept?.option&&j===concept.readEdge)&&!(concept&&(concept.name==='POWER'||concept.name==='COUNTER'||concept.scheme==='pull')&&b===(concept.dir>0?1:3))&&dist(base.ol[b],d)<(hand||designed?3.0:1.85)&&(!isQB||designed||base.ol[b].z<=d.z+.60))runLocks.set(b+5,{j:base.cv.length+j,until:(hand||designed)?cl(.85+noise(2081+j*23)*1.05+(isCampaign()&&camp?.roster?rosterBlock(camp,b)*.35:0),.40,2.4):.45+noise(2081+j*23)*.9});}}
  // Once the pass is secured, the noncarrier quarterback decelerates
