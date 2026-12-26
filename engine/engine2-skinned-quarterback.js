@@ -114,16 +114,16 @@
   if(slot<2.5)return trim;
   if(slot<3.5)return pants;
   if(slot<4.5)return skin;
-  if(slot<5.5)return vec3(.39,.43,.46);
+  if(slot<5.5)return mix(vec3(.38,.42,.46),trim,.28);
   if(slot<6.5)return vec3(.055,.075,.085);
-  if(slot<7.5)return mix(jersey,trim,.18);
-  if(slot<8.5)return mix(jersey,vec3(.045,.060,.072),.24);
+  if(slot<7.5)return mix(jersey,trim,.23);
+  if(slot<8.5)return mix(jersey,vec3(.035,.045,.055),.38);
   if(slot<9.5)return vec3(.075,.12,.15);
-  if(slot<10.5)return mix(trim,vec3(.12,.15,.18),.45);
-  if(slot<11.5)return mix(trim,vec3(.12,.15,.18),.33);
-  if(slot<12.5)return trim;
-  if(slot<13.5)return mix(trim,jersey,.20);
-  if(slot<14.5)return mix(pants,trim,.75);
+  if(slot<10.5)return mix(trim,vec3(.08,.10,.13),.72);
+  if(slot<11.5)return mix(trim,vec3(.055,.075,.095),.76);
+  if(slot<12.5)return mix(helmet,trim,.64);
+  if(slot<13.5)return mix(trim,jersey,.12);
+  if(slot<14.5)return mix(helmet,vec3(.08,.10,.13),.30);
   return trim;
  }
  vec3 finishMaterial(float slot,vec3 base,vec3 n){
@@ -210,7 +210,7 @@
   const role=variant==='line'?'OL':variant==='skill'?'SKILL':'QB';
   const entity={id:role==='OL'?'OL0':role==='SKILL'?'RX0':'QB',team:'offense',role},xy=new Float32Array([0,0]),motion=new Float32Array([0,1,0,0,0,0,0,0]),bind=model.rig(entity,xy,motion,null,0,null,true,true),bindBones=bones(bind);
   const vertices=[],indices=[],map=new Map(),marks=[];
-  const body=variant==='line'?bind.width*1.05:variant==='skill'?.94:1,limb=variant==='line'?1.20:variant==='skill'?.94:1,torsoN=lod==='low'?8:16,armN=lod==='low'?6:12,shoeN=lod==='low'?6:10;
+  const body=variant==='line'?bind.width*1.08:variant==='skill'?1.06:1.08,limb=variant==='line'?1.18:variant==='skill'?1.05:1.08,torsoN=lod==='low'?8:16,armN=lod==='low'?6:12,shoeN=lod==='low'?6:10;
   const S=(b0,b1=b0,w1=0)=>[b0,b1,1-w1,w1];
   const vertex=(p,n,s,mat)=>{
    const v=[...p,...unit(n),mat,...s],key=v.map(x=>Math.round(x*1e6)).join(',');
@@ -233,15 +233,15 @@
    return point(add(center,add(mul(b.x,u*radii[0]),mul(b.z,w*radii[1]))),n,skin);
   });
   const horizontal={x:V(1,0,0),z:V(0,0,1)};
-  const waist=bind.pelvis,shoulder=bind.torso,head=bind.head,waistRing=ringAround(waist,horizontal,[.16*body,.115*body],torsoN,S(0,1,.25));
+  const waist=bind.pelvis,shoulder=bind.torso,head=bind.head,waistRing=ringAround(waist,horizontal,[.170*body,.138*body],torsoN,S(0,1,.25));
   // Single closed jersey with connected pelvis/leg branch. The waist ring
   // is reused by jersey and pants, with identical skin weights across material seams.
   const torsoProfiles=[
-   [waist[1]+.07,.17,.122,0,S(0,1,.65)],
-   [shoulder[1]-.18,.206,.145,shoulder[2]-.028,S(1)],
-   [shoulder[1]-.07,.265,.152,shoulder[2]-.006,S(1)],
-   [shoulder[1]+.018,.228,.122,shoulder[2],S(1)],
-   [shoulder[1]+.063,.103,.087,shoulder[2]+.012,S(1,2,.12)]
+   [waist[1]+.08,.185,.146,0,S(0,1,.65)],
+   [shoulder[1]-.19,.230,.175,shoulder[2]-.027,S(1)],
+   [shoulder[1]-.075,.315,.180,shoulder[2]-.006,S(1)],
+   [shoulder[1]+.030,.276,.158,shoulder[2],S(1)],
+   [shoulder[1]+.075,.110,.095,shoulder[2]+.012,S(1,2,.12)]
   ];
   let prior=waistRing;
   for(let j=0;j<torsoProfiles.length;j++){
@@ -254,14 +254,14 @@
   // Jersey shoulder flashes in the same uniform trim palette, not fictitious
   // roster numbers. Each shoulder pad/arm shares skin at the shoulder joint.
   const lower=Array.from({length:torsoN},(_,j)=>{
-   const t=j*2*Math.PI/torsoN,u=Math.sin(t),v=Math.cos(t),x=.178*body*u,z=.130*body*v,y=waist[1]-.095-.075*(1-Math.abs(u)),side=u<0?0:1,thigh=3+side*6;
+   const t=j*2*Math.PI/torsoN,u=Math.sin(t),v=Math.cos(t),x=.185*body*u,z=.145*body*v,y=waist[1]-.054-.048*(1-Math.abs(u)),side=u<0?0:1,thigh=3+side*6;
    return point(V(x,y,z),V(u,-.18,v),Math.abs(u)<.01?S(0):S(0,thigh,.50*Math.abs(u)));
   });
   strip(waistRing,lower,3,true);
   // A shared crotch point closes both half-loops, no detached thigh cylinders.
   // Front/back center vertices retain pelvis weight; the crotch center blends
   // both hip joints with a pelvis-dominant seam via the adjoining rings.
-  const crotch=point(V(0,waist[1]-.22,0),V(0,-1,0),S(0));
+  const crotch=point(V(0,waist[1]-.137,0),V(0,-1,0),S(0));
   const half=torsoN/2,loops=[
    [lower[half],...lower.slice(half+1,torsoN),lower[0],crotch],
    [lower[0],...lower.slice(1,half+1),crotch]
@@ -274,10 +274,10 @@
    });
    // Blended rings carry genuine two-bone weights at the hip and knee. Same
    // static tuples reused across adjoining rings, no independent limb meshes.
-   const thighMid=ringAround(mix(th,kn,.45),tb,[.083*limb,.079*limb],loop.length,S(b),angles);
-   const knee=ringAround(kn,basis(mix(th,kn,.8),mix(kn,ft,.2)),[.067*limb,.070*limb],loop.length,S(b,b+1,.50),angles);
-   const calf=ringAround(mix(kn,ft,.48),sb,[.061*limb,.058*limb],loop.length,S(b+1),angles);
-   const ankle=ringAround(ft,sb,[.044*limb,.042*limb],loop.length,S(b+1,b+2,.25),angles);
+   const thighMid=ringAround(mix(th,kn,.42),tb,[.108*limb,.095*limb],loop.length,S(b),angles);
+   const knee=ringAround(kn,basis(mix(th,kn,.8),mix(kn,ft,.2)),[.081*limb,.079*limb],loop.length,S(b,b+1,.50),angles);
+   const calf=ringAround(mix(kn,ft,.40),sb,[.073*limb,.069*limb],loop.length,S(b+1),angles);
+   const ankle=ringAround(ft,sb,[.051*limb,.049*limb],loop.length,S(b+1,b+2,.25),angles);
    // A continuous outward seam follows each leg without moving a single
    // weighted vertex; choose one outer panel rather than blanket trim.
    const outerSegment=angles.map((a,j)=>Math.sin(a)+Math.sin(angles[(j+1)%angles.length])).reduce((best,x,j,all)=>(i===0?x<all[best]:x>all[best])?j:best,0);
@@ -285,26 +285,26 @@
    strip(loop,thighMid,legPanel);strip(thighMid,knee,legPanel);
    strip(knee,calf,14);strip(calf,ankle,14);cap(ankle,14);
    marks.push({kind:'weightedKnee',point:knee[0].p,skin:knee[0].s});
-   const shoeB=basis(...bindBones[b+2]),shoe0=ringAround(bindBones[b+2][0],shoeB,[.051*limb,.034*limb],shoeN,S(b+2)),shoe1=ringAround(bindBones[b+2][1],shoeB,[.046*limb,.025*limb],shoeN,S(b+2));
+   const shoeB=basis(...bindBones[b+2]),shoe0=ringAround(bindBones[b+2][0],shoeB,[.064*limb,.032],shoeN,S(b+2)),shoe1=ringAround(bindBones[b+2][1],shoeB,[.071*limb,.022],shoeN,S(b+2));
    cap(shoe0,11);strip(shoe0,shoe1,j=>shoe0[j].n[1]+shoe0[(j+1)%shoeN].n[1]<-.4?6:11);cap(shoe1,11);
    // Arms are a continuous surface from the broad short jersey sleeve to
    // forearm and glove, with blended shoulder/elbow/wrist transition rings.
    const armB=basis(l.shoulder,l.elbow),wrist=mix(l.elbow,l.hand,.74),foreB=basis(l.elbow,wrist),handB=basis(wrist,l.hand);
-   const sh=ringAround(l.shoulder,armB,[.102*limb,.094*limb],armN,S(1,b+3,.50));
-   const sleeve=ringAround(mix(l.shoulder,l.elbow,.28),armB,[.091*limb,.083*limb],armN,S(b+3));
-   const cuff=ringAround(mix(l.shoulder,l.elbow,.45),armB,[.070*limb,.067*limb],armN,S(b+3));
-   const el=ringAround(l.elbow,basis(mix(l.shoulder,l.elbow,.8),mix(l.elbow,wrist,.2)),[.054*limb,.050*limb],armN,S(b+3,b+4,.50));
-   const wr=ringAround(wrist,foreB,[.039*limb,.035*limb],armN,S(b+4,b+5,.45));
-   const ha=ringAround(l.hand,handB,[.045*limb,.036*limb],armN,S(b+5));
+   const sh=ringAround(l.shoulder,armB,[.125*limb,.110*limb],armN,S(1,b+3,.50));
+   const sleeve=ringAround(mix(l.shoulder,l.elbow,.28),armB,[.105*limb,.096*limb],armN,S(b+3));
+   const cuff=ringAround(mix(l.shoulder,l.elbow,.45),armB,[.080*limb,.072*limb],armN,S(b+3));
+   const el=ringAround(l.elbow,basis(mix(l.shoulder,l.elbow,.8),mix(l.elbow,wrist,.2)),[.065*limb,.058*limb],armN,S(b+3,b+4,.50));
+   const wr=ringAround(wrist,foreB,[.046*limb,.039*limb],armN,S(b+4,b+5,.45));
+   const ha=ringAround(l.hand,handB,[.057*limb,.041*limb],armN,S(b+5));
    cap(sh,7);strip(sh,sleeve,7);strip(sleeve,cuff,15);strip(cuff,el,4);strip(el,wr,4);strip(wr,ha,j=>j===0?6:10);cap(ha,10);
    marks.push({kind:'weightedElbow',point:el[0].p,skin:el[0].s});
   }
   // Original curved football helmet. Shell profile opens to the front at
   // lower rows; dark visor and two thin face bars, with cheek guards.
-  const hp=[[-.142,.67,.67],[-.09,.96,.94],[.014,1,1],[.107,.85,.84],[.183,.40,.41],[.198,.02,.02]],n=lod==='low'?8:16;
+  const hp=[[-.141,.72,.76],[-.082,.98,.95],[.012,1,1],[.112,.93,.89],[.178,.64,.60],[.193,.28,.25]],n=lod==='low'?8:16;
   const helmet=hp.map(([y,w,d])=>Array.from({length:n},(_,j)=>{
    const t=j*2*Math.PI/n,u=Math.sin(t),v=Math.cos(t);
-   return point(add(head,V(u*.177*w,y,v*.191*d)),V(u*w,y/.198,v*d),S(2));
+   return point(add(head,V(u*.210*w,y,v*.208*d-.012)),V(u*w,y/.198,v*d),S(2));
   }));
   for(let r=0;r<helmet.length-1;r++)for(let j=0;j<n;j++){
    const k=(j+1)%n,front=j===0||j===n-1,back=j===n/2-1||j===n/2,
@@ -313,9 +313,14 @@
   }
   cap(helmet[0],1);cap(helmet.at(-1),1);
   const panel=(a,b,c,d,mat,norm)=>{const p=[a,b,c,d].map(v=>point(add(head,v),norm,S(2)));face(p[0],p[1],p[2],mat);face(p[0],p[2],p[3],mat);};
-  panel(V(-.12,-.056,.18),V(.12,-.056,.18),V(.11,.022,.19),V(-.11,.022,.19),9,V(0,0,1));
-  for(const y of [-.128,-.081])panel(V(-.127,y,.204),V(.127,y,.204),V(.127,y+.022,.204),V(-.127,y+.022,.204),5,V(0,0,1));
-  for(const s of [-1,1])panel(V(s*.14,-.128,.10),V(s*.14,-.128,.206),V(s*.14,-.03,.206),V(s*.14,-.03,.10),5,V(s,0,0));
+  panel(V(-.145,-.054,.189),V(.145,-.054,.189),V(.125,.028,.198),V(-.125,.028,.198),9,V(0,0,1));
+  // Cage with prominent forward bars and angular side returns, no flat
+  // rectangular wall standing in for a real facemask.
+  for(const y of [-.130,-.074]){
+   panel(V(-.143,y,.258),V(.143,y,.258),V(.143,y+.024,.258),V(-.143,y+.024,.258),5,V(0,0,1));
+   for(const side of [-1,1])panel(V(side*.143,y,.258),V(side*.188,y+.026,.098),V(side*.188,y+.050,.098),V(side*.143,y+.024,.258),5,V(side*.94,0,.34));
+  }
+
   const asset={vertices:new Float32Array(vertices),indices:new Uint16Array(indices),bindBones,marks,bind,variant,lod,armCalibration:armCalibration(bind,bindBones)};
   if(asset.vertices.length/stride>65535)throw Error('Skin mesh index budget');
   return asset;

@@ -15,6 +15,11 @@ for(const backend of ['gpu-field','gpu-engine2-preview']){
  assert.equal(second.cap,1.75);assert.equal(second.reason,'frame cadence');
  const thirty=chooseAutoDensity(2,1,fresh,make(lowPower,backend+':780×702'),draw);
  assert.equal(thirty.cap,2,'Stable 30Hz neither downshifts nor raises');
+ const judder=make(Array.from({length:70},(_,i)=>i%2?33.4:16.7),backend+':780×702');
+ const j1=chooseAutoDensity(2,0,fresh,judder,draw);assert.equal(j1.cap,2);assert.equal(j1.slowSnaps,1);
+ const j2=chooseAutoDensity(j1.cap,j1.stable,j1,judder,draw);assert.equal(j2.cap,1.75);assert.equal(j2.reason,'frame cadence');
+ const mostlyFast=make(Array.from({length:70},(_,i)=>i%10?16.7:33.4),backend+':780×702');
+ assert.equal(chooseAutoDensity(2,0,j1,mostlyFast,draw).cap,2);
  const healthy=make(fast,backend+':780×702'),h1=chooseAutoDensity(2,0,fresh,healthy,draw);
  assert.equal(h1.cap,2);assert.equal(h1.stable,1);
  const h2=chooseAutoDensity(2,h1.stable,h1,healthy,draw);
