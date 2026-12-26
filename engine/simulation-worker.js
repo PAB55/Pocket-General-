@@ -2317,7 +2317,8 @@ function betweenPlayBurn(e,q,sec,lead,timeouts,seed,observedPace=null){
    if(opponentMustStopClock(q,after.sec,lead,burn,timeoutRemaining)){timeoutRemaining--;timeoutEvents.push({snap:snaps,quarter:q,seconds:after.sec,lead,savedSeconds:burn});}else spend(burn);
   }
  }
- const kickoff=kickoffModel&&!input.opponentOvertime&&kind==='score / kickoff'&&duration<input.available?sampleKickoffPlacement(rng(hash32(input.seed+':cpu-score-kickoff'))()):null;
+ const continuingKickoff=kind==='score / kickoff'&&(input.opponentOvertime?Number.isFinite(input.lead)&&input.lead+points===0&&(duration<input.available||input.opponentOvertimePostseason===true):duration<input.available);
+ const kickoff=kickoffModel&&continuingKickoff?sampleKickoffPlacement(rng(hash32(input.seed+':cpu-score-kickoff'))()):null;
  if(kickoff)nextSpot=kickoff.receivingSpot;
  return {duration,points,defensivePoints,extraPossessions,nextSpot,kind,snaps,end:pos,playerRoleEvidence,qbAgentEvidence,playLog,...(overtimeWalkoff?{overtimeWalkoff:true}:{}),...(overtimeOffensiveWalkoff?{overtimeOffensiveWalkoff:true}:{}),...(kickoff?{kickoff}:{}),...(kickoffRestarts.length?{kickoffRestarts}:{}),...(input.offensiveLearning?{offensiveEvidence}:{}),source:'physics',...(punt?{punt}:{}),...(timeoutStart!==null?{opponentTimeoutReceipt:{schema:1,start:timeoutStart,remaining:timeoutRemaining,events:timeoutEvents}}:{})};
 }
