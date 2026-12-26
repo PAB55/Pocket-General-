@@ -19,7 +19,7 @@ function verifyWorker(source,worker,perf){
   .replace("if(observe)observe('tackle',i);",'').replace("if(observe)observe('broken',i);",'')
   .replace('function runAfterCatch(e,renderTrace=null){','function runAfterCatch(e){')
   .replace(",renderTrace?(kind,i)=>renderTrace.events.push({kind,frame:k,defender:i,x:p.x,z:p.z}):null",'')
-  .replace('  if(renderTrace)renderTrace.blocks[k]=[...assignments].filter(([i,j])=>engaged.has(j)&&dist(support[i],ds[j])<1.7);\n','')
+  .replace('  if(renderTrace||runContactFrames){const pairs=[...assignments].filter(([i,j])=>engaged.has(j)&&dist(support[i],ds[j])<1.7);if(renderTrace)renderTrace.blocks[k]=pairs;if(runContactFrames)runContactFrames[k]=pairs;}\n','  if(runContactFrames)runContactFrames[k]=[...assignments].filter(([i,j])=>engaged.has(j)&&dist(support[i],ds[j])<1.7);\n')
   .replace("if(renderTrace&&runTarget&&Math.abs(runTarget.x-target.x)>=2)renderTrace.events.push({kind:'cut',frame:k,x:p.x,z:p.z,targetX:target.x,targetZ:target.z});",'');
  for(const name of liveNames)check(liveBaseline.includes(name==='resolvePassFlight'?normalizeLiveResolver(get(name)):get(name)),'Worker live kernel diverged: '+name);
  let passCases=0,runCases=0,continuations=0,outcomes={COMPLETE:0,INCOMPLETE:0,INTERCEPTION:0};
@@ -97,6 +97,7 @@ function verifyWorker(source,worker,perf){
   for(const result of ['SCRAMBLE','HANDOFF','QB RUN']){
    const event={i:-1,result,gain:0,score:0,end:.65};
    check(JSON.stringify(ref.runAfterCatch({...event}))===JSON.stringify(run.calculateSimulation(input,{kind:'run',timeline,event})),'Run parity failed '+result);runCases++;
+   if(result!=='SCRAMBLE'){const capture={...event,captureRunContacts:true},live=ref.runAfterCatch({...capture}),workerResult=run.calculateSimulation(input,{kind:'run',timeline,event:capture});assert.deepEqual(live,workerResult,'Run contact receipt parity '+result);check(Array.isArray(live.runContactFrames)&&live.runContactFrames.length===live.runFrames.length,'Missing run contact receipt '+result);}
   }
   cases++;
  }

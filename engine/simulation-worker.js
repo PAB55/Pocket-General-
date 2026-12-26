@@ -1129,6 +1129,8 @@ function adaptiveRunGap(p,frames,k,concept,rating,previous,profile){
 function runPlayGrade(gain,hand,reason){let down=decisionState().down,need=s[2],success=gain>=need||(down===1&&gain>=Math.ceil(need*.4))||(down===2&&gain>=Math.ceil(need*.6));if(reason==='SAFETY')return 0;if(gain>=goal())return hand?175:185;let base=hand?62:48,grade=base+gain*(hand?7:8)+(success?35:0)+(gain>=need?20:0)-(down>=3&&gain<need?35:0);return cl(Math.round(grade),0,170);}
 function runAfterCatch(e,renderTrace=null){
  let hand=e.result==='HANDOFF',designed=e.result==='QB RUN',concept=(hand||designed)&&typeof calledRun!=='undefined'?calledRun:null,carrier=hand?4:e.i,isQB=e.i<0&&!hand,base=copyFrame(isQB||hand?frameAt(e.end):flightSample(e,e.end)),origin=isQB?qb(e.end):base.rx[carrier],p={...origin,vx:0,vz:0},oldAt=Math.max(isQB||hand?0:e.release,e.end-.1),old=isQB||hand?frameAt(oldAt):flightSample(e,oldAt),prev=isQB?qb(oldAt):old.rx[carrier],dt=Math.max(DT,e.end-oldAt),speed=isQB?(concept?.sneak?3.8:cl(PROFILES[selectedQB][6]*1.12,6.7,10.2)):RECEIVERS[carrier][5],acc=isQB?16:13,catchZ=p.z,catchAt=e.end;
+ // Opt-in presentation receipts: same engaged pairs already used by the solver.
+ const runContactFrames=e.captureRunContacts===true&&(hand||designed)?[]:null;delete e.captureRunContacts;
  let ds=base.cv.concat(base.ru).map((d,i)=>{let oldD=old.cv.concat(old.ru)[i],max=i<base.cv.length?10:8;return {...d,vx:cl((d.x-oldD.x)/dt,-max,max),vz:cl((d.z-oldD.z)/dt,-max,max)}});
  let support=base.rx.concat(base.ol).map((d,i)=>{let before=old.rx.concat(old.ol)[i];return {...d,vx:(d.x-before.x)/dt,vz:(d.z-before.z)/dt}});
  const spacingActors=!hand&&!isQB&&e.result==='COMPLETE'&&scenarioInfo?.lineSpacingShadow!==false&&lineSpacingShadow()?support.map((d,i)=>i===carrier?p:d):null;
@@ -1172,7 +1174,7 @@ function runAfterCatch(e,renderTrace=null){
   if(isQB||hand)frame.runner=P(p.x,p.z);if(!isQB)frame.rx[carrier]=P(p.x,p.z);
   if(hand&&designedHandoffAnchor())frame.qb=qb(catchAt+k*DT);
   if(rolloutFollow){const {state,target,top}=rolloutFollow;frame.qb=P(state.x,state.z);if(dist(state,target)<.13&&Math.hypot(state.vx,state.vz)<.65)rolloutFollow.settling=true;if(rolloutFollow.settling)settleReceiverStop(state,9);else move(state,target,top,9,0,27,-s[3]-10,goal()+8);}
-  frame.cv=ds.slice(0,base.cv.length).map(d=>P(d.x,d.z));frame.ru=ds.slice(base.cv.length).map(d=>P(d.x,d.z));frames.push(frame);
+  frame.cv=ds.slice(0,base.cv.length).map(d=>P(d.x,d.z));frame.ru=ds.slice(base.cv.length).map(d=>P(d.x,d.z));frames.push(frame);if(runContactFrames)runContactFrames.push([]);
   // For a confirmed pass at the goal line, start the ball at its contact
   // coordinate and blend to the carrier over the existing 120 ms tuck.
   // The runner's center alone cannot determine an immediate touchdown.
@@ -1196,7 +1198,7 @@ function runAfterCatch(e,renderTrace=null){
 
    let engaged=new Set();for(let [i,j] of assignments){let b=support[i],d=ds[j],gap=dist(b,d);if((hand||isQB)&&(i>=5||((hand||designed)&&i===2)||isQB&&p.z>=0&&b.z>=p.z-1)&&!runSheds.has(j)&&!runLocks.has(i)&&!runHelpers.has(i)&&gap<1.7&&b.z<=d.z+.35&&dist(d,p)>1.35)runLocks.set(i,{j,until:k*DT+(i>=5?.65:.35)+noise(2010+j*17)*(i>=5?1.65:.95)});if(((hand||isQB)&&runLocks.get(i)?.j===j||gap<1.1)&&dist(d,p)>1.05)engaged.add(j)}
   screened=new Set([...engaged].filter(j=>[...assignments].some(([i,d])=>d===j&&dist(support[i],ds[j])<1.7&&dist(support[i],p)<dist(ds[j],p)&&lane(support[i],p,ds[j])<.85)));
-  if(renderTrace)renderTrace.blocks[k]=[...assignments].filter(([i,j])=>engaged.has(j)&&dist(support[i],ds[j])<1.7);
+  if(renderTrace||runContactFrames){const pairs=[...assignments].filter(([i,j])=>engaged.has(j)&&dist(support[i],ds[j])<1.7);if(renderTrace)renderTrace.blocks[k]=pairs;if(runContactFrames)runContactFrames[k]=pairs;}
   // Sample each individual block in the actual run, not from the final gain.
   if((hand||designed)&&p.z<=3&&k*DT<=2.5)for(const [i,j] of assignments){
    if(i===carrier||i<5&&i!==2||!support[i]||!ds[j])continue;
@@ -1247,7 +1249,7 @@ function runAfterCatch(e,renderTrace=null){
  if(!isQB&&!hand)e.yac=e.gain-e.catchGain;else e.score=runPlayGrade(e.gain,hand,reason);
  e.deadReason=reason;if(hand||designed)e.runConcept=concept?concept.name+' '+(concept.dir<0?'LEFT':'RIGHT')+(e.optionDecision?' · '+e.optionDecision:''):'RPO HANDOFF';if(e.optionDecision&&concept?.readAdvice)e.optionAdvice=concept.readAdvice;e.brokenTackles=runContext?.broken||0;if(concept)e.doubleTeams=runDoubleHelp.size;
  if(hand||designed)e.runBlockSamples=[...runBlockSamples.values()].filter(r=>r.contact>=.25);
- e.runFrames=frames;e.tacklers=tacklers;e.learnedCuts=learnedCuts.map(r=>({...r,end:Math.min(r.end??frames.length-1,frames.length-1)}));e.end=catchAt+(frames.length-1)*DT;return e;
+ if(runContactFrames)e.runContactFrames=runContactFrames;e.runFrames=frames;e.tacklers=tacklers;e.learnedCuts=learnedCuts.map(r=>({...r,end:Math.min(r.end??frames.length-1,frames.length-1)}));e.end=catchAt+(frames.length-1)*DT;return e;
 }
 function runInterception(e,projectionFrame=null){
  let at=e.end,base=copyFrame(projectionFrame||flightSample(e,at)),all=base.cv.concat(base.ru),idx=e.pickDef??all.map((p,i)=>({i,d:dist(p,e.pickPoint||e.target)})).sort((a,b)=>a.d-b.d)[0].i,

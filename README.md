@@ -250,3 +250,7 @@ The full-team 3D player assets use original role-specific geometry: broader shou
 ### V6.99.149 — Grounded sprint arm and shoulder articulation
 
 Uncontested skill-player arms now follow the observed planted-foot displacement and existing gait phase, with a rising forward hand, lower rear hand, and small reciprocal shoulder-girdle movement. The elbow is refitted on its analytical length circle. The changes are presentation-only, require causal foot-lock samples, and fade to the exact previous pose for ball, catch, tip, contact, and guarded actors. No new geometry, draw calls, GPU data transfer, game mechanics, or comparison/stat changes.
+
+### V6.99.150 — Handoff continuity and recorded rushing engagements
+
+During a real mesh, both renderers ease the unoccupied hands into and out of the existing handoff event while preserving the physical ball and ownership. During designed rushing, the solver supplies its actual engaged blocker–defender pairs at each tick, and live play and Film use those same causal pairs for braced contact poses. Old records without these receipts do not invent engagements. The worker and in-page fallback use the same contact evidence. Rushing trajectories, gains, EPA, ratings, stats, and gameplay controls are unchanged; this does not yet correct the distinct first-level blocking assignments for all schemes or establish real NFL tracking calibration.

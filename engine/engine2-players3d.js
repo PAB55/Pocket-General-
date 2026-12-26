@@ -140,10 +140,14 @@
     l.elbow=blend(l.elbow,[side*.24,shoulderY-.12,lean+.21],tackling);
     l.hand=blend(l.hand,[side*.20,shoulderY-.23,lean+.46],tackling);
    }
-   if(palm||receiving||awaitingCatch){
+   // A confirmed mesh has an approach and a release, not a one-frame
+   // owner switch. Keep the carrying hand exactly as before; ease the
+   // unoccupied hands into/out of the existing exchange target.
+   const releasing=qb&&!palm&&mesh>0&&action?.exchangeWith>=0;
+   if(palm||receiving||awaitingCatch||releasing){
     const qbSet=qb?1:0;
     const guard=[side*(qbSet?.085:.167),Math.max(.16,shoulderY-.18),lean+(qbSet?.22:.18)];
-    const tuck=palm||receiving?(i===1||qb||receiving?1:catching):awaitingCatch;
+    const tuck=releasing?mesh:palm?(i===1||qb?1:receiving?mesh:catching):receiving?mesh:awaitingCatch;
     l.elbow=blend(l.elbow,[side*.244,Math.max(.15,shoulderY-.28),lean+.09],tuck);
     l.hand=blend(l.hand,guard,tuck);
     const reach=Math.max((qb||receiving)?mesh:0,catching);

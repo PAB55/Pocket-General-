@@ -66,12 +66,12 @@
    if(refinedMotion){
     if(m.tackle>0&&(m.carry||!m.tackleActor)){kind[i]=6;weights[i]=ease(m.tackle);}
     else if(m.tackleActor>0){kind[i]=4;weights[i]=ease(m.tackleActor);partner[i]=contactIndex;}
-    else if(c&&a.l&&c.brace>.001){kind[i]=1;weights[i]=.68*clamp(c.brace);}
-    else if(!c&&a.l&&m.engaged&&contactIndex>=0){const d=Math.hypot(a.p.x-m.contact.x,a.p.z-m.contact.z);kind[i]=1;weights[i]=.68*ease((1.95-d)/.82);partner[i]=contactIndex;}
+    else if(c&&(a.l||m.runContactTrace)&&c.brace>.001){kind[i]=1;weights[i]=.68*clamp(c.brace);}
+    else if(!c&&(a.l||m.runContactTrace)&&m.engaged&&contactIndex>=0){const d=Math.hypot(a.p.x-m.contact.x,a.p.z-m.contact.z);kind[i]=1;weights[i]=.68*ease((1.95-d)/.82);partner[i]=contactIndex;}
    }else if(m.carry&&m.tackle>0){kind[i]=6;weights[i]=clamp(m.tackle);}
    else if(m.tackleActor>0){kind[i]=4;weights[i]=clamp(m.tackleActor);partner[i]=contactIndex;}
    else if(m.tackle>.7){kind[i]=6;weights[i]=clamp(m.tackle);}
-   else if(a.l&&m.engaged){kind[i]=1;weights[i]=.68;partner[i]=contactIndex;}
+   else if((a.l||m.runContactTrace)&&m.engaged){kind[i]=1;weights[i]=.68;partner[i]=contactIndex;}
   }
   if(misses!==1||tips)missReceiver=-1;
   if(tips!==1||misses)tipDefender=-1;
