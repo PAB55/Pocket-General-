@@ -1462,7 +1462,7 @@ function runAfterCatch(e,renderTrace=null){
  // A special HB handoff without a recorded QB path must not freeze a
  // moving quarterback. Keep the observed last-step velocity, then brake
  // with the same 9 yd/s² limit used by existing bounded QB fake footwork.
- const specialFollow=hand&&concept&&!concept.qb&&!concept.option&&!concept.sneak&&!scenarioInfo?.tracking&&['SPLIT ZONE','ISO','TRAP','WHAM','TOSS','PIN & PULL','SWEEP','LEAD OUTSIDE','DRAW'].includes(concept.name)&&!designedHandoffAnchor()&&!standaloneRPOAnchor()&&!sameSideDesignedMesh()?(()=>{
+ const specialFollow=hand&&concept&&!concept.qb&&!concept.sneak&&!scenarioInfo?.tracking&&((!concept.option&&['SPLIT ZONE','ISO','TRAP','WHAM','TOSS','PIN & PULL','SWEEP','LEAD OUTSIDE','DRAW'].includes(concept.name))||(concept.option&&e.optionDecision==='GIVE'&&['ZONE READ','POWER READ'].includes(concept.name)))&&!designedHandoffAnchor()&&!standaloneRPOAnchor()&&!sameSideDesignedMesh()?(()=>{
   const q=qb(catchAt),priorAt=Math.max(0,catchAt-DT),span=catchAt-priorAt,prior=qb(priorAt),vx=span>0?(q.x-prior.x)/span:0,vz=span>0?(q.z-prior.z)/span:0,v=Math.hypot(vx,vz);
   return Number.isFinite(v)&&v>0?{q,v,vx,vz}:null;
  })():null;
