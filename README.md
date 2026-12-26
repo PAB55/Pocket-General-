@@ -238,3 +238,7 @@ All-22 sprites and the full-team 3D models now share a causal, fixed-rate ground
 ### V6.99.146 — Causal runner weight transfer
 
 Skill-player upper-body movement responds to observed acceleration and the near-ground support of both feet. The bounded, filtered balance signal drives upper-body inclination and coordinated sprite lean in the standard All-22 and full-team weighted 3D renderers. Conservative event guards reserve the existing ball/contact poses. Player anchors, legs, ball flight, football outcomes and decision controls remain unchanged. This is procedural visual animation from modeled player motion, not spatial NFL tracking calibration or motion capture.
+
+### V6.99.147 — Actual NFL quarterback throwing-pattern comparison
+
+For the 2026 season through Week 15, compare the game's recorded target choices against four actual NFLverse intended air-yard bands (behind the line, 0–9, 10–19, 20+ yards), across 50 verified quarterback profiles with at least 50 targeted passes. The displayed percentage-point gap is a distribution comparison, not an identity, prediction, or skill grade; small samples and missing historical counts are marked explicitly. Actual NFLverse C/A, passing yards, TD/INT and NFL passer rating appear separately from style and in-game outcomes. The game still records release time and tight-window proxy separately; neither is used to identify QBs. The physics worker and existing stats/EPA/rating calculations are unchanged.

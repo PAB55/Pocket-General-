@@ -104,7 +104,7 @@ grade_keys={'points','first','optimal','benchmarkCount','benchmarkNear','benchma
             'readPts','timingPts','passPts','eyePts','situationPts'}
 def recorded(row):
  data=dict(row['physics']);data.pop('grade')
- data['stats']={k:v for k,v in data['stats'].items() if k not in grade_keys}
+ data['stats']={k:v for k,v in data['stats'].items() if k not in grade_keys and not k.startswith('styleDepth')}
  return data
 
 for a,b in zip(before,after):

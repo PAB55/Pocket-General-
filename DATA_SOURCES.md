@@ -34,3 +34,16 @@ Added all 16 final week 2 game-detail files (including overtime finals): 1,096 p
 
 ### 2026 weekly archive expansion (December 14)
 The archive covers 206 of 208 listed regular-season games through week 14, with 14,431 validated pass/sack situations. The existing 3,107-situation startup bundle stays available offline; 11 additional weekly files load progressively in pairs and are cached after complete hydration. Two incomplete week 14 source files remain excluded. `data/benchmarks/shield-2026-weeks3-13.json` records filtered descriptive outcomes from 161 games, not applied gameplay calibration or official NFLverse totals. No official EPA, coverage or tracking is supplied by this mirror. Run `node scripts/weekly_archive_test.cjs` to verify full hydration, partial network fallback and preservation of local official-source data.
+
+### 2026 NFL QB throwing-pattern comparison
+`data/qb-depth-2026.js` is a small derived, GSIS-joined aggregation of the already
+acquired NFLverse play-by-play Week 15 snapshot documented above. It contains
+50 named passers with at least 50 actual targeted throws, their four intended
+air-yard band counts and aggregate passing box scores. It excludes unknown
+target IDs, spikes, sacks and two-point attempts from the depth mix; the
+separate passing results include spikes and throwaways and exclude sacks and
+two-point attempts. Its manifest records source URL, SHA-256 and one
+identity-unjoined qualified passer. Reproduce with
+`python scripts/build_qb_depth_profiles.py /path/to/play_by_play_2026.csv.gz`.
+Source: NFLverse CC BY 4.0; data modified and aggregated, not official NFL
+tracking or a player identity/skill prediction.

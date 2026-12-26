@@ -64,3 +64,44 @@ depth gap) in a two-column responsive grid, including the player's
 sample. No sideways scroll is needed. Leave-one-out sensitivity uses
 depth only and remains descriptive. Passer rating, EPA, outcomes, play
 grading, histories and saved gameplay statistics are unchanged.
+
+## Actual NFL target-depth pattern comparison (V6.99.146 follow-up)
+
+The existing rights-reviewed NFLverse 2026 Week 15 play-by-play source
+(SHA-256 `299b4366c50f2f30e588ee34bbbea66e95376fe4eae440b52ae0eaf25191048c`)
+contains 13,920 targeted, non-spike, non-sack regular-season throws with
+finite air yards and a recorded target ID, excluding two-point attempts.
+51 passers reached 50 recorded targets. The GSIS identity join to the
+installed NGS player profile pack yields 50 named QBs and 13,396 targets.
+The remaining qualified QB (GSIS 00-0039577, 50 targets) lacks a verified
+identity in that pack and is omitted rather than assigned a name.
+
+Four common depth categories, behind LOS, 0–9, 10–19, and 20+ yards, are
+counted from actual passes and the simulated intended depth. Fractional
+game depth uses exact boundaries at 0, 10, and 20 yards. Ranking uses
+50 times the sum of the absolute differences in the four proportions
+(total-variation percentage-point gap; 0 indicates matching shares).
+Equal gaps break ties on absolute average-depth difference, then name.
+No timing, defensive-gap proxy, throwing result, passer rating, EPA,
+physical defaults or unverified tracking influences the ranking. Five
+throws are insufficient to establish player identity or skill: one throw
+moves shares by 20 percentage points. Different actual/game situations
+are not normalized.
+
+Daily Five and complete exact recent records use their own throws.
+New season/career statistics record and reconcile four depth counters
+against the count of targeted throws. Legacy/partial summaries without
+complete counts do not qualify; average-depth benchmarks remain.
+The regular/playoff final filter is unchanged and optional counters
+sum only for qualified games with complete depth data. Existing outcome,
+clock, rating and EPA calculations are unchanged.
+
+The same NFLverse play-by-play file supplies actual passing attempts
+(including throwaways/spikes), completions, passing yards, TDs and INTs
+(excluding sacks and two-point attempts) and passer rating recomputed
+from aggregate counts. All 432 shared QB/week records independently
+reconcile exactly with the acquired NFLverse NGS weekly passing
+summaries; play-by-play contains 34 additional QB/week records not
+present in that NGS qualifying-player subset. The matched reference
+outcome card identifies different sample sizes and does not feed the
+style ranking.

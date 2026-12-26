@@ -49,8 +49,10 @@ def run(b,repo,w,kind,candidate):
   match=st['gameMatch'];text=report.inner_text();assert 'NFL TARGET-DEPTH BENCHMARK' in text and 'Five snaps are a small sample' not in text,text
   assert 'PASSER RATING · RESULTS, NOT STYLE' in text and st['rating'] in text,text
   assert ('Current session · up to 100 targets' if kind=='coach' else 'Current game') in text
-  assert '1 attempt' in text and 'stored NGS' in text
-  for r in match['ranks'][:3]:assert r['name'] in text and f"{r['reference'][4]:.1f}" in text
+  assert '1 attempt' in text and 'PASSING RESULTS · SEPARATE FROM STYLE' in text
+  assert match['pattern'] and sum(match['pattern']['bins'])==1
+  for r in match['pattern']['ranks'][:3]:assert r['name'] in text and f"{r['outcome']['rating']:.1f}" in text
+  assert report.get_by_role('list',name='NFL throwing pattern comparison').get_by_role('listitem').count()==4
   report.get_by_text('Compare all three depth references',exact=True).tap()
   table=report.get_by_role('list',name='Target-depth benchmarks and context');assert table.is_visible()
   assert ('At least three targeted throws' if kind=='coach' else 'Remove-one-throw check unavailable') in report.inner_text()
@@ -90,9 +92,13 @@ def run(b,repo,w,kind,candidate):
  assert save()==before and p.evaluate('qbAudit()')==st and not err,err
  print(json.dumps({'width':w,'mode':kind,'candidate':candidate,'result':st['record']['result'],'gain':st['record']['gain'],'EPA':st['record']['epa']['value'],'rating':st['rating'],'readonly':True}),flush=True)
  c.close();return st
+def normalize(x):
+ if isinstance(x,dict):return {k:normalize(v) for k,v in x.items() if k not in ('match','gameMatch') and not k.startswith('styleDepth')}
+ if isinstance(x,list):return [normalize(v) for v in x]
+ return x
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],args=['--disable-gpu','--no-sandbox'])
  for width,kind in [(320,'coach'),(390,'season'),(320,'career'),(390,'dynasty')]:
   if os.getenv('QB_MODES') and kind not in os.environ['QB_MODES'].split(','):continue
-  old=run(b,Path(sys.argv[1]),width,kind,False);new=run(b,root,width,kind,True);assert {k:v for k,v in old.items() if k not in ('match','gameMatch')}=={k:v for k,v in new.items() if k not in ('match','gameMatch')},kind
+  old=run(b,Path(sys.argv[1]),width,kind,False);new=run(b,root,width,kind,True);assert normalize(old)==normalize(new),kind
  b.close()
