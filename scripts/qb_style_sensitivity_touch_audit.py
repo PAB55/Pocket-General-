@@ -54,33 +54,29 @@ def run(browser,root,width,candidate):
   print(width,candidate,j,state['physics']['result'],flush=True)
   if j<4:
    assert not p.locator('#vqbmatch').is_visible()
-   assert not p.get_by_text('Compare all three style profiles',exact=True).count()
+   assert not p.get_by_text('Compare all three depth references',exact=True).count()
   else:
    assert len(state['match']['ranks'])==3
    report=p.locator('#vcoach .qb-report').first
    assert report.get_by_text('YOUR FIVE-SNAP PERFORMANCE').count()
    if candidate:
-    assert report.get_by_text('NEAREST SEASON PROFILES',exact=True).is_visible()
-    assert report.get_by_text('NEAREST PROFILES · OUTSIDE REFERENCE RANGE',exact=True).is_visible()
-    assert report.get_by_text('Release time:',exact=False).filter(has_text='below the stored QB season range').is_visible()
-    badge=p.locator('#vqbmatch').inner_text()
-    assert 'outside stored season range' in badge
-    assert 'style references are close' not in badge
-    assert 'Top matches are close' not in report.inner_text()
-    assert 'nearest names are not necessarily a close match' in report.inner_text()
-    detail=report.get_by_text('Compare all three style profiles',exact=True);detail.tap()
-    table=report.get_by_role('table',name='Three closest season profiles · style only')
-    assert table.is_visible()
-    rows=table.locator('tbody tr')
+    assert report.get_by_text('YOUR SIMULATED TENDENCIES',exact=True).is_visible()
+    assert report.get_by_text('NFL TARGET-DEPTH BENCHMARK',exact=True).is_visible()
+    assert 'not a player match' in p.locator('#vqbmatch').inner_text()
+    assert 'not used to select a player' in report.inner_text()
+    detail=report.get_by_text('Compare all three depth references',exact=True);detail.tap()
+    cards=report.get_by_role('list',name='Target-depth benchmarks and context')
+    assert cards.is_visible()
+    rows=cards.get_by_role('listitem')
     u=state['match']['u']
-    assert rows.nth(0).locator('td').all_text_contents()==[f'{u[0]:.2f}',f'{u[1]:.1f}',f'{u[2]:.1f}','—']
+    assert rows.nth(0).locator('dd').all_text_contents()==[f'{u[0]:.2f} s',f'{u[1]:.1f}%',f'{u[2]:.1f} yd','—']
     for k,r in enumerate(state['match']['ranks']):
      row=rows.nth(k+1)
-     assert r['name'] in row.locator('th').inner_text()
-     a=r['reference'];assert row.locator('td').all_text_contents()==[f'{a[0]:.2f}',f'{a[1]:.1f}',f'{a[2]:.1f}',f"{r['distance']:.2f}"]
+     assert r['name'] in row.locator('h4').inner_text()
+     a=r['reference'];assert row.locator('dd').all_text_contents()==[f'{a[0]:.2f} s',f'{a[1]:.1f}%',f'{a[2]:.1f} yd',f"{r['distance']:.2f} yd"]
+    assert cards.evaluate("el=>Array.from(el.querySelectorAll('dd,h4,dt')).every(n=>n.getBoundingClientRect().right<=el.getBoundingClientRect().right+1 && n.scrollWidth<=n.clientWidth+1)")
     assert report.get_by_text('Remove-one-throw check:',exact=False).is_visible()
     assert report.get_by_text('not statistical confidence',exact=False).is_visible()
-    assert table.evaluate("el=>el.parentElement.clientWidth<=el.closest('.qb-report').clientWidth && (el.scrollWidth<=el.parentElement.clientWidth||getComputedStyle(el.parentElement).overflowX==='auto')")
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
     assert p.evaluate('styleAudit()')==state
   button('RESULTS' if j==4 else 'NEXT SNAP').tap()
@@ -95,9 +91,9 @@ if __name__=='__main__':
    # Existing async grade/reference races may vary final scoring; report raw
    # records and compare actual play outcomes and pre-outcome intent exactly.
    assert [r['intents'] for r in old]==[r['intents'] for r in new]
-   assert [r['match'] for r in old]==[r['match'] for r in new]
+   assert [(r['match']['u'],r['match']['count']) for r in old]==[(r['match']['u'],r['match']['count']) for r in new]
    for a,c in zip(old,new):
     for k in ('scenario','result','gain','release','epa','rating'):assert a['physics'][k]==c['physics'][k],(k,a,c)
    Path('/tmp/style-sensitivity-'+str(width)+'.json').write_text(json.dumps([old,new],indent=2))
-   print(json.dumps({'width':width,'matched':5,'sameIntentProfilesPhysics':True,'sensitivityTable':True,'gradeEqual':[r['physics']['score'] for r in old]==[r['physics']['score'] for r in new]}),flush=True)
+   print(json.dumps({'width':width,'matched':5,'sameIntentAndPhysics':True,'responsiveDepthCards':True,'gradeEqual':[r['physics']['score'] for r in old]==[r['physics']['score'] for r in new]}),flush=True)
   b.close()

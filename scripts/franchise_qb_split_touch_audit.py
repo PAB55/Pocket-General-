@@ -38,19 +38,19 @@ with sync_playwright() as pw:
   panel.get_by_text('QB comparison · Regular-season finals',exact=True).tap()
   txt=panel.inner_text();assert '2 of 5 saved regular-season game records qualified.' in txt and '20 targeted passes' in txt and 'Your regular-season finals · qualified games · 20 attempts' in txt and fixture['regularRating'] in txt,txt
   assert 'Current game excluded' in txt and '9999' not in txt
-  panel.get_by_text('Compare all three style profiles',exact=True).tap()
-  cells=panel.get_by_role('table').locator('tbody tr').first.locator('td').all_text_contents();assert cells==['2.20','20.0','7.0','—'],cells
+  panel.get_by_text('Compare all three depth references',exact=True).tap()
+  cells=panel.get_by_role('list',name='Target-depth benchmarks and context').get_by_role('listitem').first.locator('dd').all_text_contents();assert cells==['2.20 s','20.0%','7.0 yd','—'],cells
   assert 'Remove-one-throw check unavailable' in panel.inner_text()
   header=grid.locator('th button').evaluate_all("els=>els.map(b=>({text:b.textContent,whiteSpace:getComputedStyle(b).whiteSpace,overflowWrap:getComputedStyle(b).overflowWrap,width:b.getBoundingClientRect().width,height:b.getBoundingClientRect().height,scrollWidth:b.scrollWidth,clientWidth:b.clientWidth}))")
   assert all(r['whiteSpace']=='nowrap' and r['height']<60 for r in header),header
   assert grid.locator('.pg-stat-scroll').evaluate("el=>el.scrollWidth>el.clientWidth&&getComputedStyle(el).overflowX==='auto'")
   grid.get_by_role('button',name='Sort by Passing yards',exact=True).tap()
-  assert panel.locator('details').first.get_attribute('open') is not None and panel.get_by_role('table').is_visible()
+  assert panel.locator('details').first.get_attribute('open') is not None and panel.get_by_role('list',name='Target-depth benchmarks and context').is_visible()
   book.get_by_label('Team game split').select_option('post')
   panel.get_by_text('QB comparison · Playoff finals',exact=True).tap()
   txt=panel.inner_text();assert '1 of 1 saved playoff game record qualified.' in txt and '8 targeted passes' in txt and fixture['postRating'] in txt,txt
-  panel.get_by_text('Compare all three style profiles',exact=True).tap()
-  assert panel.get_by_role('table').locator('tbody tr').first.locator('td').all_text_contents()==['2.80','25.0','12.0','—']
+  panel.get_by_text('Compare all three depth references',exact=True).tap()
+  assert panel.get_by_role('list',name='Target-depth benchmarks and context').get_by_role('listitem').first.locator('dd').all_text_contents()==['2.80 s','25.0%','12.0 yd','—']
   assert dlg.locator('#dashbody').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
   assert save()==before and not err,err
   if os.getenv('QB_SPLIT_SCREENSHOTS'):

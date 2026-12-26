@@ -7,27 +7,32 @@ const r={'Quick <QB>':[1.5,10,4],'Balanced':[2.4,20,9],'Deep':[3.2,30,17],'Incom
 const targets=[{time:1.5,depth:4,tight:false},{time:1.5,depth:4,tight:false},{time:3.2,depth:17,tight:true}];
 const sample=qbStyleSample(null,targets),ranks=rankQBStyles(sample.u,r,{},sample.count),m={...sample,ranks};
 const snapshot=JSON.stringify([targets,r,m]);
-assert.equal(dailyStyleRangeNotes(m)[0],"Tight-window proxy: 33.3 % is above the stored QB season range (10.0 %–30.0 %).");
+assert.equal(dailyStyleRangeNotes(m)[0],"Game tight-window proxy: 33.3 % is above the stored QB season range (10.0 %–30.0 %).");
 assert.deepEqual(dailyStyleRangeNotes({...m,u:[2.4,20,9]}),[]);
-assert.equal(dailyStyleRangeNotes({...m,u:[1,20,10]})[0],"Release time: 1.00 s is below the stored QB season range (1.50 s–3.20 s).");
+assert.equal(dailyStyleRangeNotes({...m,u:[1,20,10]})[0],"Game release time: 1.00 s is below the stored QB season range (1.50 s–3.20 s).");
 const test=dailyStyleSensitivity(targets,r,{},ranks[0].name);
 assert.equal(test.total,3);
 assert.equal(test.leaders.reduce((a,[,n])=>a+n,0),3);
 assert(test.leaders.length>1);
 const html=dailyStyleDetailHTML(m,targets,r,{});
-assert(html.includes('Compare all three style profiles')&&html.includes('Quick &lt;QB&gt;')&&!html.includes('Quick <QB>'));
+assert(html.includes('Compare all three depth references')&&html.includes('Quick &lt;QB&gt;')&&!html.includes('Quick <QB>'));
 assert(html.includes('Remove-one-throw check')&&html.includes('not statistical confidence'));
-assert.equal((html.match(/<tr>/g)||[]).length,5);
+assert.equal((html.match(/role="listitem"/g)||[]).length,4); assert(html.includes('Depth gap'));
 assert.equal(dailyStyleSensitivity(targets.slice(0,2),r,{},ranks[0].name),null);
 assert(dailyStyleDetailHTML(m,targets.slice(0,2),r,{}).includes('At least three targeted throws'));
 const stable=Array(5).fill({time:1.5,depth:4,tight:false});
 assert.deepEqual(dailyStyleSensitivity(stable,r,{},'Quick <QB>'),{total:5,retained:5,leaders:[['Quick <QB>',5]]});
 assert.equal(JSON.stringify([targets,r,m]),snapshot);
-// A near tie in ranked distances is not evidence of an absolute resemblance.
-const badge=fn('showLiveQBMatch'),report=fn('comparison');
-assert(badge.includes('reference distances are similar')&&!badge.includes('style references are close'));
-assert(badge.includes('outside stored season range'));
-assert(report.includes('NEAR-TIED REFERENCE SCORES')&&report.includes('NEAREST PLAYING STYLE'));
-assert(report.includes('Top reference distances are similar; the leading name is not definitive.'));
-assert(report.includes('nearest names are not necessarily a close match')&&!report.includes('Top matches are close'));
-console.log('QB comparison: three raw profiles, remove-one sensitivity, small-sample guard, escaping, missing references and no mutation passed.');
+assert.equal(rankQBStyles([.9,100,9],r)[0].name,'Balanced');
+assert.equal(rankQBStyles([3.9,0,9],r)[0].name,'Balanced');
+const profile=JSON.parse(fs.readFileSync(__dirname+'/../data/profiles/2026.json','utf8')).profile;
+for(const [name,ref] of Object.entries(profile.qbs)){
+ const ranks=rankQBStyles([.9,100,ref[2]],profile.qbs,profile.qbTeams,1);
+ assert.equal(ranks.length,Object.keys(profile.qbs).length);assert(ranks.some(x=>x.name===name&&x.distance===0));
+ assert.deepEqual(ranks.map(x=>x.name),rankQBStyles([3.9,0,ref[2]],profile.qbs,profile.qbTeams,30).map(x=>x.name));
+}
+const reported=rankQBStyles([1.45,20,12.8],profile.qbs,profile.qbTeams,5);
+assert.equal(reported[0].name,'Marcus Mariota');assert(reported[0].distance>1.5);
+assert(fn('comparison').includes('Your sample is outside this range')&&fn('comparison').includes('not a player-style match'));
+assert(fn('showLiveQBMatch').includes('not a player match'));
+console.log('QB comparison: all 51 stored depth profiles, screenshot fixture, no time/window ranking, exact depth gaps, remove-one sensitivity and small samples passed.');

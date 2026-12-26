@@ -70,7 +70,7 @@
    if(z>camera.top+4||z<camera.top-camera.depth-4)continue;
    const p=project(x,z,width,height,camera);
    if(p.x< -24||p.x>width+24||p.y< -24||p.y>height+24)continue;
-   const r=model.rig(e,xy,motion,contact,i,action,true,true),sn=Math.sin(r.angle),cs=Math.cos(r.angle),h=1.65*1.42,team=e.team==='defense'?1:0;
+   const h=1.65*1.42,r=model.rig(e,xy,motion,contact,i,action,true,true,h),sn=Math.sin(r.angle),cs=Math.cos(r.angle),team=e.team==='defense'?1:0;
    // Only the opt-in QB replaces a rigid actor. All other characters, player
    // hit targets, ball/field and authoritative ground anchors remain shared.
    if(skin&&!teamSkin&&i===0&&e.role==='QB'){

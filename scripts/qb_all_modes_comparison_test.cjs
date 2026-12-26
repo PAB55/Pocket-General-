@@ -9,11 +9,11 @@ const st={readCount:30,releaseSum:30,depthSum:300,tight:5,attempts:34,completion
 const raw=Array.from({length:105},(_,i)=>({time:i<5?100:1.2,depth:10,tight:i%3===0}));
 const save=JSON.stringify([profile,st,raw]);
 let html=api.comparison(null,st,false,'Career total');
-a(html.includes('Career total · 30 targeted passes')&&html.includes('OUTSIDE REFERENCE RANGE')&&html.includes('Remove-one-throw check unavailable')&&!html.includes('Five snaps are a small sample'));
+a(html.includes('Career total · 30 targeted passes')&&html.includes('NFL TARGET-DEPTH BENCHMARK')&&html.includes('Remove-one-throw check unavailable')&&!html.includes('Five snaps are a small sample'));
 a(html.includes('Your career total · 34 attempts')&&html.includes(api.gameRating(st))&&html.includes('PASSER RATING · RESULTS, NOT STYLE'));
 let ranks=api.rankQBStyles(api.qbStyleSample(st).u,profile.qbs,profile.qbTeams,30);
 for(const r of ranks.slice(0,3))a(html.includes(r.reference[4].toFixed(1)));
-a(html.includes('attempt-weighted weekly ratings')&&html.includes('selected by style, not by rating'));
+a(html.includes('attempt-weighted weekly ratings')&&html.includes('selected by target depth, not by rating'));
 html=api.comparison(raw,null,false,'Current session · up to 100 targets',st);
 a(html.includes('100 targeted passes')&&html.includes('Remove-one-throw check:')&&html.includes('100 subsets')&&html.includes('Your current session · 34 attempts'));
 a(!html.includes('five-snap sample')&&!html.includes('100.00'));

@@ -46,17 +46,17 @@ def run(b,repo,w,kind,candidate):
  save=lambda:p.evaluate("JSON.stringify([localStorage.getItem('pg-campaign-v1'),localStorage.getItem('pg-private-history'),localStorage.getItem('pg-stats-v1')])")
  before=save();report=p.locator('#vcoach .qb-report').first
  if candidate:
-  match=st['gameMatch'];text=report.inner_text();assert 'NEAREST PROFILES · OUTSIDE REFERENCE RANGE' in text and 'Five snaps are a small sample' not in text,text
+  match=st['gameMatch'];text=report.inner_text();assert 'NFL TARGET-DEPTH BENCHMARK' in text and 'Five snaps are a small sample' not in text,text
   assert 'PASSER RATING · RESULTS, NOT STYLE' in text and st['rating'] in text,text
   assert ('Current session · up to 100 targets' if kind=='coach' else 'Current game') in text
   assert '1 attempt' in text and 'stored NGS' in text
   for r in match['ranks'][:3]:assert r['name'] in text and f"{r['reference'][4]:.1f}" in text
-  report.get_by_text('Compare all three style profiles',exact=True).tap()
-  table=report.get_by_role('table',name='Three closest season profiles · style only');assert table.is_visible()
+  report.get_by_text('Compare all three depth references',exact=True).tap()
+  table=report.get_by_role('list',name='Target-depth benchmarks and context');assert table.is_visible()
   assert ('At least three targeted throws' if kind=='coach' else 'Remove-one-throw check unavailable') in report.inner_text()
-  assert 'outside stored season range' in p.locator('#vqbmatch').inner_text()
-  assert 'outside reference range' in p.locator('#vqbstatus').inner_text()
-  assert table.evaluate("el=>el.parentElement.clientWidth<=el.closest('.qb-report').clientWidth && (el.scrollWidth<=el.parentElement.clientWidth||getComputedStyle(el.parentElement).overflowX==='auto')")
+  assert 'not a player match' in p.locator('#vqbmatch').inner_text()
+  assert 'not a player match' in p.locator('#vqbstatus').inner_text()
+  assert table.evaluate("el=>Array.from(el.querySelectorAll('dd,h4,dt')).every(n=>n.getBoundingClientRect().right<=el.getBoundingClientRect().right+1 && n.scrollWidth<=n.clientWidth+1)")
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
   if os.getenv('QB_SCREENSHOTS'):report.screenshot(path=str(Path(os.environ['QB_SCREENSHOTS'])/f'{w}-{kind}-report.png'))
   assert save()==before
@@ -64,9 +64,9 @@ def run(b,repo,w,kind,candidate):
  p.locator('#navstats').tap();dlg=p.get_by_role('dialog');report=dlg.locator('.qb-report')
  if candidate:
   txt=report.inner_text();assert 'All modes · lifetime · 1 targeted pass' in txt and 'Your all modes · lifetime · 1 attempt' in txt,txt
-  report.get_by_text('Compare all three style profiles',exact=True).tap()
+  report.get_by_text('Compare all three depth references',exact=True).tap()
   assert 'Remove-one-throw check unavailable' in report.inner_text()
-  assert report.get_by_role('table').is_visible()
+  assert report.get_by_role('list',name='Target-depth benchmarks and context').is_visible()
  dlg.locator('#dashclose').tap()
  if candidate and kind in ['dynasty','career']:
   p.locator('#navcareer' if kind=='career' else '#navseason').tap()
@@ -77,7 +77,7 @@ def run(b,repo,w,kind,candidate):
   report=dlg.locator('#fp-team .qb-report')
   assert 'Career total · 1 targeted pass' in report.inner_text()
   assert 'Your career total · 1 attempt' in report.inner_text()
-  report.get_by_text('Compare all three style profiles',exact=True).tap()
+  report.get_by_text('Compare all three depth references',exact=True).tap()
   assert 'Remove-one-throw check unavailable' in report.inner_text()
   dlg.locator('#dashclose').tap()
  if candidate:
@@ -85,7 +85,7 @@ def run(b,repo,w,kind,candidate):
   rolling=p.locator('#audit-rolling .qb-report')
   assert 'Rolling sample · up to 100 targets · 1 targeted pass' in rolling.inner_text()
   assert 'PASSER RATING · RESULTS, NOT STYLE' not in rolling.inner_text()
-  rolling.get_by_text('Compare all three style profiles',exact=True).tap()
+  rolling.get_by_text('Compare all three depth references',exact=True).tap()
   assert 'At least three targeted throws' in rolling.inner_text()
  assert save()==before and p.evaluate('qbAudit()')==st and not err,err
  print(json.dumps({'width':w,'mode':kind,'candidate':candidate,'result':st['record']['result'],'gain':st['record']['gain'],'EPA':st['record']['epa']['value'],'rating':st['rating'],'readonly':True}),flush=True)
@@ -94,5 +94,5 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'],args=['--disable-gpu','--no-sandbox'])
  for width,kind in [(320,'coach'),(390,'season'),(320,'career'),(390,'dynasty')]:
   if os.getenv('QB_MODES') and kind not in os.environ['QB_MODES'].split(','):continue
-  old=run(b,Path(sys.argv[1]),width,kind,False);new=run(b,root,width,kind,True);assert old==new,(kind,old['record']['score'],new['record']['score'])
+  old=run(b,Path(sys.argv[1]),width,kind,False);new=run(b,root,width,kind,True);assert {k:v for k,v in old.items() if k not in ('match','gameMatch')}=={k:v for k,v in new.items() if k not in ('match','gameMatch')},kind
  b.close()

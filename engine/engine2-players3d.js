@@ -53,7 +53,7 @@
   return {z,lift,phase};
  }
  // All lengths are presentation units in yards. No coordinate is written back into the timeline.
- function rig(entity,positions,locomotion,contact,index,action=null,equipment=false,refinedMotion=false){
+ function rig(entity,positions,locomotion,contact,index,action=null,equipment=false,refinedMotion=false,groundScale=1){
   const j=index*2,k=index*8,kind=contact?.kind[index]||0,partner=contact?.partner[index]??-1;
   const weight=clamp(contact?.weight[index]||0,0,1),tackling=kind===4?weight:0,braced=kind===1||kind===4?weight:0,down=kind===6?weight:0,stagger=kind===3?weight:0;
   const hx=locomotion?.[k]??0,hz=locomotion?.[k+1]??0;
@@ -90,11 +90,16 @@
   const localForward=pace>.01?long/pace:1,localRight=pace>.01?lateral/pace:0;
   const limbs=[-1,1].map(side=>{
    const step=useGround?groundStep(locomotion[k+4],side,pace,plant,1-.88*Math.max(braced,down,stagger),lineman):null;
-   const slide=step?(.085*width)*Math.tanh(step.z*localRight/(.085*width)):0;
+   // GroundStep is measured in field yards. Rendering enlarges the rig
+   // about its world anchor, so convert gait travel to rig space before
+   // the GPU/Canvas applies that display scale. Static stance and body
+   // size remain unchanged; the planted shoe no longer overtravels.
+   const footTravel=step?step.z/Math.max(1,groundScale):0;
+   const slide=step?(.085*width)*Math.tanh(footTravel*localRight/(.085*width)):0;
    const phase=side*swing,stance=side*(.107+plant*.047+(equipment&&lineman?.018:0))*width;
    return {
-    hip:[side*.10*width,base,0],knee:[stance+slide*.52,.11+(base-.11)*.47+(step?step.lift*.25:0),(step?step.z*localForward*.52:phase*.24)+.075+braced*.14+down*.18],
-    foot:step?[stance+slide,.065+step.lift,step.z*localForward-.04+down*.21]:[stance,.065+Math.max(0,phase)*.115,phase*.44-.04+down*.21],
+    hip:[side*.10*width,base,0],knee:[stance+slide*.52,.11+(base-.11)*.47+(step?step.lift*.25:0),(step?footTravel*localForward*.52:phase*.24)+.075+braced*.14+down*.18],
+    foot:step?[stance+slide,.065+step.lift,footTravel*localForward-.04+down*.21]:[stance,.065+Math.max(0,phase)*.115,phase*.44-.04+down*.21],
     shoulder:[side*(equipment?.255:.225)*width,shoulderY-.025,lean],
     elbow:[side*(.258*width+down*.10),shoulderY-.17+braced*.12,lean-phase*.13+braced*.17],
     hand:[side*(.220*width+down*.18),Math.max(.12,shoulderY-.31+braced*.30),lean-phase*.23+braced*.31]
@@ -187,7 +192,7 @@
    if(z>camera.top+4||z<camera.top-camera.depth-4)continue;
    const ground=project(x,z,width,height,camera);
    if(ground.x< -24||ground.x>width+24||ground.y< -24||ground.y>height+24)continue;
-   const a=rig(e,positions,locomotion,contact,i,action,equipment,refinedMotion),sn=Math.sin(a.angle),cs=Math.cos(a.angle),p=e.palette||(meshPalettes[e.id==='QB'?'qb':e.team]||meshPalettes.offense);
+   const a=rig(e,positions,locomotion,contact,i,action,equipment,refinedMotion,horizontal),sn=Math.sin(a.angle),cs=Math.cos(a.angle),p=e.palette||(meshPalettes[e.id==='QB'?'qb':e.team]||meshPalettes.offense);
    const vertices=new Map();
    const vertex=p=>{
     let v=vertices.get(p);

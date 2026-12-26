@@ -112,14 +112,11 @@ for a,b in zip(before,after):
  assert a['coaching']==b['coaching'] and a['evidence']==b['evidence']
 end=after[-1]
 assert end['style']['intent']==[row['intent'] for row in after] and all(row['intent'] for row in after)
-assert 'projected defender gap at the intended arrival' in end['summary']
-ranks=end['style']['names'];labels=[r['name'] for r in ranks if r['distance']-ranks[0]['distance']<=.20+1e-9]
-assert 'DAILY FIVE · QB STYLE' in end['match'] and ' / '.join(labels) in end['match']
+assert 'projected defender gap at intended arrival' in end['summary']
+ranks=end['style']['names'];labels=[r['name'] for r in ranks]
+assert 'DAILY FIVE · YOUR QB STYLE' in end['match'] and 'not a player match' in end['match']
 assert 'YOUR FIVE-SNAP PERFORMANCE' in end['summary'] and end['style']['rating'] in end['summary']
+assert 'CLOSEST INTENDED-DEPTH REFERENCES' in end['summary']
 assert 'CLOSEST PERFORMANCE REFERENCE' not in end['summary']
-if 'NEAREST SEASON PROFILES' in end['summary']:
- assert 'OUTSIDE REFERENCE RANGE' in end['summary']
-else:
- assert 'NEAR-TIED REFERENCE SCORES' in end['summary'] if len(labels)>1 else 'NEAREST PLAYING STYLE' in end['summary']
 assert 'passer rating' in end['match'] and end['style']['rating'] in end['match']
 print(json.dumps({'size':[width,height],'matched':len(before),'visible_style_references':labels,'physical_stats_unchanged':True}))
