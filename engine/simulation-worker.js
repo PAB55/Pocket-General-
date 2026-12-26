@@ -647,12 +647,16 @@ const spacingActors=scenarioInfo?.lineSpacingShadow!==false&&lineSpacingShadow()
 const runMeshImmovable=new Set([9,10]);
 let fakeMeshTick=null;
 const fakeGuard=passStyle==='fake'&&!scenarioInfo?.tracking&&!calledRun?((Math.sign(preState?.rx?.[4]?.x??s[6][4][0][0]*mir)||mir)>0?3:1):-1;
-const fakeGuardX=fakeGuard<0?0:(fakeGuard-2)*2.65;
-const fakeReader=fakeGuard<0?-1:bases.map((p,i)=>({p,i})).filter(({p,i})=>{
+// Standalone RPO already puts the guards into real run-block steps.
+// Use the actual back's offset lane to identify one eligible run-fit key.
+const standaloneRPO=passStyle==='rpo'&&!scenarioInfo?.tracking&&!calledRun;
+const readGuard=fakeGuard>=0?fakeGuard:standaloneRPO?((Math.sign(preState?.rx?.[4]?.x??s[6][4][0][0]*mir)||mir)>0?3:1):-1;
+const readGuardX=readGuard<0?0:(readGuard-2)*2.65;
+const meshReader=readGuard<0?-1:bases.map((p,i)=>({p,i})).filter(({p,i})=>{
  const position=scenarioInfo?.defensiveTraits?.cv?.[i]?.position;
  const bounds=zoneBounds[i];
- return !flags[i]&&!man()&&!roles[i]&&(position?position==='LB':Math.abs(p.x)<=8)&&bounds&&fakeGuardX>=bounds.left&&fakeGuardX<=bounds.right;
-}).sort((a,b)=>Math.abs(a.p.x-fakeGuardX)-Math.abs(b.p.x-fakeGuardX)||a.i-b.i)[0]?.i??-1;
+ return !flags[i]&&!man()&&!roles[i]&&(position?position==='LB':Math.abs(p.x)<=8)&&bounds&&readGuardX>=bounds.left&&readGuardX<=bounds.right;
+}).sort((a,b)=>Math.abs(a.p.x-readGuardX)-Math.abs(b.p.x-readGuardX)||a.i-b.i)[0]?.i??-1;
 for(let j=0;j<=Math.ceil(12/DT);j++){let time=j*DT,q=qpos(time);if(bdbLiveAt(time)){let f=bdbFrame(scenarioInfo.tracking,time,nr),previous=bdbFrame(scenarioInfo.tracking,Math.max(0,time-DT),nr);for(let [key,arr] of [['rx',rx],['cv',cv],['ru',ru],['ol',ol]])arr.forEach((p,i)=>{p.x=f[key][i].x;p.z=f[key][i].z;p.vx=(p.x-previous[key][i].x)/DT;p.vz=(p.z-previous[key][i].z)/DT;if(key==='rx'){let a=plan(i);while(p.wp<a.length-1&&dist(p,P(a[p.wp][0]*mir,a[p.wp][1]))<1.0)p.wp++;if(time>=bdbDuration(scenarioInfo.tracking)-DT/2)p.wp=a.length-1;}});}sim.push({rx:rx.map(p=>P(p.x,p.z)),cv:cv.map(p=>P(p.x,p.z)),ru:ru.map(p=>P(p.x,p.z)),ol:ol.map(p=>P(p.x,p.z))});
 if(bdbLiveAt(time+DT))continue;
 if(passStyle==='fake'&&!scenarioInfo?.tracking&&!calledRun&&fakeMeshTick===null&&time>=.35&&time<=.65&&dist(q,rx[4])<=1.25)fakeMeshTick=j;
@@ -697,13 +701,15 @@ cv.forEach((p,i)=>{const cognition=scenarioInfo?.tracking?75:cl(scenarioInfo?.de
  }if(extended&&side!==0&&time>ex+.40&&!deep&&!(man()&&i<5)&&!modeledRole(s[5],i,cv.length)){let shift=cl((qpos(Math.max(ex,time-.25)).x-qpos(ex).x)*.32,-4,4);target=P(cl(target.x+shift,-25.5,25.5),target.z);}// Play-action has a real backfield mesh, but a pass-setting line is
  // not a guaranteed run key. Zone defenders already read the delayed
  // actual receiver motion; don't give them the play-call label.
- if((passStyle==='rpo'||passStyle==='fake'&&(scenarioInfo?.tracking||calledRun))&&!deep&&!man()&&time<.65)target=P(target.x,Math.min(target.z,1.5));
- if(i===fakeReader&&fakeGuard>=0){
+ // Preserve legacy designed-run and tracking responses; standalone RPO
+ // uses the same observed conflict key as play-action, never its call label.
+ if((passStyle==='rpo'&&!standaloneRPO||passStyle==='fake'&&(scenarioInfo?.tracking||calledRun))&&!deep&&!man()&&time<.65)target=P(target.x,Math.min(target.z,1.5));
+ if(i===meshReader&&readGuard>=0){
   const observedTick=Math.max(0,j-Math.round(recognition/DT)),earlier=Math.max(0,observedTick-1);
-  const seen=sim[observedTick],last=sim[earlier],guard=seen.ol[fakeGuard],previousGuard=last.ol[fakeGuard],init=sim[0].ol[fakeGuard],at=observedTick*DT;
+  const seen=sim[observedTick],last=sim[earlier],guard=seen.ol[readGuard],previousGuard=last.ol[readGuard],init=sim[0].ol[readGuard],at=observedTick*DT;
   // The underneath run-fit defender keys his own guard, not the play label.
   // A real forward guard step and approaching back are both observed first.
-  if(observedTick>earlier&&at<=.65&&guard.z>init.z&&guard.z>previousGuard.z&&dist(seen.rx[4],qpos(at))<dist(last.rx[4],qpos(earlier*DT))){
+  if(observedTick>earlier&&at<=(standaloneRPO?.85:.65)&&guard.z>init.z&&guard.z>previousGuard.z&&dist(seen.rx[4],qpos(at))<dist(last.rx[4],qpos(earlier*DT))){
    const bounds=zoneBounds[i];target=P(cl(guard.x,bounds.left,bounds.right),Math.min(target.z,1.5));
   }
  }if(difficulty>1.05&&variant.shell===2)target=disguiseTarget(sim[0].cv[i],target,time,noise(9841+i*19));else if(variant.shell&&time<.25)target=P(mix(p.x,target.x,time/.25),mix(p.z,target.z,time/.25));let rating=cl(scenarioInfo?.defensiveTraits?.cv?.[i]?.rating??75,55,99),speed=(deep?10.4:10.1)*(.94+.12*noise(991+i*17))*cl(1+(rating-75)*.003,.94,1.07),acc=(18+4*noise(993+i*29))*cl(1+(rating-75)*.006,.88,1.14);if(difficulty>1.05&&!scenarioInfo?.tracking){acc*=defenderTurnFactor(p,target);if(man()&&i<5&&!isBlocker(i)){speed*=.97+noise(11441+i*23)*.06;}}move(p,target,speed,acc*(scenarioInfo?.tracking?1:snapAcceleration(time,.55,.32)));});
