@@ -246,3 +246,7 @@ For the 2026 season through Week 15, compare the game's recorded target choices 
 ### V6.99.148 — Original padded player anatomy
 
 The full-team 3D player assets use original role-specific geometry: broader shoulder-pad yokes, tapered skill-player torsos and fuller lineman builds, sculpted thigh and lower-leg profiles, wider outer cleat shape and more recessed helmet opening and cage. Medial surfaces are fitted to avoid interference during running and planted-foot poses. The model uses the same triangle/vertex count, skin weights and bind-joint calibration, three draw calls, and per-frame GPU upload size; the football physics and latest QB comparison are unchanged. Software/browser validation does not imply native iPhone frame-rate certification or licensed likeness/AAA animation.
+
+### V6.99.149 — Grounded sprint arm and shoulder articulation
+
+Uncontested skill-player arms now follow the observed planted-foot displacement and existing gait phase, with a rising forward hand, lower rear hand, and small reciprocal shoulder-girdle movement. The elbow is refitted on its analytical length circle. The changes are presentation-only, require causal foot-lock samples, and fade to the exact previous pose for ball, catch, tip, contact, and guarded actors. No new geometry, draw calls, GPU data transfer, game mechanics, or comparison/stat changes.

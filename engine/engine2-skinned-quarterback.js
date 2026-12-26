@@ -85,14 +85,30 @@
    const slide=l.foot[0]-stance,phase=(Number.isFinite(r.footPhase)?r.footPhase:m[k+4])+(j?.5:0);
    // The grounded foot changes forward sign at phase .25/.75. A cosine
    // shares that sign reversal but avoids the cubic foot's swing speed peak.
-   const pump=-.145*Math.cos(2*Math.PI*phase)*forward*Math.min(1,pace/6)*(1-.6*r.plant),counter=Math.max(-.03,Math.min(.03,-slide*.32));
-   const desired=[side*.235*r.width+counter,l.shoulder[1]-.285+.055*Math.max(0,pump/.145),l.shoulder[2]+pump];
+   const grounded=Number.isFinite(r.footPhase),range=grounded?.205:.145;
+   const opposing=grounded?(.5*Math.tanh((l.foot[2]+.04)/.26)*Math.abs(forward)+.5*Math.cos(2*Math.PI*phase)*forward):Math.cos(2*Math.PI*phase)*forward;
+   const pump=-range*opposing*Math.min(1,pace/6)*(1-.6*r.plant),counter=Math.max(-.03,Math.min(.03,-slide*.32));
+   // At running pace the forward hand rises toward the chest, with
+   // a flexed elbow, while the rear hand stays lower. In a shuffle
+   // forward is near zero, retaining the compact lateral counterbalance.
+   const desired=[side*(grounded?.255:.235)*r.width+counter,l.shoulder[1]-(grounded?.30:.285)+(grounded?.135:.055)*Math.max(0,pump/range),l.shoulder[2]+pump];
    // Bounded correction limits any unavoidable short event already
    // imminent at first release/receipt evidence. No independent clock.
-   const d=sub(desired,l.hand),scale=Math.min(1,.12/(len(d)||1))*weight;
+   const d=sub(desired,l.hand),scale=Math.min(1,(grounded?.15:.12)/(len(d)||1))*weight;
    l.hand=add(l.hand,mul(d,scale));
    const hint=[l.elbow[0]+counter*.35,l.elbow[1],l.shoulder[2]+pump*.46];
    l.elbow=mix(l.elbow,hint,weight);
+   // Articulate the shoulder girdle from the same actual ground-contact
+   // clock, not an independent animation. The hand stays exactly at the
+   // previous solved swing target; the shoulder follows reciprocal arm
+   // travel and the elbow is re-fitted on its existing length circle.
+   // A real foot-lock sample and the uncontested guard are required.
+   if(Number.isFinite(r.footPhase)){
+    const travel=Math.min(1,pace/6),spread=.026*travel*weight,scapular=pump*.20*weight;
+    const dx=side*spread,dz=scapular;
+    l.shoulder[0]+=dx;l.shoulder[2]+=dz;
+    l.elbow[0]+=dx*.72;l.elbow[2]+=dz*.72;
+   }
   }
   return r;
  }
