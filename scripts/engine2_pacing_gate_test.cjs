@@ -30,4 +30,13 @@ assert.match(q.report('STANDARD'),/Mixed play settings; clear and repeat/);asser
 q.reset();for(let i=0;i<5;i++)snap('gpu-field',32);
 assert.match(q.report('STANDARD'),/Sample ready to compare/);
 
+q.reset();for(let i=0;i<5;i++)snap('gpu-engine2-preview',32,840,'skinned team · WebGL1 fallback');
+assert.equal(q.readySamples('FULL-TEAM WEBGL2 UBO').length,0);
+q.reset();for(let i=0;i<5;i++)snap('gpu-engine2-preview',32,840,'skinned team · WebGL2 texture fallback');
+assert.equal(q.readySamples('FULL-TEAM WEBGL2 UBO').length,0);
+q.reset();for(let i=0;i<5;i++)snap('gpu-engine2-preview',32,840,'skinned team · WebGL2 UBO without verified queue 2');
+assert.equal(q.readySamples('FULL-TEAM WEBGL2 UBO').length,0);
+q.reset();for(let i=0;i<5;i++)snap('gpu-engine2-preview',32,840,'skinned team · WebGL2 UBO · queue 2');
+assert.equal(q.readySamples('FULL-TEAM WEBGL2 UBO').length,1);
+assert.equal(q.readySamples('FULL-TEAM WEBGL1').length,0);
 console.log('pacing gate tests passed: 5 snaps and 120 intervals, surface separation, fallback and reset');
