@@ -33,8 +33,8 @@ function target(p,m,side,role,rate,duty){
  const vx=m.pace>.01?m.vx/m.pace:0,vz=m.pace>.01?m.vz/m.pace:0;
  return feasible(p,m.yaw,side,role,{x:n.x+vx*lead,z:n.z+vz*lead});
 }
-function create(roles,read,motionRead){
- const frames=[];
+function create(roles,read,motionRead,prefix=null){
+ const frames=prefix?prefix.slice():[];
  const make=(p,m,role)=>({phase:0,feet:[-1,1].map(side=>{const n=neutral(p,m.yaw,side,role);return {...n,phase:side===1?.5:0,y:.065,contact:true,from:n,duty:.56,forced:false}}),yaw:m.yaw,pace:m.pace,root:{x:p.x,z:p.z},vx:m.vx,vz:m.vz,accelX:0,accelZ:0,balanceX:0,balanceZ:0});
  function extend(k){
   while(frames.length<=k){
@@ -89,12 +89,13 @@ function create(roles,read,motionRead){
    }));
   }
  }
- return (time,pointsAtTime=null,motionAtTime=null)=>{
+ function sample(time,pointsAtTime=null,motionAtTime=null){
   const tick=Math.max(0,time)*HZ,k=Math.floor(tick),u=tick-k;extend(k);const a=frames[k],b=frames[Math.max(0,k-1)];
   const pts=pointsAtTime||read(time),motion=motionAtTime||motionRead(time);
   return a.map((row,i)=>({feet:row.feet.map((f,j)=>{const q=b[i].feet[j],raw={x:mix(q.x,f.x,u),z:mix(q.z,f.z,u)},safe=feasible(pts[i],motion[i].yaw,j===0?-1:1,roles[i],raw),correction=safe.correction;
     return {x:safe.x,z:safe.z,y:Math.max(mix(q.y,f.y,u),.065+Math.min(.07,correction*.10)),contact:f.contact&&q.contact&&correction<1e-6,phase:f.phase,duty:f.duty,correction,early:!!f.forced&&f.phase<f.duty};}),phase:mix(b[i].phase,row.phase,u),balanceX:mix(b[i].balanceX,row.balanceX,u),balanceZ:mix(b[i].balanceZ,row.balanceZ,u)}));
- };
+ }
+ sample.frameCount=()=>frames.length;sample.copyPrefix=count=>frames.slice(0,count);return sample;
 }
 const api={create,stepRate,stanceDuty,neutral,horizontal,feasible};if(typeof module!=='undefined')module.exports=api;else scope.PGEngine2GroundContacts=api;
 })(typeof window!=='undefined'?window:globalThis);

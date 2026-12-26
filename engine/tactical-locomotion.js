@@ -4,8 +4,10 @@
  // independent of display FPS, and retain each player's travel and facing.
  const HZ=30,TAU=2*Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
- function createTrack(roles,read,contactRead=null,withGait=false){
-  const frames=[];
+ function createTrack(roles,read,contactRead=null,withGait=false,prefix=null){
+  // Prefix rows are immutable completed fixed-step poses; only the caller
+  // that verified identical world/contact inputs may supply them.
+  const frames=prefix?prefix.slice():[];
   function extend(k){
    while(frames.length<=k){
     const i=frames.length,time=i/HZ,points=read(time),prior=frames.at(-1);
@@ -49,7 +51,7 @@
     }));
    }
   }
-  return function sample(time){
+  function sample(time){
    const tick=Math.max(0,time)*HZ,k=Math.floor(tick),u=tick-k;
    // Never look beyond the exact requested sample for heading; interpolate
    // between already captured causal poses instead of anticipating a cut.
@@ -59,7 +61,18 @@
     const q=b[j],yaw=q.yaw+angleDiff(p.yaw,q.yaw)*u;
     const sample={yaw,x:Math.sin(yaw),z:Math.cos(yaw),travel:q.travel+(p.travel-q.travel)*u,plant:q.plant+(p.plant-q.plant)*u,pace:p.pace,brace:q.brace+(p.brace-q.brace)*u};if(withGait){sample.gait=q.gait+(p.gait-q.gait)*u;sample.vx=p.vx;sample.vz=p.vz;}return sample;
    });
-  };
+  }
+  sample.frameCount=()=>frames.length;sample.copyPrefix=count=>frames.slice(0,count);return sample;
+ }
+ // The caller captures old input at the exact sampled time; never call an
+ // old event accessor after arrival mutates that event. Verify only through
+ // the current requested tick, not later replay footage. Stop at first
+ // difference: no approximate equality or future contact evidence.
+ function verifiedPrefix(oldPoints,oldContacts,read,contacts,limit){
+  const points=new Map(),contactRows=new Map();let count=0;
+  const sameContacts=(a,b)=>{if(a===b)return true;if(!a||!b||a.length!==b.length)return false;for(let j=0;j<a.length;j++){const x=a[j],y=b[j];if(x===y)continue;if(!x||!y||x.length!==y.length||x.some((v,k)=>v!==y[k]))return false;}return true;};
+  for(let k=0;k<limit;k++){const old=oldPoints.get(k),prior=oldContacts.get(k);if(!old||!oldContacts.has(k))break;const now=read(k/HZ),row=contacts(k/HZ);if(now.length!==old.length||now.some((p,j)=>p.x!==old[j].x||p.z!==old[j].z)||!sameContacts(prior,row))break;points.set(k,old);contactRows.set(k,prior);count++;}
+  return {count,points,contactRows};
  }
  function bodyAxes(yaw){
   return {fx:Math.sin(yaw),fy:-Math.cos(yaw)*.55,rx:Math.cos(yaw),ry:Math.sin(yaw)*.55,
@@ -78,5 +91,5 @@
   const forward=pace>.01?long/pace:1,sideways=pace>.01?lateral/pace:0,range=.085*(line?1.28:1),offset=range*Math.tanh(z*sideways/range);
   return {x:hx*z*forward+hz*offset,z:hz*z*forward-hx*offset,lift,phase};
  }
- const api={createTrack,bodyAxes,spriteGroundStep};if(typeof module!=='undefined')module.exports=api;else scope.PGTacticalLocomotion=api;
+ const api={createTrack,verifiedPrefix,bodyAxes,spriteGroundStep};if(typeof module!=='undefined')module.exports=api;else scope.PGTacticalLocomotion=api;
 })(typeof window!=='undefined'?window:globalThis);
