@@ -23,7 +23,7 @@ draw=function(){
 };
 window.arm=()=>{armed=true;ready=false;active.clear();};
 window.releaseClock=()=>{playbackStamp=performance.now();};
-window.view=()=>{const e=record,box=cv.getBoundingClientRect(),h=hits.filter(h=>h.i===1&&availableReceiver(h.i,t)).at(-1);return {ready,phase,t,pick,release,seed:seedPlay,backend:performanceBackend(),active:[...active],hit:h?{x:box.x+h.x*box.width/W,y:box.y+h.y*box.height/H}:null,record:e?{result:e.result,gain:e.gain,epa:e.epa?.value,release:e.release,type:e.type,i:e.i,reason:e.deadReason,attempt:e.catchAttempt??null,contact:e.passContact??null,executionChance:e.executionChance??null}:null};};
+window.view=()=>{const e=record,box=cv.getBoundingClientRect(),h=hits.filter(h=>h.i===1&&availableReceiver(h.i,t)).at(-1);return {ready,phase,t,pick,release,seed:seedPlay,backend:performanceBackend(),skinned:engine2PreviewGPU?.batch?.skinnedTeam===true,active:[...active],hit:h?{x:box.x+h.x*box.width/W,y:box.y+h.y*box.height/H}:null,record:e?{result:e.result,gain:e.gain,epa:e.epa?.value,release:e.release,type:e.type,i:e.i,reason:e.deadReason,attempt:e.catchAttempt??null,contact:e.passContact??null,executionChance:e.executionChance??null}:null};};
 """
 def play(b,root,w,three):
  raw=(root/'index.html').read_text();i=raw.rindex('})();');html=raw[:i]+HOOK+raw[i:]
@@ -34,7 +34,7 @@ def play(b,root,w,three):
   try:q.fulfill(body=html if f=='index.html' else (root/f).read_bytes(),content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
   except OSError:q.abort()
  c.route('**/*',route);p=c.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.clock.set_fixed_time(datetime(2026,12,25,18,tzinfo=timezone.utc))
- p.goto(BASE+('?engine2=1&engine2surface=shared&engine2mesh=packed' if three else ''),wait_until='domcontentloaded')
+ p.goto(BASE+('?engine2=1&engine2surface=shared&engine2mesh=resident&engine2asset=skinnedteam' if three else ''),wait_until='domcontentloaded')
  boot=p.evaluate('setup()');assert boot=={'seed':508870268,'scenario':'SMASH','cover':'Cover 4'},boot
  p.evaluate('arm()');p.get_by_role('button',name='SNAP BALL',exact=True).tap()
  p.wait_for_function("view().ready&&view().phase==='live'",timeout=40000)
@@ -44,7 +44,7 @@ def play(b,root,w,three):
  p.locator('#vactions [data-pass-style=touch]').tap();p.evaluate('releaseClock()')
  p.wait_for_function("view().phase==='post'",timeout=40000)
  r=p.evaluate('view()');assert r['record']['release']==1.65 and r['record']['i']==1 and r['record']['type']=='touch',r
- assert r['active']==['gpu-engine2-preview' if three else 'gpu-field'],r
+ assert not three or r['skinned'],r;assert r['active']==['gpu-engine2-preview' if three else 'gpu-field'],r
  p.get_by_role('button',name='Compare every throw',exact=True).tap()
  assert p.get_by_role('region',name='Every throw at your release').locator('button[data-pass-type]').count()==15
  assert p.evaluate('view()')['record']==r['record']

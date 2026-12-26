@@ -33,7 +33,7 @@ draw=function(){
 window.releaseClock=()=>{playbackStamp=performance.now();};
 window.styleAudit=()=>{const e=record,m=liveQBMatch(sessionStats,null,true),z=m?.playStyle;
  if(e?.result==='INTERCEPTION'&&phase==='post')qbAuditWantPick=false;
- return {phase,settled:!preShift,ready:qbAuditReady,plan:qbAuditPlan,t,pick,release,backend:performanceBackend(),stats:structuredClone(sessionStats),intentHistory:structuredClone(dailyStyleHistory),
+ return {phase,settled:!preShift,ready:qbAuditReady,plan:qbAuditPlan,t,pick,release,backend:performanceBackend(),skinned:engine2PreviewGPU?.batch?.skinnedTeam===true,stats:structuredClone(sessionStats),intentHistory:structuredClone(dailyStyleHistory),
   physics:e?{result:e.result,gain:e.gain,epa:e.epa?.value,release:e.release,receiver:e.i,type:e.type,intendedDepth:(e.intendedTarget||e.target)?.z??null,passContact:e.passContact??null,catchAttempt:e.catchAttempt??null,rating:gameRating(sessionStats)}:null,
   match:z?{intent:!!z.intent,n:z.n,counts:z.counts,names:z.ranks.slice(0,3).map(r=>r.name),gaps:z.ranks.slice(0,3).map(r=>r.gap)}:null};
 };
@@ -47,7 +47,7 @@ def play(b,root,w,three,is_new):
   try:q.fulfill(body=html if f=='index.html' else (root/f).read_bytes(),content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
   except OSError:q.abort()
  c.route('**/*',route);p=c.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.clock.set_fixed_time(datetime(2026,12,25,18,tzinfo=timezone.utc))
- p.goto(BASE+('?engine2=1&engine2surface=shared&engine2mesh=packed' if three else ''),wait_until='domcontentloaded')
+ p.goto(BASE+('?engine2=1&engine2surface=shared&engine2mesh=resident&engine2asset=skinnedteam' if three else ''),wait_until='domcontentloaded')
  p.wait_for_function("typeof prepareStyle==='function'",timeout=10000);p.evaluate('prepareStyle()');p.locator('#navdaily').tap()
  rows=[]
  for j in range(5):
@@ -59,7 +59,7 @@ def play(b,root,w,three,is_new):
   p.locator('#vactions [data-pass-style='+plan['type']+']').tap();p.evaluate('releaseClock()')
   p.wait_for_function("styleAudit().phase==='post'",timeout=45000)
   r=p.evaluate('styleAudit()');assert r['physics']['receiver']==plan['i'] and r['physics']['release']==plan['at'],r
-  assert r['backend']==('gpu-engine2-preview' if three else 'gpu-field'),r
+  assert not three or r['skinned'],r;assert r['backend']==('gpu-engine2-preview' if three else 'gpu-field'),r
   rows.append(r);print(json.dumps({'w':w,'weighted':three,'new':is_new,'j':j,'physics':r['physics'],'match':r['match']}),flush=True)
   if j<4:
    assert not p.locator('#vqbmatch').is_visible();p.get_by_role('button',name='NEXT SNAP',exact=True).tap()

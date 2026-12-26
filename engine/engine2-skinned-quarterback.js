@@ -132,7 +132,7 @@
   if(slot<4.5)return skin;
   if(slot<5.5)return mix(vec3(.53,.58,.62),trim,.18);
   if(slot<6.5)return vec3(.055,.075,.085);
-  if(slot<7.5)return mix(jersey,trim,.30);
+  if(slot<7.5)return mix(jersey,trim,.50);
   if(slot<8.5)return mix(jersey,vec3(.025,.035,.045),.47);
   if(slot<9.5)return vec3(.075,.12,.15);
   if(slot<10.5)return mix(trim,vec3(.10,.13,.16),.58);
@@ -162,7 +162,7 @@
   vec3 lit=base*diffuse+sky+gloss*l4*l4;
   // Tapered near-silhouette shading makes distinct gear edges readable
   // without another outline pass, fragment work, or new varying.
-  lit=mix(lit,vec3(.020,.030,.041),edge*(.29+.12*shell));
+  lit=mix(lit,vec3(.020,.030,.041),edge*(.37+.16*shell));
   lit+=vec3(.055,.075,.10)*edge*above*shell;
   return clamp(lit,0.0,1.0);
  }`;
@@ -288,8 +288,8 @@
   const torsoProfiles=[
    [waist[1]+.075,line?.248:.190,line?.203:.145,0,S(0,1,.65),line?.90:1],
    [shoulder[1]-.19,line?.294:.235,line?.219:.178,shoulder[2]-.020,S(1),line?.84:1],
-   [shoulder[1]-(line?.062:.026),line?.380:skill?.386:.382,line?.218:.188,shoulder[2]-.006,S(1),.73],
-   [shoulder[1]+(line?.036:.052),line?.314:.330,line?.211:.194,shoulder[2],S(1),.78],
+   [shoulder[1]-(line?.062:.026),line?.380:skill?.386:.382,line?.247:.225,shoulder[2]-.006,S(1),.73],
+   [shoulder[1]+(line?.036:.052),line?.314:.330,line?.245:.228,shoulder[2],S(1),.78],
    [shoulder[1]+(line?.074:.087),line?.119:.110,line?.112:.096,shoulder[2]+.012,S(1,2,.12),.95]
   ];
   const jerseyRings=torsoProfiles.map(([y,w,d,z,skin,power])=>torsoRing(V(0,y,z),w*body,d*body,skin,power));
@@ -356,15 +356,19 @@
   // Readable sports-miniature silhouette: slightly fuller protective dome
   // and a more pronounced cage; the head joint and skin weights are fixed.
   // Preserve lower helmet height/neck clearance and existing mesh budget.
-  const hx=1.12,hz=1.10;
+  // Wider upper crown for non-QB field miniatures; the QB retains the
+  // original shell envelope for hand/helmet throwing clearance. Lower
+  // helmet and cage remain at the prior geometry for all roles.
+  const hx=variant==='qb'?1.12:1.46,hz=variant==='qb'?1.10:1.30;
   const hp=[[-.142,.80,.76],[-.082,1,.94],[.012,1,1],[.112,.97,.93],[.181,.69,.62],[.199,.35,.29]],n=lod==='low'?8:16;
   const helmet=hp.map(([y,w,d],r)=>Array.from({length:n},(_,j)=>{
    const t=j*2*Math.PI/n,u=Math.sin(t),v=Math.cos(t);
    const front=Math.max(0,v),lower=r<2?(r===0?1:.50):0;
    // Actual recessed face opening and dropped temple/ear pads, not an egg.
-   const yy=y+lower*.064*front*front-lower*.012*Math.abs(u);
-   const zz=(v*.208*d-.012-lower*.052*front*front)*hz;
-   return point(add(head,V(u*.210*w*hx,yy,zz)),V(u*w,y/.198,v*d),S(2));
+   const yy=y+(variant!=='qb'&&y>0?y*.34:0)+lower*.064*front*front-lower*.012*Math.abs(u);
+   const crown=r===0?0:r===1?.35:1,ringX=1.12+(hx-1.12)*crown,ringZ=1.10+(hz-1.10)*crown;
+   const zz=(v*.208*d-.012-lower*.052*front*front)*ringZ;
+   return point(add(head,V(u*.210*w*ringX,yy,zz)),V(u*w,y/.198,v*d),S(2));
   }));
   profileNormals(helmet);
   for(let r=0;r<helmet.length-1;r++)for(let j=0;j<n;j++){
@@ -373,7 +377,7 @@
    face(helmet[r][j],helmet[r][k],helmet[r+1][k],mat);face(helmet[r][j],helmet[r+1][k],helmet[r+1][j],mat);
   }
   cap(helmet[0],1);cap(helmet.at(-1),1);
-  const panel=(a,b,c,d,mat,norm)=>{const p=[a,b,c,d].map(v=>point(add(head,V(v[0]*hx,v[1],v[2]*hz)),norm,S(2)));face(p[0],p[1],p[2],mat);face(p[0],p[2],p[3],mat);};
+  const panel=(a,b,c,d,mat,norm)=>{const p=[a,b,c,d].map(v=>point(add(head,V(v[0]*1.12,v[1],v[2]*1.10)),norm,S(2)));face(p[0],p[1],p[2],mat);face(p[0],p[2],p[3],mat);};
   panel(V(-.152,-.052,.177),V(.152,-.052,.177),V(.136,.030,.198),V(-.136,.030,.198),9,V(0,0,1));
   // Cage with prominent forward bars and angular side returns, no flat
   // rectangular wall standing in for a real facemask.
