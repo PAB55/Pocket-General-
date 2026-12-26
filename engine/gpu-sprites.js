@@ -169,7 +169,7 @@
     if(field)drawField();
     if(used){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,vertices.subarray(0,used),gl.STREAM_DRAW);}
     drawSprites(0,belowMesh);
-    if(meshQueued){const start=meshPhase?performance.now():0,ok=meshRenderer.flush(fenceEnabled&&meshAnimating);if(meshPhase)scope.PGPerf?.recordPreviewStage?.('submit',performance.now()-start,meshPhase);if(!ok)return false;}
+    if(meshQueued){const start=meshPhase?performance.now():0,ok=meshRenderer.flush(meshAnimating,meshPhase);if(meshPhase)scope.PGPerf?.recordPreviewStage?.('submit',performance.now()-start,meshPhase);if(!ok)return false;}
     drawSprites(belowMesh,used/8-belowMesh);notePresentation();return !gl.isContextLost();
    },get stats(){return {antialias:actualEdgeSmoothing,quads,drawCalls:Number(belowMesh>0)+Number(used/8>belowMesh),fieldDraws,atlasEntries:next};}};
  }

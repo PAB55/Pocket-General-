@@ -40,3 +40,17 @@ for(const [mesh,edge,expect] of [[false,true,false],[true,true,true],[true,false
  if(mesh)assert(test.mesh(()=>({available:true,flush(){return true;}})));
 }
 console.log('Edge smoothing is isolated from mesh enablement; defaults preserved.');
+
+// The animation-validation policy must not depend on WebGL2 fences.
+for(const limit of [0,2]){
+ const states=[],fenceGl=new Proxy({fenceSync:()=>({}),clientWaitSync:()=>4,deleteSync:noop,flush:noop,WAIT_FAILED:3,TIMEOUT_EXPIRED:2},{get:(o,k)=>k in o?o[k]:gl[k]});
+ const surface={...canvas,getContext:()=>fenceGl},test=createSpriteBatch(surface,doc,true,true,true,limit);
+ assert(test.mesh(()=>({available:true,flush(...args){states.push(args);return true;}})));
+ for(const [phase,active] of [[null,false],['live',true],['flight',true],['yac',true],[null,false]]){
+  assert(test.begin(630,567,420,378));assert(test.queueMesh(false,phase,active));assert(test.flush());
+ }
+ assert.deepEqual(states,[[false,null],[true,'live'],[true,'flight'],[true,'yac'],[false,null]]);
+ assert.equal(test.fenceStats.enabled,limit===2);
+ assert.equal(test.fenceStats.presented,limit===2?3:0);
+}
+console.log('Mesh validation stage/activity forwarded independently of optional fences.');

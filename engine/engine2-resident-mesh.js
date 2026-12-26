@@ -162,13 +162,13 @@
   // the already available rigid resident batch, without dropping the QB.
   if(!teamDrawer&&skin&&model){try{skinDrawer=skin.createDrawer(gl,model);}catch{}}
   let skinStats=null,teamStats=null;
-  let lost=false,frame=null,cam=null,draws=0,bytes=0,triangles=0,checkedWidth=-1,checkedHeight=-1;
+  let lost=false,frame=null,cam=null,draws=0,bytes=0,triangles=0,checkedWidth=-1,checkedHeight=-1,checkedAnimating=false,checkedStage=null;
   canvas.addEventListener('webglcontextlost',()=>{lost=true;});
   const attr=(i,size,step,offset,divisor)=>{gl.enableVertexAttribArray(loc[i]);gl.vertexAttribPointer(loc[i],size,gl.FLOAT,false,step,offset);ext.vertexAttribDivisorANGLE(loc[i],divisor);};
   return {resident:true,skinnedQB:!!skinDrawer,skinnedTeam:!!teamDrawer,get available(){return !lost&&!gl.isContextLost();},begin(w,h,camera){
    if(!this.available||!camera||![camera.width,camera.height,camera.top,camera.depth,camera.near].every(Number.isFinite)||camera.depth<=0)return false;
    cam=camera;frame=null;draws=bytes=triangles=0;skinStats=null;teamStats=null;return true;
-  },submit(next){if(!this.available||!next||next.team.length!==10)return false;frame=next;return true;},flush(animating=false){
+  },submit(next){if(!this.available||!next||next.team.length!==10)return false;frame=next;return true;},flush(animating=false,stage=null){
    if(!this.available||!frame)return false;
    gl.viewport(0,0,canvas.width,canvas.height);gl.clearDepth(1);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);if(cull){gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.frontFace(gl.CW);}else gl.disable(gl.CULL_FACE);gl.clear(gl.DEPTH_BUFFER_BIT);
    gl.useProgram(prog);gl.uniform2f(u[0],cam.width,cam.height);gl.uniform2f(u[1],(far+cam.near)/(far-cam.near),-2*far*cam.near/(far-cam.near));gl.uniform2f(u[2],cam.top,cam.depth);gl.uniform3fv(u[3],new Float32Array(frame.team.flat()));
@@ -193,9 +193,12 @@
     }
    }finally{for(let i=3;i<8;i++)ext.vertexAttribDivisorANGLE(loc[i],0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);gl.frontFace(gl.CCW);gl.disable(gl.CULL_FACE);gl.disable(gl.DEPTH_TEST);}
    if(!this.available)return false;
-   if(animating&&checkedWidth===canvas.width&&checkedHeight===canvas.height)return true;
-   if(gl.getError()!==gl.NO_ERROR)return false;
-   checkedWidth=canvas.width;checkedHeight=canvas.height;
+   // getError is a synchronous GPU roundtrip. Revalidate every settled
+   // frame, active phase entry and resize; otherwise retain the checked
+   // configuration independently of the optional presentation fence.
+   if(animating&&checkedAnimating&&checkedStage===stage&&checkedWidth===canvas.width&&checkedHeight===canvas.height)return true;
+   if(gl.getError()!==gl.NO_ERROR){checkedAnimating=false;checkedStage=null;return false;}
+   checkedWidth=canvas.width;checkedHeight=canvas.height;checkedAnimating=animating;checkedStage=stage;
    return true;
   },get stats(){return {resident:true,staticBytes:staticBytes+(skinStats?.staticBytes||0)+(teamStats?.staticBytes||0),vertexBytes:bytes,indexBytes:0,triangles,vertices:triangles*3,drawCalls:draws,...(skinDrawer?{skinnedQB:!!skinStats,skinTriangles:skinStats?.triangles||0,skinUniformBytes:skinStats?.uniformBytes||0}:{} ),...(teamDrawer?{skinnedTeam:!!teamStats,skinActors:teamStats?.actors||0,skinRoleCounts:teamStats?.roleCounts||[],matrixTextureBytes:teamStats?.textureBytes||0,uniformPalette:teamStats?.uniformPalette===true,nativeWebGL2:teamStats?.nativeWebGL2===true}:{} )};}};
  }
