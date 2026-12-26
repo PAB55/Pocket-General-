@@ -32,7 +32,7 @@ assert.deepEqual([x.games,x.intGames,x.contactGames,x.direct,x.deflected,x.run,x
 assert.deepEqual([p.saved,p.finals,p.physicalGames,p.interceptions,p.intNamed,p.tackleChecked],[3,2,2,2,2,10]);
 assert.match(render(c,m),/A &lt;CB&gt; · CB · a/);assert.match(render(c,m),/A &lt;CB&gt; · S · b/);
 assert.match(render(c,m),/2 duplicate archived season rows excluded/);assert.match(render(c,m),/5 \/ 9 interceptions attributed/);assert.match(render(c,m),/2 ambiguous identity credits withheld/);
-assert.match(player(m,'x'),/<tfoot><tr><th scope="row">Recorded total<\/th><td>6\/7<\/td><td>1<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>2<\/td><td>1<\/td><td>1<\/td>/);
+assert.match(player(m,'x'),/<tfoot><tr><th scope="row">Recorded total<\/th><td>6\/7<\/td><td>1<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>2<\/td><td>1<\/td><td>1<\/td>/);
 assert.match(player(m,'a'),/Year 3 · Current/);assert.match(player(m,'a'),/Year 2 · Archived/);assert.doesNotMatch(player(m,'a'),/Year 1/);
 assert.match(player(m,'missing'),/No recorded defensive player/);
 const order=x=>[...x.matchAll(/data-defense-career-player="([^"]+)"/g)].map(v=>v[1]);

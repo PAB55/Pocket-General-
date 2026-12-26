@@ -13,13 +13,13 @@ window.prepareIntAudit=async()=>{
  beginCampaign('dynasty');c.coachRole='both';c.quarter=4;c.seconds=180;c.points=14;c.defPoints=17;c.next={spot:35,down:4,need:40,n:0,seconds:180};c.pending=false;
  const run=async input=>{const worker=new Worker('./engine/simulation-worker.js?v='+SIMULATION_WORKER_VERSION);try{return await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('worker timeout')),12000);worker.onmessage=e=>{clearTimeout(t);if(e.data.ok)resolve(e.data.result);else reject(Error('worker rejected'));};worker.onerror=reject;worker.postMessage({id:1,input,job:{kind:'opponent-drive'}});});}finally{worker.terminate();}};
  const saved=localStorage.getItem('pg-campaign-v1');
- let found=null;for(const i of [87,...Array.from({length:180},(_,j)=>j).filter(j=>j!==87)]){
-  const probe=structuredClone(c),seed=hash32(c.year+':'+c.week+':'+i),sentinel={};let input=null;
-  const ev={i:-1,result:'PUNT',gain:0,score:0,end:4,deadReason:'PUNT · POSSESSION CHANGE',opponentResolver:(club,spot,key,available)=>{input=opponentPhysicsInput(club,spot,key,available,true);throw sentinel;}};
+ let found=null;for(const i of [118,87,...Array.from({length:180},(_,j)=>j).filter(j=>j!==87)]){
+  c.next.n=i;restoreCampaign();settlePreShift();preShift=null;const probe=structuredClone(c),seed=campaignSnapSeed(),sentinel={};let input=null;
+  const ev={i:-1,result:'PUNT',gain:0,score:0,end:4,punt:samplePuntPlacement(s[3],noise(7722)),deadReason:'PUNT · POSSESSION CHANGE',opponentResolver:(club,spot,key,available)=>{input=opponentPhysicsInput(club,spot,key,available,true);throw sentinel;}};
   try{transitionGame(probe,ev,{spot:35,down:4,need:40},true,seed);}catch(e){if(e!==sentinel)throw e;}
-  input.recordInterceptionCredit=true;input.recordTackleCredit=true;input.recordRushingCredit=true;input.recordPassingCredit=true;const result=await run(input);
+  input.recordInterceptionCredit=true;input.recordDeflectionCredit=true;input.recordSackCredit=true;input.recordTackleCredit=true;input.recordRushingCredit=true;input.recordPassingCredit=true;const result=await run(input);
   if(!validOpponentPhysics(result,input))throw Error('invalid worker drive');
-  const credited=verifyOpponentPassing(verifyOpponentRushing(verifyOpponentTackles(verifyOpponentInterceptions(result,input),input),input),input).playLog.filter(x=>x.verifiedInterception);
+  const credited=verifyOpponentSacks(verifyOpponentPassing(verifyOpponentRushing(verifyOpponentTackles(verifyOpponentDeflections(verifyOpponentInterceptions(result,input),input),input),input),input),input).playLog.filter(x=>x.verifiedInterception);
   if(credited.length){found={i,credited,plays:result.playLog,identity:input.defensiveTraits};break;}
  }
  if(!found)throw Error('no credited interception in candidate seeds');
@@ -75,18 +75,19 @@ with sync_playwright() as pw:
   assert values[:5]==['1/1','1',str(named['direct']+named['deflected']),str(named['direct']),str(named['deflected'])],values
   tackles=(game['opponentDefense'].get('tackleContacts') or {}).get('players',[])
   t=next((r for r in tackles if r['id']==named['id']),None)
-  assert values[5:]==([str(t['run']+t['receive']),str(t['run']),str(t['receive'])] if t else ['—','—','—']),values
+  assert values[5]=='—'
+  assert values[6:]==([str(t['run']+t['receive']),str(t['run']),str(t['receive'])] if t else ['—','—','—']),values
   picks=pick.locator('option').all_text_contents();assert len(picks)>0
   contactRows={}
   for t in tackles:
    pick.select_option(t['id'])
    v=current.locator('td').all_text_contents()
    iv=next((q for q in credit['players'] if q['id']==t['id']),None)
-   assert v==['1/1','1']+([str(iv['direct']+iv['deflected']),str(iv['direct']),str(iv['deflected'])] if iv else ['—','—','—'])+[str(t['run']+t['receive']),str(t['run']),str(t['receive'])],v
+   assert v==['1/1','1']+([str(iv['direct']+iv['deflected']),str(iv['direct']),str(iv['deflected'])] if iv else ['—','—','—'])+['—']+[str(t['run']+t['receive']),str(t['run']),str(t['receive'])],v
    contactRows[t['id']]=v
   pick.select_option(named['id'])
   assert current.locator('td').all_text_contents()==values
-  assert career.get_by_role('region',name='Playoffs defensive career ledger').locator('tfoot td').all_text_contents()==['0/0','—','—','—','—','—','—','—']
+  assert career.get_by_role('region',name='Playoffs defensive career ledger').locator('tfoot td').all_text_contents()==['0/0','—','—','—','—','—','—','—','—']
   assert p.evaluate("localStorage.getItem('pg-campaign-v1')")==save
   d.locator('#dashclose').tap();assert p.evaluate('finishDefenseCareerTestSeason()')==game
   p.reload(wait_until='domcontentloaded');p.get_by_role('button',name='START NEW SEASON',exact=True).tap(timeout=20000)
@@ -100,7 +101,7 @@ with sync_playwright() as pw:
   career.get_by_label('Defensive player across seasons').select_option(named['id'])
   regular=career.get_by_role('region',name='Regular season defensive career ledger')
   assert regular.get_by_role('row').filter(has_text='Year 1 · Archived').locator('td').all_text_contents()==values
-  assert regular.get_by_role('row').filter(has_text='Year 2 · Current').locator('td').all_text_contents()==['0/0','—','—','—','—','—','—','—']
+  assert regular.get_by_role('row').filter(has_text='Year 2 · Current').locator('td').all_text_contents()==['0/0','—','—','—','—','—','—','—','—']
   assert regular.locator('tfoot td').all_text_contents()==values
   for id,expectedRow in contactRows.items():
    career.get_by_label('Defensive player across seasons').select_option(id)
