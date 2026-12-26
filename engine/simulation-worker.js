@@ -1505,7 +1505,10 @@ function runAfterCatch(e,renderTrace=null){
   // Sample each individual block in the actual run, not from the final gain.
   if((hand||designed)&&p.z<=3&&k*DT<=2.5)for(const [i,j] of assignments){
    if(i===carrier||i<5&&i!==2||!support[i]||!ds[j])continue;
-   const b=support[i],d=ds[j],gap=dist(b,d);if(gap>2.0||dist(d,p)>9)continue;
+   const b=support[i],d=ds[j],gap=dist(b,d);
+   // Use the same actual modeled engaged-contact receipt as run animation;
+   // an assigned nearby or detached defender is not a physical block sample.
+   if(gap>=1.7||!engaged.has(j)||dist(d,p)>9)continue;
    const key=i+':'+j,r=runBlockSamples.get(key)||{blocker:i,defender:j,contact:0,control:0,pullDistance:0,help:0};
    r.contact+=DT;const leverage=dist(b,p)<dist(d,p)&&lane(b,p,d)<1.25;
    if(engaged.has(j)&&leverage)r.control+=DT;
@@ -1854,7 +1857,7 @@ function runBlockObservations(players,samples,concept){
  for(const [i,r] of byPlayer){
   const p=players[i],zone=concept&&(concept.scheme==='zone'||/ZONE/.test(concept.name)),pull=concept&&(concept.name==='POWER'||concept.name==='COUNTER'||concept.scheme==='pull')&&i===(concept.dir>0?6:8)&&r.pullDistance>=2;
   let role=p.pos==='TE'?'Inline blocker':pull&&['LG','RG'].includes(p.pos)?'Pulling guard':zone?'Zone blocker':p.pos==='LG'||p.pos==='RG'?'Mauler':p.pos==='C'?'Power blocker':'Run blocker';
-  results.push({playerId:p.id,source:'individual-assignment',method:'modeled-run-trajectory',role,success:r.control>=.20&&r.control/r.contact>=.55});
+  results.push({playerId:p.id,source:'individual-assignment',method:'modeled-run-contact-v2',role,success:r.control>=.20&&r.control/r.contact>=.55});
  }
  return results;
 }

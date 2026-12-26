@@ -32,7 +32,7 @@ function verify(source){
  for(let n=0;n<80;n++)api.developPositionIntelligence(lt,assignment(lt,'Pass protector','modeled-pocket-trajectory',undefined,false),ctx(n));
  check(lt.attrs.blockRecognition===75,'failed assignment has no credit');
  const offenseQB=player('QB','processing'),offRB=player('RB','vision'),offLT=player('LT','blockRecognition'),camp={year:1,week:1,next:{n:0},roster:[offenseQB,offRB,offLT],depth:[offenseQB.id,offRB.id,offLT.id],rx:[null,null,null,null,offRB],ol:[offLT]};
- for(let n=0;n<40;n++){camp.next.n=n;api.earnRoster(camp,{result:'HANDOFF',i:-1,gain:4,positionalExperience:[{i:4,...movement('gap-open')}],playerRoleEvidence:[assignment(offLT,'Run blocker','modeled-run-trajectory')]});}
+ for(let n=0;n<40;n++){camp.next.n=n;api.earnRoster(camp,{result:'HANDOFF',i:-1,gain:4,positionalExperience:[{i:4,...movement('gap-open')}],playerRoleEvidence:[assignment(offLT,'Run blocker','modeled-run-contact-v2')]});}
  check(offRB.attrs.vision===76&&offLT.attrs.blockRecognition===76,'live offense transaction');
  const def=player('LB','runRecognition'),defCamp={year:1,week:1,roster:[def],depth:[def.id]};
  for(let n=0;n<40;n++)api.earnDefense(defCamp,{clockDetail:{opponentSnaps:1,playerRoleEvidence:[{...assignment(def,'Run stuffer','physics-run-tackle','def-run'),snapId:'drive:'+n}]}});

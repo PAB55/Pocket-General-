@@ -14,7 +14,14 @@ check(api.validCPUOffenseEvidence(receipt,input),"valid receipt");for(const bad 
 check(api.applyCPUOffenseEvidence(c,{clockDetail:{opponentSource:"statistical",offensiveEvidence:evidence}})===0,"fallback excluded");
 check(api.applyCPUOffenseEvidence(c,{clockDetail:{opponentSource:"physics",offensiveEvidence:evidence}})===2,"physical ingestion");
 check(api.applyCPUOffenseEvidence(c,{clockDetail:{opponentSource:"physics",offensiveEvidence:evidence}})===0,"replay excluded");
-check(rb.positionMatchups.teams.BUF["gap-open"].inside.n===1&&lt.positionMatchups.teams.BUF.block.recognition.n===1,"individual matchup");
+const run={kind:'assignment',playerId:'lt',source:'individual-assignment',method:'modeled-run-contact-v2',role:'Zone blocker',success:true,snapId:'7:0'};
+const blockReceipt={...receipt,offensiveEvidence:[evidence[0],run]};
+check(api.validCPUOffenseEvidence(blockReceipt,input),'verified run contact accepted');
+check(!api.validCPUOffenseEvidence({...blockReceipt,offensiveEvidence:[evidence[0],{...run,method:'modeled-run-trajectory'}]},input),'legacy proximity method rejected');
+check(!api.validCPUOffenseEvidence({...blockReceipt,offensiveEvidence:[evidence[0],{...run,role:'Pass protector'}]},input),'forged pass role on run contact rejected');
+check(api.applyCPUOffenseEvidence(c,{clockDetail:{opponentSource:'physics',offensiveEvidence:[run]}})===1,'actual run contact credit');
+check(lt.assignmentDevelopment.runContactRoles['Zone blocker'].n===1&&!lt.assignmentDevelopment.roles['Zone blocker'],'verification cohort isolated');
+check(rb.positionMatchups.teams.BUF["gap-open"].inside.n===1&&lt.positionMatchups.teams.BUF.block.recognition.n===2,"individual matchup");
 const info={defensiveTraits:{cv:[{id:"cb"}],ru:[]}},event={result:"INCOMPLETE",contactOpportunities:[{defender:0,rusher:false,outcome:"miss",pickChance:.1,tipChance:.2}]};
 check(api.recordOpponentBallEvidence(c.cpuLeague.clubs.KC,info,event,"1:1:3",{year:1,opponent:"BUF"})===1,"CPU defender contact");
 check(cb.positionMatchups.teams.BUF["def-pass"].recognition.n===1,"CPU defender memory");
