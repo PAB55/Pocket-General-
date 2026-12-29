@@ -14,7 +14,8 @@ reference: no code, art, text, scoring or odds were copied.
 - After a graded pass, one word, the points and the five graded parts sit above Next Snap. The words are
   bands of the existing grade: 185 Perfect, 150 Great read, 110 Solid, 70 Shaky.
 - Computer keys: Space to snap and continue, 1-5 to pick a receiver, B, T or L to throw, R for Teach
-  Tape. Each key presses the button on screen, so the usual rules apply.
+  Tape. Each key presses the button on screen, so the usual rules apply. In Tap or Hold, tap a number to
+  lob and hold it for a bullet.
 - On computers and tablets the field is sized so the quarterback stays on screen.
 
 No change to movement, physics, results, grading or saved data. Not tested on a real phone.

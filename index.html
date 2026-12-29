@@ -1165,7 +1165,15 @@ html{background:#0c1020;color-scheme:dark;overscroll-behavior-y:none}
 }
 /* Keep the whole play, quarterback included, on computer and tablet screens. */
 @media(min-width:600px) and (min-height:601px){
- #pg5[data-camera="all22"] .broadcast .arena{width:min(100%,calc(max(300px,100svh - 300px)*420/378));max-width:100%;margin-inline:auto}
+ #pg5[data-camera="all22"] .broadcast .arena{width:min(100%,calc(max(340px,100svh - 276px)*420/378));max-width:100%;margin-inline:auto}
+}
+/* Laptop windows: spend less height above the field so the field itself can be larger. */
+@media(orientation:landscape) and (min-width:760px) and (min-height:601px) and (max-height:820px){
+ #pg5 .top{padding-block:2px}
+ #pg5 .broadcast .score-center{flex-direction:row;flex-wrap:wrap;padding:2px;gap:3px}
+ #pg5 .broadcast .score-team{padding-block:3px}
+ #pg5 .broadcast .hudcell{padding-block:4px}
+ #pg5[data-camera="all22"] .broadcast .arena{width:min(100%,calc(max(340px,100svh - 246px)*420/378))}
 }
 #pg5 .verdict{padding:2px 0 8px}#pg5 .verdict[hidden],#pg5[data-phase]:not([data-phase="post"]) .verdict{display:none}
 #pg5 .verdict-head{display:flex;align-items:center;gap:9px}
@@ -1178,15 +1186,17 @@ html{background:#0c1020;color-scheme:dark;overscroll-behavior-y:none}
 #pg5 .verdict-parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:9px}
 #pg5 .verdict-parts small{display:block;font-size:10px;color:#a9bac9}#pg5 .verdict-parts b{font:800 13px/1.3 system-ui;color:#eef4f8;font-variant-numeric:tabular-nums}
 #pg5 .verdict-meter{height:4px;border-radius:2px;background:#2b3a4b;overflow:hidden;margin-top:3px}#pg5 .verdict-meter i{display:block;height:100%;background:#e8b33f}
-#pg5[data-phase="post"][data-liveui="focus"]:not([data-continuous="yes"]) :is(#vverdict){order:0}
-#pg5[data-phase="post"][data-liveui="focus"]:not([data-continuous="yes"]) #vactions{order:1}
-#pg5[data-phase="post"][data-liveui="focus"]:not([data-continuous="yes"]) #vquickreview{order:2;padding-top:10px}
+/* Next Snap moves up only when there is a verdict to put above it. */
+#pg5[data-phase="post"][data-liveui="focus"]:not([data-continuous="yes"]) .controls:has(#vverdict:not([hidden])) #vactions{order:1}
+#pg5[data-phase="post"][data-liveui="focus"]:not([data-continuous="yes"]) .controls:has(#vverdict:not([hidden])) #vquickreview{order:2;padding-top:10px}
 #pg5 .verdict:not([hidden])~.quick-review .review-head :is(b,strong){visibility:hidden}
-@media(hover:hover) and (pointer:fine){
+@media(hover:hover) and (pointer:fine) and (min-width:760px){
  #pg5[data-phase="choose"] #vactions button[data-pass-style]::after{font:800 11px/1 system-ui;opacity:.75}
  #pg5[data-phase="choose"] #vactions button[data-pass-style="bullet"]::after{content:"Press B"}
  #pg5[data-phase="choose"] #vactions button[data-pass-style="touch"]::after{content:"Press T"}
  #pg5[data-phase="choose"] #vactions button[data-pass-style="lob"]::after{content:"Press L"}
+}
+@media(hover:hover) and (pointer:fine){
  #pg5:is([data-phase="pre"],[data-phase="post"]) #vactions .primary::after{content:"Space";margin-left:9px;padding:2px 6px;border:1px solid currentColor;border-radius:5px;font:800 11px/1 system-ui;opacity:.7}
 }
 </style>
@@ -8025,9 +8035,8 @@ function tacticalSprite(x,y,r,def,color,role,pose=null,uniform=null,p=null,line=
   if(m.tipBlend&&side===1&&!event.carry){handX=mix(handX,8+lean,m.tipBlend);handY=mix(handY,-23-bob,m.tipBlend);}
   let ax=side*6*(axes?axes.rx:1)+lean,ay=-11-bob+crouch+(axes?side*6*axes.ry:0),elbowX=mix(ax,handX,.5)+side*.65,elbowY=mix(ay,handY,.5)+1.1;ay-=rise;elbowY-=rise;handY-=rise;if(side===1&&m.carry&&role!=='QB'&&p)frameCarryPalm={rootX:p.x,rootZ:p.z,x:x+handX*r/9.2,y:y+handY*r/9.2*event.bodyScale};stroke(ax,ay,elbowX,elbowY,u.edge,3.5);stroke(elbowX,elbowY,handX,handY,u.edge,3.5);stroke(ax,ay,elbowX,elbowY,u.jersey,2.4);stroke(elbowX,elbowY,handX,handY,u.jersey,2.4);oval(handX,handY,1.15,1.25,'#e3c2a2');
  }
- paint.save();paint.translate(lean,-bob+crouch-rise+event.tackle*3.2);paint.rotate(dx*effort*.12+tackleLean+(m.rollLean||0)*.105+balanceRoll*.6);if(axes)paint.scale(axes.width,1);paint.drawImage(tacticalBody(def,uniform,axes?axes.view:null),-12,-22.4,24,24);paint.restore();
- if(color&&!def){oval(-6.5*(axes?axes.rx:1)+lean,-10-rise-bob-(axes?5*axes.ry:0),1.7,2.3,color);oval(6.5*(axes?axes.rx:1)+lean,-10-rise-bob+(axes?5*axes.ry:0),1.7,2.3,color);
-  if(!event.tackle){paint.beginPath();paint.ellipse(lean,-16.8-rise-bob+crouch,5.3,5.7,0,0,Math.PI*2);paint.strokeStyle=color;paint.lineWidth=1.7;paint.stroke();}}
+ paint.save();paint.translate(lean,-bob+crouch-rise+event.tackle*3.2);paint.rotate(dx*effort*.12+tackleLean+(m.rollLean||0)*.105+balanceRoll*.6);if(axes)paint.scale(axes.width,1);if(color&&!def)oval(0,-16.8,6.5,6.9,color);paint.drawImage(tacticalBody(def,uniform,axes?axes.view:null),-12,-22.4,24,24);paint.restore();
+ if(color&&!def){oval(-6.5*(axes?axes.rx:1)+lean,-10-rise-bob-(axes?5*axes.ry:0),1.7,2.3,color);oval(6.5*(axes?axes.rx:1)+lean,-10-rise-bob+(axes?5*axes.ry:0),1.7,2.3,color);}
  
  paint.restore();
 }
@@ -8613,7 +8622,7 @@ if(engine2PreviewRequested){
  const loadPreview=src=>new Promise((resolve,reject)=>{
   const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=reject;document.head.append(script);
  });
- Promise.all([loadPreview('./engine/engine2-live-preview.js?v=15'),loadPreview('./engine/engine2-players3d.js?v=21'),...(useResidentMesh?[loadPreview('./engine/engine2-resident-mesh.js?v=9')]:[]),...(useSkinnedQB||useSkinnedTeam?[loadPreview('./engine/engine2-skinned-quarterback.js?v=14').then(()=>{skinAssetPending=false;},()=>{skinAssetPending=false;})]:[]),...(useSkinnedTeam?[loadPreview('./engine/engine2-skinned-team.js?v=6').then(()=>{teamAssetPending=false;},()=>{teamAssetPending=false;}),loadPreview('./data/rosters/2026-jersey-numbers.js?v=2').catch(()=>null)]:[])]).then(()=>draw()).catch(()=>{engine2PreviewDisabled=true;});
+ Promise.all([loadPreview('./engine/engine2-live-preview.js?v=15'),loadPreview('./engine/engine2-players3d.js?v=22'),...(useResidentMesh?[loadPreview('./engine/engine2-resident-mesh.js?v=9')]:[]),...(useSkinnedQB||useSkinnedTeam?[loadPreview('./engine/engine2-skinned-quarterback.js?v=14').then(()=>{skinAssetPending=false;},()=>{skinAssetPending=false;})]:[]),...(useSkinnedTeam?[loadPreview('./engine/engine2-skinned-team.js?v=6').then(()=>{teamAssetPending=false;},()=>{teamAssetPending=false;}),loadPreview('./data/rosters/2026-jersey-numbers.js?v=2').catch(()=>null)]:[])]).then(()=>draw()).catch(()=>{engine2PreviewDisabled=true;});
 }
 function performanceBackend(){return engine2FrameActive?'gpu-engine2-preview':helmet?(helmetGPUUsed?'gpu-helmet':'canvas-helmet'):gpuStatus==='WebGL · field + batched player sprites'?'gpu-field':gpuStatus==='WebGL · batched player sprites / Canvas field'?'gpu-sprites':'canvas-all22';}
 let engine2TickGate=false;
@@ -9150,11 +9159,36 @@ function playKeyTarget(key){
  if(type)return phase==='choose'?pick('button[data-pass-style="'+type+'"]'):phase==='live'?usable($('vadjust').querySelector('button[data-trajectory="'+type+'"]')):null;
  return key==='r'&&phase==='post'?usable([...deck.children].find(b=>b.textContent==='TEACH TAPE')):null;
 }
-document.addEventListener('keydown',e=>{
- if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||document.querySelector('dialog[open]'))return;
- if(e.target.closest?.('input,select,textarea,summary,[contenteditable]')||e.key===' '&&e.target.closest?.('button,a'))return;
- const b=playKeyTarget(e.key.toLowerCase());if(b){e.preventDefault();b.click();}
-});
+// Controls keep their own Space key, except one left focused by a mouse or touch click:
+// otherwise the last menu button would reopen instead of snapping the ball.
+const clickedControls=new WeakSet();let lastInputPointer=false,heldThrowKey=null;
+function notePointer(e){lastInputPointer=true;const c=e.target.closest?.('button,a,summary');if(c)clickedControls.add(c);}
+function noteFocus(e){if(!lastInputPointer)clickedControls.delete(e.target);}
+function noteMenuChoice(e){if(!e.target.matches?.('select'))return;if(lastInputPointer)clickedControls.add(e.target);else clickedControls.delete(e.target);}
+function handlePlayKey(e){
+ const byPointer=clickedControls.has(e.target.closest?.('button,a,summary,select'));
+ lastInputPointer=false;
+ if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||document.querySelector('dialog[open]'))return;
+ const space=e.key===' ';
+ if(e.target.closest?.('input,textarea,[contenteditable]')||e.target.closest?.('select')&&!(space&&byPointer))return;
+ const control=space?e.target.closest?.('button,a,summary,select'):null;
+ if(control&&!byPointer)return;
+ // Space must not also scroll the field away while a play is running.
+ if(space&&['pre','snapping','motion','live','choose','flight','yac','scramble','post'].includes(phase)){e.preventDefault();control?.blur();}
+ if(e.repeat)return;
+ const b=playKeyTarget(e.key.toLowerCase());if(!b)return;
+ e.preventDefault();
+ // Tap or Hold keeps its meaning on the keyboard: tap a number to lob, hold it for a bullet.
+ if(phase==='live'&&tapHoldMode()&&b.dataset.receiver!==undefined){const id='key-'+(e.code||e.key);if(tapHoldBegin(Number(b.dataset.receiver),id))heldThrowKey=id;return;}
+ b.click();
+}
+function releasePlayKey(e){if(heldThrowKey!=='key-'+(e.code||e.key))return;const id=heldThrowKey;heldThrowKey=null;tapHoldEnd(id);}
+document.addEventListener('keydown',handlePlayKey);
+document.addEventListener('keyup',releasePlayKey);
+document.addEventListener('pointerdown',notePointer,true);
+document.addEventListener('focusin',noteFocus);
+document.addEventListener('change',noteMenuChoice);
+window.addEventListener('blur',()=>{if(heldThrowKey){cancelTapHold(heldThrowKey);heldThrowKey=null;}});
 function eliteMode(){return mode==='daily'&&$('velite').value==='elite';}
 function eliteClock(now,state){
  if(state.deadline===null)return {kind:'ready',seconds:10,preview:false};
