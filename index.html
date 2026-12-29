@@ -1176,12 +1176,19 @@ html{background:#0c1020;color-scheme:dark;overscroll-behavior-y:none}
  #pg5[data-camera="all22"] .broadcast .arena{width:min(100%,calc(max(340px,100svh - 196px)*420/378))}
 }
 /* Standard camera: the situation is a small chip on the field, and reference lines sit below it. */
-#pg5[data-camera="all22"] .broadcast .arena .hud{position:absolute;z-index:3;top:7px;left:7px;width:auto;max-width:calc(100% - 90px);display:flex;grid-template-columns:none;margin:0;border:0;border-radius:8px;background:#0b1622d9;overflow:hidden;pointer-events:none}
-#pg5[data-camera="all22"] .broadcast .arena .hudcell{padding:5px 9px;background:none}
-#pg5[data-camera="all22"] .broadcast .arena .hudcell strong,#pg5[data-camera="all22"] .broadcast .arena .clock{font:800 12px/1.2 system-ui;white-space:nowrap;color:#eef4f8}
+#pg5[data-camera="all22"] .broadcast .arena .hud{position:absolute;z-index:3;top:7px;left:7px;width:auto;max-width:calc(100% - 14px);display:flex;flex-direction:column;grid-template-columns:none;margin:0;border:0;border-radius:8px;background:#0b1622d9;overflow:hidden;pointer-events:none}
+#pg5[data-camera="all22"] .broadcast .arena .hudcell{padding:1px 7px;border:0;background:none;text-align:left}
+#pg5[data-camera="all22"] .broadcast .arena .hud{padding-block:3px}
+#pg5[data-camera="all22"] .broadcast .arena .hudcell strong,#pg5[data-camera="all22"] .broadcast .arena .clock{display:block;font:800 11px/1.25 system-ui;white-space:nowrap;overflow-wrap:normal;overflow:hidden;text-overflow:ellipsis;color:#eef4f8}
 #pg5[data-camera="all22"] .broadcast .arena #vdown{color:#f7d17c}
+@media(orientation:landscape) and (min-width:600px) and (max-height:600px){
+ #pg5[data-camera="all22"] .broadcast .arena .hud{top:4px;left:4px}
+ #pg5[data-camera="all22"] .broadcast .arena .hudcell{padding:0 5px}
+ #pg5[data-camera="all22"] .broadcast .arena .hudcell strong,#pg5[data-camera="all22"] .broadcast .arena .clock{font-size:10px}
+ #pg5[data-camera="all22"] .broadcast .arena .hudcell:nth-child(3){display:none}
+}
 #pg5[data-camera="all22"] .broadcast .arena .hudcell small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#pg5[data-camera="all22"]:not([data-phase="pre"],[data-phase="film"]) .broadcast .arena .hudcell:nth-child(3),#pg5[data-camera="all22"]:not([data-elite="yes"],[data-continuous="yes"],[data-phase="film"]) .broadcast .arena .clockcell{display:none}
+#pg5[data-camera="all22"]:not([data-phase="pre"],[data-phase="film"]) .broadcast .arena .hudcell:nth-child(3),#pg5[data-camera="all22"]:not([data-elite="yes"],[data-continuous="yes"],[data-phase="film"]) .broadcast .arena .clockcell,#pg5[data-camera="all22"][data-liveui="focus"]:is([data-phase="live"],[data-phase="flight"],[data-phase="yac"],[data-phase="scramble"]) .broadcast .arena .clockcell{display:none}
 #pg5[data-camera="all22"] .broadcast :is(.scenario-caption,.calibration-status){order:3;margin:0;padding:4px 9px}
 #pg5[data-camera="all22"]:not([data-phase="pre"],[data-phase="post"],[data-phase="film"],[data-phase="done"]) .broadcast :is(.scenario-caption,.calibration-status){display:none}
 #pg5[data-camera="all22"][data-phase="choose"] .arena::after{content:"Paused";left:auto;right:7px;top:7px;transform:none;padding:5px 9px;border:0;border-radius:8px;background:#0b1622d9;font:800 12px/1.2 system-ui;color:#f7d17c}
@@ -7025,7 +7032,7 @@ function fieldPointer(clientX,clientY,r,width,height,fill=false){let scale=Math.
 // Widen the far touchlines without changing depth, sprite size, or the near sideline.
 // A field camera is two far-edge scales: how small a yard of depth gets, and how far the touchlines close in.
 const CLASSIC_FIELD_CAMERA={depth:.68,width:.83},TILTED_FIELD_CAMERA={depth:.56,width:.60};
-function all22Project(p,width,height,top,depth,camera={depth:.68,width:.83}){const far=camera.depth;let u=(top-p.z)/depth,den=1-(1-far)*cl(u,-.5,1.15),k=.70/.68*far/den,v=far*u/den;return {x:width/2+p.x*((width-4)/(160/3))*(camera.width+(1-camera.width)*v),y:height*v,k};}
+function all22Project(p,width,height,top,depth,camera){const far=camera?.depth??.68,wide=camera?.width??.83;let u=(top-p.z)/depth,den=1-(1-far)*cl(u,-.5,1.15),k=.70/.68*far/den,v=far*u/den;return {x:width/2+p.x*((width-4)/(160/3))*(wide+(1-wide)*v),y:height*v,k};}
 // The 3D renderer's shaders carry the classic camera, and Read View is a flat diagram. Both keep it.
 function fieldCamera(){return engine2PreviewRequested||readFieldView()?CLASSIC_FIELD_CAMERA:TILTED_FIELD_CAMERA;}
 function helmetMotion(q,previous,at,reduced=false){
@@ -7237,7 +7244,9 @@ function fieldReview4K(enabled,step,animating){return enabled===true&&!animating
 function highFieldReview(){return fieldReview4K(ultra,phase,activeAnimation());}
 function fieldArtHD(ctx){return ctx===baseContext&&highFieldReview();}
 function syncFieldQuality(){const b=$('vquality'),status=highFieldReview()?'4K ON':ultra?'4K READY':'4K OFF';if(b.textContent!==status)b.textContent=status;b.setAttribute('aria-pressed',String(ultra));}
-const fieldArena=cv.parentElement,fieldTools=$('vfieldtools');
+const fieldArena=cv.parentElement,fieldTools=$('vfieldtools'),fieldSituation=fieldArena.querySelector('.hud');
+// The situation is a chip on the standard field, and a full row above the helmet picture.
+function syncFieldSituation(){if(helmet)fieldArena.before(fieldSituation);else fieldArena.prepend(fieldSituation);}
 function syncFieldTools(){
  const compactHelmet=helmet&&compactLandscapeQuery.matches,host=compactHelmet?root.querySelector('.control-column'):helmet?fieldArena:fieldArena.parentElement;
  if(fieldTools.parentElement===host)return;
@@ -7256,7 +7265,7 @@ helmetOrientationQuery.addEventListener('change',()=>{
   if(helmet&&compactLandscapeQuery.matches&&['pre','motion','live','choose','flight','yac','scramble'].includes(phase)&&window.scrollY>0)window.scrollTo(0,0);
  });
 });
-function setResolution(){let depth=calledRun&&!helmet&&!readFieldView()&&sim.length?designedRunCameraDepth(s[3],qb(0).z,sim[0]):!helmet&&!readFieldView()&&!eliteMode()&&!scenarioInfo?.tracking&&sim.length&&!calledRun?memoPassCameraDepth(s[3],qb(0).z,sim[0],s[6]):readCameraDepth(s[3],qb(0).z,mode==='daily'&&(focusPlay()||eliteMode()),phase==='film');if(!resolutionDirty&&depth===VIEW_YARDS)return;VIEW_YARDS=depth;const nextH=helmet?helmetViewportHeight(root.clientWidth,lastViewportH||window.innerHeight,mobileGame()):378;if(H!==nextH||root.dataset.camera!==(helmet?'helmet':'all22')){gpuLayoutDirty=true;H=nextH;root.dataset.camera=helmet?'helmet':'all22';syncFieldTools();root.style.setProperty('--field-ratio',String(W/H));cacheKey='';}const box=cv.getBoundingClientRect(),cssW=box.width||W,cssH=box.height||H;let maxRatio=liveResolutionCap(mobileGame(),mobileDensityCap,liveResolution),target=fixedReplayDensity!==null?cssW/W*fixedReplayDensity:highFieldReview()?3840/Math.max(W,H):cl((helmet?Math.min(cssW/W,cssH/H):cssW/W)*Math.min(window.devicePixelRatio||1,maxRatio),.65,maxRatio);let w=Math.round(W*target),h=Math.round(H*target);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;cacheKey='';}density=cv.width/W;syncFieldQuality();g.setTransform(cv.width/W,0,0,cv.height/H,0,0);resolutionDirty=false;}
+function setResolution(){let depth=calledRun&&!helmet&&!readFieldView()&&sim.length?designedRunCameraDepth(s[3],qb(0).z,sim[0]):!helmet&&!readFieldView()&&!eliteMode()&&!scenarioInfo?.tracking&&sim.length&&!calledRun?memoPassCameraDepth(s[3],qb(0).z,sim[0],s[6]):readCameraDepth(s[3],qb(0).z,mode==='daily'&&(focusPlay()||eliteMode()),phase==='film');if(!resolutionDirty&&depth===VIEW_YARDS)return;VIEW_YARDS=depth;const nextH=helmet?helmetViewportHeight(root.clientWidth,lastViewportH||window.innerHeight,mobileGame()):378;if(H!==nextH||root.dataset.camera!==(helmet?'helmet':'all22')){gpuLayoutDirty=true;H=nextH;root.dataset.camera=helmet?'helmet':'all22';syncFieldSituation();syncFieldTools();root.style.setProperty('--field-ratio',String(W/H));cacheKey='';}const box=cv.getBoundingClientRect(),cssW=box.width||W,cssH=box.height||H;let maxRatio=liveResolutionCap(mobileGame(),mobileDensityCap,liveResolution),target=fixedReplayDensity!==null?cssW/W*fixedReplayDensity:highFieldReview()?3840/Math.max(W,H):cl((helmet?Math.min(cssW/W,cssH/H):cssW/W)*Math.min(window.devicePixelRatio||1,maxRatio),.65,maxRatio);let w=Math.round(W*target),h=Math.round(H*target);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;cacheKey='';}density=cv.width/W;syncFieldQuality();g.setTransform(cv.width/W,0,0,cv.height/H,0,0);resolutionDirty=false;}
 function poly(points,fill,pattern=false){if(helmet){points=helmetClip(points,helmetViewCamera,true);if(points.length<3)return;}g.beginPath();points.map(project).forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.fillStyle=fill;g.fill();if(pattern&&helmet){let patternFill=helmetTexture();if(patternFill){g.fillStyle=patternFill;g.fill();}}}
 function band(z1,z2,c){if(z2<=z1)return;poly([P(-half,z1),P(half,z1),P(half,z2),P(-half,z2)],c,true);}
 // Stadium atmosphere is cosmetic and deterministic; no weather RNG enters the simulation.
@@ -8019,14 +8028,14 @@ function roleMark(label){
  c.strokeStyle='#0a1424';c.lineWidth=9;c.strokeText(label,36,23);c.fillStyle='#ffffff';c.fillText(label,36,23);
  roleMarkCache.set(label,canvas);return canvas;
 }
-// Letters come only from where a defender visibly lines up, never from the called coverage, so a
-// disguised look stays disguised. They are set before the snap and then stay with the player.
-function alignmentRole(p){const wide=Math.abs(p.x);return p.z>=9.5&&wide<=17?'S':wide>16?'CB':wide>8?'NB':'LB';}
-let shownRoles=[],shownRolesSim=null;
-function visibleDefenderRoles(cv){
- const pre=phase==='pre'||phase==='motion';
- if(shownRoles.length!==cv.length||pre&&shownRolesSim!==sim){shownRoles=(pre?cv:sim[0]?.cv||cv).map(alignmentRole);shownRolesSim=sim;}
- return shownRoles;
+// Letters come only from where a defender visibly stands, never from the called coverage or rush, so a
+// disguised look stays disguised. All eleven share this one rule: a walked-up bluffer and a real rusher
+// at the same spot must wear the same letters.
+function alignmentRole(p){const wide=Math.abs(p.x);return p.z>=8.5&&wide<=17?'S':wide>16?'CB':wide>9?'NB':p.z<=2.6?'DL':wide>8?'NB':'LB';}
+// Before the snap the letters follow the look on screen; afterwards everyone keeps the snap look.
+function visibleDefenderRoles(frame){
+ const start=sim[0],shown=['pre','motion','snapping'].includes(phase)||start?.cv.length!==frame.cv.length||start.ru.length!==frame.ru.length;
+ const from=shown?frame:start;return {cv:from.cv.map(alignmentRole),ru:from.ru.map(alignmentRole)};
 }
 function tacticalSprite(x,y,r,def,color,role,pose=null,uniform=null,p=null,line=false){
  const paint=gpuFrameActive?gpuLayers.batch.ctx:g,m=pose||{},heading=m.heading||{x:0,z:1},run=m.run||0,plant=Math.max(m.plant||0,m.rollPlant||0),event=tacticalEventVisual(m);
@@ -8850,7 +8859,8 @@ function drawFrame(){frameCarryPalm=null;engine2FrameActive=false;let changed=hu
  const runContacts=recordedRunContactAt(animationEvent,t,f0.cv.length,f0.ru.length),runActors=runContacts?[q,...f0.cv,...f0.ru,...f0.ol,...f0.rx]:null;
  const actualRunOpponent=(key,j,p)=>{if(!runContacts)return null;const offset=key==='cv'?1:key==='ru'?1+f0.cv.length:key==='ol'?1+f0.cv.length+f0.ru.length:1+f0.cv.length+f0.ru.length+f0.ol.length,indices=runContacts[offset+j];return indices?closestContact(p,indices.map(i=>runActors[i])):null;};
  let pose=(key,j,p,seed,opponents)=>{if(readFieldView())return null;let moving=animate&&(!preMoving||key==='cv'||key==='ru'),m=playerMotion(p,moving?prior[key]?.[j]:null,moving&&prevAt>olderAt?older[key]?.[j]:null,dt,olderDt,poseTime,seed,runContacts?actualRunOpponent(key,j,p):contactActive&&opponents?closestContact(p,opponents):null,engine2MotionRefinement);if(runContacts)m.runContactTrace=true;Object.assign(m,eventPose(animationEvent,t,key,j,f0.cv.length,engine2ReducedMotion.matches,useSkinnedTeam&&engine2PreviewGPU?.batch?.skinnedTeam===true&&(key==='rx'||key==='cv')));if(m.carryFree)m.carryFreeWeight=carrierArmClearance(m,p,key==='cv'?f0.rx.concat(f0.ol,[q]):f0.cv.concat(f0.ru));if(tackle&&tackle.key===key&&tackle.i===j){m.contact=tackle.carrier;m.engaged=true;m.tackleActor=tackle.blend;m.tackle=Math.max(m.tackle,tackle.blend*.55);}if(preMoving){m.run=cl(m.pace/6.5,0,.60);m.cycle=poseTime*10+seed*.8;m.accel=0;m.turn=0;m.plant=0;m.preSnap=true;if(m.pace<.15){m.run=0;m.pace=0;}}return m;};
- let ps=f0.cv.map((p,j)=>({p,d:true,pose:pose('cv',j,p,j),role:readFieldView()?defenderLabel(j,false,sim[0].cv[j]||p,f0.cv.length):visibleDefenderRoles(f0.cv)[j]})).concat(f0.ru.map((p,j)=>({p,d:true,l:true,role:'DL',pose:pose('ru',j,p,j+7,blockers)})),f0.ol.map((p,j)=>({p,l:true,pose:pose('ol',j,p,j+12,f0.ru)})),f0.rx.map((p,i)=>({p,i,pose:pose('rx',i,p,i+17,isBlocker(i)?f0.ru:null)})));
+ const letters=readFieldView()?null:visibleDefenderRoles(f0);
+ let ps=f0.cv.map((p,j)=>({p,d:true,pose:pose('cv',j,p,j),role:letters?letters.cv[j]:defenderLabel(j,false,sim[0].cv[j]||p,f0.cv.length)})).concat(f0.ru.map((p,j)=>({p,d:true,l:true,role:letters?.ru[j],pose:pose('ru',j,p,j+7,blockers)})),f0.ol.map((p,j)=>({p,l:true,pose:pose('ol',j,p,j+12,f0.ru)})),f0.rx.map((p,i)=>({p,i,pose:pose('rx',i,p,i+17,isBlocker(i)?f0.ru:null)})));
  // Preserve actual positions. Draw receivers last so their labels remain legible.
  if(gpuFrameActive)g=gpuLayers.overlayContext;drawReadLandmarks(f0);
  let qp=null;

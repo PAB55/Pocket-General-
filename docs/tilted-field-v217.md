@@ -10,9 +10,11 @@ no route, defender, clock, grade or result changes.
   stands when WebGL is off.
 - **Players.** Rounder helmets and bodies, heavier shoes, and a face when a player turns to the camera.
   Hands, feet, ball and contact points keep their positions.
-- **Letters.** Defenders wear CB, NB, LB, S or DL. The letter comes only from where the player visibly
-  lines up before the snap, never from the called coverage, so a disguise stays hidden.
-- **Less on screen.** Down, distance and ball spot are a chip on the field. The matchup and data lines sit
+- **Letters.** Defenders wear CB, NB, LB, S or DL. One rule reads only where a player stands, for all
+  eleven, so a real rusher and a bluffer at the same spot wear the same letter. Letters follow the look
+  before the snap and then hold the snap look through the play and film.
+- **Less on screen.** Down, distance and ball spot are a small stacked chip
+  over the stands. Helmet view keeps its full row above the picture. The matchup and data lines sit
   below it and hide during the play. The pause banner is a small tag.
 
 Checks: `scripts/tilted_field_test.cjs`, `scripts/gpu_field_test.cjs`, `scripts/qb_feel_test.cjs`,

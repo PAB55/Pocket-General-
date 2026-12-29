@@ -23,14 +23,25 @@ assert(/uniform vec2 uCamera/.test(gpu)&&!/0\.68\+0\.32\*v/.test(gpu),'the turf 
 assert(src.includes('camera:fieldCamera()})')&&/gpu-sprites\.js\?v=720/.test(src),'returning players need the matching turf file');
 // Letters: same alignment, same letter, whatever the coverage; and they hold once the ball is snapped.
 const roles=between('function alignmentRole(','function tacticalSprite(');
-assert(!/s\[5\]|deepRole|modeledRole|defenderLabel/.test(roles),'letters must not read the called coverage');
-const view=new Function('state','const sim=null;'+roles.replace(/\bphase\b/g,'state.phase').replace(/\bsim\b/g,'state.sim')+';return visibleDefenderRoles;');
-const state={phase:'pre',sim:[{cv:[]}]},show=view(state),look=[{x:-21,z:7},{x:20,z:2},{x:-9,z:5},{x:3,z:4},{x:0,z:14}];
-assert.deepEqual(show(look),['CB','CB','NB','LB','S']);
-state.phase='live';assert.deepEqual(show(look.map(p=>({x:-p.x*.2,z:p.z+20}))),['CB','CB','NB','LB','S'],'letters stay with the player during the play');
-state.sim=[{cv:look}];assert.deepEqual(show(look.map(p=>({x:0,z:30}))),['CB','CB','NB','LB','S'],'a rebuilt play must not relabel from downfield spots');
+assert(!/s\[5\]|deepRole|modeledRole|defenderLabel|shell|rush\b.*\?/.test(roles.replace(/\/\/.*$/gm,'')),'letters must not read the called coverage');
+const view=new Function('state',roles.replace(/\bphase\b/g,'state.phase').replace(/\bsim\b/g,'state.sim')+';return {show:visibleDefenderRoles,role:alignmentRole};');
+const state={phase:'pre',sim:[]},{show,role}=view(state),spots=(cv,ru)=>({cv:cv.map(([x,z])=>({x,z})),ru:ru.map(([x,z])=>({x,z}))});
+const look=spots([[-21,7],[20,2],[-10,5],[3,4],[0,14]],[[-4,1],[1,1],[4,1]]);state.sim=[look];
+assert.deepEqual(show(look),{cv:['CB','CB','NB','LB','S'],ru:['DL','DL','DL']});
+// A coverage player who walks up and a called rusher who hides behind him trade places: the letters must follow the spots.
+const sim3=spots([[-7,1.9]],[[-5.5,3.5]]),swapped=spots([[-5.5,3.5]],[[-7,1.9]]);
+assert.deepEqual(show(sim3),{cv:['DL'],ru:['LB']},'a simulated pressure must not be spelled out');
+assert.deepEqual([show(sim3).cv[0],show(sim3).ru[0]],[show(swapped).ru[0],show(swapped).cv[0]],'same spot, same letter, whoever is really rushing');
+assert(/role:letters\?\.ru\[j\]/.test(src)&&!/l:true,role:'DL'/.test(src),'rushers go through the same rule as everyone else');
+for(const x of [0,7.7,-8.4])assert.equal(role({x,z:9}),'S','a safety nine yards deep is a safety');
+// Snapping during a shift keeps the look at the snap, and nobody is relabelled downfield.
+const run=spots(look.cv.map(p=>[-p.x*.2,p.z+20]),look.ru.map(p=>[p.x,-4]));
+for(const phase of ['live','choose','flight','yac','post','film']){state.phase=phase;assert.deepEqual(show(run),{cv:['CB','CB','NB','LB','S'],ru:['DL','DL','DL']},phase);}
+state.phase='snapping';assert.equal(show(spots([[-21,7],[20,2],[-8.7,5],[3,4],[0,14]],[[-4,1],[1,1],[4,1]])).cv[2],'NB','the snap uses the positions on screen');
 // Situation chips sit on the field, so the field starts higher and nothing jumps at the snap.
 const arena=src.slice(src.indexOf('<div class="arena">'),src.indexOf('<canvas id="vfield"'));
 for(const id of ['vdown','vspot','vconcept','vclock'])assert(arena.includes('id="'+id+'"'),id+' belongs to the field chip');
 assert(/\.arena \.hud\{position:absolute[^}]*pointer-events:none/.test(src),'the chip must not block taps on a receiver');
+assert(src.includes("syncFieldSituation();syncFieldTools()")&&/if\(helmet\)fieldArena\.before\(fieldSituation\);else fieldArena\.prepend\(fieldSituation\);/.test(src),'helmet view keeps its own row, clear of the camera buttons');
+assert(/\.arena \.hud\{position:absolute[^}]*flex-direction:column/.test(src),'a stacked chip stays over the stands, not over a deep receiver');
 console.log('Tilted field: '+trips+' projection round trips, letters and chips passed.');
