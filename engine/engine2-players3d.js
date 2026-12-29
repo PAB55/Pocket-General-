@@ -45,6 +45,8 @@
  }
  // A stance foot travels opposite the body along its observed motion axis.
  // Swing returns with matching endpoint velocity and no ground penetration.
+ // Drawn lift only: the shared gait still decides when and where each foot lands.
+ const STRIDE_LIFT=1.7;
  function groundStep(cycles,side,pace,plant,weight,lineman){
   const phase=((cycles+(side>0?.5:0))%1+1)%1,u=phase<.5?phase*2:(phase-.5)*2;
   const cycle=1.20+Math.min(pace,10)*.115,amp=cycle*.25*smooth(pace/.95)*(1-.70*plant)*weight;
@@ -114,7 +116,7 @@
    const phase=side*swing,stance=side*(.107+plant*.047+(equipment&&lineman?.018:0))*width;
    return {
     hip:[side*.10*width,base,0],knee:[stance+slide*.52,.11+(base-.11)*.47+(step?step.lift*.25:0),(step?footTravel*localForward*.52:phase*.24)+.075+braced*.14+down*.18],
-    foot:step?[stance+slide,.065+step.lift,footTravel*localForward-.04+down*.21]:[stance,.065+Math.max(0,phase)*.115,phase*.44-.04+down*.21],
+    foot:step?[stance+slide,.065+step.lift*STRIDE_LIFT,footTravel*localForward-.04+down*.21]:[stance,.065+Math.max(0,phase)*.115,phase*.44-.04+down*.21],
     shoulder:[side*(equipment?.255:.225)*width,shoulderY-.025,lean],
     elbow:[side*(.258*width+down*.10),shoulderY-.17+braced*.12,lean-phase*.13+braced*.17],
     hand:[side*(.220*width+down*.18),Math.max(.12,shoulderY-.31+braced*.30),lean-phase*.23+braced*.31]
@@ -128,7 +130,7 @@
     // A recorded hit/fall may explicitly lift or twist the feet; blend only
     // this event pose, never two different locomotion clocks.
     if(![x,z,f.y].every(Number.isFinite))continue;
-    const side=i===0?-1:1,xSafe=side*Math.max(.04,side*x),maxZ=Math.sqrt(Math.max(.005,.44*.44-xSafe*xSafe)),local=[xSafe,Math.max(.065,f.y),clamp(z,-maxZ,maxZ)];
+    const side=i===0?-1:1,xSafe=side*Math.max(.04,side*x),maxZ=Math.sqrt(Math.max(.005,.44*.44-xSafe*xSafe)),local=[xSafe,.065+Math.max(0,f.y-.065)*STRIDE_LIFT,clamp(z,-maxZ,maxZ)];
     const foot=blend(local,l.foot,eventWeight),knee=fitGroundLeg(l,foot);
     l.foot=foot;l.knee=blend(knee,l.knee,eventWeight);
    }

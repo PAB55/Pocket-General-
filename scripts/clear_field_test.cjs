@@ -5,9 +5,9 @@ const tagSource=src.slice(src.indexOf('function tacticalTagSpec('),src.indexOf('
 const tag=new Function(tagSource+';return tacticalTagSpec')();
 for(const name of ['X','Slot','TE','Z','RB'])for(let rank=1;rank<=5;rank++){
  const pre=tag(name,rank,true,false,true),live=tag(name,rank,false,false,true);
- assert(pre.compact&&pre.h===13&&pre.label.startsWith(rank+'·'));
+ assert(pre.compact&&pre.h===17&&pre.label.startsWith(rank+'·'));
  assert.equal(pre.label,live.label);
- assert(live.label.startsWith(rank+'·')&&live.h===13);
+ assert(live.label.startsWith(rank+'·')&&live.h===17);
  assert(tag(name,rank,true,false).w>pre.w);
  assert(!tag(name,0,true,false,true).label.includes('·'));
  assert.equal(tag(name,rank,true,true).h,21);
