@@ -14,7 +14,7 @@ no route, defender, clock, grade or result changes.
   eleven, so a real rusher and a bluffer at the same spot wear the same letter. Letters follow the look
   before the snap and then hold the snap look through the play and film.
 - **Less on screen.** Down, distance and ball spot are a small stacked chip
-  over the stands. Helmet view keeps its full row above the picture. The matchup and data lines sit
+  over the stands. Helmet, Read and 3D views keep the full row above the picture. The matchup and data lines sit
   below it and hide during the play. The pause banner is a small tag.
 
 Checks: `scripts/tilted_field_test.cjs`, `scripts/gpu_field_test.cjs`, `scripts/qb_feel_test.cjs`,

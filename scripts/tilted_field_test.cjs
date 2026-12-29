@@ -42,6 +42,8 @@ state.phase='snapping';assert.equal(show(spots([[-21,7],[20,2],[-8.7,5],[3,4],[0
 const arena=src.slice(src.indexOf('<div class="arena">'),src.indexOf('<canvas id="vfield"'));
 for(const id of ['vdown','vspot','vconcept','vclock'])assert(arena.includes('id="'+id+'"'),id+' belongs to the field chip');
 assert(/\.arena \.hud\{position:absolute[^}]*pointer-events:none/.test(src),'the chip must not block taps on a receiver');
-assert(src.includes("syncFieldSituation();syncFieldTools()")&&/if\(helmet\)fieldArena\.before\(fieldSituation\);else fieldArena\.prepend\(fieldSituation\);/.test(src),'helmet view keeps its own row, clear of the camera buttons');
+assert(src.includes("syncFieldSituation();syncFieldTools()")&&/const chip=!helmet&&fieldCamera\(\)===TILTED_FIELD_CAMERA;/.test(src),'only the tilted field has stands for the chip; every other view keeps the row');
+assert(/syncFieldSituation\(\);cacheKey='';draw\(\);/.test(src),'the row must follow a field style change');
+assert(!/<[^>]*id="pg5"[^>]*data-camera/.test(src),'the first draw places the row, so a saved Read View starts with it');
 assert(/\.arena \.hud\{position:absolute[^}]*flex-direction:column/.test(src),'a stacked chip stays over the stands, not over a deep receiver');
 console.log('Tilted field: '+trips+' projection round trips, letters and chips passed.');

@@ -1188,11 +1188,18 @@ html{background:#0c1020;color-scheme:dark;overscroll-behavior-y:none}
  #pg5[data-camera="all22"] .broadcast .arena .hudcell:nth-child(3){display:none}
 }
 #pg5[data-camera="all22"] .broadcast .arena .hudcell small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#pg5[data-camera="all22"]:not([data-phase="pre"],[data-phase="film"]) .broadcast .arena .hudcell:nth-child(3),#pg5[data-camera="all22"]:not([data-elite="yes"],[data-continuous="yes"],[data-phase="film"]) .broadcast .arena .clockcell,#pg5[data-camera="all22"][data-liveui="focus"]:is([data-phase="live"],[data-phase="flight"],[data-phase="yac"],[data-phase="scramble"]) .broadcast .arena .clockcell{display:none}
+#pg5[data-camera="all22"]:not([data-phase="pre"]) .broadcast .arena .hudcell:nth-child(3),#pg5[data-camera="all22"]:not([data-elite="yes"],[data-continuous="yes"],[data-phase="film"]) .broadcast .arena .clockcell,#pg5[data-camera="all22"][data-liveui="focus"]:is([data-phase="live"],[data-phase="flight"],[data-phase="yac"],[data-phase="scramble"]) .broadcast .arena .clockcell{display:none}
 #pg5[data-camera="all22"] .broadcast :is(.scenario-caption,.calibration-status){order:3;margin:0;padding:4px 9px}
 #pg5[data-camera="all22"]:not([data-phase="pre"],[data-phase="post"],[data-phase="film"],[data-phase="done"]) .broadcast :is(.scenario-caption,.calibration-status){display:none}
 #pg5[data-camera="all22"][data-phase="choose"] .arena::after{content:"Paused";left:auto;right:7px;top:7px;transform:none;padding:5px 9px;border:0;border-radius:8px;background:#0b1622d9;font:800 12px/1.2 system-ui;color:#f7d17c}
 #pg5[data-camera="all22"][data-phase="choose"][data-mesh-decision] .arena::after{content:"Give or keep"}
+/* Views with the full situation row give its height back, so the clock bar stays on screen. */
+@media(min-width:600px) and (min-height:601px){#pg5[data-camera="all22"][data-situation="row"] .broadcast .arena{width:min(100%,calc(max(340px,100svh - 276px)*420/378))}}
+@media(orientation:landscape) and (min-width:760px) and (min-height:601px) and (max-height:820px){#pg5[data-camera="all22"][data-situation="row"] .broadcast .arena{width:min(100%,calc(max(340px,100svh - 246px)*420/378))}}
+@media(orientation:landscape) and (min-width:600px) and (max-height:600px){
+ #pg5[data-camera="all22"][data-situation="row"] .broadcast .arena{width:min(100%,calc(max(120px,100svh - 200px)*420/378))}
+ #pg5[data-camera="all22"][data-situation="row"]:is([data-phase="motion"],[data-phase="live"],[data-phase="choose"],[data-phase="flight"],[data-phase="yac"],[data-phase="scramble"]) .broadcast .arena{width:min(100%,calc(max(145px,100svh - 100px)*420/378))}
+}
 #pg5 .verdict{padding:2px 0 8px}#pg5 .verdict[hidden],#pg5[data-phase]:not([data-phase="post"]) .verdict{display:none}
 #pg5 .verdict-head{display:flex;align-items:center;gap:9px}
 #pg5 .verdict-word{padding:4px 9px;border-radius:7px;background:#3a4d63;color:#fff;font:850 14px/1.2 system-ui}
@@ -7245,8 +7252,9 @@ function highFieldReview(){return fieldReview4K(ultra,phase,activeAnimation());}
 function fieldArtHD(ctx){return ctx===baseContext&&highFieldReview();}
 function syncFieldQuality(){const b=$('vquality'),status=highFieldReview()?'4K ON':ultra?'4K READY':'4K OFF';if(b.textContent!==status)b.textContent=status;b.setAttribute('aria-pressed',String(ultra));}
 const fieldArena=cv.parentElement,fieldTools=$('vfieldtools'),fieldSituation=fieldArena.querySelector('.hud');
-// The situation is a chip on the standard field, and a full row above the helmet picture.
-function syncFieldSituation(){if(helmet)fieldArena.before(fieldSituation);else fieldArena.prepend(fieldSituation);}
+// The situation is a chip over the stands of the tilted field. Helmet, Read View and 3D have no room beside
+// the sideline for it, so there it is a full row above the picture and never covers a receiver.
+function syncFieldSituation(){const chip=!helmet&&fieldCamera()===TILTED_FIELD_CAMERA;root.dataset.situation=chip?'chip':'row';if(chip)fieldArena.prepend(fieldSituation);else fieldArena.before(fieldSituation);}
 function syncFieldTools(){
  const compactHelmet=helmet&&compactLandscapeQuery.matches,host=compactHelmet?root.querySelector('.control-column'):helmet?fieldArena:fieldArena.parentElement;
  if(fieldTools.parentElement===host)return;
@@ -8369,7 +8377,7 @@ function soundButton(){let b=$('vsound'),on=soundEnabled();b.textContent=on?'SOU
 let gpuLayers=null,gpuDisabled=false,gpuFrameActive=false,gpuFieldActive=false,gpuStatus='',gpuLayoutDirty=true;
 try{if(readStore('pg-fieldstyle-v1',{}).mode==='read')$('vfieldstyle').value='read';}catch{}
 root.dataset.fieldstyle=$('vfieldstyle').value;
-$('vfieldstyle').onchange=()=>{root.dataset.fieldstyle=$('vfieldstyle').value;persist('pg-fieldstyle-v1',{mode:$('vfieldstyle').value});cacheKey='';draw();};
+$('vfieldstyle').onchange=()=>{root.dataset.fieldstyle=$('vfieldstyle').value;persist('pg-fieldstyle-v1',{mode:$('vfieldstyle').value});syncFieldSituation();cacheKey='';draw();};
 try{let saved=JSON.parse(localStorage.getItem('pg-renderer-v1')||'{}');if(['canvas','sprites'].includes(saved.mode))$('vrenderer').value=saved.mode;}catch{}
 function rendererStatus(value){if(gpuStatus!==value){gpuStatus=value;$('vrenderstatus').textContent=value;}}
 function hideSpriteLayers(){gpuLayoutDirty=true;if(gpuLayers){if(!gpuLayers.canvas.hidden)gpuLayers.canvas.hidden=true;if(!gpuLayers.overlay.hidden)gpuLayers.overlay.hidden=true;}gpuFrameActive=false;gpuFieldActive=false;g=baseContext;}
