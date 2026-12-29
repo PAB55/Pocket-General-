@@ -1,14 +1,18 @@
 'use strict';
 // Runs every test script in this folder, two at a time, and lists the ones that fail.
-//   node scripts/run_all_tests.cjs
+//   node scripts/run_all_tests.cjs          every test script
+//   node scripts/run_all_tests.cjs WORD     only those with WORD in the file name (upper or lower case)
 // Test scripts are *_test.cjs, *_regression.cjs and test_*.py. Each runs with no arguments, from the
-// repository root, and is stopped after two minutes. Exit code: 0 all passed, 1 otherwise.
+// repository root, and is stopped after two minutes. Exit code: 0 all passed, 1 otherwise
+// (also when no script name has WORD).
 // Nothing is written to the repository; the run also fails if any repository file changed meanwhile.
 const {spawn,execFileSync}=require('node:child_process'),crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path');
 
 const AT_ONCE=2,LIMIT_MS=120000,KEEP=1<<20;
 const root=path.resolve(__dirname,'..');
 const tests=fs.readdirSync(__dirname).filter(f=>/_(test|regression)\.cjs$|^test_.*\.py$/.test(f)).sort();
+const args=process.argv.slice(2),word=args[0];
+const chosen=word?tests.filter(f=>f.toLowerCase().includes(word.toLowerCase())):tests;
 
 // Some scripts save a report when these are set; never let that happen from here.
 const env={...process.env,PYTHONDONTWRITEBYTECODE:'1'};
@@ -62,16 +66,20 @@ for(const [signal,code] of [['SIGINT',130],['SIGTERM',143],['SIGHUP',129]])proce
  process.exit(code);
 });
 
+function refuse(message){console.error(message);process.exitCode=1;}
+
 async function main(){
  if(!tests.length)throw Error('No test scripts found in '+__dirname);
+ if(args.length>1||word==='')return refuse('Give one word, or none to run every test script.');
+ if(!chosen.length)return refuse(`No test script has "${word}" in its name; nothing was run.`);
  const before=snapshot(),results=[],started=Date.now();
  let next=0;
- console.log(`Running ${tests.length} test scripts, ${AT_ONCE} at a time.`);
+ console.log(`Running ${chosen.length}${word?` of ${tests.length}`:''} test scripts${word?` with "${word}" in the name`:''}, ${AT_ONCE} at a time.`);
  await Promise.all(Array.from({length:AT_ONCE},async()=>{
-  while(next<tests.length){
-   const result=await run(tests[next++]);
+  while(next<chosen.length){
+   const result=await run(chosen[next++]);
    results.push(result);
-   console.log(`[${results.length}/${tests.length}] ${result.failure?'FAIL':'ok  '} ${result.name} (${result.seconds.toFixed(1)}s)`);
+   console.log(`[${results.length}/${chosen.length}] ${result.failure?'FAIL':'ok  '} ${result.name} (${result.seconds.toFixed(1)}s)`);
   }
  }));
  const failed=results.filter(result=>result.failure).sort((a,b)=>a.name<b.name?-1:1);
