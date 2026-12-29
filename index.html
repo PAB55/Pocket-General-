@@ -7888,11 +7888,12 @@ function tacticalBody(def,uniform,view=null){
  const line=(x,y,x2,y2,color,w)=>{c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.stroke();};
  const body=gradient(-7,-13,7,-3,[[0,u.highlight],[.28,u.jersey],[.77,u.jersey],[1,u.edge]]);
  const pads=gradient(0,-15,0,-8,[[0,u.highlight],[.4,u.jersey],[1,u.edge]]);
- rounded(-5.2,-8.7,10.4,7.8,2.1,u.pants,u.edge);
+ // Stop at the hips: tacticalSprite draws the legs, and a longer block hides the stride.
+ rounded(-5.2,-8.7,10.4,5.5,2.1,u.pants,u.edge);
  rounded(-8,-14,16,7.6,2.9,pads,u.edge);
- rounded(-5.6,-13.1,11.2,10.7,2.2,body,u.edge);
+ rounded(-5.6,-13.1,11.2,8.7,2.2,body,u.edge);
  for(let side of [-1,1]){rounded(side<0?-7.6:5.9,-12.9,1.7,4.4,.65,u.trim);line(side*6.2,-11.9,side*7.1,-11.9,'#ffffff66',.55);}
- rounded(-4.8,-4,9.6,1.2,.45,u.edge);
+ rounded(-4.8,-5.7,9.6,1.2,.45,u.edge);
  let shell=gradient(-4.7,-21,4.7,-12,[[0,'#ffffff'],[.27,u.helmet],[.73,u.helmet],[1,u.edge]]);
  oval(0,-16.8,5.1,5.5,shell,u.edge);
  rounded(-.65,-21.9,1.3,7.2,.45,u.trim);
@@ -7935,6 +7936,8 @@ function tacticalSprite(x,y,r,def,color,role,pose=null,uniform=null,p=null,line=
   lean+=balanceRoll*8;bob+=cl(support.balanceZ*gate*2,-.3,.3);
  }
  const u=uniform||{pants:def?'#89949d':'#ccd4cf',edge:'#14232b',jersey:def?'#17253e':'#e0e7de'};
+ // Presentation only: carry the upper body higher so the full stride shows. Feet keep their ground anchors.
+ const rise=2.2*(1-event.tackle),hipLift=rise*.6;
  paint.save();paint.translate(x,y);paint.scale(r/9.2,r/9.2);
  if(event.catchRing)oval(0,-4,10+event.catchRing*3,6+event.catchRing*2,'#efd27466');
  if(event.tackle)oval(0,-1,11,6+event.tackle*2,'#d8ae7866');
@@ -7944,7 +7947,7 @@ function tacticalSprite(x,y,r,def,color,role,pose=null,uniform=null,p=null,line=
  paint.scale(1,event.bodyScale);
  const gaitOrigin=axes&&p&&spriteGroundGait&&brace<.95&&!event.tackle?project(p):null;
  for(let side of [-1,1]){
-  let stride=side*step,spread=side*(3+mix(plant*.65,1.0,brace)),hip=axes?spread*axes.rx:spread,hipY=axes?spread*axes.ry:0,fx=hip+stride*dx*4,fy=1+hipY+stride*dy*4;
+  let stride=side*step,spread=side*(3+mix(plant*.65,1.0,brace)),hip=axes?spread*axes.rx:spread,hipY=axes?spread*axes.ry:0,fx=hip+stride*dx*4,fy=1+hipY+stride*dy*4,swing=0;
   // Preserve body/hand/contact/event pose while moving feet using real ground displacement.
   if(gaitOrigin){
    const locked=m.tactical.footLock?.feet?.[side<0?0:1];
@@ -7952,16 +7955,16 @@ function tacticalSprite(x,y,r,def,color,role,pose=null,uniform=null,p=null,line=
     // The track's world point already contains stance spread, so do not add
     // another screen-space hip offset. Both paths retain the same field root.
     fx=mix(fx,(target.x-gaitOrigin.x)*scale,u);
-    fy=mix(fy,(target.y-gaitOrigin.y)*scale/event.bodyScale-Math.max(0,locked.y-.065)*10,u);
+    swing=Math.max(0,locked.y-.065)*u;fy=mix(fy,(target.y-gaitOrigin.y)*scale/event.bodyScale,u)-swing*26;
    }else{
     const foot=window.PGTacticalLocomotion.spriteGroundStep(m.tactical,side,plant,brace,line);
     if(foot){const target=project(P(p.x+foot.x,p.z+foot.z)),u=1-brace,scale=9.2/r;
      fx=mix(fx,hip+(target.x-gaitOrigin.x)*scale,u);
-     fy=mix(fy,1+hipY+(target.y-gaitOrigin.y)*scale-foot.lift*10,u);
+     swing=foot.lift*u;fy=mix(fy,1+hipY+(target.y-gaitOrigin.y)*scale,u)-swing*26;
     }
    }
   }
-  let kneeX=hip+(fx-hip)*.52+side*.45,kneeY=(-5+crouch+hipY+fy)*.5-Math.max(0,stride)*1.35;stroke(hip,-5+crouch+hipY,kneeX,kneeY,u.edge,4.1);stroke(kneeX,kneeY,fx,fy,u.edge,4.1);stroke(hip,-5+crouch+hipY,kneeX,kneeY,u.pants,2.8);stroke(kneeX,kneeY,fx,fy,u.pants,2.8);stroke(fx-(axes?axes.fx*.8:.8),fy-(axes?axes.fy*.8:0),fx+(axes?axes.fx*1.3:1),fy+(axes?axes.fy*1.3:0),'#18252b',2.1);
+  let kneeX=hip+(fx-hip)*.52+side*.45,hipTop=-5-hipLift+crouch+hipY,kneeY=(hipTop+fy)*.5-(swing?swing*8:Math.max(0,stride)*1.35);stroke(hip,hipTop,kneeX,kneeY,u.edge,4.1);stroke(kneeX,kneeY,fx,fy,u.edge,4.1);stroke(hip,hipTop,kneeX,kneeY,u.pants,2.8);stroke(kneeX,kneeY,fx,fy,u.pants,2.8);stroke(fx-(axes?axes.fx*.8:.8),fy-(axes?axes.fy*.8:0),fx+(axes?axes.fx*1.3:1),fy+(axes?axes.fy*1.3:0),'#18252b',2.1);
   let handX=side*7*(axes?axes.rx:1)+lean-side*step*dx*2,handY=-5-bob+side*step*dy*2+(axes?side*5*axes.ry:0);if(engaged){handX=mix(handX,side*4.8*(axes?axes.rx:1)+dx*3.5+lean,brace);handY=mix(handY,-8+dy*3.5+crouch+(axes?side*4*axes.ry:0),brace);}if(event.carry){const free=side<0?cl(m.carryFreeWeight||0,0,1):0;if(free>0){handX=mix(handX,side*3.5+lean,1-free);handY=mix(handY,-6+crouch,1-free);}else{handX=side*3.5+lean;handY=-6+crouch;}}if(m.rollTuck){handX=mix(handX,side*3.1+lean,m.rollTuck);handY=mix(handY,-7+crouch,m.rollTuck);}
   if(m.meshReach&&!(m.meshOwns&&side===1)&&m.meshPartner&&p){
    const target=project(m.meshPartner),origin=project(p),mx=cl((target.x-origin.x)*9.2/r,-6,6),my=cl((target.y-origin.y)*9.2/r,-4,4);
@@ -7969,10 +7972,10 @@ function tacticalSprite(x,y,r,def,color,role,pose=null,uniform=null,p=null,line=
   }
   if(event.catchRing){handX=mix(handX,side*3.5,event.catchRing);handY=mix(handY,-16-bob,event.catchRing);}else if(m.missBlend){handX=mix(handX,side*9+lean,m.missBlend);handY=mix(handY,-16-bob,m.missBlend);}if(m.throwBlend&&side===1){handX=mix(handX,5+lean,m.throwBlend);handY=mix(handY,-20-bob,m.throwBlend);}
   if(m.tipBlend&&side===1&&!event.carry){handX=mix(handX,8+lean,m.tipBlend);handY=mix(handY,-23-bob,m.tipBlend);}
-  let ax=side*6*(axes?axes.rx:1)+lean,ay=-11-bob+crouch+(axes?side*6*axes.ry:0),elbowX=mix(ax,handX,.5)+side*.65,elbowY=mix(ay,handY,.5)+1.1;if(side===1&&m.carry&&role!=='QB'&&p)frameCarryPalm={rootX:p.x,rootZ:p.z,x:x+handX*r/9.2,y:y+handY*r/9.2*event.bodyScale};stroke(ax,ay,elbowX,elbowY,u.edge,3.5);stroke(elbowX,elbowY,handX,handY,u.edge,3.5);stroke(ax,ay,elbowX,elbowY,u.jersey,2.4);stroke(elbowX,elbowY,handX,handY,u.jersey,2.4);oval(handX,handY,1.15,1.25,'#e3c2a2');
+  let ax=side*6*(axes?axes.rx:1)+lean,ay=-11-bob+crouch+(axes?side*6*axes.ry:0),elbowX=mix(ax,handX,.5)+side*.65,elbowY=mix(ay,handY,.5)+1.1;ay-=rise;elbowY-=rise;handY-=rise;if(side===1&&m.carry&&role!=='QB'&&p)frameCarryPalm={rootX:p.x,rootZ:p.z,x:x+handX*r/9.2,y:y+handY*r/9.2*event.bodyScale};stroke(ax,ay,elbowX,elbowY,u.edge,3.5);stroke(elbowX,elbowY,handX,handY,u.edge,3.5);stroke(ax,ay,elbowX,elbowY,u.jersey,2.4);stroke(elbowX,elbowY,handX,handY,u.jersey,2.4);oval(handX,handY,1.15,1.25,'#e3c2a2');
  }
- paint.save();paint.translate(lean,-bob+crouch+event.tackle*3.2);paint.rotate(dx*effort*.12+tackleLean+(m.rollLean||0)*.105+balanceRoll*.6);if(axes)paint.scale(axes.width,1);paint.drawImage(tacticalBody(def,uniform,axes?axes.view:null),-12,-22.4,24,24);paint.restore();
- if(color&&!def){oval(-6.5*(axes?axes.rx:1)+lean,-10-bob-(axes?5*axes.ry:0),1.15,1.35,color);oval(6.5*(axes?axes.rx:1)+lean,-10-bob+(axes?5*axes.ry:0),1.15,1.35,color);}
+ paint.save();paint.translate(lean,-bob+crouch-rise+event.tackle*3.2);paint.rotate(dx*effort*.12+tackleLean+(m.rollLean||0)*.105+balanceRoll*.6);if(axes)paint.scale(axes.width,1);paint.drawImage(tacticalBody(def,uniform,axes?axes.view:null),-12,-22.4,24,24);paint.restore();
+ if(color&&!def){oval(-6.5*(axes?axes.rx:1)+lean,-10-rise-bob-(axes?5*axes.ry:0),1.15,1.35,color);oval(6.5*(axes?axes.rx:1)+lean,-10-rise-bob+(axes?5*axes.ry:0),1.15,1.35,color);}
  
  paint.restore();
 }
