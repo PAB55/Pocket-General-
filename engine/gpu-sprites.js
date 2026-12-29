@@ -11,9 +11,9 @@
  function transformPoint(m,x,y){return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];}
  function multiply(a,b){return [a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];}
  // Inverse of the game's All-22 project(): exact world-space yard coordinate at each pixel.
- function fieldWorldAt(x,y,width,height,top,depth){
-  const v=y/height,u=v/(.68+.32*v);
-  return {x:(x-width/2)/(((width-4)/(160/3))*(.83+.17*v)),yard:top-depth*u};
+ function fieldWorldAt(x,y,width,height,top,depth,camera={depth:.68,width:.83}){
+  const v=y/height,u=v/(camera.depth+(1-camera.depth)*v);
+  return {x:(x-width/2)/(((width-4)/(160/3))*(camera.width+(1-camera.width)*v)),yard:top-depth*u};
  }
  const FIELD_VS='attribute vec2 aPoint;varying vec2 vPoint;void main(){vPoint=aPoint;gl_Position=vec4(aPoint,0.0,1.0);}';
  const FIELD_FS=`
@@ -26,17 +26,18 @@
  uniform vec2 uSize;
  uniform vec4 uField;
  uniform vec3 uEndZone;
+ uniform vec2 uCamera;
  float hash(vec2 p){vec2 q=fract(p*vec2(.1031,.11369));q+=dot(q,q.yx+19.19);return fract(q.x*q.y);}
  float softNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}
  float mark(float d,float w,float aa){return 1.0-smoothstep(w,w+aa,d);}
  void main(){
   float v=(1.0-vPoint.y)*0.5;
-  float u=v/(0.68+0.32*v);
-  float sx=(uSize.x-4.0)/(160.0/3.0)*(0.83+0.17*v);
+  float bend=uCamera.x+(1.0-uCamera.x)*v,u=v/bend;
+  float sx=(uSize.x-4.0)/(160.0/3.0)*(uCamera.y+(1.0-uCamera.y)*v);
   float x=vPoint.x*uSize.x*0.5/sx,ax=abs(x);
   float yard=uField.x-uField.y*u;
   float px=1.0/sx;
-  float py=uField.y*0.68/pow(0.68+0.32*v,2.0)/uSize.y;
+  float py=uField.y*uCamera.x/(bend*bend)/uSize.y;
   vec3 turf=mix(vec3(.195,.427,.233),vec3(.220,.463,.255),mod(floor(yard/5.0),2.0));
   vec2 ground=vec2(x,yard);
   float grain=hash(floor(ground*vec2(15.0,24.0)))-.5;
@@ -68,6 +69,20 @@
    if(off<2.0)col=mix(vec3(.78,.79,.73),vec3(.70,.73,.68),v);
    else if(off<2.33)col=vec3(.32,.39,.33);
    col=mix(col,vec3(.135,.220,.185),mark(abs(off-2.33),.45*px,.45*px));
+   if(off>5.2){
+    // Rows of seats climb away from the wall. Keep the numbers in step with drawSideStands.
+    float row=(off-5.2)*.9,seat=yard*.85+.5*mod(floor(row),2.0);vec2 id=vec2(floor(row)+sign(x)*40.0,floor(seat)),cell=vec2(fract(row),fract(seat))-.5;
+    float fan=hash(id),pick=hash(id+17.0),aisle=step(1.0,mod(floor(seat),26.0));
+    col=vec3(.120,.155,.225)+.018*mod(floor(row),2.0);
+    vec3 shirt=mix(uEndZone*1.25+.10,vec3(.80,.84,.88),step(.42,pick));shirt=mix(shirt,vec3(.90,.71,.33),step(.80,pick));
+    if(fan<.90&&aisle>.5){
+     cell+=(vec2(pick,fan)-.5)*.16;
+     col=mix(col,shirt*(.82+.18*fan),1.0-smoothstep(.36,.46,length(cell*vec2(.92,1.0))));
+     col=mix(col,mix(vec3(.80,.62,.47),vec3(.40,.28,.21),step(.6,fan)),1.0-smoothstep(.16,.23,length(cell-vec2(.20,0.0))));
+    }
+    col*=1.0-.38*smoothstep(3.0,18.0,row);
+   }
+   col=mix(col,vec3(.87,.90,.92),mark(abs(off-5.2),.9*px,.5*px));
   }else{float rear=max(yard-110.0,-10.0-yard),row=rear*1.15;float tier=floor(row);col=mix(vec3(.105,.145,.22),vec3(.19,.24,.32),mod(tier,2.0));vec2 seat=vec2((x+40.0)*1.65,row);vec2 sf=fract(seat);float h=hash(floor(seat));if(sf.x>.18&&sf.x<.72&&sf.y>.18&&sf.y<.70)col=mix(col,h>.77?vec3(.89,.73,.39):vec3(.68,.74,.80),.65);if(fract(row)<.13)col*=.65;if(rear<4.0&&ax<28.666667)col=rear<2.0?vec3(.785,.812,.757):vec3(.165,.255,.224);}
   gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
  }`;
@@ -85,9 +100,9 @@
   let next=0,vertices=new Float32Array(8*6*2048),used=0,quads=0,lost=false,width=420,height=378,field=null,fieldPass=null,fieldFailed=false,fieldDraws=0;
   function prepareField(){
    if(fieldFailed)return false;if(fieldPass)return true;
-   try{let p=gl.createProgram(),a=compile(gl.VERTEX_SHADER,FIELD_VS),b=compile(gl.FRAGMENT_SHADER,FIELD_FS);gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));let bfr=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bfr);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);fieldPass={program:p,buffer:bfr,point:gl.getAttribLocation(p,'aPoint'),size:gl.getUniformLocation(p,'uSize'),params:gl.getUniformLocation(p,'uField'),endZone:gl.getUniformLocation(p,'uEndZone')};if(fieldPass.point<0)throw Error('Missing field attribute');return true;}catch{fieldFailed=true;fieldPass=null;return false;}
+   try{let p=gl.createProgram(),a=compile(gl.VERTEX_SHADER,FIELD_VS),b=compile(gl.FRAGMENT_SHADER,FIELD_FS);gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));let bfr=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bfr);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);fieldPass={program:p,buffer:bfr,point:gl.getAttribLocation(p,'aPoint'),size:gl.getUniformLocation(p,'uSize'),params:gl.getUniformLocation(p,'uField'),endZone:gl.getUniformLocation(p,'uEndZone'),camera:gl.getUniformLocation(p,'uCamera')};if(fieldPass.point<0)throw Error('Missing field attribute');return true;}catch{fieldFailed=true;fieldPass=null;return false;}
   }
-  function drawField(){let p=fieldPass;gl.disable(gl.BLEND);gl.useProgram(p.program);gl.bindBuffer(gl.ARRAY_BUFFER,p.buffer);gl.enableVertexAttribArray(p.point);gl.vertexAttribPointer(p.point,2,gl.FLOAT,false,0,0);gl.uniform2f(p.size,width,height);gl.uniform4f(p.params,field.top,field.depth,field.los,field.first);gl.uniform3f(p.endZone,...field.endZoneRGB);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);fieldDraws=1;}
+  function drawField(){let p=fieldPass;gl.disable(gl.BLEND);gl.useProgram(p.program);gl.bindBuffer(gl.ARRAY_BUFFER,p.buffer);gl.enableVertexAttribArray(p.point);gl.vertexAttribPointer(p.point,2,gl.FLOAT,false,0,0);gl.uniform2f(p.size,width,height);gl.uniform4f(p.params,field.top,field.depth,field.los,field.first);gl.uniform3f(p.endZone,...field.endZoneRGB);gl.uniform2f(p.camera,field.camera?.depth??.68,field.camera?.width??.83);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);fieldDraws=1;}
   function imageSlot(img){
    let existing=slots.get(img);if(existing)return existing;
    if(next>=64||img.width>cell-4||img.height>cell-4)throw Error('Sprite atlas capacity');
