@@ -59,7 +59,7 @@ const held=keyboard({phase:'live',tap:true});held.send('3',{code:'Digit3'});held
 assert.deepEqual(held.log,['hold still','begin 2 key-Digit3','end key-Digit3'],'release matches the physical key, even if Shift was let go first');
 
 // The read-color ring must use a shape the GPU sprite batch really draws.
-assert(/if\(color&&!def\)oval\(0,-16\.8,6\.5,6\.9,color\);paint\.drawImage\(tacticalBody\(/.test(src),'ring sits behind the body');
+assert(/if\(color&&!def\)oval\(0,-16\.2,7\.7,7\.2,color\);paint\.drawImage\(tacticalBody\(/.test(src),'ring sits behind the body');
 assert(/engine2-players3d\.js\?v=22/.test(src),'returning players must not keep the old 3D file');
 
 // Helmet camera: a foot is up while it travels forward and flat while the body passes over it.
